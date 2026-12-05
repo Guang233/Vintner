@@ -1,0 +1,183 @@
+# M02 运行器管理（Proton / Wine）
+
+对应需求：FR-RNR-*  ｜ 仅 Linux
+
+## 1. 概念
+
+| 运行器类型 | 运行方式 | 自带 DXVK/VKD3D | 适用 |
+|---|---|---|---|
+| Proton | 经 umu-launcher 在 Steam Linux Runtime 容器中运行（推荐），或直接调用 `proton` 脚本（回退） | 是 | 默认选择，兼容性最好 |
+| Wine | 直接调用运行器的 `bin/wine` | 否，需按需安装组件 | 部分老游戏/galgame 在纯 Wine 下更稳定；用户偏好 |
+
+Prefix 与运行器**类型**绑定（Proton Prefix 与 Wine Prefix 结构不同，混用易损坏），同类型内可切换版本。
+
+## 2. 运行器发现
+
+每次启动应用及打开运行器页面时扫描（结果缓存，文件系统变化时刷新）：
+
+| 来源 | 位置 | 识别方式 |
+|---|---|---|
+| Steam 官方 Proton | `<每个 Steam 库>/steamapps/common/Proton*/` | 目录内存在 `proton` 脚本与 `version` 文件 |
+| Steam 第三方兼容工具 | `<SteamRoot>/compatibilitytools.d/*/` | `compatibilitytool.vdf`（读取 `display_name`）+ `proton` |
+| 系统级兼容工具 | `/usr/share/steam/compatibilitytools.d/`、`/usr/local/share/steam/compatibilitytools.d/` | 同上（发行版打包的 proton-ge-custom 等） |
+| Vintner 托管 | `<data>/runners/proton/`、`<data>/runners/wine/` | 安装完成标记文件 `.vintner-installed` |
+| 系统 Wine | `PATH` 中的 `wine`（`wine --version`） | Id 固定为 `wine:system` |
+| 用户自定义 | 用户指定的任意目录 | 按类型校验结构 |
+
+`<SteamRoot>` 的定位见 [M07](07-steam.md)。Flatpak 版 Steam 的 `compatibilitytools.d` 也需扫描。
+
+非 Proton 的 Steam 兼容工具（如 Steam Linux Runtime、Boxtron）通过 `compatibilitytool.vdf`/`toolmanifest.vdf` 识别后排除。
+
+## 3. 下载源（数据驱动）
+
+下载源定义在随程序发布的 `data/runner-sources.json` 中，可在不改代码的情况下增加来源（参考 ProtonPlus 的做法）。每个来源描述：
+
+```jsonc
+{
+  "id": "ge-proton",
+  "type": "Proton",                  // Proton | Wine | Component:DXVK | ...
+  "family": "GE-Proton",
+  "provider": "github-releases",
+  "repo": "GloriousEggroll/proton-ge-custom",
+  "assetPattern": "^GE-Proton.*\\.tar\\.gz$",
+  "checksumPattern": "^GE-Proton.*\\.sha512sum$",   // 可空
+  "variants": [],                    // 如 x86-64-v3 变体
+  "versionPattern": "^GE-Proton(?<major>\\d+)-(?<minor>\\d+)$",
+  "installDirName": "{tag}",
+  "deprecated": false
+}
+```
+
+内置来源（首批）：
+
+| 来源 | 类型 | 仓库 | 说明 |
+|---|---|---|---|
+| GE-Proton | Proton | `GloriousEggroll/proton-ge-custom` | 默认推荐 |
+| Proton-CachyOS | Proton | `CachyOS/proton-cachyos` | 有 x86-64-v3 变体，按 CPU 能力推荐 |
+| Kron4ek Wine | Wine | `Kron4ek/Wine-Builds` | vanilla / staging / staging-tkg / wow64 多种变体 |
+| Wine-GE（已停止维护） | Wine | `GloriousEggroll/wine-ge-custom` | 仅供旧配置兼容，标记 deprecated |
+| DXVK | 组件 | `doitsujin/dxvk` | Wine Prefix 用 |
+| VKD3D-Proton | 组件 | `HansKristian-Work/vkd3d-proton` | Wine Prefix 用 |
+| DXVK-NVAPI | 组件 | `jp7677/dxvk-nvapi` | NVIDIA DLSS 等 |
+| umu-launcher | 工具 | `Open-Wine-Components/umu-launcher` | zipapp 版本 |
+
+变体推荐：x86-64-v3 判断依据为 CPU 同时支持 AVX2、BMI1/2、FMA、MOVBE 等（.NET 硬件内在函数检测）。
+
+### 3.1 GitHub API 使用
+
+- 列表：`GET /repos/{repo}/releases?per_page=30`，带 `If-None-Match`（ETag）缓存到 `<cache>/github/`，304 不计入限额；
+- 未认证限额为每小时 60 次；用户可在设置中填写 GitHub Token 提升限额；
+- 资源下载走 `browser_download_url`，不占用 API 限额。
+
+## 4. 安装流程
+
+```
+选择版本 → 下载到 <cache>/downloads/<file>.part（支持 Range 断点续传）
+        → 校验（有 checksum 文件时必须通过）
+        → 解压到 <data>/runners/<type>/.staging-<name>/
+        → 结构校验（Proton：proton 脚本；Wine：bin/wine）
+        → 原子重命名为 <data>/runners/<type>/<name>/
+        → 写入 .vintner-installed 标记 → 登记 Runner
+```
+
+- 解压：`System.Formats.Tar` 处理 tar 本体，gz 用 `GZipStream`，xz/zst 用 SharpCompress（或 ZstdSharp）解压流；必须保留符号链接与可执行权限；如遇不支持的格式回退到系统 `tar`；
+- 解压安全：拒绝路径穿越条目；
+- 应用启动时清理残留的 `.staging-*` 与超过 7 天的 `.part` 文件；
+- 全程作为 `TaskQueue` 任务，持有 `runner:<name>` 锁。
+
+## 5. 删除与更新
+
+- 删除前查询引用：`exact:` 引用该运行器的游戏/Prefix 列出给用户，提供“改为其他版本”后再删除；`latest:`/`default` 引用自动重新解析；
+- Steam/System 来源的运行器不可在 Vintner 中删除（仅可隐藏）；
+- “检查更新”：对每个已安装系列，比较远端最新版本，提示可安装新版本；可选“自动安装新版并保留最近 N 个”；
+- 可选（FR-RNR-10）：将托管的 Proton 以符号链接方式暴露到 `<SteamRoot>/compatibilitytools.d/`，让 Steam 也能使用。
+
+## 6. 版本排序与引用解析
+
+- 每个来源提供 `versionPattern`，提取数字段生成可比较的版本键；无法解析时按发布时间排序；
+- `latest:<Family>` 解析为该系列已安装的最高版本；若无已安装版本，启动前自动下载远端最新版（需用户在设置中允许自动下载，否则提示）；
+- `default` 解析为全局默认运行器引用（再递归解析）。
+
+## 7. 运行方式细节
+
+### 7.1 Proton + umu（默认）
+
+| 环境变量 | 值 |
+|---|---|
+| `WINEPREFIX` | Prefix 目录 |
+| `PROTONPATH` | 运行器目录 |
+| `GAMEID` | umu 游戏 ID（见下） |
+| `STORE` | 可选，`steam`/`gog`/`egs` 等，配合 GAMEID 查询修复 |
+| `PROTON_VERB` | 默认 `waitforexitandrun` |
+
+命令：`umu-run <exe> <args...>`
+
+**GAMEID 的确定**：umu 通过 GAMEID 应用 umu-protonfixes 中针对具体游戏的修复。
+
+1. 线索中有 Steam AppID → `umu-<appid>`；
+2. 否则查询 umu-database（按标题与商店查询，结果缓存）；
+3. 都没有 → 使用 umu 文档规定的默认值；
+4. 用户可在游戏设置中手动填写。
+
+**首次运行**：umu 会下载 Steam Linux Runtime（数百 MB）。Vintner 将其作为“准备运行环境”任务展示，转发 umu 输出到任务日志。
+
+### 7.2 Proton 直接调用（回退）
+
+umu 不可用且用户拒绝下载时使用：
+
+```
+STEAM_COMPAT_DATA_PATH=<prefix 目录>
+STEAM_COMPAT_CLIENT_INSTALL_PATH=<SteamRoot 或空目录>
+<proton>/proton waitforexitandrun <exe> <args...>
+```
+
+此模式不在运行时容器中执行，兼容性可能下降，界面明确提示。
+
+### 7.3 Wine
+
+```
+WINEPREFIX=<prefix>  WINEARCH=win64  WINEDEBUG=-all（可配置）
+<runner>/bin/wine <exe> <args...>
+```
+
+- 同时设置 `WINESERVER=<runner>/bin/wineserver`，保证 Prefix 工具使用同一版本的 wineserver；
+- 同步原语（esync/fsync/ntsync）按运行器能力与内核能力提供开关。
+
+### 7.4 常用运行器选项（可视化开关，映射到环境变量）
+
+| 选项 | Proton | Wine |
+|---|---|---|
+| 日志 | `PROTON_LOG=1` | `WINEDEBUG` 级别 |
+| 使用 WineD3D（OpenGL） | `PROTON_USE_WINED3D=1` | 不安装 DXVK |
+| NVAPI | `PROTON_ENABLE_NVAPI=1` | 安装 DXVK-NVAPI |
+| Wayland 原生驱动 | 支持的分支提供的变量（如 GE-Proton 的 `PROTON_ENABLE_WAYLAND=1`） | `DISPLAY=` 置空 + 注册表驱动设置 |
+| 禁用 fsync/esync | `PROTON_NO_FSYNC=1` / `PROTON_NO_ESYNC=1` | 对应变量 |
+
+选项表也在数据文件中维护，不同系列/版本可声明支持的选项。
+
+## 8. 组件管理（Wine Prefix）
+
+DXVK / VKD3D-Proton / DXVK-NVAPI 的安装方式：
+
+1. 下载并解压到 `<data>/components/<type>/<version>/`（与运行器相同流程）；
+2. 安装到 Prefix：将 `x64/` 下的 DLL 复制到 `drive_c/windows/system32/`，`x32/`（或 `x86/`）下的 DLL 复制到 `drive_c/windows/syswow64/`；
+3. 在 Prefix 注册表 `HKCU\Software\Wine\DllOverrides` 中将对应 DLL 设为 `native`（DXVK：`d3d8/d3d9/d3d10core/d3d11/dxgi`；VKD3D-Proton：`d3d12/d3d12core`）；
+4. 记录 `PrefixComponent`；
+5. 卸载：删除覆盖项后执行 `wineboot -u` 恢复内置 DLL。
+
+切换组件版本 = 卸载旧版 + 安装新版，作为一个任务原子执行。
+
+## 9. umu-launcher 管理
+
+| 情况 | 处理 |
+|---|---|
+| `PATH` 中存在 `umu-run` | 使用系统版本（推荐发行版包） |
+| 不存在 | 提示安装发行版包，或一键下载 zipapp 到 `<data>/tools/umu/`（需要系统 `python3`，检测并提示） |
+| 有更新 | 仅对 Vintner 下载的 zipapp 提供更新 |
+
+## 10. 测试要点
+
+- 发现逻辑：使用伪造的目录树测试原生/Flatpak Steam、系统级目录、损坏目录；
+- 版本排序：各系列真实版本名样本；
+- 下载：断点续传、校验失败、取消、中途崩溃后的残留清理；
+- 解压：符号链接与权限保留、路径穿越样本。

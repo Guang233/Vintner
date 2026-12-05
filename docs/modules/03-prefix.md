@@ -1,0 +1,167 @@
+# M03 Prefix 与运行环境管理
+
+对应需求：FR-PFX-*  ｜ Prefix 相关内容仅 Linux；区域设置（转区）两平台均有
+
+## 1. 设计原则
+
+- **开箱即用**：Prefix 在首次启动时自动创建并按模板配置，用户无需感知；
+- **不黑箱**：每个 Prefix 有独立页面，展示其运行器、已装依赖、字体、区域设置、DLL 覆盖、注册表改动记录，并可一键打开 Wine 工具；
+- **默认隔离**：每个游戏独立 Prefix；需要时用户可创建共享 Prefix 并让多个游戏使用。
+
+## 2. 目录布局
+
+```
+<prefixRoot>/                      # 默认 <data>/prefixes，可在设置中改到其他磁盘
+└─ <prefixId>/
+   ├─ drive_c/  system.reg  user.reg ...   # Wine Prefix 本体（umu 模式下位于此层）
+   ├─ pfx -> .                              # Proton 兼容布局（由 umu/Proton 维护）
+   ├─ version                               # Proton 写入的 Prefix 版本
+   └─ .vintner/
+      ├─ prefix.json                        # Vintner 元信息（Id、类型、模板、改动记录）
+      └─ backups/                           # 注册表改动前的备份
+```
+
+- Proton 原生的 compatdata 布局是 `<dir>/pfx/drive_c`，umu 会让 `WINEPREFIX` 本身成为 Prefix 并维护兼容链接。Vintner 不硬编码层级：以“`drive_c` 实际所在目录”为准定位真实 Prefix，兼容迁移来的 Steam compatdata（M01 §6）；
+- 外部 Prefix（迁移时选择“复用”）登记为 `External`，Vintner 不会主动删除。
+
+## 3. 生命周期
+
+```
+Uninitialized ──首次启动/手动“准备”──► Initializing ──► Ready
+                                         │失败
+                                         ▼
+                                       Broken ──修复（重新 wineboot / 重建）──► Ready
+```
+
+### 3.1 初始化步骤（任务，持有 `prefix:<id>` 锁）
+
+1. 解析运行器引用，确保运行器（与 umu）已安装；
+2. 创建目录，执行 `wineboot -u`（Proton 模式经 umu 执行，首次运行即会创建 Prefix）；
+3. 应用模板（§4）：区域 → 字体 → 依赖 → 组件 → DLL 覆盖 → 注册表；
+4. 执行 `wineserver -w` 等待写盘，写入 `.vintner/prefix.json`，状态置为 `Ready`。
+
+每一步的输出进入任务日志；任一步失败时，已完成的步骤保留，状态为 `Broken` 并指明失败步骤，可从失败处重试。
+
+### 3.2 运行器版本切换
+
+- 同类型内切换版本：允许；Proton 会在下次运行时自动升级 Prefix；
+- **降级检测**：比较 Prefix 的 `version` 文件（或 `LastRunnerId`）与目标版本，降级时警告“可能损坏 Prefix”，建议先备份；
+- 跨类型（Proton ↔ Wine）：不允许直接切换，提供“以新类型重建 Prefix 并迁移存档目录”（P2）。
+
+## 4. 模板（FR-PFX-09）
+
+模板是一组可重复应用的配置步骤，存储为 JSON，内置并允许用户自定义：
+
+| 模板 | 内容 |
+|---|---|
+| 默认 | 无额外步骤 |
+| Galgame（日文） | 区域 `ja_JP.UTF-8`；安装用户字体库中的 CJK 字体并设置日文字体替换；依赖可选（如视频播放相关的 `quartz`、`lavfilters`，按需勾选） |
+| Galgame（中文/汉化版） | 区域 `zh_CN.UTF-8`；中文字体替换 |
+| 老游戏 | 可选 `d3dx9`、`vcrun2005~2010`、32 位 Wine Prefix（仅 Wine） |
+
+新游戏的模板选择顺序：用户手动选择 > 自动推断（线索判定为视觉小说/日文游戏时建议 Galgame 模板，需确认）> 全局默认模板。
+
+## 5. 依赖安装（winetricks）
+
+### 5.1 获取 winetricks
+
+- 优先使用系统 `winetricks`；
+- 否则下载官方脚本到 `<data>/tools/winetricks`（来源：`Winetricks/winetricks` 仓库），检查更新；
+- winetricks 依赖的系统工具（`cabextract`、`unzip`、`7z` 等）缺失时给出提示。
+
+### 5.2 执行方式
+
+| Prefix 类型 | 命令 |
+|---|---|
+| Proton（umu） | `WINEPREFIX=<p> GAMEID=<id> PROTONPATH=<runner> umu-run winetricks -q <verbs>`（umu 支持直接运行 winetricks） |
+| Proton（回退） | `WINEPREFIX=<p> WINE=<proton>/files/bin/wine WINESERVER=<proton>/files/bin/wineserver winetricks -q <verbs>` |
+| Wine | `WINEPREFIX=<p> WINE=<runner>/bin/wine WINESERVER=<runner>/bin/wineserver winetricks -q <verbs>` |
+
+- `-q` 无人值守；
+- 依赖列表来自 `winetricks list-all` 的解析结果（缓存），在界面按类别展示（dlls/fonts/settings）；
+- 已安装状态以 Prefix 根目录下 winetricks 自身维护的 `winetricks.log` 为准，与 `PrefixDependency` 同步，因此用户在 Vintner 外手动执行 winetricks 也能被识别。
+
+## 6. 字体管理（FR-PFX-05）
+
+galgame 在 Wine 下最常见的问题是缺少日文字体导致方块字或排版错位。
+
+### 6.1 字体库
+
+- 用户将字体文件（`.ttf/.ttc/.otf`）导入 Vintner 字体库，复制到 `<data>/fonts/`，解析字体名称（含本地化名称，如“ＭＳ ゴシック”）；
+- 可选：一键下载开源 CJK 字体（如 Noto Sans/Serif CJK）；
+- Vintner **不分发**任何专有字体（如微软字体），只提供导入入口。
+
+### 6.2 安装到 Prefix
+
+1. 将字体复制（或符号链接，可选）到 `drive_c/windows/Fonts/`；
+2. 在注册表 `HKLM\Software\Microsoft\Windows NT\CurrentVersion\Fonts` 写入 `"<字体名> (TrueType)"="<文件名>"`；
+3. 记录 `PrefixFont`。
+
+### 6.3 字体替换
+
+在 `HKCU\Software\Wine\Fonts\Replacements` 中把 Windows 常见字体名映射到已安装字体。提供预设映射表（数据文件维护），用户可编辑：
+
+| Windows 字体名 | 默认替换为（用户可选） |
+|---|---|
+| MS Gothic / ＭＳ ゴシック、MS PGothic / ＭＳ Ｐゴシック、MS UI Gothic、Meiryo / メイリオ、Yu Gothic | 用户选择的日文无衬线字体 |
+| MS Mincho / ＭＳ 明朝、MS PMincho / ＭＳ Ｐ明朝 | 用户选择的日文衬线字体 |
+| SimSun / 宋体、Microsoft YaHei / 微软雅黑、SimHei / 黑体 | 用户选择的中文字体 |
+
+## 7. 区域设置与转区（FR-PFX-06）
+
+### 7.1 Linux
+
+- 通过环境变量设置：`LANG=<locale>`、`LC_ALL=<locale>`；Wine 据此确定 ANSI 代码页（`ja_JP` → CP932），解决 Shift-JIS 乱码；
+- 可选时区 `TZ`（个别游戏校验时区）；
+- **前置检查**：执行 `locale -a` 检查目标 locale 是否已生成；未生成时给出按发行版区分的修复说明（如 Arch 系编辑 `/etc/locale.gen` 后执行 `locale-gen`；Debian 系 `dpkg-reconfigure locales`；Fedora 安装对应 `glibc-langpack-*`）。Vintner 不自动执行需 root 的操作；
+- umu 模式下游戏运行在 Steam Linux Runtime 容器中，容器会尝试处理缺失的 locale；仍以实际测试结果为准，并在启动日志中记录容器内生效的 locale。
+
+### 7.2 Windows
+
+- 以**包装器**形式支持转区工具：
+  - Locale Emulator：`LEProc.exe -run <exe> <args>`（默认配置）或 `LEProc.exe -runas <profileGuid> <exe> <args>`；
+  - Locale Remulator、NTLEA 等：以“自定义包装器”方式配置命令模板；
+- 转区工具路径由用户指定，或从其 GitHub Release 下载（Vintner 不内置）；
+- 进程追踪需考虑转区工具“拉起目标进程后自身退出”的行为，见 M05。
+
+## 8. DLL 覆盖与注册表（FR-PFX-07）
+
+- DLL 覆盖有两种生效方式：
+  - **运行时**：通过 `WINEDLLOVERRIDES` 环境变量（归入配置继承模型，推荐，不改 Prefix）；
+  - **持久化**：写入 `HKCU\Software\Wine\DllOverrides`；
+- 注册表修改：生成 `.reg` 文件（`Windows Registry Editor Version 5.00`，UTF-16LE）后用 `regedit /S` 导入；导入前导出对应键做备份到 `.vintner/backups/`，记录改动日志，支持回滚；
+- 常用注册表开关（如渲染器、虚拟桌面、Wayland/X11 驱动选择）以可视化选项提供，背后是预设的 `.reg` 片段。
+
+## 9. Prefix 工具（FR-PFX-03）
+
+| 工具 | 执行 |
+|---|---|
+| Wine 配置 | `winecfg` |
+| 注册表编辑器 | `regedit` |
+| 任务管理器 | `taskmgr` |
+| 命令行 | `wineconsole cmd` / 在终端中打开已设置好环境变量的 shell（检测用户终端） |
+| 卸载程序 | `uninstaller` |
+| 运行任意 exe | 文件选择后在该 Prefix 中运行（例如补丁、汉化工具） |
+| 打开 `drive_c` | 系统文件管理器 |
+| 结束所有进程 | `wineserver -k`（使用对应运行器的 wineserver） |
+
+工具均通过与游戏相同的运行器与环境执行（Proton 模式经 umu），保证一致性。工具进程不计入游玩时长。
+
+## 10. 共享 Prefix
+
+- 创建时指定名称与运行器，`IsShared=true`；
+- 游戏设置中可选择“使用共享 Prefix”；
+- 同一共享 Prefix 中的游戏同时运行时，共用一个 wineserver，允许但给出提示；
+- 删除共享 Prefix 前须先解除所有游戏的引用。
+
+## 11. 备份与恢复（P2）
+
+- 以 `tar.zst` 打包 Prefix（可排除 `drive_c/windows` 以减小体积，恢复时执行 `wineboot -u`）；
+- 恢复前自动备份当前状态。
+
+## 12. 测试要点
+
+- 布局识别：umu 布局、Proton compatdata 布局、纯 Wine 布局、迁移来的 Steam compatdata；
+- `winetricks.log` 解析与状态同步；
+- `.reg` 生成的编码与转义（反斜杠、引号、非 ASCII 字体名）；
+- locale 检测在缺失 locale 时的提示。

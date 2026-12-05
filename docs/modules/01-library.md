@@ -1,0 +1,138 @@
+# M01 游戏库与游戏添加
+
+对应需求：FR-LIB-*
+
+## 1. 职责
+
+- 游戏条目的增删改查、搜索/排序/筛选、收藏夹与标签；
+- 添加游戏时的类型识别、主程序识别与线索提取；
+- 桌面快捷方式与命令行接口；
+- 库的导入导出、从 Steam 非 Steam 游戏迁移。
+
+## 2. 添加游戏
+
+### 2.1 入口
+
+| 入口 | 说明 |
+|---|---|
+| 选择可执行文件 | 最常用 |
+| 选择游戏目录 | 自动在目录内找主程序 |
+| 拖放文件/目录到窗口 | 同上 |
+| 从安装程序/压缩包安装 | 见 [M04](04-installation.md) |
+| 扫描目录（批量） | FR-LIB-05 |
+| 导入 Steam 游戏 | 见 [M07](07-steam.md) |
+| 迁移 Steam 非 Steam 游戏 | 本文 §6 |
+
+### 2.2 类型识别（GameDetector）
+
+按文件内容而非扩展名判断：
+
+| 检测 | 判定 |
+|---|---|
+| 以 `MZ` 开头且有 `PE\0\0` 头 | Windows 程序：Linux 上 → `Translated`；Windows 上 → `Native` |
+| `.msi`（OLE 复合文档头 `D0 CF 11 E0`） | 安装包 → 转入安装流程 |
+| 以 `\x7fELF` 开头 | Linux 原生程序 → `Native` |
+| 以 `#!` 开头 | 脚本 → `Native`（`.sh` 游戏、GOG Linux 版启动脚本） |
+| AppImage（ELF + 偏移 8 处魔数 `AI\x02`） | `Native`，确保有执行权限 |
+| `.bat`/`.cmd` | Windows 批处理：Linux 上用运行器的 `cmd /c` 执行 |
+| `.lnk` | 解析快捷方式目标后再判断 |
+
+额外的 PE 信息（通过 PeNet 读取）：位数（x86/x64）、子系统（GUI/控制台）、版本资源（ProductName、CompanyName、FileDescription）、是否请求管理员权限（manifest `requireAdministrator`，Windows 上影响进程追踪，见 M05）、内嵌图标。
+
+Linux 上为原生程序确保执行权限：缺少 `x` 位时提示并可一键添加。
+
+### 2.3 主程序识别（选择目录时）
+
+对目录内（限定深度 3）所有候选可执行文件打分，最高分者作为默认，其他列为候选：
+
+| 规则 | 影响 |
+|---|---|
+| 文件名匹配排除模式：`unins*`、`setup*`、`install*`、`*crash*`、`vc_redist*`、`dxsetup`、`dotnet*`、`UnityCrashHandler*`、`*config*`/`*設定*`（设置程序列为第二启动项候选）等 | 大幅降分 |
+| 文件名与目录名相似度 | 加分 |
+| PE ProductName 与目录名相似度 | 加分 |
+| 位于根目录或常见子目录（`bin`、`Binaries/Win64`、`x64`） | 加分 |
+| 文件大小（游戏主程序通常较大，Unity/UE 启动器除外） | 小幅加分 |
+| GUI 子系统 | 加分；控制台程序降分 |
+| 引擎特征：Unity（同级 `*_Data` 目录）、Unreal（`Engine/` + `<Name>/Binaries`）、RPG Maker（`Game.exe` + `www/` 或 `Data/`）、KiriKiri（`*.xp3`）、Ren'Py（`renpy/` + 同名 `.exe`/`.sh`） | 直接确定主程序 |
+
+识别出的“设置程序”（如 `config.exe`、`環境設定.exe`）自动添加为非默认启动项。
+
+### 2.4 线索提取（供元数据匹配）
+
+| 提取器 | 线索 |
+|---|---|
+| `steam_appid.txt` | Steam AppID（强线索） |
+| `goggame-<id>.info` | GOG ID 与名称（强线索） |
+| PE 版本信息 | ProductName、CompanyName |
+| 目录名/文件名 | 名称候选（规范化见 M06） |
+| 路径中的 `RJ\d{6,8}` / `VJ\d+` | DLsite 作品编号 |
+| 路径中的 `v\d+`（VNDB 形式，仅在用户开启时） | VNDB ID |
+| 引擎类型 | 帮助判断是否为视觉小说（KiriKiri、Ren'Py、Artemis 等 → 优先 galgame 数据源） |
+
+### 2.5 添加流程
+
+```
+选择文件 → 类型识别 → 主程序/启动项 → 线索提取
+       → 创建 Game（Translated 时同时分配 Prefix 记录，State=Uninitialized，不立即创建）
+       → 提交元数据匹配任务（异步，不阻塞添加）
+```
+
+Prefix 延迟到首次启动才实际创建，以加快添加速度；用户也可在详情页立即“准备运行环境”。
+
+## 3. 库视图与检索
+
+- 列表使用虚拟化容器；封面使用 `<cache>/thumbs` 中的缩略图（按显示尺寸生成，WebP/PNG）；
+- 搜索在内存索引中进行：标题、原名、别名、标签、公司；可选拼音首字母/全拼（中文）与假名转罗马字（日文）匹配，作为 P2；
+- 筛选条件同时用于“智能收藏夹”，条件以 JSON 存储（字段、运算符、值的组合）。
+
+## 4. 删除
+
+| 选项 | 行为 |
+|---|---|
+| 仅从库移除（默认） | 删除 Game 及关联元数据/媒体/会话（会话可选保留为“已删除游戏”统计） |
+| 同时删除 Prefix | 仅当 Prefix 非共享或无其他游戏引用 |
+| 同时删除游戏文件 | 二次确认，显示将删除的目录与大小；路径安全检查见架构文档 §9 |
+
+Steam 游戏不提供删除文件，提供“在 Steam 中卸载”（`steam://uninstall/<appid>`）。
+
+## 5. 快捷方式与命令行
+
+### 5.1 命令行
+
+```
+vintner                         # 打开主界面
+vintner launch <gameId|slug>    # 启动游戏（转发给运行中的实例）
+vintner open <gameId>           # 打开详情页
+vintner --minimized             # 启动到托盘
+```
+
+### 5.2 快捷方式
+
+- Linux：在 `$XDG_DATA_HOME/applications/vintner-<gameId>.desktop` 生成桌面项，`Exec=vintner launch <gameId>`，图标使用提取/下载的图标（导出为 PNG 到 `<data>/media`）；可选同时放到桌面目录（`xdg-user-dir DESKTOP`）；
+- Windows：在开始菜单/桌面生成 `.lnk`，目标为 `Vintner.exe launch <gameId>`。
+
+快捷方式统一经由 Vintner 启动，以保证配置生效与时长统计。
+
+## 6. 从 Steam 非 Steam 游戏迁移（FR-LIB-12）
+
+用户此前在 Steam 中添加的非 Steam 游戏，可迁移到 Vintner：
+
+1. 读取 `<SteamRoot>/userdata/<accountId>/config/shortcuts.vdf`（二进制 VDF），获取每项的 `AppName`、`Exe`、`StartDir`、`LaunchOptions`、`icon`、`appid`（32 位，可能为负数，需按无符号处理）；
+2. 读取 `<SteamRoot>/config/config.vdf` 中的 `CompatToolMapping`，得到该快捷方式使用的兼容工具（Proton 版本名）；
+3. 计算其 Prefix：`<SteamLibrary>/steamapps/compatdata/<unsigned appid>/`（存在 `pfx/` 则可复用）；
+4. 迁移选项：**复用原 Prefix**（登记为外部 Prefix，不移动文件）或 **复制到 Vintner Prefix 根目录**；
+5. `LaunchOptions` 按 `%command%` 语法转为启动项配置；
+6. 封面可从 `<SteamRoot>/userdata/<accountId>/config/grid/` 中的自定义图片导入（文件名为 `<appid>p.png` 竖版封面、`<appid>_hero.png`、`<appid>_logo.png`）。
+
+迁移不修改 Steam 中的任何数据。
+
+## 7. 导出与导入
+
+- 导出：见数据模型 §6；
+- 导入：校验版本 → 冲突处理（同 Id 跳过/覆盖/另存）→ 路径重映射（允许用户批量替换路径前缀，如换机后挂载点变化）。
+
+## 8. 测试要点
+
+- 类型识别对各种魔数与扩展名伪装的样本正确；
+- 主程序打分对常见引擎目录结构（Unity、UE、RPG Maker、KiriKiri、Ren'Py）有快照测试；
+- `shortcuts.vdf` 解析覆盖负 appid、中文/日文名称。
