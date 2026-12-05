@@ -72,7 +72,7 @@
 
         <!-- Toolbar -->
         <Grid Grid.Row="1" ColumnDefinitions="*,Auto,Auto,Auto" Margin="0,16,0,8" IsVisible="{Binding IsFound}">
-            <TextBox Text="{Binding SearchText}" Watermark="{loc:Loc Steam.Search}" MaxWidth="360" HorizontalAlignment="Left">
+            <TextBox Text="{Binding SearchText}" PlaceholderText="{loc:Loc Steam.Search}" MaxWidth="360" HorizontalAlignment="Left">
                 <TextBox.InnerLeftContent>
                     <mi:MaterialIcon Kind="Magnify" Margin="10,0,0,0" Opacity="0.6" />
                 </TextBox.InnerLeftContent>
