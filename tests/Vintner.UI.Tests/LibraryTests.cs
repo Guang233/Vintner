@@ -92,6 +92,7 @@ public sealed class LibraryTests
     [Fact]
     public Task Add_dialog_for_windows_game_explains_runner_requirement() => Ui.Run(async () =>
     {
+        Assert.SkipWhen(OperatingSystem.IsWindows(), "On Windows a PE executable is a native game.");
         var (app, window, _) = await StartAsync();
         using var __ = app;
         var dir = Path.Combine(app.Root, "Some Windows Game");
