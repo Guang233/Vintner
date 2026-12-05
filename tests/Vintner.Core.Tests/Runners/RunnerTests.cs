@@ -109,6 +109,7 @@ public sealed class RunnerDiscoveryTests : IDisposable
     [Fact]
     public void Finds_managed_steam_system_and_custom_runners()
     {
+        Assert.SkipUnless(OperatingSystem.IsLinux(), "Runners are Linux-only (POSIX paths).");
         var managed = Dir("data", "runners");
         Touch(Path.Combine(managed, "proton", "GE-Proton11-16", "proton"));
         Touch(Path.Combine(managed, "proton", "GE-Proton11-16", RunnerDiscovery.InstalledMarker));
@@ -283,6 +284,7 @@ public class RunnerCommandTests
     [Fact]
     public void Proton_through_umu()
     {
+        Assert.SkipUnless(OperatingSystem.IsLinux(), "Runners are Linux-only (POSIX paths).");
         var (command, env) = RunnerCommand.Run(Context(Ge, "/usr/bin/umu-run"), "/games/g/Game.exe", ["-w"]);
 
         Assert.Equal(["/usr/bin/umu-run", "/games/g/Game.exe", "-w"], command);
@@ -295,6 +297,7 @@ public class RunnerCommandTests
     [Fact]
     public void Proton_directly_when_umu_is_unavailable()
     {
+        Assert.SkipUnless(OperatingSystem.IsLinux(), "Runners are Linux-only (POSIX paths).");
         var context = Context(Ge, null);
         var (command, env) = RunnerCommand.Run(context, "/games/g/Game.exe", []);
 
@@ -308,6 +311,7 @@ public class RunnerCommandTests
     [Fact]
     public void Wine_sets_prefix_and_wineserver()
     {
+        Assert.SkipUnless(OperatingSystem.IsLinux(), "Runners are Linux-only (POSIX paths).");
         var (command, env) = RunnerCommand.Run(Context(Wine, "/usr/bin/umu-run"), "/games/g/Game.exe", []);
 
         Assert.Equal([Wine.Executable, "/games/g/Game.exe"], command);
@@ -319,6 +323,7 @@ public class RunnerCommandTests
     [Fact]
     public void Winetricks_uses_umu_or_the_runner_binaries()
     {
+        Assert.SkipUnless(OperatingSystem.IsLinux(), "Runners are Linux-only (POSIX paths).");
         var (umuCommand, _) = RunnerCommand.Winetricks(Context(Ge, "/usr/bin/umu-run"), null, ["vcrun2022"]);
         Assert.Equal(["/usr/bin/umu-run", "winetricks", "-q", "vcrun2022"], umuCommand);
 
@@ -332,6 +337,7 @@ public class RunnerCommandTests
     [Fact]
     public void Plan_for_translated_game_combines_runner_wrappers_locale_and_user_settings()
     {
+        Assert.SkipUnless(OperatingSystem.IsLinux(), "Runners are Linux-only (POSIX paths).");
         var game = new Game
         {
             Title = "VN",
@@ -365,6 +371,7 @@ public class RunnerCommandTests
     [Fact]
     public void Gamescope_wraps_everything_and_missing_wrappers_fail()
     {
+        Assert.SkipUnless(OperatingSystem.IsLinux(), "Runners are Linux-only (POSIX paths).");
         var game = new Game
         {
             Title = "G",
@@ -384,6 +391,7 @@ public class RunnerCommandTests
     [Fact]
     public void Translated_game_without_runner_context_is_rejected()
     {
+        Assert.SkipUnless(OperatingSystem.IsLinux(), "Runners are Linux-only (POSIX paths).");
         var game = new Game { Title = "W", Kind = GameKind.Translated, InstallDirectory = "/g" };
         var profile = new LaunchProfile { GameId = game.Id, Executable = "w.exe", IsDefault = true };
 
