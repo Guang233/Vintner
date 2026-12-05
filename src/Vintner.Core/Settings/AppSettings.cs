@@ -28,6 +28,24 @@ public sealed record AppSettings
     public NetworkSettings Network { get; init; } = new();
 
     public MetadataSettings Metadata { get; init; } = new();
+
+    public SteamSettings Steam { get; init; } = new();
+}
+
+/// <summary>Steam integration (docs/modules/07-steam.md).</summary>
+public sealed record SteamSettings
+{
+    /// <summary>Re-scan Steam when Vintner starts (installed state, new games, play time).</summary>
+    public bool SyncOnStartup { get; init; } = true;
+
+    /// <summary>Add newly installed Steam games automatically (FR-STM-06).</summary>
+    public bool AutoImportNew { get; init; }
+
+    /// <summary>Default play time source for Steam games (never <see cref="Games.PlaytimeMode.Inherit"/>).</summary>
+    public Games.PlaytimeMode PlaytimeMode { get; init; } = Games.PlaytimeMode.Both;
+
+    /// <summary>Additional Steam root chosen by the user.</summary>
+    public string? CustomRoot { get; init; }
 }
 
 public sealed record MetadataSettings

@@ -28,6 +28,9 @@ public sealed class KeyValues
 
     public string? GetString(string key) => this[key]?.Value;
 
+    /// <summary>Appends a child (used by the binary reader).</summary>
+    internal void Add(KeyValues child) => _children.Add(child);
+
     /// <summary>Parses a document; the returned root has the top-level entries as children.</summary>
     /// <exception cref="FormatException">The text is malformed.</exception>
     public static KeyValues Parse(string text)

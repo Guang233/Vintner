@@ -43,6 +43,7 @@ public static class InfrastructureServiceCollectionExtensions
 
         // Metadata (docs/modules/06-metadata.md). Platforms may replace the credential store.
         services.AddSingleton<IMetadataLinkRepository, MetadataLinkRepository>();
+        services.AddSingleton<Core.Steam.ISteamPlaytimeRepository, SteamPlaytimeRepository>();
         services.TryAddSingleton<ICredentialStore, FileCredentialStore>();
         services.AddSingleton<MetadataOptions>();
         services.AddSingleton<MetadataHttp>();

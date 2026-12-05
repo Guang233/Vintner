@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Vintner.Core.Games;
 using Vintner.Core.Metadata;
+using Vintner.Core.Steam;
 
 namespace Vintner.Infrastructure.Persistence.Configurations;
 
@@ -23,6 +24,9 @@ internal sealed class GameConfiguration : IEntityTypeConfiguration<Game>
             .IsRequired();
 
         builder.Property(g => g.MetadataStatus).HasConversion<string>().HasMaxLength(16);
+        builder.Property(g => g.PlaytimeMode).HasConversion<string>().HasMaxLength(16);
+        builder.Property(g => g.IsInstalled).HasDefaultValue(true).HasSentinel(true);
+        builder.HasIndex(g => g.SteamAppId);
         Json(builder.Property(g => g.Developers)).IsRequired();
         Json(builder.Property(g => g.Publishers)).IsRequired();
         Json(builder.Property(g => g.Tags)).IsRequired();
@@ -33,6 +37,7 @@ internal sealed class GameConfiguration : IEntityTypeConfiguration<Game>
         Json(builder.Property(g => g.Logo));
 
         builder.Ignore(g => g.EffectiveSortTitle);
+        builder.Ignore(g => g.EffectiveLastPlayedAt);
         builder.Ignore(g => g.DefaultProfile);
 
         builder.HasMany(g => g.LaunchProfiles)
@@ -87,5 +92,15 @@ internal sealed class PlaySessionConfiguration : IEntityTypeConfiguration<PlaySe
             .OnDelete(DeleteBehavior.Cascade);
         builder.HasIndex(s => new { s.GameId, s.StartedAt });
         builder.HasIndex(s => s.State);
+    }
+}
+
+internal sealed class SteamPlaytimeSnapshotConfiguration : IEntityTypeConfiguration<SteamPlaytimeSnapshot>
+{
+    public void Configure(EntityTypeBuilder<SteamPlaytimeSnapshot> builder)
+    {
+        builder.ToTable("SteamPlaytimeSnapshots");
+        builder.HasKey(s => s.Id);
+        builder.HasIndex(s => new { s.AccountId, s.AppId, s.CapturedAt });
     }
 }

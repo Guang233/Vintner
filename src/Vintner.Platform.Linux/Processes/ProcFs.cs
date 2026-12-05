@@ -151,7 +151,36 @@ internal static partial class ProcFs
         return null;
     }
 
-    public static bool Signal(int pid, int signal) => Kill(pid, signal) == 0;
+    /// <summary>Parent process id from <c>/proc/&lt;pid&gt;/stat</c>, or null if the process vanished.</summary>
+    public static int? ReadParentPid(int pid)
+    {
+        try
+        {
+            var stat = File.ReadAllText($"/proc/{pid}/stat");
+            var close = stat.LastIndexOf(')');
+            var fields = stat[(close + 2)..].Split(' ');
+            return fields.Length > 1 && int.TryParse(fields[1], NumberStyles.None, CultureInfo.InvariantCulture, out var ppid) ? ppid : null;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentOutOfRangeException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>The kernel's short process name (<c>/proc/&lt;pid&gt;/comm</c>, at most 15 characters).</summary>
+    public static string? ReadComm(int pid)
+    {
+        try
+        {
+            return File.ReadAllText($"/proc/{pid}/comm").Trim();
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return null;
+        }
+    }
+
+    public static bool Signal(int pid, int signal) => pid > 0 && Kill(pid, signal) == 0;
 
     [LibraryImport("libc", EntryPoint = "kill", SetLastError = true)]
     private static partial int Kill(int pid, int signal);

@@ -62,6 +62,20 @@ public sealed class Game
     /// <summary>Total tracked play time; denormalized from sessions for fast sorting.</summary>
     public long PlaytimeSeconds { get; set; }
 
+    /// <summary>False when the game's files are gone (e.g. uninstalled in Steam); the entry is kept.</summary>
+    public bool IsInstalled { get; set; } = true;
+
+    /// <summary>Steam app id; required for <see cref="GameKind.Steam"/> games.</summary>
+    public int? SteamAppId { get; set; }
+
+    /// <summary>Total play time recorded by Steam (all local accounts), from the latest snapshot.</summary>
+    public int? SteamPlaytimeMinutes { get; set; }
+
+    public DateTimeOffset? SteamLastPlayedAt { get; set; }
+
+    /// <summary>Play time source for Steam games (docs/modules/08-playtime.md §3).</summary>
+    public PlaytimeMode PlaytimeMode { get; set; }
+
     /// <summary>Wine/Proton prefix of a translated game; created on first use.</summary>
     public Guid? PrefixId { get; set; }
 
@@ -79,6 +93,10 @@ public sealed class Game
             LockedFields.Add(field);
         }
     }
+
+    /// <summary>The later of Vintner's and Steam's last-played time.</summary>
+    public DateTimeOffset? EffectiveLastPlayedAt =>
+        SteamLastPlayedAt is { } steam && (LastPlayedAt is null || steam > LastPlayedAt) ? steam : LastPlayedAt;
 
     public string EffectiveSortTitle => string.IsNullOrWhiteSpace(SortTitle) ? Title : SortTitle;
 

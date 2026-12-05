@@ -7,6 +7,7 @@ using Vintner.Core.Appearance;
 using Vintner.Core.Games;
 using Vintner.Core.Metadata;
 using Vintner.Core.Settings;
+using Vintner.Core.Steam;
 using Vintner.Core.Tracking;
 using Vintner.Localization;
 using Vintner.Services;
@@ -84,9 +85,34 @@ public sealed partial class GameItemViewModel : ViewModelBase
 
     public string StatusText => Localizer.Instance[$"Game.Status.{Game.Status}"];
 
-    public string PlaytimeText => Game.PlaytimeSeconds > 0 ? Format.Duration(Game.PlaytimeSeconds) : Localizer.Instance["Game.Playtime.Never"];
+    public bool IsSteam => Game.Kind == GameKind.Steam;
 
-    public string LastPlayedText => Game.LastPlayedAt is { } last ? Format.RelativeDate(last) : "—";
+    public bool IsNotInstalled => !Game.IsInstalled;
+
+    /// <summary>Play time under the effective source (docs/modules/08-playtime.md §3).</summary>
+    public PlaytimeSummary Playtime => SteamPlaytimeRules.Summarize(Game, _actions.PlaytimeMode);
+
+    /// <summary>Seconds used for sorting.</summary>
+    public long SortPlaytimeSeconds => Playtime.PrimarySeconds;
+
+    public string PlaytimeText
+    {
+        get
+        {
+            var playtime = Playtime;
+            if (playtime.ShowsBoth && playtime.VintnerSeconds > 0 && playtime.SteamSeconds != playtime.VintnerSeconds)
+            {
+                return Format.Text(
+                    "Game.Playtime.Both",
+                    ("steam", Format.Duration(playtime.SteamSeconds!.Value)),
+                    ("vintner", Format.Duration(playtime.VintnerSeconds)));
+            }
+
+            return playtime.PrimarySeconds > 0 ? Format.Duration(playtime.PrimarySeconds) : Localizer.Instance["Game.Playtime.Never"];
+        }
+    }
+
+    public string LastPlayedText => Game.EffectiveLastPlayedAt is { } last ? Format.RelativeDate(last) : "—";
 
     /// <summary>Second line under the cover: play time, or "Running 0:12:34".</summary>
     public string Subtitle => State switch
@@ -120,7 +146,7 @@ public sealed partial class GameItemViewModel : ViewModelBase
     public string? LaunchBlockedReason => Game.Kind switch
     {
         GameKind.Translated when !OperatingSystem.IsLinux() => Localizer.Instance["Launch.Error.RunnerRequired"],
-        GameKind.Steam => Localizer.Instance["Launch.Error.SteamNotSupported"],
+        GameKind.Steam when !Game.IsInstalled => Localizer.Instance["Launch.Error.NotInstalled"],
         _ => null,
     };
 

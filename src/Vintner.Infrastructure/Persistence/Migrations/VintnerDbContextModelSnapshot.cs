@@ -15,7 +15,7 @@ partial class VintnerDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261205101220_AddMetadata";
+    public override string LastMigrationId => "20261205104609_AddSteam";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -54,6 +54,11 @@ partial class VintnerDbContextModelSnapshot : ModelSnapshot
                 b.Property<bool>("IsHidden")
                     .HasColumnType("INTEGER");
 
+                b.Property<bool>("IsInstalled")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("INTEGER")
+                    .HasDefaultValue(true);
+
                 b.Property<string>("Kind")
                     .IsRequired()
                     .HasMaxLength(32)
@@ -78,6 +83,11 @@ partial class VintnerDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("TEXT");
 
                 b.Property<string>("OriginalTitle")
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("PlaytimeMode")
+                    .IsRequired()
+                    .HasMaxLength(16)
                     .HasColumnType("TEXT");
 
                 b.Property<long>("PlaytimeSeconds")
@@ -112,6 +122,15 @@ partial class VintnerDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(32)
                     .HasColumnType("TEXT");
 
+                b.Property<int?>("SteamAppId")
+                    .HasColumnType("INTEGER");
+
+                b.Property<long?>("SteamLastPlayedAt")
+                    .HasColumnType("INTEGER");
+
+                b.Property<int?>("SteamPlaytimeMinutes")
+                    .HasColumnType("INTEGER");
+
                 b.Property<string>("Tags")
                     .IsRequired()
                     .HasColumnType("TEXT");
@@ -123,6 +142,8 @@ partial class VintnerDbContextModelSnapshot : ModelSnapshot
                 b.HasKey("Id");
 
                 b.HasIndex("PrefixId");
+
+                b.HasIndex("SteamAppId");
 
                 b.ToTable("Games");
             });
@@ -299,6 +320,34 @@ partial class VintnerDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("OwnerGameId");
 
                 b.ToTable("Prefixes");
+            });
+
+        modelBuilder.Entity("Vintner.Core.Steam.SteamPlaytimeSnapshot", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("TEXT");
+
+                b.Property<long>("AccountId")
+                    .HasColumnType("INTEGER");
+
+                b.Property<int>("AppId")
+                    .HasColumnType("INTEGER");
+
+                b.Property<long>("CapturedAt")
+                    .HasColumnType("INTEGER");
+
+                b.Property<long?>("LastPlayed")
+                    .HasColumnType("INTEGER");
+
+                b.Property<int>("TotalMinutes")
+                    .HasColumnType("INTEGER");
+
+                b.HasKey("Id");
+
+                b.HasIndex("AccountId", "AppId", "CapturedAt");
+
+                b.ToTable("SteamPlaytimeSnapshots");
             });
 
         modelBuilder.Entity("Vintner.Core.Games.Game", b =>

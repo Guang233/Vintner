@@ -26,7 +26,7 @@
 
 - 库目录：解析 `<SteamRoot>/steamapps/libraryfolders.vdf`（文本 VDF），每个条目的 `path` 为一个库，`apps` 为该库中的 AppID 列表；
 - 账户：解析 `<SteamRoot>/config/loginusers.vdf`，键为 SteamID64，取 `PersonaName` 与 `MostRecent`；32 位 AccountId = SteamID64 − 76561197960265728，用于定位 `userdata/<AccountId>/`；
-- VDF 解析统一使用 ValveKeyValue（文本与二进制格式）。
+- VDF 解析使用自带的解析器：文本格式（`KeyValues`）与 `appinfo.vdf` 二进制格式（`SteamAppInfoReader`，支持 v27–v29，v29 的键名位于文件末尾的字符串表）。
 
 ## 2. 扫描已安装游戏（FR-STM-02）
 
@@ -101,7 +101,17 @@ Steam 库中混有 Proton、Steam Linux Runtime、Steamworks Common Redistributa
 - 不依赖 Steam 客户端协议（如 Steamworks SDK、CM 网络）；
 - 不管理 Steam 游戏的下载与更新。
 
-## 8. 测试要点
+## 8. 实现说明（M4）
+
+- 分类：`game`/`demo` 为游戏；`application`/`music`/`video` 等为“其他”，Steam 页面默认隐藏，不参与“导入全部”；`tool`/`config`、内置黑名单与名称规则为工具，从不显示。`appinfo.vdf` 读不到时只靠黑名单与名称规则；
+- 标题取 `appinfo.vdf` 中与界面语言对应的 `name_localized`，否则用 manifest 的 `name`；随后按 AppID 从 Steam 商店获取元数据（无需确认，不受“自动采用”开关影响），其他来源（VNDB/Bangumi）作为补充；
+- 本地图片：在 `<appid>/` 下递归查找 `library_600x900*`/`library_capsule*`、`library_hero*`（排除 `_blur`）、`logo*`，优先界面语言后缀（如 `_schinese`），复制到 Vintner 的媒体目录，不锁定字段，联网后可被更清晰的版本替换；
+- Linux 启动命令：原生 `steam <uri>`（找不到则 `xdg-open`），Flatpak `flatpak run com.valvesoftware.Steam <uri>`，Snap `snap run steam <uri>`；命令在游戏追踪范围之外运行，输出丢弃（它可能启动 Steam 客户端本身）；
+- 追踪方式记为 `steam:<appid>`，Vintner 重启后可重新接管；等待阶段的上限为 1 小时，用户可随时“停止”以取消等待；
+- 差分去重：扣除“结束于上次快照之后”或“开始于上次快照的 LastPlayed 之后（+1 分钟容差）”的 `Tracked` 会话；后者覆盖了 Steam 延迟写入 `localconfig.vdf` 的情况；差额小于 2 分钟视为取整误差；
+- Steam 游戏启动后结束 15 秒再读取一次时长。
+
+## 9. 测试要点
 
 - 用伪造目录树测试原生/Flatpak/Snap 定位、多库、符号链接去重；
 - `appmanifest`、`libraryfolders.vdf`、`localconfig.vdf`、`loginusers.vdf` 真实样本解析（含非 ASCII 名称）；

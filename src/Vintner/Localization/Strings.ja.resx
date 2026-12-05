@@ -54,9 +54,6 @@
   <data name="Stats.Placeholder.Description" xml:space="preserve">
     <value>ゲームをプレイすると、ここにプレイ時間の統計が表示されます。</value>
   </data>
-  <data name="Steam.Placeholder.Description" xml:space="preserve">
-    <value>インストール済みの Steam ゲームをライブラリにインポートします。</value>
-  </data>
   <data name="Runtime.Placeholder.Description" xml:space="preserve">
     <value>Proton・Wine のバージョン、プレフィックス、依存関係、フォントを管理します。</value>
   </data>
@@ -374,9 +371,6 @@
   </data>
   <data name="Launch.Error.RunnerRequired" xml:space="preserve">
     <value>このゲームには Proton または Wine が必要です。Vintner では Linux でのみ対応しています。</value>
-  </data>
-  <data name="Launch.Error.SteamNotSupported" xml:space="preserve">
-    <value>Steam ゲームにはまだ対応していません。</value>
   </data>
   <data name="Launch.Error.ExecutableNotFound" xml:space="preserve">
     <value>実行ファイルが見つかりません：{path}</value>
@@ -1136,5 +1130,179 @@
   </data>
   <data name="Task.Step.Searching" xml:space="preserve">
     <value>検索中…</value>
+  </data>
+  <data name="Launch.Error.SteamNotFound" xml:space="preserve">
+    <value>Steam が見つかりません。Steam ページを確認するか、設定で Steam フォルダーを指定してください。</value>
+  </data>
+  <data name="Launch.Error.NotInstalled" xml:space="preserve">
+    <value>このゲームはインストールされていません。先に Steam でインストールしてください。</value>
+  </data>
+  <data name="Steam.AllLibraries" xml:space="preserve">
+    <value>すべてのライブラリ</value>
+  </data>
+  <data name="Steam.Type.application" xml:space="preserve">
+    <value>アプリケーション</value>
+  </data>
+  <data name="Steam.Type.music" xml:space="preserve">
+    <value>サウンドトラック</value>
+  </data>
+  <data name="Steam.Type.video" xml:space="preserve">
+    <value>動画</value>
+  </data>
+  <data name="Steam.Type.dlc" xml:space="preserve">
+    <value>DLC</value>
+  </data>
+  <data name="Steam.Type.demo" xml:space="preserve">
+    <value>体験版</value>
+  </data>
+  <data name="Steam.Type.tool" xml:space="preserve">
+    <value>ツール</value>
+  </data>
+  <data name="Steam.ImportSelected" xml:space="preserve">
+    <value>選択した {count} 件をインポート</value>
+  </data>
+  <data name="Steam.Status" xml:space="preserve">
+    <value>{installs} · アカウント {accounts} 件 · インストール済みゲーム {games} 本</value>
+  </data>
+  <data name="Steam.Kind.Native" xml:space="preserve">
+    <value>Steam</value>
+  </data>
+  <data name="Steam.Kind.Flatpak" xml:space="preserve">
+    <value>Steam（Flatpak）</value>
+  </data>
+  <data name="Steam.Kind.Snap" xml:space="preserve">
+    <value>Steam（Snap）</value>
+  </data>
+  <data name="Steam.Kind.Windows" xml:space="preserve">
+    <value>Steam</value>
+  </data>
+  <data name="Steam.Synced" xml:space="preserve">
+    <value>Steam を同期しました：インポート {imported} 本、アンインストール {uninstalled} 本、再インストール {restored} 本、Steam のプレイ時間から推定したセッション {sessions} 件。</value>
+  </data>
+  <data name="Steam.RemoveAll" xml:space="preserve">
+    <value>すべて削除</value>
+  </data>
+  <data name="Steam.RemoveAll.Title" xml:space="preserve">
+    <value>ライブラリからすべての Steam ゲームを削除しますか？</value>
+  </data>
+  <data name="Steam.RemoveAll.Message" xml:space="preserve">
+    <value>{count} 本の Steam ゲームと Vintner が記録したプレイ記録をライブラリから削除します。ゲーム自体は Steam に残ります。</value>
+  </data>
+  <data name="Steam.RemoveAll.Done" xml:space="preserve">
+    <value>{count} 本の Steam ゲームを削除しました。</value>
+  </data>
+  <data name="Common.Remove" xml:space="preserve">
+    <value>削除</value>
+  </data>
+  <data name="Common.Reset" xml:space="preserve">
+    <value>リセット</value>
+  </data>
+  <data name="Steam.ChooseRoot" xml:space="preserve">
+    <value>Steam フォルダーを選択</value>
+  </data>
+  <data name="Steam.Imported" xml:space="preserve">
+    <value>{count} 本の Steam ゲームをインポートしました。</value>
+  </data>
+  <data name="Steam.Row.Imported" xml:space="preserve">
+    <value>ライブラリに追加済み</value>
+  </data>
+  <data name="Steam.Sync" xml:space="preserve">
+    <value>同期</value>
+  </data>
+  <data name="Steam.Search" xml:space="preserve">
+    <value>インストール済みの Steam ゲームを検索</value>
+  </data>
+  <data name="Steam.ShowOther" xml:space="preserve">
+    <value>アプリとサウンドトラックを表示</value>
+  </data>
+  <data name="Steam.SelectAll" xml:space="preserve">
+    <value>すべて選択</value>
+  </data>
+  <data name="Steam.ImportAll" xml:space="preserve">
+    <value>すべてのゲームをインポート</value>
+  </data>
+  <data name="Steam.NotFound.Title" xml:space="preserve">
+    <value>Steam が見つかりません</value>
+  </data>
+  <data name="Steam.NotFound.Description" xml:space="preserve">
+    <value>Vintner はネイティブ、Flatpak、Snap 版の Steam を探します。別の場所にインストールしている場合はフォルダーを選択してください。</value>
+  </data>
+  <data name="Steam.Empty.Title" xml:space="preserve">
+    <value>インストール済みの Steam ゲームがありません</value>
+  </data>
+  <data name="Steam.Empty.Description" xml:space="preserve">
+    <value>Steam でインストールしたゲームがここに表示され、ライブラリにインポートできます。</value>
+  </data>
+  <data name="Steam.Updating" xml:space="preserve">
+    <value>更新中</value>
+  </data>
+  <data name="Steam.OpenInSteam" xml:space="preserve">
+    <value>Steam で開く</value>
+  </data>
+  <data name="Steam.StorePage" xml:space="preserve">
+    <value>ストアページ</value>
+  </data>
+  <data name="Steam.Install" xml:space="preserve">
+    <value>Steam でインストール</value>
+  </data>
+  <data name="Game.Playtime.Both" xml:space="preserve">
+    <value>{steam}（Steam）· {vintner}</value>
+  </data>
+  <data name="Game.NotInstalled" xml:space="preserve">
+    <value>未インストール</value>
+  </data>
+  <data name="Playtime.Mode.Inherit" xml:space="preserve">
+    <value>既定の設定を使用</value>
+  </data>
+  <data name="Playtime.Mode.Vintner" xml:space="preserve">
+    <value>Vintner の記録のみ</value>
+  </data>
+  <data name="Playtime.Mode.Steam" xml:space="preserve">
+    <value>Steam の合計</value>
+  </data>
+  <data name="Playtime.Mode.Both" xml:space="preserve">
+    <value>両方</value>
+  </data>
+  <data name="Detail.SteamPlaytime" xml:space="preserve">
+    <value>Steam のプレイ時間</value>
+  </data>
+  <data name="Detail.VintnerPlaytime" xml:space="preserve">
+    <value>Vintner の記録</value>
+  </data>
+  <data name="Detail.PlaytimeMode" xml:space="preserve">
+    <value>表示するプレイ時間</value>
+  </data>
+  <data name="Detail.Sessions.SteamDelta" xml:space="preserve">
+    <value>Steam から推定</value>
+  </data>
+  <data name="Detail.Sessions.Manual" xml:space="preserve">
+    <value>手動で追加</value>
+  </data>
+  <data name="Settings.Steam.SyncOnStartup" xml:space="preserve">
+    <value>起動時に Steam と同期</value>
+  </data>
+  <data name="Settings.Steam.SyncOnStartup.Hint" xml:space="preserve">
+    <value>インストール状態を更新し、Steam のプレイ時間を読み取ります。Steam のファイルは変更しません。</value>
+  </data>
+  <data name="Settings.Steam.AutoImport" xml:space="preserve">
+    <value>新しくインストールした Steam ゲームを自動でインポート</value>
+  </data>
+  <data name="Settings.Steam.AutoImport.Hint" xml:space="preserve">
+    <value>オフの場合、新しいゲームは Steam ページに表示されます。</value>
+  </data>
+  <data name="Settings.Steam.PlaytimeMode" xml:space="preserve">
+    <value>Steam ゲームのプレイ時間</value>
+  </data>
+  <data name="Settings.Steam.PlaytimeMode.Hint" xml:space="preserve">
+    <value>Steam の合計には Vintner を使う前のプレイ時間も含まれます。Vintner は自身の記録のみを数えます。ゲームごとに変更できます。</value>
+  </data>
+  <data name="Settings.Steam.CustomRoot" xml:space="preserve">
+    <value>Steam フォルダー</value>
+  </data>
+  <data name="Settings.Steam.CustomRoot.Auto" xml:space="preserve">
+    <value>自動検出</value>
+  </data>
+  <data name="Task.SteamSync" xml:space="preserve">
+    <value>Steam と同期中</value>
   </data>
 </root>

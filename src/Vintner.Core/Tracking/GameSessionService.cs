@@ -42,6 +42,7 @@ public sealed partial class GameSessionService : IAsyncDisposable
     private readonly TimeProvider _time;
     private readonly ILogger<GameSessionService> _logger;
     private readonly ILaunchContextProvider? _contexts;
+    private readonly ISteamLaunchProvider? _steam;
     private readonly Lock _gate = new();
     private readonly Dictionary<Guid, Tracked> _active = [];
     private readonly CancellationTokenSource _shutdown = new();
@@ -55,9 +56,11 @@ public sealed partial class GameSessionService : IAsyncDisposable
         TrackingOptions options,
         TimeProvider time,
         ILogger<GameSessionService> logger,
-        ILaunchContextProvider? contexts = null)
+        ILaunchContextProvider? contexts = null,
+        ISteamLaunchProvider? steam = null)
     {
         _contexts = contexts;
+        _steam = steam;
         _games = games;
         _sessions = sessions;
         _host = host;
@@ -98,7 +101,9 @@ public sealed partial class GameSessionService : IAsyncDisposable
     public async Task<LaunchPlan> BuildPlanAsync(Game game, LaunchProfile profile, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(game);
-        var context = _contexts is null ? null : await _contexts.GetContextAsync(game, cancellationToken).ConfigureAwait(false);
+        var context = _contexts is null || game.Kind == GameKind.Steam
+            ? null
+            : await _contexts.GetContextAsync(game, cancellationToken).ConfigureAwait(false);
         return LaunchPlanBuilder.Build(
             game,
             profile,
@@ -107,7 +112,8 @@ public sealed partial class GameSessionService : IAsyncDisposable
             File.Exists,
             Directory.Exists,
             context,
-            _contexts is null ? null : _contexts.FindProgram);
+            _contexts is null ? null : _contexts.FindProgram,
+            game.Kind == GameKind.Steam ? _steam?.GetLaunchCommand(game) : null);
     }
 
     /// <exception cref="LaunchException">The game cannot be launched; carries a user-facing message.</exception>
@@ -131,7 +137,7 @@ public sealed partial class GameSessionService : IAsyncDisposable
             }
 
             var logPath = _logs.Create(plan, sessionId);
-            tracked = new Tracked(gameId, sessionId, profile.Id, now, logPath, new SessionMonitor(_options, now, plan.UsesRunner ? _options.RunnerLaunchTimeout : null));
+            tracked = new Tracked(gameId, sessionId, profile.Id, now, logPath, new SessionMonitor(_options, now, LaunchTimeout(plan)));
             _active[gameId] = tracked;
         }
 
@@ -389,6 +395,11 @@ public sealed partial class GameSessionService : IAsyncDisposable
         RaiseChanged(tracked);
         SessionEnded?.Invoke(this, new SessionEndedEventArgs(tracked.GameId, tracked.Session, tracked.Monitor.EndReason, exitCode, tracked.LogPath));
     }
+
+    private TimeSpan? LaunchTimeout(LaunchPlan plan) =>
+        plan.SteamAppId is not null ? _options.SteamLaunchTimeout
+        : plan.UsesRunner ? _options.RunnerLaunchTimeout
+        : null;
 
     private void RaiseChanged(Tracked tracked) => SessionChanged?.Invoke(this, tracked.Snapshot());
 

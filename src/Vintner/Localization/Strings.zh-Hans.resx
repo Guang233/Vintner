@@ -54,9 +54,6 @@
   <data name="Stats.Placeholder.Description" xml:space="preserve">
     <value>启动游戏后，这里会显示游玩统计。</value>
   </data>
-  <data name="Steam.Placeholder.Description" xml:space="preserve">
-    <value>将已安装的 Steam 游戏导入到游戏库。</value>
-  </data>
   <data name="Runtime.Placeholder.Description" xml:space="preserve">
     <value>管理 Proton / Wine 版本、Prefix、依赖与字体。</value>
   </data>
@@ -374,9 +371,6 @@
   </data>
   <data name="Launch.Error.RunnerRequired" xml:space="preserve">
     <value>此游戏需要 Proton 或 Wine，Vintner 仅在 Linux 上支持。</value>
-  </data>
-  <data name="Launch.Error.SteamNotSupported" xml:space="preserve">
-    <value>暂不支持 Steam 游戏。</value>
   </data>
   <data name="Launch.Error.ExecutableNotFound" xml:space="preserve">
     <value>找不到可执行文件：{path}</value>
@@ -1136,5 +1130,179 @@
   </data>
   <data name="Task.Step.Searching" xml:space="preserve">
     <value>正在搜索…</value>
+  </data>
+  <data name="Launch.Error.SteamNotFound" xml:space="preserve">
+    <value>未找到 Steam。请查看“Steam”页面，或在设置中指定 Steam 目录。</value>
+  </data>
+  <data name="Launch.Error.NotInstalled" xml:space="preserve">
+    <value>此游戏未安装，请先在 Steam 中安装。</value>
+  </data>
+  <data name="Steam.AllLibraries" xml:space="preserve">
+    <value>全部库</value>
+  </data>
+  <data name="Steam.Type.application" xml:space="preserve">
+    <value>应用</value>
+  </data>
+  <data name="Steam.Type.music" xml:space="preserve">
+    <value>原声音乐</value>
+  </data>
+  <data name="Steam.Type.video" xml:space="preserve">
+    <value>视频</value>
+  </data>
+  <data name="Steam.Type.dlc" xml:space="preserve">
+    <value>DLC</value>
+  </data>
+  <data name="Steam.Type.demo" xml:space="preserve">
+    <value>试玩版</value>
+  </data>
+  <data name="Steam.Type.tool" xml:space="preserve">
+    <value>工具</value>
+  </data>
+  <data name="Steam.ImportSelected" xml:space="preserve">
+    <value>导入所选（{count}）</value>
+  </data>
+  <data name="Steam.Status" xml:space="preserve">
+    <value>{installs} · {accounts} 个账户 · 已安装 {games} 款游戏</value>
+  </data>
+  <data name="Steam.Kind.Native" xml:space="preserve">
+    <value>Steam</value>
+  </data>
+  <data name="Steam.Kind.Flatpak" xml:space="preserve">
+    <value>Steam（Flatpak）</value>
+  </data>
+  <data name="Steam.Kind.Snap" xml:space="preserve">
+    <value>Steam（Snap）</value>
+  </data>
+  <data name="Steam.Kind.Windows" xml:space="preserve">
+    <value>Steam</value>
+  </data>
+  <data name="Steam.Synced" xml:space="preserve">
+    <value>Steam 已同步：导入 {imported} 款，{uninstalled} 款已卸载，{restored} 款重新安装，根据 Steam 时长推算 {sessions} 次会话。</value>
+  </data>
+  <data name="Steam.RemoveAll" xml:space="preserve">
+    <value>全部移除</value>
+  </data>
+  <data name="Steam.RemoveAll.Title" xml:space="preserve">
+    <value>从库中移除全部 Steam 游戏？</value>
+  </data>
+  <data name="Steam.RemoveAll.Message" xml:space="preserve">
+    <value>将从库中移除 {count} 款 Steam 游戏及 Vintner 记录的游玩会话。游戏本身仍保留在 Steam 中。</value>
+  </data>
+  <data name="Steam.RemoveAll.Done" xml:space="preserve">
+    <value>已移除 {count} 款 Steam 游戏。</value>
+  </data>
+  <data name="Common.Remove" xml:space="preserve">
+    <value>移除</value>
+  </data>
+  <data name="Common.Reset" xml:space="preserve">
+    <value>重置</value>
+  </data>
+  <data name="Steam.ChooseRoot" xml:space="preserve">
+    <value>选择 Steam 目录</value>
+  </data>
+  <data name="Steam.Imported" xml:space="preserve">
+    <value>已导入 {count} 款 Steam 游戏。</value>
+  </data>
+  <data name="Steam.Row.Imported" xml:space="preserve">
+    <value>已在库中</value>
+  </data>
+  <data name="Steam.Sync" xml:space="preserve">
+    <value>同步</value>
+  </data>
+  <data name="Steam.Search" xml:space="preserve">
+    <value>搜索已安装的 Steam 游戏</value>
+  </data>
+  <data name="Steam.ShowOther" xml:space="preserve">
+    <value>显示应用与原声音乐</value>
+  </data>
+  <data name="Steam.SelectAll" xml:space="preserve">
+    <value>全选</value>
+  </data>
+  <data name="Steam.ImportAll" xml:space="preserve">
+    <value>导入全部游戏</value>
+  </data>
+  <data name="Steam.NotFound.Title" xml:space="preserve">
+    <value>未找到 Steam</value>
+  </data>
+  <data name="Steam.NotFound.Description" xml:space="preserve">
+    <value>Vintner 会查找原生、Flatpak 与 Snap 安装的 Steam。如果 Steam 安装在其他位置，请手动选择其目录。</value>
+  </data>
+  <data name="Steam.Empty.Title" xml:space="preserve">
+    <value>没有已安装的 Steam 游戏</value>
+  </data>
+  <data name="Steam.Empty.Description" xml:space="preserve">
+    <value>在 Steam 中安装的游戏会显示在这里，可一键导入到库中。</value>
+  </data>
+  <data name="Steam.Updating" xml:space="preserve">
+    <value>更新中</value>
+  </data>
+  <data name="Steam.OpenInSteam" xml:space="preserve">
+    <value>在 Steam 中打开</value>
+  </data>
+  <data name="Steam.StorePage" xml:space="preserve">
+    <value>商店页面</value>
+  </data>
+  <data name="Steam.Install" xml:space="preserve">
+    <value>在 Steam 中安装</value>
+  </data>
+  <data name="Game.Playtime.Both" xml:space="preserve">
+    <value>{steam}（Steam）· {vintner}</value>
+  </data>
+  <data name="Game.NotInstalled" xml:space="preserve">
+    <value>未安装</value>
+  </data>
+  <data name="Playtime.Mode.Inherit" xml:space="preserve">
+    <value>使用默认设置</value>
+  </data>
+  <data name="Playtime.Mode.Vintner" xml:space="preserve">
+    <value>仅 Vintner 记录</value>
+  </data>
+  <data name="Playtime.Mode.Steam" xml:space="preserve">
+    <value>Steam 记录的总时长</value>
+  </data>
+  <data name="Playtime.Mode.Both" xml:space="preserve">
+    <value>两者都显示</value>
+  </data>
+  <data name="Detail.SteamPlaytime" xml:space="preserve">
+    <value>Steam 记录的时长</value>
+  </data>
+  <data name="Detail.VintnerPlaytime" xml:space="preserve">
+    <value>Vintner 记录的时长</value>
+  </data>
+  <data name="Detail.PlaytimeMode" xml:space="preserve">
+    <value>时长统计口径</value>
+  </data>
+  <data name="Detail.Sessions.SteamDelta" xml:space="preserve">
+    <value>根据 Steam 推算</value>
+  </data>
+  <data name="Detail.Sessions.Manual" xml:space="preserve">
+    <value>手动添加</value>
+  </data>
+  <data name="Settings.Steam.SyncOnStartup" xml:space="preserve">
+    <value>启动时与 Steam 同步</value>
+  </data>
+  <data name="Settings.Steam.SyncOnStartup.Hint" xml:space="preserve">
+    <value>更新安装状态并读取 Steam 的游玩时长。不会修改 Steam 的任何文件。</value>
+  </data>
+  <data name="Settings.Steam.AutoImport" xml:space="preserve">
+    <value>自动导入新安装的 Steam 游戏</value>
+  </data>
+  <data name="Settings.Steam.AutoImport.Hint" xml:space="preserve">
+    <value>关闭时，新游戏会列在“Steam”页面中等待导入。</value>
+  </data>
+  <data name="Settings.Steam.PlaytimeMode" xml:space="preserve">
+    <value>Steam 游戏的时长口径</value>
+  </data>
+  <data name="Settings.Steam.PlaytimeMode.Hint" xml:space="preserve">
+    <value>Steam 总时长包含使用 Vintner 之前的游玩时间；Vintner 只统计自己记录的部分。可在单个游戏中单独设置。</value>
+  </data>
+  <data name="Settings.Steam.CustomRoot" xml:space="preserve">
+    <value>Steam 目录</value>
+  </data>
+  <data name="Settings.Steam.CustomRoot.Auto" xml:space="preserve">
+    <value>自动检测</value>
+  </data>
+  <data name="Task.SteamSync" xml:space="preserve">
+    <value>与 Steam 同步</value>
   </data>
 </root>

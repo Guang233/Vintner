@@ -23,6 +23,12 @@ public static class LinuxServiceCollectionExtensions
         services.AddSingleton<RunnerInstaller>();
         services.AddSingleton<PrefixService>();
         services.AddSingleton<ILaunchContextProvider>(sp => sp.GetRequiredService<PrefixService>());
+
+        var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        services.AddSingleton(new Core.Steam.SteamEnvironment(
+            [.. Core.Steam.SteamLocator.LinuxRootCandidates(home)],
+            IsWindows: false,
+            name => Core.Processes.ExecutableLocator.FindInPath(name)));
         return services;
     }
 }

@@ -46,6 +46,9 @@ public sealed class GameActions
 
     public NsfwMode NsfwMode => _settings.Current.Metadata.Nsfw;
 
+    /// <summary>Global play time source for Steam games.</summary>
+    public PlaytimeMode PlaytimeMode => _settings.Current.Steam.PlaytimeMode;
+
     /// <summary>Raised when the user asks to open a game's detail page.</summary>
     public event EventHandler<Guid>? DetailsRequested;
 

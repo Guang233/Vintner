@@ -17,7 +17,8 @@ public static class LaunchPlanBuilder
         Func<string, bool> fileExists,
         Func<string, bool> directoryExists,
         RunnerLaunchContext? runner = null,
-        Func<string, string?>? findProgram = null)
+        Func<string, string?>? findProgram = null,
+        IReadOnlyList<string>? steamCommand = null)
     {
         ArgumentNullException.ThrowIfNull(game);
         ArgumentNullException.ThrowIfNull(profile);
@@ -28,7 +29,7 @@ public static class LaunchPlanBuilder
             case GameKind.Translated when runner is null:
                 throw new LaunchException(LaunchError.RunnerRequired, LocalizableText.Of("Launch.Error.RunnerRequired"));
             case GameKind.Steam:
-                throw new LaunchException(LaunchError.SteamNotSupportedYet, LocalizableText.Of("Launch.Error.SteamNotSupported"));
+                return BuildSteam(game, profile, steamCommand, directoryExists);
         }
 
         var executable = profile.ResolveExecutablePath(game.InstallDirectory);
@@ -148,6 +149,38 @@ public static class LaunchPlanBuilder
             UsesRunner = runner is not null && game.Kind == GameKind.Translated,
             PrefixId = game.Kind == GameKind.Translated ? runner?.Prefix.Id : null,
             RunnerId = game.Kind == GameKind.Translated ? runner?.Runner.Id : null,
+        };
+    }
+
+    /// <summary>
+    /// Steam games are started by Steam with its own runner, prefix and launch options; Vintner
+    /// only sends the <c>steam://rungameid</c> request (docs/modules/07-steam.md §4).
+    /// </summary>
+    private static LaunchPlan BuildSteam(Game game, LaunchProfile profile, IReadOnlyList<string>? steamCommand, Func<string, bool> directoryExists)
+    {
+        if (game.SteamAppId is not { } appId || steamCommand is not { Count: > 0 })
+        {
+            throw new LaunchException(LaunchError.SteamNotFound, LocalizableText.Of("Launch.Error.SteamNotFound"));
+        }
+
+        if (!game.IsInstalled)
+        {
+            throw new LaunchException(LaunchError.NotInstalled, LocalizableText.Of("Launch.Error.NotInstalled"));
+        }
+
+        var workingDirectory = directoryExists(game.InstallDirectory)
+            ? game.InstallDirectory
+            : Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        return new LaunchPlan
+        {
+            GameId = game.Id,
+            ProfileId = profile.Id,
+            GameTitle = game.Title,
+            InstallDirectory = game.InstallDirectory,
+            ExecutablePath = steamCommand[^1],
+            Command = steamCommand,
+            WorkingDirectory = workingDirectory,
+            SteamAppId = appId,
         };
     }
 

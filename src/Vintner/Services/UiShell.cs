@@ -85,10 +85,10 @@ public sealed class UiShell(ISukiToastManager toasts, ISukiDialogManager dialogs
         Process.Start(new ProcessStartInfo { FileName = path, UseShellExecute = true })?.Dispose();
     }
 
-    /// <summary>Opens a web page in the default browser (http/https only).</summary>
+    /// <summary>Opens a web page in the default browser, or a <c>steam://</c> link in Steam.</summary>
     public static void OpenUrl(string url)
     {
-        if (Uri.TryCreate(url, UriKind.Absolute, out var uri) && uri.Scheme is "http" or "https")
+        if (Uri.TryCreate(url, UriKind.Absolute, out var uri) && uri.Scheme is "http" or "https" or "steam")
         {
             Process.Start(new ProcessStartInfo { FileName = uri.AbsoluteUri, UseShellExecute = true })?.Dispose();
         }

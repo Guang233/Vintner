@@ -46,6 +46,11 @@ public sealed partial class LinuxGameProcessHost(ILogger<LinuxGameProcessHost> l
     {
         ArgumentNullException.ThrowIfNull(startInfo);
         var plan = startInfo.Plan;
+        if (plan.SteamAppId is { } appId)
+        {
+            return StartSteam(startInfo, appId);
+        }
+
         EnsureExecutable(plan.Command[0]);
 
         var useSystemd = !DisableSystemd && await IsSystemdAvailableAsync(cancellationToken).ConfigureAwait(false);
@@ -103,6 +108,12 @@ public sealed partial class LinuxGameProcessHost(ILogger<LinuxGameProcessHost> l
         string? installDirectory,
         CancellationToken cancellationToken = default)
     {
+        if (SteamGameProcess.ParseMethod(trackingMethod) is { } appId)
+        {
+            var steam = new SteamGameProcess(sessionId, appId, null);
+            return steam.Snapshot().Any(p => p.Pid > 0) ? steam : null;
+        }
+
         if (trackingMethod == CgroupMethod)
         {
             var cgroup = await QueryScopeCgroupAsync(sessionId, cancellationToken).ConfigureAwait(false);
@@ -120,6 +131,32 @@ public sealed partial class LinuxGameProcessHost(ILogger<LinuxGameProcessHost> l
 
         var environ = new EnvironGameProcess(sessionId, null);
         return environ.Snapshot().Count > 0 ? environ : null;
+    }
+
+    /// <summary>
+    /// Hands the <c>steam://rungameid</c> request to Steam. The command may start the Steam
+    /// client itself, so it runs outside the game's scope and its output is discarded.
+    /// </summary>
+    private SteamGameProcess StartSteam(GameProcessStartInfo startInfo, int appId)
+    {
+        var plan = startInfo.Plan;
+        var psi = new ProcessStartInfo("/bin/sh")
+        {
+            UseShellExecute = false,
+            WorkingDirectory = plan.WorkingDirectory,
+        };
+        psi.ArgumentList.Add("-c");
+        psi.ArgumentList.Add("exec \"$@\" </dev/null >/dev/null 2>&1");
+        psi.ArgumentList.Add("vintner-steam");
+        foreach (var arg in plan.Command)
+        {
+            psi.ArgumentList.Add(arg);
+        }
+
+        var process = Process.Start(psi) ?? throw new InvalidOperationException("Process.Start returned null.");
+        var tracked = new SteamGameProcess(startInfo.SessionId, appId, process);
+        LogStarted(startInfo.SessionId, process.Id, tracked.TrackingMethod);
+        return tracked;
     }
 
     private static void EnsureExecutable(string program)

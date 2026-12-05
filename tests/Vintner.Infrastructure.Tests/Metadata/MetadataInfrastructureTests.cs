@@ -317,6 +317,9 @@ public sealed class MetadataMigrationTests : IDisposable
             Assert.Empty(game.LockedFields);
             Assert.Equal(MetadataStatus.None, game.MetadataStatus);
             Assert.Null(game.Cover);
+            Assert.True(game.IsInstalled);
+            Assert.Equal(PlaytimeMode.Inherit, game.PlaytimeMode);
+            Assert.Null(game.SteamAppId);
         }
     }
 }

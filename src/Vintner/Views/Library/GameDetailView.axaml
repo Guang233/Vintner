@@ -237,6 +237,41 @@
                             </StackPanel>
                         </suki:GlassCard>
 
+                        <!-- Steam -->
+                        <suki:GlassCard IsVisible="{Binding IsSteam}">
+                            <StackPanel Spacing="6">
+                                <DockPanel>
+                                    <TextBlock DockPanel.Dock="Right" Classes="Hint" Text="{Binding SteamAppIdText}" VerticalAlignment="Center" />
+                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <mi:MaterialIcon Kind="Steam" />
+                                        <TextBlock Text="Steam" FontWeight="SemiBold" />
+                                    </StackPanel>
+                                </DockPanel>
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Classes="Label" Margin="0" Text="{loc:Loc Detail.SteamPlaytime}" />
+                                    <TextBlock Grid.Column="1" Text="{Binding SteamPlaytimeText}" FontWeight="SemiBold" />
+                                </Grid>
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Classes="Label" Margin="0" Text="{loc:Loc Detail.VintnerPlaytime}" />
+                                    <TextBlock Grid.Column="1" Text="{Binding VintnerPlaytimeText}" FontWeight="SemiBold" />
+                                </Grid>
+                                <TextBlock Classes="Label" Text="{loc:Loc Detail.PlaytimeMode}" />
+                                <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding PlaytimeModes}" SelectedItem="{Binding SelectedPlaytimeMode}">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:OptionItem">
+                                            <TextBlock Text="{Binding Label}" />
+                                        </DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
+                                <UniformGrid Columns="2" Margin="0,8,0,0">
+                                    <Button Margin="0,0,4,4" Command="{Binding OpenInSteamCommand}" Content="{loc:Loc Steam.OpenInSteam}" />
+                                    <Button Margin="4,0,0,4" Command="{Binding OpenStorePageCommand}" Content="{loc:Loc Steam.StorePage}" />
+                                </UniformGrid>
+                                <Button HorizontalAlignment="Stretch" Command="{Binding InstallInSteamCommand}" IsVisible="{Binding Item.IsNotInstalled}"
+                                        Classes="Flat" Content="{loc:Loc Steam.Install}" />
+                            </StackPanel>
+                        </suki:GlassCard>
+
                         <!-- Metadata -->
                         <suki:GlassCard>
                             <StackPanel Spacing="6">
@@ -321,7 +356,7 @@
                 </TabItem>
 
                 <!-- Launch settings -->
-                <TabItem Header="{loc:Loc Detail.Tab.Settings}">
+                <TabItem Header="{loc:Loc Detail.Tab.Settings}" IsVisible="{Binding HasLaunchSettings}">
                     <StackPanel>
                     <Grid ColumnDefinitions="260,24,*" Margin="0,12,0,0">
                         <suki:GlassCard VerticalAlignment="Top">

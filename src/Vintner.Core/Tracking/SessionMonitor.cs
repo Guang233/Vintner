@@ -20,6 +20,12 @@ public sealed class TrackingOptions
     /// </summary>
     public TimeSpan RunnerLaunchTimeout { get; set; } = TimeSpan.FromMinutes(10);
 
+    /// <summary>
+    /// Launch timeout for Steam games: Steam may start, update the game or install
+    /// prerequisites first. The user can cancel the wait at any time.
+    /// </summary>
+    public TimeSpan SteamLaunchTimeout { get; set; } = TimeSpan.FromHours(1);
+
     /// <summary>How often a running session is persisted (NFR-REL-02).</summary>
     public TimeSpan HeartbeatInterval { get; set; } = TimeSpan.FromSeconds(60);
 

@@ -135,6 +135,45 @@
                 </StackPanel>
             </suki:GlassCard>
 
+            <!-- Steam -->
+            <suki:GlassCard>
+                <StackPanel>
+                    <TextBlock Classes="SectionTitle" Text="Steam" />
+                    <Grid Classes="SettingRow" ColumnDefinitions="*,Auto">
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="{loc:Loc Settings.Steam.SyncOnStartup}" />
+                            <TextBlock Classes="Hint" Text="{loc:Loc Settings.Steam.SyncOnStartup.Hint}" />
+                        </StackPanel>
+                        <ToggleSwitch Grid.Column="1" IsChecked="{Binding SteamSyncOnStartup}" />
+                    </Grid>
+                    <Grid Classes="SettingRow" ColumnDefinitions="*,Auto">
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="{loc:Loc Settings.Steam.AutoImport}" />
+                            <TextBlock Classes="Hint" Text="{loc:Loc Settings.Steam.AutoImport.Hint}" />
+                        </StackPanel>
+                        <ToggleSwitch Grid.Column="1" IsChecked="{Binding SteamAutoImport}" />
+                    </Grid>
+                    <Grid Classes="SettingRow" ColumnDefinitions="*,Auto">
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="{loc:Loc Settings.Steam.PlaytimeMode}" />
+                            <TextBlock Classes="Hint" Text="{loc:Loc Settings.Steam.PlaytimeMode.Hint}" />
+                        </StackPanel>
+                        <ComboBox Grid.Column="1" ItemsSource="{Binding PlaytimeModes}" SelectedItem="{Binding SelectedPlaytimeMode}" />
+                    </Grid>
+                    <Grid Classes="SettingRow" ColumnDefinitions="*,Auto">
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="{loc:Loc Settings.Steam.CustomRoot}" />
+                            <TextBlock Classes="Hint" Text="{Binding SteamCustomRootText}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                            <Button Content="{loc:Loc Common.Browse}" Command="{Binding ChooseSteamRootCommand}" />
+                            <Button Content="{loc:Loc Common.Reset}" Command="{Binding ClearSteamRootCommand}"
+                                    IsVisible="{Binding SteamCustomRoot, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+            </suki:GlassCard>
+
             <!-- Accounts and API keys -->
             <suki:GlassCard>
                 <StackPanel Spacing="4">

@@ -30,6 +30,14 @@ public sealed partial class WindowsGameProcessHost(ILogger<WindowsGameProcessHos
     {
         ArgumentNullException.ThrowIfNull(startInfo);
         var plan = startInfo.Plan;
+        if (plan.SteamAppId is { } appId)
+        {
+            // steam://rungameid is handled by the Steam client through the shell.
+            Process.Start(new ProcessStartInfo(plan.Command[^1]) { UseShellExecute = true })?.Dispose();
+            var steam = new SteamGameProcess(startInfo.SessionId, appId, plan.InstallDirectory);
+            LogStarted(startInfo.SessionId, 0, steam.TrackingMethod);
+            return Task.FromResult<IGameProcess>(steam);
+        }
 
         var environment = Environment.GetEnvironmentVariables()
             .Cast<DictionaryEntry>()
@@ -77,6 +85,12 @@ public sealed partial class WindowsGameProcessHost(ILogger<WindowsGameProcessHos
         string? installDirectory,
         CancellationToken cancellationToken = default)
     {
+        if (SteamGameProcess.ParseMethod(trackingMethod) is { } appId)
+        {
+            var steam = new SteamGameProcess(sessionId, appId, installDirectory ?? string.Empty);
+            return Task.FromResult<IGameProcess?>(steam.IsRunning ? steam : null);
+        }
+
         if (trackingMethod == ImagePathMethod)
         {
             if (string.IsNullOrEmpty(installDirectory))

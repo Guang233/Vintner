@@ -6,9 +6,13 @@
   <ItemGroup>
     <PackageReference Include="xunit.v3" />
     <PackageReference Include="NSubstitute" />
+    <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/Vintner.Infrastructure/Vintner.Infrastructure.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../Vintner.Core.Tests/Steam/FakeSteam.cs" Link="Steam/FakeSteam.cs" />
   </ItemGroup>
   <ItemGroup>
     <Using Include="Xunit" />

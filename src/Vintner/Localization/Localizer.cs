@@ -45,6 +45,9 @@ public sealed class Localizer
     /// <summary>Returns the translated string, falling back to English, then to the key itself.</summary>
     public string Get(string key) => Resources.GetString(key, Culture) ?? key;
 
+    /// <summary>The localized string, or null when the key does not exist.</summary>
+    public string? TryGet(string key) => Resources.GetString(key, Culture);
+
     /// <summary>Formats a <see cref="LocalizableText"/> replacing named <c>{placeholders}</c>.</summary>
     public string Format(LocalizableText text)
     {

@@ -43,3 +43,19 @@ public enum SessionState
     /// <summary>Closed after a Vintner crash using the last heartbeat.</summary>
     Recovered,
 }
+
+/// <summary>Which play time counts for a Steam game (docs/modules/08-playtime.md §3).</summary>
+public enum PlaytimeMode
+{
+    /// <summary>Use the global setting.</summary>
+    Inherit,
+
+    /// <summary>Only sessions tracked by Vintner and manual sessions.</summary>
+    Vintner,
+
+    /// <summary>Steam's own total.</summary>
+    Steam,
+
+    /// <summary>Show both; Steam's total is used for sorting.</summary>
+    Both,
+}

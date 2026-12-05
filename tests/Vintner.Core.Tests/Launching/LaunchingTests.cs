@@ -203,7 +203,7 @@ public sealed class LaunchPlanBuilderTests : IDisposable
 
     [Theory]
     [InlineData(GameKind.Translated, LaunchError.RunnerRequired)]
-    [InlineData(GameKind.Steam, LaunchError.SteamNotSupportedYet)]
+    [InlineData(GameKind.Steam, LaunchError.SteamNotFound)]
     public void Unsupported_kinds_are_rejected(GameKind kind, LaunchError expected)
     {
         var (game, profile) = NativeGame();

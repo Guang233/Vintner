@@ -8,6 +8,7 @@ using Vintner.Core.Library;
 using Vintner.Core.Localization;
 using Vintner.Core.Metadata;
 using Vintner.Core.Settings;
+using Vintner.Core.Steam;
 using Vintner.Core.Tracking;
 using Vintner.Localization;
 using Vintner.Services;
@@ -66,7 +67,9 @@ public sealed partial class GameDetailViewModel : ViewModelBase
         _shell = shell;
         Statuses = Enum.GetValues<PlayStatus>().Select(s => OptionItem.Localized(s, $"Game.Status.{s}")).ToList();
         LoadEditors(item.Game);
-        Runtime = OperatingSystem.IsLinux()
+        PlaytimeModes = Enum.GetValues<PlaytimeMode>().Select(m => OptionItem.Localized(m, $"Playtime.Mode.{m}")).ToList();
+        SelectedPlaytimeMode = PlaytimeModes.First(m => (PlaytimeMode)m.Value == item.Game.PlaytimeMode);
+        Runtime = OperatingSystem.IsLinux() && item.Game.Kind != GameKind.Steam
             ? Microsoft.Extensions.DependencyInjection.ActivatorUtilities.CreateInstance<GameRuntimeViewModel>(services, item.Game)
             : null;
         _ = LoadSessionsAsync();
@@ -212,6 +215,58 @@ public sealed partial class GameDetailViewModel : ViewModelBase
 
     public IReadOnlyList<OptionItem> Statuses { get; }
 
+    // ---- Steam (docs/modules/07-steam.md §4, §5) ----
+    public bool IsSteam => Item.IsSteam;
+
+    /// <summary>Launch profiles and settings are managed by Steam for Steam games.</summary>
+    public bool HasLaunchSettings => !Item.IsSteam;
+
+    public IReadOnlyList<OptionItem> PlaytimeModes { get; }
+
+    [ObservableProperty]
+    public partial OptionItem SelectedPlaytimeMode { get; set; }
+
+    public string SteamPlaytimeText => Item.Game.SteamPlaytimeMinutes is { } minutes ? Format.Duration(minutes * 60L) : "—";
+
+    public string VintnerPlaytimeText => Format.Duration(Item.Game.PlaytimeSeconds);
+
+    public string SteamAppIdText => Item.Game.SteamAppId?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? string.Empty;
+
+    [RelayCommand]
+    private void OpenInSteam()
+    {
+        if (Item.Game.SteamAppId is { } appId)
+        {
+            UiShell.OpenUrl(SteamService.DetailsUri(appId));
+        }
+    }
+
+    [RelayCommand]
+    private void InstallInSteam()
+    {
+        if (Item.Game.SteamAppId is { } appId)
+        {
+            UiShell.OpenUrl(SteamService.InstallUri(appId));
+        }
+    }
+
+    [RelayCommand]
+    private void OpenStorePage()
+    {
+        if (Item.Game.SteamAppId is { } appId)
+        {
+            UiShell.OpenUrl(SteamService.StoreUrl(appId));
+        }
+    }
+
+    partial void OnSelectedPlaytimeModeChanged(OptionItem value)
+    {
+        if (value.Value is PlaytimeMode mode && mode != Item.Game.PlaytimeMode)
+        {
+            _ = SaveAsync(g => g.PlaytimeMode = mode);
+        }
+    }
+
     // ---- Information ----
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsInfoDirty))]
@@ -247,7 +302,7 @@ public sealed partial class GameDetailViewModel : ViewModelBase
 
     public string AddedText => Format.DateTime(Item.Game.AddedAt);
 
-    public string LastPlayedText => Item.Game.LastPlayedAt is { } last ? Format.DateTime(last) : "—";
+    public string LastPlayedText => Item.Game.EffectiveLastPlayedAt is { } last ? Format.DateTime(last) : "—";
 
     // ---- Sessions ----
     public ObservableCollection<SessionRow> Sessions { get; } = [];
@@ -298,6 +353,8 @@ public sealed partial class GameDetailViewModel : ViewModelBase
 
         OnPropertyChanged(nameof(LastPlayedText));
         OnPropertyChanged(nameof(IsInfoDirty));
+        OnPropertyChanged(nameof(SteamPlaytimeText));
+        OnPropertyChanged(nameof(VintnerPlaytimeText));
         foreach (var name in new[]
                  {
                      nameof(ReleaseDateText), nameof(DevelopersText), nameof(PublishersText), nameof(Tags), nameof(HasLockedFields),
@@ -499,7 +556,13 @@ public sealed partial class GameDetailViewModel : ViewModelBase
         Sessions.Clear();
         foreach (var session in sessions.Where(s => s.State != SessionState.Running))
         {
-            var note = session.State == SessionState.Recovered ? Localizer.Instance["Detail.Sessions.Recovered"] : string.Empty;
+            var note = session switch
+            {
+                { Source: SessionSource.SteamDelta } => Localizer.Instance["Detail.Sessions.SteamDelta"],
+                { Source: SessionSource.Manual } => Localizer.Instance["Detail.Sessions.Manual"],
+                { State: SessionState.Recovered } => Localizer.Instance["Detail.Sessions.Recovered"],
+                _ => string.Empty,
+            };
             Sessions.Add(new SessionRow(Format.DateTime(session.StartedAt), Format.Duration(session.DurationSeconds), note));
         }
 

@@ -140,7 +140,7 @@ public sealed partial class MetadataService : IDisposable
         {
             Title = game.Title,
             AlternateNames = alternates,
-            SteamAppId = ReadSteamAppId(game.InstallDirectory),
+            SteamAppId = game.SteamAppId ?? ReadSteamAppId(game.InstallDirectory),
             IsLikelyVisualNovel = VisualNovelHints.Detect(game.InstallDirectory, game.Title),
         };
     }
@@ -240,7 +240,17 @@ public sealed partial class MetadataService : IDisposable
             }
 
             var order = Order(BuildClues(game)).Select(p => p.Id).ToList();
-            var pick = _settings.Current.Metadata.AutoAdopt ? TitleMatcher.PickAutomatic(candidates, order) : null;
+
+            // Steam games are identified by their app id: no confirmation needed (docs/modules/07-steam.md §3.1).
+            var byAppId = game.SteamAppId is { } appId
+                ? candidates.FirstOrDefault(c => c.Provider == MetadataProviderId.Steam && c.ExternalId == appId.ToString(CultureInfo.InvariantCulture))
+                : null;
+            var pick = byAppId ?? (_settings.Current.Metadata.AutoAdopt ? TitleMatcher.PickAutomatic(candidates, order) : null);
+            if (byAppId is not null)
+            {
+                order = [MetadataProviderId.Steam, .. order.Where(p => p != MetadataProviderId.Steam)];
+            }
+
             if (pick is not null)
             {
                 ctx?.ReportProgress(null, LocalizableText.Of("Task.Step.Applying"));
@@ -385,6 +395,17 @@ public sealed partial class MetadataService : IDisposable
             SetMedia(g, kind, stored);
             g.Lock(MetadataFields.For(kind));
         }, cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Copies a local image (e.g. from Steam's library cache) into the game's media directory
+    /// and sets it on <paramref name="game"/> without saving or locking: a later metadata
+    /// lookup may replace it with a better one.
+    /// </summary>
+    public async Task UseLocalArtworkAsync(Game game, MediaKind kind, string path, string source, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(game);
+        SetMedia(game, kind, await StoreAsync(game.Id, kind, new MediaRef { LocalPath = path, Source = source }, cancellationToken).ConfigureAwait(false));
     }
 
     /// <summary>Removes an image and locks the field so refreshes do not bring it back.</summary>

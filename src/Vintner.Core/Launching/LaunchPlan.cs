@@ -41,6 +41,12 @@ public sealed record LaunchPlan
 
     /// <summary>Runner used, when <see cref="UsesRunner"/>.</summary>
     public string? RunnerId { get; init; }
+
+    /// <summary>
+    /// Set for Steam games: <see cref="Command"/> only asks Steam to start the app and the
+    /// game is tracked through Steam (docs/modules/05-launch-and-tracking.md §5).
+    /// </summary>
+    public int? SteamAppId { get; init; }
 }
 
 public enum LaunchError
@@ -53,7 +59,8 @@ public enum LaunchError
     RunnerNotFound,
     RunnerTypeMismatch,
     WrapperNotFound,
-    SteamNotSupportedYet,
+    SteamNotFound,
+    NotInstalled,
     UnsupportedPlatform,
     AlreadyRunning,
     StartFailed,

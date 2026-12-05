@@ -47,6 +47,7 @@ internal sealed class AppFixture : IDisposable
                 SearchPath = Path.Combine(_root, "bin"),
             });
             services.AddSingleton<Vintner.Core.Metadata.ICredentialStore>(new Vintner.Core.Security.FileCredentialStore(Paths));
+            services.AddSingleton(new Vintner.Core.Steam.SteamEnvironment([Path.Combine(_root, "steam")], IsWindows: false, _ => null));
         });
         Settings = Host.Services.GetRequiredService<ISettingsService>();
         Settings.LoadAsync().GetAwaiter().GetResult();

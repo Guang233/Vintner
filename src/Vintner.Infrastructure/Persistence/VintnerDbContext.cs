@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Vintner.Core.Games;
 using Vintner.Core.Metadata;
 using Vintner.Core.Prefixes;
+using Vintner.Core.Steam;
 
 namespace Vintner.Infrastructure.Persistence;
 
@@ -17,6 +18,8 @@ public sealed class VintnerDbContext(DbContextOptions<VintnerDbContext> options)
     public DbSet<Prefix> Prefixes => Set<Prefix>();
 
     public DbSet<MetadataLink> MetadataLinks => Set<MetadataLink>();
+
+    public DbSet<SteamPlaytimeSnapshot> SteamPlaytimeSnapshots => Set<SteamPlaytimeSnapshot>();
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {

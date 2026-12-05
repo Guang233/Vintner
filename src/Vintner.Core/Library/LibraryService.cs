@@ -85,6 +85,20 @@ public sealed partial class LibraryService(IGameRepository games, TimeProvider t
         return game;
     }
 
+    /// <summary>Adds a fully prepared game (e.g. imported from Steam).</summary>
+    public async Task AddAsync(Game game, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(game);
+        if (game.AddedAt == default)
+        {
+            game.AddedAt = timeProvider.GetUtcNow();
+        }
+
+        await games.AddAsync(game, cancellationToken).ConfigureAwait(false);
+        LogAdded(game.Id, game.Title, game.Kind);
+        Changed?.Invoke(this, new LibraryChange(LibraryChangeKind.Added, game.Id, game));
+    }
+
     public async Task UpdateAsync(Game game, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(game);

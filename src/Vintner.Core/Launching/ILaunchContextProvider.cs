@@ -12,3 +12,10 @@ public interface ILaunchContextProvider
     /// <summary>Finds wrapper programs (gamemoderun, mangohud, gamescope) in PATH.</summary>
     string? FindProgram(string name);
 }
+
+/// <summary>Builds the command that asks Steam to start an app (implemented by the Steam service).</summary>
+public interface ISteamLaunchProvider
+{
+    /// <summary>The command for the Steam installation that owns the game, or null when Steam is not found.</summary>
+    IReadOnlyList<string>? GetLaunchCommand(Game game);
+}

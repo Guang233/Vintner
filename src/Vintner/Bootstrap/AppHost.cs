@@ -5,9 +5,13 @@ using Serilog.Events;
 using SukiUI.Dialogs;
 using SukiUI.Toasts;
 using Vintner.Core;
+using Vintner.Core.Localization;
 using Vintner.Core.Metadata;
 using Vintner.Core.Platform;
 using Vintner.Core.Settings;
+using Vintner.Core.Steam;
+using Vintner.Core.Tasks;
+using Vintner.Core.Tracking;
 using Vintner.Infrastructure;
 using Vintner.Localization;
 using Vintner.Platform.Linux;
@@ -99,6 +103,25 @@ internal static class AppHost
         options.Language = Localizer.Instance.Culture.Name;
         Localizer.Instance.CultureChanged += (_, _) => options.Language = Localizer.Instance.Culture.Name;
         services.GetRequiredService<MetadataService>().AttachToLibrary();
+    }
+
+    /// <summary>
+    /// Keeps Steam play time current after Steam games launched from Vintner, and re-scans
+    /// Steam in the background when enabled (docs/modules/07-steam.md §3.3).
+    /// </summary>
+    public static void StartSteam(IServiceProvider services)
+    {
+        var steam = services.GetRequiredService<SteamService>();
+        steam.AttachTo(services.GetRequiredService<GameSessionService>());
+        if (services.GetRequiredService<ISettingsService>().Current.Steam.SyncOnStartup)
+        {
+            services.GetRequiredService<ITaskQueue>().Enqueue(new BackgroundTaskRequest
+            {
+                Title = LocalizableText.Of("Task.SteamSync"),
+                Locks = ["steam"],
+                Work = ctx => steam.SyncAsync(ctx.CancellationToken),
+            });
+        }
     }
 
     private static void AddPlatform(IServiceCollection services)

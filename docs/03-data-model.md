@@ -131,8 +131,10 @@ Kind=Steam 的游戏只有一个隐式启动项（`steam://rungameid/<AppId>`）
 
 ### 2.9 Steam
 
-- `SteamAccount`：AccountId（32 位）、PersonaName、SteamRoot；
-- `SteamPlaytimeSnapshot`：AccountId、AppId、TotalMinutes、LastPlayed、CapturedAt。
+- `SteamAccount`：AccountId（32 位）、PersonaName、SteamRoot（不入库，每次从 `loginusers.vdf` 读取）；
+- `SteamPlaytimeSnapshot`：AccountId、AppId、TotalMinutes、LastPlayed、CapturedAt（仅在数值变化时追加一行；只记录已导入的游戏）。
+
+`Game` 上的 Steam 字段：`SteamPlaytimeMinutes`（各本地账户最新快照之和）、`SteamLastPlayedAt`。`Game.PlaytimeSeconds` 只累计 `Tracked` 与 `Manual` 会话，`SteamDelta` 推算会话只用于按时间分布的图表，避免与 Steam 总时长重复计算。
 
 ## 3. 配置继承模型
 

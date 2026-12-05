@@ -15,7 +15,8 @@ public static class ProcessClassifier
 
         // Steam Linux Runtime / umu / Steam
         "pressure-vessel-wrap", "pressure-vessel-adverb", "pressure-vessel-launcher", "srt-bwrap", "bwrap",
-        "steam-runtime-launcher-service", "reaper", "umu-run", "steamwebhelper",
+        "steam-runtime-launcher-service", "reaper", "umu-run", "steamwebhelper", "steam",
+        "steam-launch-wrapper", "srt-logger", "_v2-entry-point", "pv-adverb",
 
         // Wrappers that only live as long as their child
         "gamescope", "gamescopereaper", "gamemoded",

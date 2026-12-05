@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Material.Icons;
 using Vintner.Core.Appearance;
+using Vintner.Core.Games;
 using Vintner.Core.Launching;
 using Vintner.Core.Library;
 using Vintner.Core.Localization;
@@ -45,6 +46,8 @@ public sealed partial class SettingsPageViewModel : PageViewModel
         Paths = paths;
         TitleLanguages = Enum.GetValues<TitleLanguage>().Select(v => OptionItem.Localized(v, $"Settings.TitleLanguage.{v}")).ToList();
         NsfwModes = Enum.GetValues<NsfwMode>().Select(v => OptionItem.Localized(v, $"Settings.Nsfw.{v}")).ToList();
+        PlaytimeModes = Enum.GetValues<PlaytimeMode>().Where(m => m != PlaytimeMode.Inherit)
+            .Select(v => OptionItem.Localized(v, $"Playtime.Mode.{v}")).ToList();
         LoadCredentials();
 
         Languages =
@@ -62,7 +65,7 @@ public sealed partial class SettingsPageViewModel : PageViewModel
         settings.Changed += (_, s) => Dispatcher.UIThread.Post(() => SyncFrom(s));
         Localizer.Instance.CultureChanged += (_, _) =>
         {
-            foreach (var option in Languages.Concat(Themes).Concat(Accents).Concat(Backgrounds).Concat(TitleLanguages).Concat(NsfwModes))
+            foreach (var option in Languages.Concat(Themes).Concat(Accents).Concat(Backgrounds).Concat(TitleLanguages).Concat(NsfwModes).Concat(PlaytimeModes))
             {
                 option.RefreshLabel();
             }
@@ -103,6 +106,44 @@ public sealed partial class SettingsPageViewModel : PageViewModel
 
     [ObservableProperty]
     public partial string? GlobalExtraArguments { get; set; }
+
+    // ---- Steam ----
+    public IReadOnlyList<OptionItem> PlaytimeModes { get; }
+
+    [ObservableProperty]
+    public partial bool SteamSyncOnStartup { get; set; }
+
+    [ObservableProperty]
+    public partial bool SteamAutoImport { get; set; }
+
+    [ObservableProperty]
+    public partial OptionItem? SelectedPlaytimeMode { get; set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(SteamCustomRootText))]
+    public partial string? SteamCustomRoot { get; set; }
+
+    public string SteamCustomRootText => SteamCustomRoot ?? Localizer.Instance["Settings.Steam.CustomRoot.Auto"];
+
+    partial void OnSteamSyncOnStartupChanged(bool value) => Save(s => s with { Steam = s.Steam with { SyncOnStartup = value } });
+
+    partial void OnSteamAutoImportChanged(bool value) => Save(s => s with { Steam = s.Steam with { AutoImportNew = value } });
+
+    partial void OnSelectedPlaytimeModeChanged(OptionItem? value) =>
+        Save(s => value?.Value is PlaytimeMode mode ? s with { Steam = s.Steam with { PlaytimeMode = mode } } : s);
+
+    [RelayCommand]
+    private async Task ChooseSteamRoot()
+    {
+        var folder = await UiShell.PickFolderAsync("Steam.ChooseRoot");
+        if (folder is not null)
+        {
+            Save(s => s with { Steam = s.Steam with { CustomRoot = folder } });
+        }
+    }
+
+    [RelayCommand]
+    private void ClearSteamRoot() => Save(s => s with { Steam = s.Steam with { CustomRoot = null } });
 
     // ---- Metadata ----
     public IReadOnlyList<OptionItem> TitleLanguages { get; }
@@ -296,6 +337,10 @@ public sealed partial class SettingsPageViewModel : PageViewModel
             AutoAdoptMetadata = settings.Metadata.AutoAdopt;
             SelectedTitleLanguage = TitleLanguages.First(o => (TitleLanguage)o.Value == settings.Metadata.TitleLanguage);
             SelectedNsfwMode = NsfwModes.First(o => (NsfwMode)o.Value == settings.Metadata.Nsfw);
+            SteamSyncOnStartup = settings.Steam.SyncOnStartup;
+            SteamAutoImport = settings.Steam.AutoImportNew;
+            SelectedPlaytimeMode = PlaytimeModes.FirstOrDefault(o => (PlaytimeMode)o.Value == settings.Steam.PlaytimeMode) ?? PlaytimeModes[^1];
+            SteamCustomRoot = settings.Steam.CustomRoot;
         }
         finally
         {

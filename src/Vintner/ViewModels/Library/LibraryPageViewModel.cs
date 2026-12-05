@@ -321,7 +321,7 @@ public sealed partial class LibraryPageViewModel : PageViewModel
         items = filter switch
         {
             LibraryFilter.Favorites => items.Where(i => i.IsFavorite && !i.IsHidden),
-            LibraryFilter.Recent => items.Where(i => i.Game.LastPlayedAt is not null && !i.IsHidden),
+            LibraryFilter.Recent => items.Where(i => i.Game.EffectiveLastPlayedAt is not null && !i.IsHidden),
             LibraryFilter.Hidden => items.Where(i => i.IsHidden),
             _ => items.Where(i => !i.IsHidden),
         };
@@ -334,9 +334,9 @@ public sealed partial class LibraryPageViewModel : PageViewModel
         var comparer = StringComparer.Create(culture, ignoreCase: true);
         items = (filter == LibraryFilter.Recent ? LibrarySortOrder.LastPlayed : (LibrarySortOrder)SelectedSort.Value) switch
         {
-            LibrarySortOrder.LastPlayed => items.OrderByDescending(i => i.Game.LastPlayedAt ?? DateTimeOffset.MinValue)
+            LibrarySortOrder.LastPlayed => items.OrderByDescending(i => i.Game.EffectiveLastPlayedAt ?? DateTimeOffset.MinValue)
                 .ThenByDescending(i => i.Game.AddedAt),
-            LibrarySortOrder.Playtime => items.OrderByDescending(i => i.Game.PlaytimeSeconds),
+            LibrarySortOrder.Playtime => items.OrderByDescending(i => i.SortPlaytimeSeconds),
             LibrarySortOrder.Added => items.OrderByDescending(i => i.Game.AddedAt),
             _ => items.OrderBy(i => i.Game.EffectiveSortTitle, comparer),
         };

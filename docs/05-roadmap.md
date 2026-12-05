@@ -67,13 +67,15 @@
 
 实现说明（详见 [M06 §9](modules/06-metadata.md)）：VNDB、Bangumi、Steam 商店、SteamGridDB；自动匹配、待确认/未找到提示、手动匹配（支持粘贴链接）、刷新、解除关联、封面/背景/Logo 选择器（含本地文件）、字段锁定、NSFW 模糊/隐藏、凭据安全存储（Secret Service / DPAPI）。IGDB 与批量刷新的更多选项留待后续。
 
-## M4 Steam 集成
+## M4 Steam 集成 ✅（2026-12-05 完成）
 
 - Steam 定位、扫描、过滤、一键导入/移除/同步（M07）；
 - Steam 启动与追踪；
 - Steam 时长读取、快照差分、三种口径（M08 §3）。
 
 **交付**：UC-03 可用。
+
+实现说明（详见 [M07 §8](modules/07-steam.md)）：原生/Flatpak/Snap/Windows 定位与自定义目录；`appinfo.vdf`（v27–v29）类型判断与本地化名称；本地库图片（新旧目录结构、语言后缀）；导入/全部移除/启动时同步（未安装标记、可选自动导入）；`steam://rungameid` 启动，Linux 以 `reaper` 进程、Windows 以注册表 `Running` 追踪，可取消等待；`localconfig.vdf` 时长快照与差分推算会话；单游戏/全局口径。Steam Web API、`userdata/<id>/config/grid` 自定义封面与外部启动检测（§5.3）留待后续。
 
 ## M5 安装与 galgame 特化
 

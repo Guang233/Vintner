@@ -125,7 +125,13 @@ internal sealed class PlaySessionRepository(IDbContextFactory<VintnerDbContext> 
         var game = await db.Games.FirstOrDefaultAsync(g => g.Id == session.GameId, cancellationToken).ConfigureAwait(false);
         if (game is not null)
         {
-            game.PlaytimeSeconds += session.DurationSeconds;
+            // Estimated Steam sessions only feed the charts; Steam's own total is kept separately
+            // (docs/modules/08-playtime.md §3).
+            if (session.Source != SessionSource.SteamDelta)
+            {
+                game.PlaytimeSeconds += session.DurationSeconds;
+            }
+
             var ended = session.EndedAt ?? session.LastHeartbeatAt;
             if (game.LastPlayedAt is null || ended > game.LastPlayedAt)
             {

@@ -20,6 +20,8 @@ public static class CoreServiceCollectionExtensions
         services.AddSingleton<LaunchLogStore>();
         services.AddSingleton<LibraryService>();
         services.AddSingleton<Metadata.MetadataService>();
+        services.AddSingleton<Steam.SteamService>();
+        services.AddSingleton<ISteamLaunchProvider>(sp => sp.GetRequiredService<Steam.SteamService>());
         services.AddSingleton<GameSessionService>();
         return services;
     }

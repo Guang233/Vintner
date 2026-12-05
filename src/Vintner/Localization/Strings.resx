@@ -54,9 +54,6 @@
   <data name="Stats.Placeholder.Description" xml:space="preserve">
     <value>Play time charts will appear here after you play some games.</value>
   </data>
-  <data name="Steam.Placeholder.Description" xml:space="preserve">
-    <value>Import installed Steam games into your library.</value>
-  </data>
   <data name="Runtime.Placeholder.Description" xml:space="preserve">
     <value>Manage Proton and Wine versions, prefixes, dependencies and fonts.</value>
   </data>
@@ -374,9 +371,6 @@
   </data>
   <data name="Launch.Error.RunnerRequired" xml:space="preserve">
     <value>This game needs Proton or Wine, which Vintner supports only on Linux.</value>
-  </data>
-  <data name="Launch.Error.SteamNotSupported" xml:space="preserve">
-    <value>Steam games are not supported yet.</value>
   </data>
   <data name="Launch.Error.ExecutableNotFound" xml:space="preserve">
     <value>Executable not found: {path}</value>
@@ -1136,5 +1130,179 @@
   </data>
   <data name="Task.Step.Searching" xml:space="preserve">
     <value>Searching…</value>
+  </data>
+  <data name="Launch.Error.SteamNotFound" xml:space="preserve">
+    <value>Steam was not found. Check the Steam page or choose the Steam folder in Settings.</value>
+  </data>
+  <data name="Launch.Error.NotInstalled" xml:space="preserve">
+    <value>This game is not installed. Install it in Steam first.</value>
+  </data>
+  <data name="Steam.AllLibraries" xml:space="preserve">
+    <value>All libraries</value>
+  </data>
+  <data name="Steam.Type.application" xml:space="preserve">
+    <value>Application</value>
+  </data>
+  <data name="Steam.Type.music" xml:space="preserve">
+    <value>Soundtrack</value>
+  </data>
+  <data name="Steam.Type.video" xml:space="preserve">
+    <value>Video</value>
+  </data>
+  <data name="Steam.Type.dlc" xml:space="preserve">
+    <value>DLC</value>
+  </data>
+  <data name="Steam.Type.demo" xml:space="preserve">
+    <value>Demo</value>
+  </data>
+  <data name="Steam.Type.tool" xml:space="preserve">
+    <value>Tool</value>
+  </data>
+  <data name="Steam.ImportSelected" xml:space="preserve">
+    <value>Import {count} selected</value>
+  </data>
+  <data name="Steam.Status" xml:space="preserve">
+    <value>{installs} · {accounts} account(s) · {games} installed games</value>
+  </data>
+  <data name="Steam.Kind.Native" xml:space="preserve">
+    <value>Steam</value>
+  </data>
+  <data name="Steam.Kind.Flatpak" xml:space="preserve">
+    <value>Steam (Flatpak)</value>
+  </data>
+  <data name="Steam.Kind.Snap" xml:space="preserve">
+    <value>Steam (Snap)</value>
+  </data>
+  <data name="Steam.Kind.Windows" xml:space="preserve">
+    <value>Steam</value>
+  </data>
+  <data name="Steam.Synced" xml:space="preserve">
+    <value>Steam synced: {imported} imported, {uninstalled} uninstalled, {restored} reinstalled, {sessions} sessions estimated from Steam play time.</value>
+  </data>
+  <data name="Steam.RemoveAll" xml:space="preserve">
+    <value>Remove all</value>
+  </data>
+  <data name="Steam.RemoveAll.Title" xml:space="preserve">
+    <value>Remove all Steam games from the library?</value>
+  </data>
+  <data name="Steam.RemoveAll.Message" xml:space="preserve">
+    <value>{count} Steam games and their play sessions recorded by Vintner will be removed from the library. The games stay installed in Steam.</value>
+  </data>
+  <data name="Steam.RemoveAll.Done" xml:space="preserve">
+    <value>Removed {count} Steam games.</value>
+  </data>
+  <data name="Common.Remove" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="Common.Reset" xml:space="preserve">
+    <value>Reset</value>
+  </data>
+  <data name="Steam.ChooseRoot" xml:space="preserve">
+    <value>Choose the Steam folder</value>
+  </data>
+  <data name="Steam.Imported" xml:space="preserve">
+    <value>Imported {count} Steam games.</value>
+  </data>
+  <data name="Steam.Row.Imported" xml:space="preserve">
+    <value>In library</value>
+  </data>
+  <data name="Steam.Sync" xml:space="preserve">
+    <value>Sync</value>
+  </data>
+  <data name="Steam.Search" xml:space="preserve">
+    <value>Search installed Steam games</value>
+  </data>
+  <data name="Steam.ShowOther" xml:space="preserve">
+    <value>Show apps and soundtracks</value>
+  </data>
+  <data name="Steam.SelectAll" xml:space="preserve">
+    <value>Select all</value>
+  </data>
+  <data name="Steam.ImportAll" xml:space="preserve">
+    <value>Import all games</value>
+  </data>
+  <data name="Steam.NotFound.Title" xml:space="preserve">
+    <value>Steam not found</value>
+  </data>
+  <data name="Steam.NotFound.Description" xml:space="preserve">
+    <value>Vintner looks for native, Flatpak and Snap installations of Steam. If Steam is installed somewhere else, choose its folder.</value>
+  </data>
+  <data name="Steam.Empty.Title" xml:space="preserve">
+    <value>No installed Steam games</value>
+  </data>
+  <data name="Steam.Empty.Description" xml:space="preserve">
+    <value>Games you install in Steam appear here and can be imported into the library.</value>
+  </data>
+  <data name="Steam.Updating" xml:space="preserve">
+    <value>Updating</value>
+  </data>
+  <data name="Steam.OpenInSteam" xml:space="preserve">
+    <value>Open in Steam</value>
+  </data>
+  <data name="Steam.StorePage" xml:space="preserve">
+    <value>Store page</value>
+  </data>
+  <data name="Steam.Install" xml:space="preserve">
+    <value>Install in Steam</value>
+  </data>
+  <data name="Game.Playtime.Both" xml:space="preserve">
+    <value>{steam} (Steam) · {vintner}</value>
+  </data>
+  <data name="Game.NotInstalled" xml:space="preserve">
+    <value>Not installed</value>
+  </data>
+  <data name="Playtime.Mode.Inherit" xml:space="preserve">
+    <value>Use default</value>
+  </data>
+  <data name="Playtime.Mode.Vintner" xml:space="preserve">
+    <value>Vintner only</value>
+  </data>
+  <data name="Playtime.Mode.Steam" xml:space="preserve">
+    <value>Steam's total</value>
+  </data>
+  <data name="Playtime.Mode.Both" xml:space="preserve">
+    <value>Both</value>
+  </data>
+  <data name="Detail.SteamPlaytime" xml:space="preserve">
+    <value>Steam play time</value>
+  </data>
+  <data name="Detail.VintnerPlaytime" xml:space="preserve">
+    <value>Recorded by Vintner</value>
+  </data>
+  <data name="Detail.PlaytimeMode" xml:space="preserve">
+    <value>Play time shown</value>
+  </data>
+  <data name="Detail.Sessions.SteamDelta" xml:space="preserve">
+    <value>Estimated from Steam</value>
+  </data>
+  <data name="Detail.Sessions.Manual" xml:space="preserve">
+    <value>Added manually</value>
+  </data>
+  <data name="Settings.Steam.SyncOnStartup" xml:space="preserve">
+    <value>Sync with Steam on startup</value>
+  </data>
+  <data name="Settings.Steam.SyncOnStartup.Hint" xml:space="preserve">
+    <value>Updates installed state and reads Steam's play time. Steam files are never modified.</value>
+  </data>
+  <data name="Settings.Steam.AutoImport" xml:space="preserve">
+    <value>Import newly installed Steam games</value>
+  </data>
+  <data name="Settings.Steam.AutoImport.Hint" xml:space="preserve">
+    <value>Otherwise new games are listed on the Steam page.</value>
+  </data>
+  <data name="Settings.Steam.PlaytimeMode" xml:space="preserve">
+    <value>Play time of Steam games</value>
+  </data>
+  <data name="Settings.Steam.PlaytimeMode.Hint" xml:space="preserve">
+    <value>Steam's total includes time played before Vintner was used; Vintner only counts what it recorded. Each game can override this.</value>
+  </data>
+  <data name="Settings.Steam.CustomRoot" xml:space="preserve">
+    <value>Steam folder</value>
+  </data>
+  <data name="Settings.Steam.CustomRoot.Auto" xml:space="preserve">
+    <value>Detected automatically</value>
+  </data>
+  <data name="Task.SteamSync" xml:space="preserve">
+    <value>Syncing with Steam</value>
   </data>
 </root>

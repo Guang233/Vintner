@@ -1,16 +1,149 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:suki="https://github.com/kikipoulet/SukiUI"
              xmlns:controls="using:Vintner.Controls"
              xmlns:loc="using:Vintner.Localization"
              xmlns:mi="using:Material.Icons.Avalonia"
+             xmlns:vm="using:Vintner.ViewModels"
              xmlns:pages="using:Vintner.ViewModels.Pages"
              x:Class="Vintner.Views.Pages.SteamPageView"
              x:DataType="pages:SteamPageViewModel">
-    <Grid RowDefinitions="Auto,*" Margin="32,24,32,24">
-        <TextBlock Text="{Binding Title}" FontSize="28" FontWeight="SemiBold" />
-        <controls:EmptyState Grid.Row="1"
-                             Icon="Steam"
-                             Title="{loc:Loc Common.ComingSoon}"
-                             Description="{loc:Loc Steam.Placeholder.Description}" />
+
+    <UserControl.Styles>
+        <Style Selector="TextBlock.Hint">
+            <Setter Property="Opacity" Value="0.65" />
+            <Setter Property="FontSize" Value="12" />
+        </Style>
+        <Style Selector="Border.Row">
+            <Setter Property="Background" Value="{DynamicResource SukiGlassCardBackground}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource SukiBorderBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="12" />
+            <Setter Property="Padding" Value="10,8,16,8" />
+            <Setter Property="Margin" Value="0,0,0,8" />
+        </Style>
+        <Style Selector="Border.Badge">
+            <Setter Property="Background" Value="{DynamicResource SukiPrimaryColor25}" />
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="Padding" Value="6,1" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Margin" Value="8,0,0,0" />
+        </Style>
+        <Style Selector="Border.Badge > TextBlock">
+            <Setter Property="FontSize" Value="11" />
+        </Style>
+        <Style Selector="Border.Cover">
+            <Setter Property="Width" Value="40" />
+            <Setter Property="Height" Value="60" />
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="ClipToBounds" Value="True" />
+            <Setter Property="Background" Value="{DynamicResource SukiPrimaryColor10}" />
+        </Style>
+    </UserControl.Styles>
+
+    <UserControl.DataTemplates>
+        <DataTemplate x:DataType="vm:OptionItem">
+            <TextBlock Text="{Binding Label}" />
+        </DataTemplate>
+    </UserControl.DataTemplates>
+
+    <Grid RowDefinitions="Auto,Auto,Auto,*" Margin="32,24,32,16">
+        <Grid ColumnDefinitions="*,Auto">
+            <StackPanel>
+                <TextBlock Text="{Binding Title}" FontSize="28" FontWeight="SemiBold" />
+                <TextBlock Classes="Hint" Text="{Binding StatusText}" TextWrapping="Wrap" Margin="0,4,0,0"
+                           IsVisible="{Binding IsFound}" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                <Button Command="{Binding RefreshCommand}" IsEnabled="{Binding !IsBusy}">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <mi:MaterialIcon Kind="Sync" />
+                        <TextBlock Text="{loc:Loc Steam.Sync}" />
+                    </StackPanel>
+                </Button>
+                <Button Command="{Binding RemoveAllCommand}" IsVisible="{Binding HasImported}">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <mi:MaterialIcon Kind="DeleteSweepOutline" />
+                        <TextBlock Text="{loc:Loc Steam.RemoveAll}" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+        </Grid>
+
+        <!-- Toolbar -->
+        <Grid Grid.Row="1" ColumnDefinitions="*,Auto,Auto,Auto" Margin="0,16,0,8" IsVisible="{Binding IsFound}">
+            <TextBox Text="{Binding SearchText}" Watermark="{loc:Loc Steam.Search}" MaxWidth="360" HorizontalAlignment="Left">
+                <TextBox.InnerLeftContent>
+                    <mi:MaterialIcon Kind="Magnify" Margin="10,0,0,0" Opacity="0.6" />
+                </TextBox.InnerLeftContent>
+            </TextBox>
+            <ComboBox Grid.Column="1" MinWidth="200" Margin="8,0,0,0" ItemsSource="{Binding Libraries}" SelectedItem="{Binding SelectedLibrary}" />
+            <CheckBox Grid.Column="2" Margin="12,0,0,0" Content="{loc:Loc Steam.ShowOther}" IsChecked="{Binding ShowOther}" />
+            <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="8" Margin="12,0,0,0">
+                <Button Command="{Binding SelectAllCommand}" Content="{loc:Loc Steam.SelectAll}" />
+                <Button Command="{Binding ImportSelectedCommand}" IsVisible="{Binding HasSelection}" Classes="Flat">
+                    <TextBlock Text="{Binding ImportSelectedText}" />
+                </Button>
+                <Button Command="{Binding ImportAllCommand}" IsVisible="{Binding !HasSelection}" IsEnabled="{Binding HasNotImported}" Classes="Flat">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <mi:MaterialIcon Kind="Import" />
+                        <TextBlock Text="{loc:Loc Steam.ImportAll}" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+        </Grid>
+
+        <ProgressBar Grid.Row="2" IsIndeterminate="True" IsVisible="{Binding IsBusy}" Margin="0,0,0,8" />
+
+        <controls:EmptyState Grid.Row="3" IsVisible="{Binding ShowNotFound}" Icon="Steam"
+                             Title="{loc:Loc Steam.NotFound.Title}"
+                             Description="{loc:Loc Steam.NotFound.Description}">
+        </controls:EmptyState>
+        <Button Grid.Row="3" IsVisible="{Binding ShowNotFound}" Command="{Binding ChooseRootCommand}"
+                HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,48">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+                <mi:MaterialIcon Kind="FolderSearchOutline" />
+                <TextBlock Text="{loc:Loc Steam.ChooseRoot}" />
+            </StackPanel>
+        </Button>
+        <controls:EmptyState Grid.Row="3" IsVisible="{Binding ShowEmpty}" Icon="Steam"
+                             Title="{loc:Loc Steam.Empty.Title}"
+                             Description="{loc:Loc Steam.Empty.Description}" />
+
+        <ScrollViewer Grid.Row="3" IsVisible="{Binding IsFound}">
+            <ItemsControl ItemsSource="{Binding Apps}" Margin="0,0,8,0">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="pages:SteamAppRow">
+                        <Border Classes="Row">
+                            <Grid ColumnDefinitions="Auto,Auto,*,Auto">
+                                <CheckBox IsChecked="{Binding IsSelected}" IsEnabled="{Binding CanSelect}" VerticalAlignment="Center" />
+                                <Border Grid.Column="1" Classes="Cover" Margin="4,0,0,0">
+                                    <Panel>
+                                        <mi:MaterialIcon Kind="Steam" Width="20" Height="20" Opacity="0.4" />
+                                        <Image Source="{Binding Thumbnail}" Stretch="UniformToFill" />
+                                    </Panel>
+                                </Border>
+                                <StackPanel Grid.Column="2" Margin="14,0" VerticalAlignment="Center" Spacing="2">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                        <Border Classes="Badge" IsVisible="{Binding IsOther}">
+                                            <TextBlock Text="{Binding TypeText}" />
+                                        </Border>
+                                        <Border Classes="Badge" IsVisible="{Binding IsUpdating}">
+                                            <TextBlock Text="{loc:Loc Steam.Updating}" />
+                                        </Border>
+                                    </StackPanel>
+                                    <TextBlock Classes="Hint" Text="{Binding Details}" TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                    <mi:MaterialIcon Kind="CheckCircle" Foreground="{DynamicResource SukiPrimaryColor}" IsVisible="{Binding IsImported}" />
+                                    <TextBlock Text="{loc:Loc Steam.Row.Imported}" IsVisible="{Binding IsImported}" Opacity="0.8" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
     </Grid>
 </UserControl>
