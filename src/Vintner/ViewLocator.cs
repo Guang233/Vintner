@@ -1,7 +1,11 @@
 using Avalonia.Controls;
 using Avalonia.Controls.Templates;
 using Vintner.ViewModels;
+using Vintner.ViewModels.Dialogs;
+using Vintner.ViewModels.Library;
 using Vintner.ViewModels.Pages;
+using Vintner.Views.Dialogs;
+using Vintner.Views.Library;
 using Vintner.Views.Pages;
 
 namespace Vintner;
@@ -18,6 +22,10 @@ public sealed class ViewLocator : IDataTemplate
         [typeof(SteamPageViewModel)] = () => new SteamPageView(),
         [typeof(RuntimePageViewModel)] = () => new RuntimePageView(),
         [typeof(SettingsPageViewModel)] = () => new SettingsPageView(),
+        [typeof(GameDetailViewModel)] = () => new GameDetailView(),
+        [typeof(AddGameDialogViewModel)] = () => new AddGameDialogView(),
+        [typeof(RemoveGameDialogViewModel)] = () => new RemoveGameDialogView(),
+        [typeof(LaunchPreviewDialogViewModel)] = () => new LaunchPreviewDialogView(),
     };
 
     public Control? Build(object? param) =>

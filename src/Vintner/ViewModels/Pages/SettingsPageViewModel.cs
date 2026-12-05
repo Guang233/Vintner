@@ -1,10 +1,10 @@
-using System.Diagnostics;
 using System.Reflection;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Material.Icons;
 using Vintner.Core.Appearance;
+using Vintner.Core.Launching;
 using Vintner.Core.Localization;
 using Vintner.Core.Platform;
 using Vintner.Core.Settings;
@@ -77,6 +77,15 @@ public sealed partial class SettingsPageViewModel : PageViewModel
     [ObservableProperty]
     public partial bool ReduceMotion { get; set; }
 
+    [ObservableProperty]
+    public partial string? GlobalCommandTemplate { get; set; }
+
+    [ObservableProperty]
+    public partial string? GlobalExtraArguments { get; set; }
+
+    [ObservableProperty]
+    public partial string? LaunchError { get; set; }
+
     public bool IsCustomAccent => SelectedAccent?.Value is AccentMode.Custom;
 
     public string Version { get; } =
@@ -113,10 +122,35 @@ public sealed partial class SettingsPageViewModel : PageViewModel
         Save(s => s with { Appearance = s.Appearance with { ReduceMotion = value } });
 
     [RelayCommand]
+    private async Task SaveLaunchDefaults()
+    {
+        try
+        {
+            ShellWords.Split(GlobalCommandTemplate);
+            ShellWords.Split(GlobalExtraArguments);
+        }
+        catch (FormatException ex)
+        {
+            LaunchError = Format.Text("Launch.Error.InvalidArguments", ("detail", ex.Message));
+            return;
+        }
+
+        LaunchError = null;
+        await _settings.UpdateAsync(s => s with
+        {
+            Launch = s.Launch with
+            {
+                CommandTemplate = string.IsNullOrWhiteSpace(GlobalCommandTemplate) ? null : GlobalCommandTemplate.Trim(),
+                ExtraArguments = string.IsNullOrWhiteSpace(GlobalExtraArguments) ? null : GlobalExtraArguments.Trim(),
+            },
+        });
+    }
+
+    [RelayCommand]
     private static void OpenFolder(string path)
     {
         Directory.CreateDirectory(path);
-        Process.Start(new ProcessStartInfo { FileName = path, UseShellExecute = true });
+        Services.UiShell.OpenFolder(path);
     }
 
     [RelayCommand]
@@ -161,6 +195,8 @@ public sealed partial class SettingsPageViewModel : PageViewModel
             SelectedBackground = Backgrounds.First(o => (BackgroundStyle)o.Value == settings.Appearance.Background);
             CustomAccentColor = settings.Appearance.CustomAccentColor ?? AccentPalette.Brand.ToHex();
             ReduceMotion = settings.Appearance.ReduceMotion;
+            GlobalCommandTemplate = settings.Launch.CommandTemplate;
+            GlobalExtraArguments = settings.Launch.ExtraArguments;
         }
         finally
         {

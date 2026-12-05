@@ -204,4 +204,406 @@
   <data name="Task.DemoFailing.Title" xml:space="preserve">
     <value>失敗するデモタスク</value>
   </data>
+  <data name="Common.Cancel" xml:space="preserve">
+    <value>キャンセル</value>
+  </data>
+  <data name="Common.Save" xml:space="preserve">
+    <value>保存</value>
+  </data>
+  <data name="Common.Back" xml:space="preserve">
+    <value>戻る</value>
+  </data>
+  <data name="Common.Edit" xml:space="preserve">
+    <value>編集</value>
+  </data>
+  <data name="Common.Add" xml:space="preserve">
+    <value>追加</value>
+  </data>
+  <data name="Common.Delete" xml:space="preserve">
+    <value>削除</value>
+  </data>
+  <data name="Common.Browse" xml:space="preserve">
+    <value>参照…</value>
+  </data>
+  <data name="Common.Saved" xml:space="preserve">
+    <value>保存しました</value>
+  </data>
+  <data name="Library.Filter.All" xml:space="preserve">
+    <value>すべて</value>
+  </data>
+  <data name="Library.Filter.Favorites" xml:space="preserve">
+    <value>お気に入り</value>
+  </data>
+  <data name="Library.Filter.Recent" xml:space="preserve">
+    <value>最近プレイ</value>
+  </data>
+  <data name="Library.Filter.Hidden" xml:space="preserve">
+    <value>非表示</value>
+  </data>
+  <data name="Library.Sort.Title" xml:space="preserve">
+    <value>名前</value>
+  </data>
+  <data name="Library.Sort.LastPlayed" xml:space="preserve">
+    <value>最終プレイ</value>
+  </data>
+  <data name="Library.Sort.Playtime" xml:space="preserve">
+    <value>プレイ時間</value>
+  </data>
+  <data name="Library.Sort.Added" xml:space="preserve">
+    <value>追加日</value>
+  </data>
+  <data name="Library.View.Grid" xml:space="preserve">
+    <value>グリッド表示</value>
+  </data>
+  <data name="Library.View.List" xml:space="preserve">
+    <value>リスト表示</value>
+  </data>
+  <data name="Library.AddFile" xml:space="preserve">
+    <value>実行ファイルを選択…</value>
+  </data>
+  <data name="Library.AddFolder" xml:space="preserve">
+    <value>ゲームフォルダーを選択…</value>
+  </data>
+  <data name="Library.NoResults" xml:space="preserve">
+    <value>条件に一致するゲームはありません。</value>
+  </data>
+  <data name="Library.Picker.File" xml:space="preserve">
+    <value>ゲームの実行ファイルを選択</value>
+  </data>
+  <data name="Library.Picker.Folder" xml:space="preserve">
+    <value>ゲームフォルダーを選択</value>
+  </data>
+  <data name="Library.Added" xml:space="preserve">
+    <value>「{title}」を追加しました</value>
+  </data>
+  <data name="Library.AlreadyInLibrary" xml:space="preserve">
+    <value>「{title}」は既にライブラリにあります。</value>
+  </data>
+  <data name="Library.Detect.NotFound" xml:space="preserve">
+    <value>選択したパスが存在しません。</value>
+  </data>
+  <data name="Library.Detect.NotExecutable" xml:space="preserve">
+    <value>選択したファイルは対応している実行ファイルではありません。</value>
+  </data>
+  <data name="Library.Detect.WrongPlatform" xml:space="preserve">
+    <value>これは Linux 用のプログラムのため、Windows では実行できません。</value>
+  </data>
+  <data name="Library.Detect.NoExecutableInDirectory" xml:space="preserve">
+    <value>このフォルダーに実行ファイルが見つかりません。</value>
+  </data>
+  <data name="Library.Detect.IsInstaller" xml:space="preserve">
+    <value>インストーラーにはまだ対応していません。先にゲームをインストールしてから実行ファイルを追加してください。</value>
+  </data>
+  <data name="Library.Detect.IsShortcut" xml:space="preserve">
+    <value>ショートカットにはまだ対応していません。ゲームの実行ファイルを選択してください。</value>
+  </data>
+  <data name="Library.Detect.Failed" xml:space="preserve">
+    <value>ゲームを追加できません</value>
+  </data>
+  <data name="Game.Kind.Native" xml:space="preserve">
+    <value>ネイティブ</value>
+  </data>
+  <data name="Game.Kind.Translated" xml:space="preserve">
+    <value>Windows（Proton/Wine）</value>
+  </data>
+  <data name="Game.Kind.Steam" xml:space="preserve">
+    <value>Steam</value>
+  </data>
+  <data name="Game.Status.NotStarted" xml:space="preserve">
+    <value>未プレイ</value>
+  </data>
+  <data name="Game.Status.Playing" xml:space="preserve">
+    <value>プレイ中</value>
+  </data>
+  <data name="Game.Status.Completed" xml:space="preserve">
+    <value>クリア済み</value>
+  </data>
+  <data name="Game.Status.Abandoned" xml:space="preserve">
+    <value>中断</value>
+  </data>
+  <data name="Game.Status.OnHold" xml:space="preserve">
+    <value>保留</value>
+  </data>
+  <data name="Game.Playtime.Never" xml:space="preserve">
+    <value>未プレイ</value>
+  </data>
+  <data name="Game.LastPlayed" xml:space="preserve">
+    <value>最終プレイ：{when}</value>
+  </data>
+  <data name="Duration.HoursMinutes" xml:space="preserve">
+    <value>{h} 時間 {m} 分</value>
+  </data>
+  <data name="Duration.Hours" xml:space="preserve">
+    <value>{h} 時間</value>
+  </data>
+  <data name="Duration.Minutes" xml:space="preserve">
+    <value>{m} 分</value>
+  </data>
+  <data name="Duration.LessThanMinute" xml:space="preserve">
+    <value>1 分未満</value>
+  </data>
+  <data name="Date.Today" xml:space="preserve">
+    <value>今日</value>
+  </data>
+  <data name="Date.Yesterday" xml:space="preserve">
+    <value>昨日</value>
+  </data>
+  <data name="Date.DaysAgo" xml:space="preserve">
+    <value>{n} 日前</value>
+  </data>
+  <data name="Launch.Play" xml:space="preserve">
+    <value>プレイ</value>
+  </data>
+  <data name="Launch.Launching" xml:space="preserve">
+    <value>起動中…</value>
+  </data>
+  <data name="Launch.Running" xml:space="preserve">
+    <value>実行中</value>
+  </data>
+  <data name="Launch.Stop" xml:space="preserve">
+    <value>停止</value>
+  </data>
+  <data name="Launch.Ended" xml:space="preserve">
+    <value>「{title}」を {duration} プレイしました。</value>
+  </data>
+  <data name="Launch.NeverStarted" xml:space="preserve">
+    <value>「{title}」はゲームの開始前に終了しました。起動ログを確認してください。</value>
+  </data>
+  <data name="Launch.Error.Title" xml:space="preserve">
+    <value>ゲームを起動できません</value>
+  </data>
+  <data name="Launch.Error.RunnerRequired" xml:space="preserve">
+    <value>Linux で Windows ゲームを実行するには Proton/Wine が必要です。次のアップデートで対応予定です。</value>
+  </data>
+  <data name="Launch.Error.SteamNotSupported" xml:space="preserve">
+    <value>Steam ゲームにはまだ対応していません。</value>
+  </data>
+  <data name="Launch.Error.ExecutableNotFound" xml:space="preserve">
+    <value>実行ファイルが見つかりません：{path}</value>
+  </data>
+  <data name="Launch.Error.WorkingDirectoryNotFound" xml:space="preserve">
+    <value>作業フォルダーが見つかりません：{path}</value>
+  </data>
+  <data name="Launch.Error.InvalidArguments" xml:space="preserve">
+    <value>起動引数が正しくありません：{detail}</value>
+  </data>
+  <data name="Launch.Error.AlreadyRunning" xml:space="preserve">
+    <value>このゲームは既に実行中です。</value>
+  </data>
+  <data name="Launch.Error.StartFailed" xml:space="preserve">
+    <value>起動に失敗しました：{detail}</value>
+  </data>
+  <data name="Launch.Error.GameNotFound" xml:space="preserve">
+    <value>このゲームは存在しません。</value>
+  </data>
+  <data name="Launch.Error.NoProfile" xml:space="preserve">
+    <value>このゲームには起動設定がありません。</value>
+  </data>
+  <data name="Game.Menu.Details" xml:space="preserve">
+    <value>詳細</value>
+  </data>
+  <data name="Game.Menu.OpenFolder" xml:space="preserve">
+    <value>ゲームフォルダーを開く</value>
+  </data>
+  <data name="Game.Menu.Favorite" xml:space="preserve">
+    <value>お気に入りに追加</value>
+  </data>
+  <data name="Game.Menu.Unfavorite" xml:space="preserve">
+    <value>お気に入りから削除</value>
+  </data>
+  <data name="Game.Menu.Hide" xml:space="preserve">
+    <value>非表示にする</value>
+  </data>
+  <data name="Game.Menu.Unhide" xml:space="preserve">
+    <value>再表示する</value>
+  </data>
+  <data name="Game.Menu.Remove" xml:space="preserve">
+    <value>ライブラリから削除…</value>
+  </data>
+  <data name="Remove.Title" xml:space="preserve">
+    <value>「{title}」を削除しますか？</value>
+  </data>
+  <data name="Remove.Description" xml:space="preserve">
+    <value>このゲームとプレイ履歴がライブラリから削除されます。</value>
+  </data>
+  <data name="Remove.DeleteFiles" xml:space="preserve">
+    <value>ゲームファイルも削除する</value>
+  </data>
+  <data name="Remove.DeleteFilesWarning" xml:space="preserve">
+    <value>{path} が完全に削除されます</value>
+  </data>
+  <data name="Remove.DeleteFilesUnsafe" xml:space="preserve">
+    <value>このフォルダーは自動で削除できません。</value>
+  </data>
+  <data name="Remove.Confirm" xml:space="preserve">
+    <value>削除</value>
+  </data>
+  <data name="Remove.Done" xml:space="preserve">
+    <value>「{title}」を削除しました</value>
+  </data>
+  <data name="Add.Title" xml:space="preserve">
+    <value>ゲームを追加</value>
+  </data>
+  <data name="Add.Name" xml:space="preserve">
+    <value>名前</value>
+  </data>
+  <data name="Add.Executable" xml:space="preserve">
+    <value>メインの実行ファイル</value>
+  </data>
+  <data name="Add.Kind" xml:space="preserve">
+    <value>種類</value>
+  </data>
+  <data name="Add.ExtraProfiles" xml:space="preserve">
+    <value>起動設定としても追加：{names}</value>
+  </data>
+  <data name="Add.InstallerWarning" xml:space="preserve">
+    <value>インストーラーのようです。インストール機能は今後対応予定です。ゲーム本体である場合のみ追加してください。</value>
+  </data>
+  <data name="Add.TranslatedNote" xml:space="preserve">
+    <value>Windows ゲームには Proton/Wine が必要で、次のアップデートで対応予定です。先に追加しておけます。</value>
+  </data>
+  <data name="Add.Confirm" xml:space="preserve">
+    <value>追加</value>
+  </data>
+  <data name="Detail.Tab.Overview" xml:space="preserve">
+    <value>概要</value>
+  </data>
+  <data name="Detail.Tab.Sessions" xml:space="preserve">
+    <value>プレイ履歴</value>
+  </data>
+  <data name="Detail.Tab.Settings" xml:space="preserve">
+    <value>起動設定</value>
+  </data>
+  <data name="Detail.Tab.Logs" xml:space="preserve">
+    <value>ログ</value>
+  </data>
+  <data name="Detail.Info" xml:space="preserve">
+    <value>情報</value>
+  </data>
+  <data name="Detail.Title" xml:space="preserve">
+    <value>タイトル</value>
+  </data>
+  <data name="Detail.SortTitle" xml:space="preserve">
+    <value>並び替え用タイトル</value>
+  </data>
+  <data name="Detail.Status" xml:space="preserve">
+    <value>状態</value>
+  </data>
+  <data name="Detail.Rating" xml:space="preserve">
+    <value>評価</value>
+  </data>
+  <data name="Detail.Favorite" xml:space="preserve">
+    <value>お気に入り</value>
+  </data>
+  <data name="Detail.Hidden" xml:space="preserve">
+    <value>非表示</value>
+  </data>
+  <data name="Detail.Notes" xml:space="preserve">
+    <value>メモ</value>
+  </data>
+  <data name="Detail.Description" xml:space="preserve">
+    <value>説明</value>
+  </data>
+  <data name="Detail.InstallDirectory" xml:space="preserve">
+    <value>インストール先</value>
+  </data>
+  <data name="Detail.Kind" xml:space="preserve">
+    <value>種類</value>
+  </data>
+  <data name="Detail.Added" xml:space="preserve">
+    <value>追加日</value>
+  </data>
+  <data name="Detail.TotalPlaytime" xml:space="preserve">
+    <value>総プレイ時間</value>
+  </data>
+  <data name="Detail.LastPlayed" xml:space="preserve">
+    <value>最終プレイ</value>
+  </data>
+  <data name="Detail.SessionCount" xml:space="preserve">
+    <value>プレイ回数</value>
+  </data>
+  <data name="Detail.Sessions.Empty" xml:space="preserve">
+    <value>まだプレイ履歴はありません。ゲームをプレイすると記録されます。</value>
+  </data>
+  <data name="Detail.Sessions.Recovered" xml:space="preserve">
+    <value>復元</value>
+  </data>
+  <data name="Detail.Profiles" xml:space="preserve">
+    <value>起動設定</value>
+  </data>
+  <data name="Detail.Preview" xml:space="preserve">
+    <value>起動コマンドを確認</value>
+  </data>
+  <data name="Detail.Preview.Title" xml:space="preserve">
+    <value>起動コマンドの確認</value>
+  </data>
+  <data name="Detail.Preview.Environment" xml:space="preserve">
+    <value>環境変数（継承以外）</value>
+  </data>
+  <data name="Profile.Main" xml:space="preserve">
+    <value>メイン</value>
+  </data>
+  <data name="Profile.Name" xml:space="preserve">
+    <value>名前</value>
+  </data>
+  <data name="Profile.Executable" xml:space="preserve">
+    <value>実行ファイル</value>
+  </data>
+  <data name="Profile.Arguments" xml:space="preserve">
+    <value>引数</value>
+  </data>
+  <data name="Profile.WorkingDirectory" xml:space="preserve">
+    <value>作業フォルダー</value>
+  </data>
+  <data name="Profile.WorkingDirectory.Hint" xml:space="preserve">
+    <value>空欄の場合は実行ファイルのフォルダー</value>
+  </data>
+  <data name="Profile.CommandTemplate" xml:space="preserve">
+    <value>起動オプション</value>
+  </data>
+  <data name="Profile.CommandTemplate.Hint" xml:space="preserve">
+    <value>Steam と同じ書式。例：gamemoderun %command% -windowed</value>
+  </data>
+  <data name="Profile.Environment" xml:space="preserve">
+    <value>環境変数</value>
+  </data>
+  <data name="Profile.Environment.Hint" xml:space="preserve">
+    <value>1 行に 1 つ：NAME=value。-NAME で継承した変数を削除します。</value>
+  </data>
+  <data name="Profile.Default" xml:space="preserve">
+    <value>既定</value>
+  </data>
+  <data name="Profile.SetDefault" xml:space="preserve">
+    <value>既定にする</value>
+  </data>
+  <data name="Profile.Add" xml:space="preserve">
+    <value>起動設定を追加</value>
+  </data>
+  <data name="Profile.Delete" xml:space="preserve">
+    <value>起動設定を削除</value>
+  </data>
+  <data name="Profile.Launch" xml:space="preserve">
+    <value>この設定で起動</value>
+  </data>
+  <data name="Profile.Invalid" xml:space="preserve">
+    <value>無効な環境変数の行：{line}</value>
+  </data>
+  <data name="Logs.Empty" xml:space="preserve">
+    <value>起動ログはまだありません。</value>
+  </data>
+  <data name="Logs.OpenFolder" xml:space="preserve">
+    <value>ログフォルダーを開く</value>
+  </data>
+  <data name="Settings.Launch" xml:space="preserve">
+    <value>起動</value>
+  </data>
+  <data name="Settings.Launch.Hint" xml:space="preserve">
+    <value>すべてのゲームに適用されます。ゲームや起動設定で上書きできます。</value>
+  </data>
+  <data name="Settings.Launch.CommandTemplate" xml:space="preserve">
+    <value>既定の起動オプション</value>
+  </data>
+  <data name="Settings.Launch.ExtraArguments" xml:space="preserve">
+    <value>全ゲーム共通の追加引数</value>
+  </data>
 </root>

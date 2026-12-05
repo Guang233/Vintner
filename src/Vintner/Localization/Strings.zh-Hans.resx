@@ -204,4 +204,406 @@
   <data name="Task.DemoFailing.Title" xml:space="preserve">
     <value>会失败的演示任务</value>
   </data>
+  <data name="Common.Cancel" xml:space="preserve">
+    <value>取消</value>
+  </data>
+  <data name="Common.Save" xml:space="preserve">
+    <value>保存</value>
+  </data>
+  <data name="Common.Back" xml:space="preserve">
+    <value>返回</value>
+  </data>
+  <data name="Common.Edit" xml:space="preserve">
+    <value>编辑</value>
+  </data>
+  <data name="Common.Add" xml:space="preserve">
+    <value>添加</value>
+  </data>
+  <data name="Common.Delete" xml:space="preserve">
+    <value>删除</value>
+  </data>
+  <data name="Common.Browse" xml:space="preserve">
+    <value>浏览…</value>
+  </data>
+  <data name="Common.Saved" xml:space="preserve">
+    <value>已保存</value>
+  </data>
+  <data name="Library.Filter.All" xml:space="preserve">
+    <value>全部</value>
+  </data>
+  <data name="Library.Filter.Favorites" xml:space="preserve">
+    <value>收藏</value>
+  </data>
+  <data name="Library.Filter.Recent" xml:space="preserve">
+    <value>最近游玩</value>
+  </data>
+  <data name="Library.Filter.Hidden" xml:space="preserve">
+    <value>已隐藏</value>
+  </data>
+  <data name="Library.Sort.Title" xml:space="preserve">
+    <value>名称</value>
+  </data>
+  <data name="Library.Sort.LastPlayed" xml:space="preserve">
+    <value>最近游玩</value>
+  </data>
+  <data name="Library.Sort.Playtime" xml:space="preserve">
+    <value>游玩时长</value>
+  </data>
+  <data name="Library.Sort.Added" xml:space="preserve">
+    <value>添加时间</value>
+  </data>
+  <data name="Library.View.Grid" xml:space="preserve">
+    <value>封面视图</value>
+  </data>
+  <data name="Library.View.List" xml:space="preserve">
+    <value>列表视图</value>
+  </data>
+  <data name="Library.AddFile" xml:space="preserve">
+    <value>选择可执行文件…</value>
+  </data>
+  <data name="Library.AddFolder" xml:space="preserve">
+    <value>选择游戏文件夹…</value>
+  </data>
+  <data name="Library.NoResults" xml:space="preserve">
+    <value>没有符合条件的游戏。</value>
+  </data>
+  <data name="Library.Picker.File" xml:space="preserve">
+    <value>选择游戏的可执行文件</value>
+  </data>
+  <data name="Library.Picker.Folder" xml:space="preserve">
+    <value>选择游戏文件夹</value>
+  </data>
+  <data name="Library.Added" xml:space="preserve">
+    <value>已添加《{title}》</value>
+  </data>
+  <data name="Library.AlreadyInLibrary" xml:space="preserve">
+    <value>《{title}》已在游戏库中。</value>
+  </data>
+  <data name="Library.Detect.NotFound" xml:space="preserve">
+    <value>所选路径不存在。</value>
+  </data>
+  <data name="Library.Detect.NotExecutable" xml:space="preserve">
+    <value>所选文件不是受支持的可执行文件。</value>
+  </data>
+  <data name="Library.Detect.WrongPlatform" xml:space="preserve">
+    <value>这是 Linux 程序，无法在 Windows 上运行。</value>
+  </data>
+  <data name="Library.Detect.NoExecutableInDirectory" xml:space="preserve">
+    <value>该文件夹中没有找到可执行文件。</value>
+  </data>
+  <data name="Library.Detect.IsInstaller" xml:space="preserve">
+    <value>暂不支持安装程序。请先安装游戏，再添加游戏的可执行文件。</value>
+  </data>
+  <data name="Library.Detect.IsShortcut" xml:space="preserve">
+    <value>暂不支持快捷方式，请选择游戏的可执行文件。</value>
+  </data>
+  <data name="Library.Detect.Failed" xml:space="preserve">
+    <value>无法添加游戏</value>
+  </data>
+  <data name="Game.Kind.Native" xml:space="preserve">
+    <value>原生</value>
+  </data>
+  <data name="Game.Kind.Translated" xml:space="preserve">
+    <value>Windows（Proton/Wine）</value>
+  </data>
+  <data name="Game.Kind.Steam" xml:space="preserve">
+    <value>Steam</value>
+  </data>
+  <data name="Game.Status.NotStarted" xml:space="preserve">
+    <value>未开始</value>
+  </data>
+  <data name="Game.Status.Playing" xml:space="preserve">
+    <value>游玩中</value>
+  </data>
+  <data name="Game.Status.Completed" xml:space="preserve">
+    <value>已通关</value>
+  </data>
+  <data name="Game.Status.Abandoned" xml:space="preserve">
+    <value>已弃坑</value>
+  </data>
+  <data name="Game.Status.OnHold" xml:space="preserve">
+    <value>搁置</value>
+  </data>
+  <data name="Game.Playtime.Never" xml:space="preserve">
+    <value>尚未游玩</value>
+  </data>
+  <data name="Game.LastPlayed" xml:space="preserve">
+    <value>最近游玩：{when}</value>
+  </data>
+  <data name="Duration.HoursMinutes" xml:space="preserve">
+    <value>{h} 小时 {m} 分钟</value>
+  </data>
+  <data name="Duration.Hours" xml:space="preserve">
+    <value>{h} 小时</value>
+  </data>
+  <data name="Duration.Minutes" xml:space="preserve">
+    <value>{m} 分钟</value>
+  </data>
+  <data name="Duration.LessThanMinute" xml:space="preserve">
+    <value>不到 1 分钟</value>
+  </data>
+  <data name="Date.Today" xml:space="preserve">
+    <value>今天</value>
+  </data>
+  <data name="Date.Yesterday" xml:space="preserve">
+    <value>昨天</value>
+  </data>
+  <data name="Date.DaysAgo" xml:space="preserve">
+    <value>{n} 天前</value>
+  </data>
+  <data name="Launch.Play" xml:space="preserve">
+    <value>开始游戏</value>
+  </data>
+  <data name="Launch.Launching" xml:space="preserve">
+    <value>启动中…</value>
+  </data>
+  <data name="Launch.Running" xml:space="preserve">
+    <value>运行中</value>
+  </data>
+  <data name="Launch.Stop" xml:space="preserve">
+    <value>停止</value>
+  </data>
+  <data name="Launch.Ended" xml:space="preserve">
+    <value>本次游玩《{title}》{duration}。</value>
+  </data>
+  <data name="Launch.NeverStarted" xml:space="preserve">
+    <value>《{title}》在游戏启动前就退出了，请查看启动日志。</value>
+  </data>
+  <data name="Launch.Error.Title" xml:space="preserve">
+    <value>无法启动游戏</value>
+  </data>
+  <data name="Launch.Error.RunnerRequired" xml:space="preserve">
+    <value>在 Linux 上运行 Windows 游戏需要 Proton/Wine 支持，将在下一个版本提供。</value>
+  </data>
+  <data name="Launch.Error.SteamNotSupported" xml:space="preserve">
+    <value>暂不支持 Steam 游戏。</value>
+  </data>
+  <data name="Launch.Error.ExecutableNotFound" xml:space="preserve">
+    <value>找不到可执行文件：{path}</value>
+  </data>
+  <data name="Launch.Error.WorkingDirectoryNotFound" xml:space="preserve">
+    <value>找不到工作目录：{path}</value>
+  </data>
+  <data name="Launch.Error.InvalidArguments" xml:space="preserve">
+    <value>启动参数无效：{detail}</value>
+  </data>
+  <data name="Launch.Error.AlreadyRunning" xml:space="preserve">
+    <value>该游戏已在运行。</value>
+  </data>
+  <data name="Launch.Error.StartFailed" xml:space="preserve">
+    <value>启动失败：{detail}</value>
+  </data>
+  <data name="Launch.Error.GameNotFound" xml:space="preserve">
+    <value>该游戏已不存在。</value>
+  </data>
+  <data name="Launch.Error.NoProfile" xml:space="preserve">
+    <value>该游戏没有启动项。</value>
+  </data>
+  <data name="Game.Menu.Details" xml:space="preserve">
+    <value>详情</value>
+  </data>
+  <data name="Game.Menu.OpenFolder" xml:space="preserve">
+    <value>打开游戏文件夹</value>
+  </data>
+  <data name="Game.Menu.Favorite" xml:space="preserve">
+    <value>加入收藏</value>
+  </data>
+  <data name="Game.Menu.Unfavorite" xml:space="preserve">
+    <value>取消收藏</value>
+  </data>
+  <data name="Game.Menu.Hide" xml:space="preserve">
+    <value>隐藏</value>
+  </data>
+  <data name="Game.Menu.Unhide" xml:space="preserve">
+    <value>取消隐藏</value>
+  </data>
+  <data name="Game.Menu.Remove" xml:space="preserve">
+    <value>从游戏库移除…</value>
+  </data>
+  <data name="Remove.Title" xml:space="preserve">
+    <value>移除《{title}》？</value>
+  </data>
+  <data name="Remove.Description" xml:space="preserve">
+    <value>该游戏及其游玩记录将从游戏库中移除。</value>
+  </data>
+  <data name="Remove.DeleteFiles" xml:space="preserve">
+    <value>同时删除游戏文件</value>
+  </data>
+  <data name="Remove.DeleteFilesWarning" xml:space="preserve">
+    <value>这会永久删除 {path}</value>
+  </data>
+  <data name="Remove.DeleteFilesUnsafe" xml:space="preserve">
+    <value>该文件夹无法自动删除。</value>
+  </data>
+  <data name="Remove.Confirm" xml:space="preserve">
+    <value>移除</value>
+  </data>
+  <data name="Remove.Done" xml:space="preserve">
+    <value>已移除《{title}》</value>
+  </data>
+  <data name="Add.Title" xml:space="preserve">
+    <value>添加游戏</value>
+  </data>
+  <data name="Add.Name" xml:space="preserve">
+    <value>名称</value>
+  </data>
+  <data name="Add.Executable" xml:space="preserve">
+    <value>主程序</value>
+  </data>
+  <data name="Add.Kind" xml:space="preserve">
+    <value>类型</value>
+  </data>
+  <data name="Add.ExtraProfiles" xml:space="preserve">
+    <value>同时添加为启动项：{names}</value>
+  </data>
+  <data name="Add.InstallerWarning" xml:space="preserve">
+    <value>这看起来像是安装程序。安装功能将在后续版本提供；仅当它就是游戏本体时再添加。</value>
+  </data>
+  <data name="Add.TranslatedNote" xml:space="preserve">
+    <value>Windows 游戏需要 Proton/Wine，将在下一个版本提供。可以先添加，之后再玩。</value>
+  </data>
+  <data name="Add.Confirm" xml:space="preserve">
+    <value>添加</value>
+  </data>
+  <data name="Detail.Tab.Overview" xml:space="preserve">
+    <value>概览</value>
+  </data>
+  <data name="Detail.Tab.Sessions" xml:space="preserve">
+    <value>游玩记录</value>
+  </data>
+  <data name="Detail.Tab.Settings" xml:space="preserve">
+    <value>启动设置</value>
+  </data>
+  <data name="Detail.Tab.Logs" xml:space="preserve">
+    <value>日志</value>
+  </data>
+  <data name="Detail.Info" xml:space="preserve">
+    <value>信息</value>
+  </data>
+  <data name="Detail.Title" xml:space="preserve">
+    <value>标题</value>
+  </data>
+  <data name="Detail.SortTitle" xml:space="preserve">
+    <value>排序标题</value>
+  </data>
+  <data name="Detail.Status" xml:space="preserve">
+    <value>游玩状态</value>
+  </data>
+  <data name="Detail.Rating" xml:space="preserve">
+    <value>评分</value>
+  </data>
+  <data name="Detail.Favorite" xml:space="preserve">
+    <value>收藏</value>
+  </data>
+  <data name="Detail.Hidden" xml:space="preserve">
+    <value>隐藏</value>
+  </data>
+  <data name="Detail.Notes" xml:space="preserve">
+    <value>备注</value>
+  </data>
+  <data name="Detail.Description" xml:space="preserve">
+    <value>简介</value>
+  </data>
+  <data name="Detail.InstallDirectory" xml:space="preserve">
+    <value>安装目录</value>
+  </data>
+  <data name="Detail.Kind" xml:space="preserve">
+    <value>类型</value>
+  </data>
+  <data name="Detail.Added" xml:space="preserve">
+    <value>添加于</value>
+  </data>
+  <data name="Detail.TotalPlaytime" xml:space="preserve">
+    <value>总游玩时长</value>
+  </data>
+  <data name="Detail.LastPlayed" xml:space="preserve">
+    <value>最近游玩</value>
+  </data>
+  <data name="Detail.SessionCount" xml:space="preserve">
+    <value>游玩次数</value>
+  </data>
+  <data name="Detail.Sessions.Empty" xml:space="preserve">
+    <value>还没有游玩记录，开始游戏后会自动记录。</value>
+  </data>
+  <data name="Detail.Sessions.Recovered" xml:space="preserve">
+    <value>已恢复</value>
+  </data>
+  <data name="Detail.Profiles" xml:space="preserve">
+    <value>启动项</value>
+  </data>
+  <data name="Detail.Preview" xml:space="preserve">
+    <value>预览启动命令</value>
+  </data>
+  <data name="Detail.Preview.Title" xml:space="preserve">
+    <value>启动命令预览</value>
+  </data>
+  <data name="Detail.Preview.Environment" xml:space="preserve">
+    <value>环境变量（非继承）</value>
+  </data>
+  <data name="Profile.Main" xml:space="preserve">
+    <value>主程序</value>
+  </data>
+  <data name="Profile.Name" xml:space="preserve">
+    <value>名称</value>
+  </data>
+  <data name="Profile.Executable" xml:space="preserve">
+    <value>可执行文件</value>
+  </data>
+  <data name="Profile.Arguments" xml:space="preserve">
+    <value>启动参数</value>
+  </data>
+  <data name="Profile.WorkingDirectory" xml:space="preserve">
+    <value>工作目录</value>
+  </data>
+  <data name="Profile.WorkingDirectory.Hint" xml:space="preserve">
+    <value>留空则使用可执行文件所在目录</value>
+  </data>
+  <data name="Profile.CommandTemplate" xml:space="preserve">
+    <value>启动选项</value>
+  </data>
+  <data name="Profile.CommandTemplate.Hint" xml:space="preserve">
+    <value>兼容 Steam 写法，例如 gamemoderun %command% -windowed</value>
+  </data>
+  <data name="Profile.Environment" xml:space="preserve">
+    <value>环境变量</value>
+  </data>
+  <data name="Profile.Environment.Hint" xml:space="preserve">
+    <value>每行一个：名称=值。使用 -名称 删除继承的变量。</value>
+  </data>
+  <data name="Profile.Default" xml:space="preserve">
+    <value>默认</value>
+  </data>
+  <data name="Profile.SetDefault" xml:space="preserve">
+    <value>设为默认</value>
+  </data>
+  <data name="Profile.Add" xml:space="preserve">
+    <value>添加启动项</value>
+  </data>
+  <data name="Profile.Delete" xml:space="preserve">
+    <value>删除启动项</value>
+  </data>
+  <data name="Profile.Launch" xml:space="preserve">
+    <value>启动此项</value>
+  </data>
+  <data name="Profile.Invalid" xml:space="preserve">
+    <value>无效的环境变量行：{line}</value>
+  </data>
+  <data name="Logs.Empty" xml:space="preserve">
+    <value>还没有启动日志。</value>
+  </data>
+  <data name="Logs.OpenFolder" xml:space="preserve">
+    <value>打开日志文件夹</value>
+  </data>
+  <data name="Settings.Launch" xml:space="preserve">
+    <value>启动</value>
+  </data>
+  <data name="Settings.Launch.Hint" xml:space="preserve">
+    <value>作用于所有游戏，游戏和启动项可以覆盖。</value>
+  </data>
+  <data name="Settings.Launch.CommandTemplate" xml:space="preserve">
+    <value>默认启动选项</value>
+  </data>
+  <data name="Settings.Launch.ExtraArguments" xml:space="preserve">
+    <value>所有游戏的附加参数</value>
+  </data>
 </root>

@@ -5,6 +5,7 @@ using SukiUI.Dialogs;
 using SukiUI.Enums;
 using SukiUI.Toasts;
 using Vintner.Core.Settings;
+using Vintner.ViewModels.Library;
 using Vintner.ViewModels.Pages;
 using Vintner.ViewModels.Tasks;
 

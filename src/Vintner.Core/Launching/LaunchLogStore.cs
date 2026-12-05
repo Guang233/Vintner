@@ -1,0 +1,116 @@
+using System.Globalization;
+using System.Text;
+using System.Text.RegularExpressions;
+using Vintner.Core.Platform;
+
+namespace Vintner.Core.Launching;
+
+public sealed record LaunchLogInfo(string Path, DateTimeOffset CreatedAt, long Size);
+
+/// <summary>
+/// Per-launch log files: <c>&lt;state&gt;/logs/games/&lt;gameId&gt;/&lt;timestamp&gt;.log</c>
+/// (docs/modules/05-launch-and-tracking.md §7). The game's stdout/stderr is appended
+/// to the same file by the platform launcher.
+/// </summary>
+public sealed partial class LaunchLogStore(IAppPaths paths, TimeProvider timeProvider)
+{
+    public const int KeepPerGame = 10;
+
+    public string DirectoryFor(Guid gameId) => Path.Combine(paths.LogsDirectory, "games", gameId.ToString("N"));
+
+    /// <summary>Creates the log file with a header describing the launch and returns its path.</summary>
+    public string Create(LaunchPlan plan, Guid sessionId)
+    {
+        ArgumentNullException.ThrowIfNull(plan);
+        var directory = DirectoryFor(plan.GameId);
+        Directory.CreateDirectory(directory);
+        var now = timeProvider.GetLocalNow();
+        var path = Path.Combine(directory, now.ToString("yyyyMMdd-HHmmss", CultureInfo.InvariantCulture) + ".log");
+        if (File.Exists(path))
+        {
+            path = Path.Combine(directory, now.ToString("yyyyMMdd-HHmmss-fff", CultureInfo.InvariantCulture) + ".log");
+        }
+
+        var builder = new StringBuilder();
+        builder.AppendLine("=== Vintner launch log ===");
+        builder.AppendLine(CultureInfo.InvariantCulture, $"Time:      {now:O}");
+        builder.AppendLine(CultureInfo.InvariantCulture, $"Game:      {plan.GameTitle} ({plan.GameId:N})");
+        builder.AppendLine(CultureInfo.InvariantCulture, $"Profile:   {plan.ProfileId:N}");
+        builder.AppendLine(CultureInfo.InvariantCulture, $"Session:   {sessionId:N}");
+        builder.AppendLine(CultureInfo.InvariantCulture, $"Directory: {plan.WorkingDirectory}");
+        builder.AppendLine(CultureInfo.InvariantCulture, $"Command:   {ShellWords.Join(plan.Command)}");
+        if (plan.EnvironmentSet.Count > 0 || plan.EnvironmentRemove.Count > 0)
+        {
+            builder.AppendLine("Environment (non-inherited):");
+            foreach (var (name, value) in plan.EnvironmentSet.OrderBy(kv => kv.Key, StringComparer.Ordinal))
+            {
+                builder.AppendLine(CultureInfo.InvariantCulture, $"  {name}={Mask(name, value)}");
+            }
+
+            foreach (var name in plan.EnvironmentRemove.Order(StringComparer.Ordinal))
+            {
+                builder.AppendLine(CultureInfo.InvariantCulture, $"  -{name}");
+            }
+        }
+
+        builder.AppendLine("=== Output ===");
+        File.WriteAllText(path, builder.ToString());
+        return path;
+    }
+
+    public static void Append(string path, string text)
+    {
+        try
+        {
+            File.AppendAllText(path, text.EndsWith('\n') ? text : text + Environment.NewLine);
+        }
+        catch (IOException)
+        {
+            // Logging must never break a launch.
+        }
+    }
+
+    public IReadOnlyList<LaunchLogInfo> List(Guid gameId)
+    {
+        var directory = DirectoryFor(gameId);
+        if (!Directory.Exists(directory))
+        {
+            return [];
+        }
+
+        return new DirectoryInfo(directory).GetFiles("*.log")
+            .OrderByDescending(f => f.Name, StringComparer.Ordinal)
+            .Select(f => new LaunchLogInfo(f.FullName, new DateTimeOffset(f.CreationTimeUtc, TimeSpan.Zero), f.Length))
+            .ToList();
+    }
+
+    public void Prune(Guid gameId, int keep = KeepPerGame)
+    {
+        foreach (var old in List(gameId).Skip(keep))
+        {
+            try
+            {
+                File.Delete(old.Path);
+            }
+            catch (IOException)
+            {
+                // Still open by a running process; try next time.
+            }
+        }
+    }
+
+    public void DeleteAll(Guid gameId)
+    {
+        var directory = DirectoryFor(gameId);
+        if (Directory.Exists(directory))
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    internal static string Mask(string name, string value) =>
+        SecretName().IsMatch(name) && value.Length > 0 ? "********" : value;
+
+    [GeneratedRegex("(?i)(token|secret|password|passwd|api_?key|auth)")]
+    private static partial Regex SecretName();
+}

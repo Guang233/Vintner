@@ -11,6 +11,7 @@ using Vintner.Platform.Linux;
 using Vintner.Platform.Windows;
 using Vintner.Services;
 using Vintner.ViewModels;
+using Vintner.ViewModels.Library;
 using Vintner.ViewModels.Pages;
 using Vintner.ViewModels.Tasks;
 
@@ -67,9 +68,22 @@ internal static class AppHost
         builder.Services.AddSingleton(paths);
         builder.Services.AddVintnerCore();
         builder.Services.AddVintnerInfrastructure();
+        AddPlatform(builder.Services);
         AddUi(builder.Services);
 
         return builder.Build();
+    }
+
+    private static void AddPlatform(IServiceCollection services)
+    {
+        if (OperatingSystem.IsLinux())
+        {
+            services.AddVintnerLinux();
+        }
+        else if (OperatingSystem.IsWindows())
+        {
+            services.AddVintnerWindows();
+        }
     }
 
     private static void AddUi(IServiceCollection services)
@@ -77,6 +91,8 @@ internal static class AppHost
         services.AddSingleton<AppearanceService>();
         services.AddSingleton<ISukiToastManager, SukiToastManager>();
         services.AddSingleton<ISukiDialogManager, SukiDialogManager>();
+        services.AddSingleton<UiShell>();
+        services.AddSingleton<GameActions>();
 
         services.AddSingleton<TaskPanelViewModel>();
         services.AddSingleton<LibraryPageViewModel>();

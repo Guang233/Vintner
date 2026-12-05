@@ -1,0 +1,312 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:suki="https://github.com/kikipoulet/SukiUI"
+             xmlns:loc="using:Vintner.Localization"
+             xmlns:mi="using:Material.Icons.Avalonia"
+             xmlns:vm="using:Vintner.ViewModels"
+             xmlns:lib="using:Vintner.ViewModels.Library"
+             x:Class="Vintner.Views.Library.GameDetailView"
+             x:DataType="lib:GameDetailViewModel">
+
+    <UserControl.Styles>
+        <Style Selector="TextBlock.Label">
+            <Setter Property="Opacity" Value="0.65" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Margin" Value="0,8,0,4" />
+        </Style>
+        <Style Selector="TextBlock.FactValue">
+            <Setter Property="FontSize" Value="20" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style Selector="TextBlock.Hint">
+            <Setter Property="Opacity" Value="0.6" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style Selector="TextBox.Mono">
+            <Setter Property="FontFamily" Value="monospace" />
+        </Style>
+    </UserControl.Styles>
+
+    <ScrollViewer>
+        <StackPanel Margin="32,16,32,32" Spacing="20">
+            <Button Classes="Basic" HorizontalAlignment="Left" Command="{Binding BackCommand}">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <mi:MaterialIcon Kind="ArrowLeft" />
+                    <TextBlock Text="{loc:Loc Common.Back}" />
+                </StackPanel>
+            </Button>
+
+            <!-- Hero -->
+            <Border Height="240" CornerRadius="16" ClipToBounds="True" Background="{Binding Item.HeroBrush}">
+                <Grid>
+                    <Border>
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                                <GradientStop Color="#00000000" Offset="0.3" />
+                                <GradientStop Color="#99000000" Offset="1" />
+                            </LinearGradientBrush>
+                        </Border.Background>
+                    </Border>
+                    <TextBlock Text="{Binding Item.Initials}" FontSize="120" FontWeight="Black" Foreground="White" Opacity="0.12"
+                               HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-10,32,0" />
+                    <DockPanel Margin="28,0,28,24" VerticalAlignment="Bottom" LastChildFill="False">
+                        <StackPanel DockPanel.Dock="Left" Spacing="8" VerticalAlignment="Bottom" MaxWidth="620">
+                            <TextBlock Text="{Binding Item.Title}" FontSize="34" FontWeight="Bold" Foreground="White"
+                                       TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <Border Background="#55000000" CornerRadius="8" Padding="8,3">
+                                    <TextBlock Text="{Binding Item.KindText}" Foreground="White" FontSize="12" />
+                                </Border>
+                                <Border Background="#55000000" CornerRadius="8" Padding="8,3">
+                                    <TextBlock Text="{Binding Item.StatusText}" Foreground="White" FontSize="12" />
+                                </Border>
+                            </StackPanel>
+                        </StackPanel>
+
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="10" VerticalAlignment="Bottom">
+                            <Border IsVisible="{Binding Item.IsLaunching}" Background="#55000000" CornerRadius="10" Padding="16,10">
+                                <TextBlock Text="{loc:Loc Launch.Launching}" Foreground="White" FontWeight="SemiBold" />
+                            </Border>
+                            <Border IsVisible="{Binding Item.IsRunning}" Background="#55000000" CornerRadius="10" Padding="16,10">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <TextBlock Text="{loc:Loc Launch.Running}" Foreground="White" FontWeight="SemiBold" />
+                                    <TextBlock Text="{Binding Item.RunningClock}" Foreground="White" FontFeatures="tnum" />
+                                </StackPanel>
+                            </Border>
+                            <Button IsVisible="{Binding Item.IsActive}" Command="{Binding Item.StopCommand}" Padding="18,10">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <mi:MaterialIcon Kind="Stop" />
+                                    <TextBlock Text="{loc:Loc Launch.Stop}" />
+                                </StackPanel>
+                            </Button>
+                            <Button Classes="Flat" Padding="28,12" IsVisible="{Binding Item.IsIdle}" IsEnabled="{Binding Item.CanLaunch}"
+                                    ToolTip.Tip="{Binding Item.LaunchBlockedReason}" ToolTip.ShowOnDisabled="True"
+                                    Command="{Binding Item.LaunchCommand}">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <mi:MaterialIcon Kind="Play" Width="20" Height="20" />
+                                    <TextBlock Text="{loc:Loc Launch.Play}" FontSize="16" FontWeight="SemiBold" />
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                    </DockPanel>
+                </Grid>
+            </Border>
+
+            <!-- Not playable yet -->
+            <Border IsVisible="{Binding Item.IsTranslated}" CornerRadius="10" Padding="14,10"
+                    Background="{DynamicResource SukiPrimaryColor10}">
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                    <mi:MaterialIcon Kind="InformationOutline" Foreground="{DynamicResource SukiPrimaryColor}" />
+                    <TextBlock Text="{Binding Item.LaunchBlockedReason}" TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+
+            <!-- Facts -->
+            <UniformGrid Columns="3" Margin="-6,0">
+                <suki:GlassCard Margin="6">
+                    <StackPanel>
+                        <TextBlock Classes="Label" Margin="0,0,0,4" Text="{loc:Loc Detail.TotalPlaytime}" />
+                        <TextBlock Classes="FactValue" Text="{Binding Item.PlaytimeText}" />
+                    </StackPanel>
+                </suki:GlassCard>
+                <suki:GlassCard Margin="6">
+                    <StackPanel>
+                        <TextBlock Classes="Label" Margin="0,0,0,4" Text="{loc:Loc Detail.LastPlayed}" />
+                        <TextBlock Classes="FactValue" Text="{Binding Item.LastPlayedText}" />
+                    </StackPanel>
+                </suki:GlassCard>
+                <suki:GlassCard Margin="6">
+                    <StackPanel>
+                        <TextBlock Classes="Label" Margin="0,0,0,4" Text="{loc:Loc Detail.SessionCount}" />
+                        <TextBlock Classes="FactValue" Text="{Binding SessionCount}" />
+                    </StackPanel>
+                </suki:GlassCard>
+            </UniformGrid>
+
+            <TabControl>
+                <!-- Overview -->
+                <TabItem Header="{loc:Loc Detail.Tab.Overview}">
+                    <Grid ColumnDefinitions="*,24,320" Margin="0,12,0,0">
+                        <suki:GlassCard>
+                            <StackPanel>
+                                <TextBlock Classes="Label" Margin="0,0,0,4" Text="{loc:Loc Detail.Title}" />
+                                <TextBox Text="{Binding EditTitle}" />
+                                <TextBlock Classes="Label" Text="{loc:Loc Detail.SortTitle}" />
+                                <TextBox Text="{Binding EditSortTitle}" />
+                                <TextBlock Classes="Label" Text="{loc:Loc Detail.Description}" />
+                                <TextBox Text="{Binding EditDescription}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="90" />
+                                <TextBlock Classes="Label" Text="{loc:Loc Detail.Notes}" />
+                                <TextBox Text="{Binding EditNotes}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="70" />
+                                <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Margin="0,12,0,0"
+                                            IsVisible="{Binding IsInfoDirty}">
+                                    <Button Content="{loc:Loc Common.Cancel}" Command="{Binding ResetInfoCommand}" />
+                                    <Button Classes="Flat" Content="{loc:Loc Common.Save}" Command="{Binding SaveInfoCommand}" />
+                                </StackPanel>
+                            </StackPanel>
+                        </suki:GlassCard>
+
+                        <suki:GlassCard Grid.Column="2" VerticalAlignment="Top">
+                            <StackPanel>
+                                <TextBlock Classes="Label" Margin="0,0,0,4" Text="{loc:Loc Detail.Status}" />
+                                <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding Statuses}" SelectedItem="{Binding SelectedStatus}">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:OptionItem">
+                                            <TextBlock Text="{Binding Label}" />
+                                        </DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
+                                <TextBlock Classes="Label" Text="{loc:Loc Detail.Rating}" />
+                                <NumericUpDown Value="{Binding Rating}" Minimum="0" Maximum="10" Increment="1" FormatString="0" />
+                                <Grid ColumnDefinitions="*,Auto" Margin="0,12,0,0">
+                                    <TextBlock Text="{loc:Loc Detail.Favorite}" VerticalAlignment="Center" />
+                                    <ToggleSwitch Grid.Column="1" IsChecked="{Binding Item.IsFavorite, Mode=OneWay}"
+                                                  Command="{Binding Item.ToggleFavoriteCommand}" />
+                                </Grid>
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Text="{loc:Loc Detail.Hidden}" VerticalAlignment="Center" />
+                                    <ToggleSwitch Grid.Column="1" IsChecked="{Binding Item.IsHidden, Mode=OneWay}"
+                                                  Command="{Binding Item.ToggleHiddenCommand}" />
+                                </Grid>
+                                <TextBlock Classes="Label" Text="{loc:Loc Detail.InstallDirectory}" />
+                                <DockPanel>
+                                    <Button DockPanel.Dock="Right" Classes="Basic" Command="{Binding Item.OpenFolderCommand}"
+                                            ToolTip.Tip="{loc:Loc Game.Menu.OpenFolder}">
+                                        <mi:MaterialIcon Kind="FolderOpenOutline" />
+                                    </Button>
+                                    <SelectableTextBlock Text="{Binding InstallDirectory}" TextWrapping="Wrap" FontSize="12" VerticalAlignment="Center" />
+                                </DockPanel>
+                                <TextBlock Classes="Label" Text="{loc:Loc Detail.Added}" />
+                                <TextBlock Text="{Binding AddedText}" FontSize="12" />
+                                <Button Margin="0,16,0,0" HorizontalAlignment="Stretch" Command="{Binding Item.RemoveCommand}">
+                                    <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center">
+                                        <mi:MaterialIcon Kind="DeleteOutline" />
+                                        <TextBlock Text="{loc:Loc Game.Menu.Remove}" />
+                                    </StackPanel>
+                                </Button>
+                            </StackPanel>
+                        </suki:GlassCard>
+                    </Grid>
+                </TabItem>
+
+                <!-- Sessions -->
+                <TabItem Header="{loc:Loc Detail.Tab.Sessions}">
+                    <suki:GlassCard Margin="0,12,0,0">
+                        <Panel>
+                            <TextBlock IsVisible="{Binding !HasSessions}" Text="{loc:Loc Detail.Sessions.Empty}" Opacity="0.6" Margin="0,8" />
+                            <ItemsControl ItemsSource="{Binding Sessions}" IsVisible="{Binding HasSessions}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="lib:SessionRow">
+                                        <Grid ColumnDefinitions="220,*,Auto" Height="36">
+                                            <TextBlock Text="{Binding Started}" VerticalAlignment="Center" />
+                                            <TextBlock Grid.Column="1" Text="{Binding Duration}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                            <TextBlock Grid.Column="2" Text="{Binding Note}" Opacity="0.6" FontSize="12" VerticalAlignment="Center" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </Panel>
+                    </suki:GlassCard>
+                </TabItem>
+
+                <!-- Launch settings -->
+                <TabItem Header="{loc:Loc Detail.Tab.Settings}">
+                    <StackPanel>
+                    <Grid ColumnDefinitions="260,24,*" Margin="0,12,0,0">
+                        <suki:GlassCard VerticalAlignment="Top">
+                            <StackPanel Spacing="8">
+                                <TextBlock Text="{loc:Loc Detail.Profiles}" FontWeight="SemiBold" />
+                                <ListBox ItemsSource="{Binding Profiles}" SelectedItem="{Binding SelectedProfile}">
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate x:DataType="lib:ProfileEditorViewModel">
+                                            <DockPanel>
+                                                <Border DockPanel.Dock="Right" IsVisible="{Binding IsDefault}" CornerRadius="6" Padding="6,1"
+                                                        Background="{DynamicResource SukiPrimaryColor10}">
+                                                    <TextBlock Text="{loc:Loc Profile.Default}" FontSize="11" />
+                                                </Border>
+                                                <TextBlock Text="{Binding DisplayName}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                            </DockPanel>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                                <WrapPanel>
+                                    <Button Classes="Basic" Command="{Binding AddProfileCommand}" ToolTip.Tip="{loc:Loc Profile.Add}">
+                                        <mi:MaterialIcon Kind="Plus" />
+                                    </Button>
+                                    <Button Classes="Basic" Command="{Binding DeleteProfileCommand}" ToolTip.Tip="{loc:Loc Profile.Delete}">
+                                        <mi:MaterialIcon Kind="DeleteOutline" />
+                                    </Button>
+                                    <Button Classes="Basic" Command="{Binding SetDefaultProfileCommand}" ToolTip.Tip="{loc:Loc Profile.SetDefault}">
+                                        <mi:MaterialIcon Kind="StarOutline" />
+                                    </Button>
+                                </WrapPanel>
+                            </StackPanel>
+                        </suki:GlassCard>
+
+                        <suki:GlassCard Grid.Column="2" IsVisible="{Binding HasSelectedProfile}">
+                            <StackPanel DataContext="{Binding SelectedProfile}" x:DataType="lib:ProfileEditorViewModel">
+                                <TextBlock Classes="Label" Margin="0,0,0,4" Text="{loc:Loc Profile.Name}" />
+                                <TextBox Text="{Binding Name}" PlaceholderText="{loc:Loc Profile.Main}" />
+                                <TextBlock Classes="Label" Text="{loc:Loc Profile.Executable}" />
+                                <DockPanel>
+                                    <Button DockPanel.Dock="Right" Margin="8,0,0,0" Content="{loc:Loc Common.Browse}"
+                                            Command="{Binding BrowseExecutableCommand}" />
+                                    <TextBox Classes="Mono" Text="{Binding Executable}" />
+                                </DockPanel>
+                                <TextBlock Classes="Label" Text="{loc:Loc Profile.Arguments}" />
+                                <TextBox Classes="Mono" Text="{Binding Arguments}" />
+                                <TextBlock Classes="Label" Text="{loc:Loc Profile.WorkingDirectory}" />
+                                <TextBox Classes="Mono" Text="{Binding WorkingDirectory}" PlaceholderText="{loc:Loc Profile.WorkingDirectory.Hint}" />
+                                <TextBlock Classes="Label" Text="{loc:Loc Profile.CommandTemplate}" />
+                                <TextBox Classes="Mono" Text="{Binding CommandTemplate}" PlaceholderText="gamemoderun %command%" />
+                                <TextBlock Classes="Hint" Text="{loc:Loc Profile.CommandTemplate.Hint}" />
+                                <TextBlock Classes="Label" Text="{loc:Loc Profile.Environment}" />
+                                <TextBox Classes="Mono" Text="{Binding EnvironmentText}" AcceptsReturn="True" MinHeight="80" />
+                                <TextBlock Classes="Hint" Text="{loc:Loc Profile.Environment.Hint}" />
+                            </StackPanel>
+                        </suki:GlassCard>
+                    </Grid>
+        <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Margin="0,12,0,0">
+                        <TextBlock Text="{Binding ProfileError}" Foreground="{DynamicResource SukiDangerColor}" VerticalAlignment="Center"
+                                   IsVisible="{Binding ProfileError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                        <Button Content="{loc:Loc Detail.Preview}" Command="{Binding PreviewCommand}" />
+                        <Button Content="{loc:Loc Profile.Launch}" Command="{Binding LaunchProfileCommand}"
+                                CommandParameter="{Binding SelectedProfile}" IsEnabled="{Binding Item.CanLaunch}" />
+                        <Button Classes="Flat" Content="{loc:Loc Common.Save}" Command="{Binding SaveProfilesCommand}" />
+                    </StackPanel>
+                    </StackPanel>
+                </TabItem>
+
+                <!-- Logs -->
+                <TabItem Header="{loc:Loc Detail.Tab.Logs}">
+                    <Grid ColumnDefinitions="220,24,*" Margin="0,12,0,0">
+                        <StackPanel Spacing="8">
+                            <TextBlock IsVisible="{Binding !HasLogs}" Text="{loc:Loc Logs.Empty}" Opacity="0.6" />
+                            <ListBox ItemsSource="{Binding Logs}" SelectedItem="{Binding SelectedLog}" IsVisible="{Binding HasLogs}">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate x:DataType="lib:LogRow">
+                                        <TextBlock Text="{Binding Name}" FontFamily="monospace" FontSize="12" />
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                <Button Classes="Basic" Command="{Binding RefreshLogsCommand}">
+                                    <mi:MaterialIcon Kind="Refresh" />
+                                </Button>
+                                <Button Classes="Basic" Command="{Binding OpenLogFolderCommand}" ToolTip.Tip="{loc:Loc Logs.OpenFolder}">
+                                    <mi:MaterialIcon Kind="FolderOpenOutline" />
+                                </Button>
+                            </StackPanel>
+                        </StackPanel>
+                        <suki:GlassCard Grid.Column="2" IsVisible="{Binding HasLogs}">
+                            <ScrollViewer MaxHeight="520" HorizontalScrollBarVisibility="Auto">
+                                <SelectableTextBlock Text="{Binding LogContent}" FontFamily="monospace" FontSize="12" />
+                            </ScrollViewer>
+                        </suki:GlassCard>
+                    </Grid>
+                </TabItem>
+            </TabControl>
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

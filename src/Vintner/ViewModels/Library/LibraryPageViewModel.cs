@@ -1,0 +1,354 @@
+using System.Collections.ObjectModel;
+using System.Globalization;
+using Avalonia.Threading;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using Material.Icons;
+using Microsoft.Extensions.DependencyInjection;
+using Vintner.Core.Detection;
+using Vintner.Core.Games;
+using Vintner.Core.Library;
+using Vintner.Core.Localization;
+using Vintner.Core.Settings;
+using Vintner.Core.Tracking;
+using Vintner.Localization;
+using Vintner.Services;
+using Vintner.ViewModels.Dialogs;
+
+namespace Vintner.ViewModels.Library;
+
+public enum LibraryFilter
+{
+    All,
+    Favorites,
+    Recent,
+    Hidden,
+}
+
+public sealed partial class LibraryPageViewModel : PageViewModel
+{
+    private readonly LibraryService _library;
+    private readonly GameSessionService _sessions;
+    private readonly ISettingsService _settings;
+    private readonly GameActions _actions;
+    private readonly UiShell _shell;
+    private readonly IServiceProvider _services;
+    private readonly Dictionary<Guid, GameItemViewModel> _items = [];
+    private readonly DispatcherTimer _clock;
+    private bool _syncing;
+
+    public LibraryPageViewModel(
+        LibraryService library,
+        GameSessionService sessions,
+        ISettingsService settings,
+        GameActions actions,
+        UiShell shell,
+        IServiceProvider services)
+        : base("Nav.Library", MaterialIconKind.GamepadVariantOutline)
+    {
+        _library = library;
+        _sessions = sessions;
+        _settings = settings;
+        _actions = actions;
+        _shell = shell;
+        _services = services;
+
+        Filters = Enum.GetValues<LibraryFilter>().Select(f => OptionItem.Localized(f, $"Library.Filter.{f}")).ToList();
+        SortOptions = Enum.GetValues<LibrarySortOrder>().Select(s => OptionItem.Localized(s, $"Library.Sort.{s}")).ToList();
+        SelectedFilter = Filters[0];
+        _syncing = true;
+        SelectedSort = SortOptions.First(o => (LibrarySortOrder)o.Value == settings.Current.Library.SortOrder);
+        IsListView = settings.Current.Library.ViewMode == LibraryViewMode.List;
+        _syncing = false;
+
+        _library.Changed += (_, change) => Dispatcher.UIThread.Post(() => OnLibraryChanged(change));
+        _sessions.SessionChanged += (_, session) => Dispatcher.UIThread.Post(() => OnSessionChanged(session));
+        _actions.DetailsRequested += (_, id) => OpenDetails(id);
+        Localizer.Instance.CultureChanged += (_, _) =>
+        {
+            foreach (var option in Filters.Concat(SortOptions))
+            {
+                option.RefreshLabel();
+            }
+
+            foreach (var item in _items.Values)
+            {
+                item.RefreshTexts();
+            }
+        };
+
+        _clock = new DispatcherTimer(TimeSpan.FromSeconds(1), DispatcherPriority.Background, (_, _) => TickRunning());
+        _ = LoadAsync();
+    }
+
+    /// <summary>Games after filtering, searching and sorting.</summary>
+    public ObservableCollection<GameItemViewModel> Visible { get; } = [];
+
+    public IReadOnlyList<OptionItem> Filters { get; }
+
+    public IReadOnlyList<OptionItem> SortOptions { get; }
+
+    [ObservableProperty]
+    public partial OptionItem SelectedFilter { get; set; }
+
+    [ObservableProperty]
+    public partial OptionItem SelectedSort { get; set; }
+
+    [ObservableProperty]
+    public partial string SearchText { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial bool IsListView { get; set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasDetail))]
+    public partial GameDetailViewModel? Detail { get; set; }
+
+    public bool HasDetail => Detail is not null;
+
+    [ObservableProperty]
+    public partial bool IsLoaded { get; set; }
+
+    public int TotalCount => _items.Count;
+
+    public bool IsLibraryEmpty => IsLoaded && _items.Count == 0;
+
+    public bool HasNoResults => IsLoaded && _items.Count > 0 && Visible.Count == 0;
+
+    partial void OnSelectedFilterChanged(OptionItem value) => Refilter();
+
+    partial void OnSearchTextChanged(string value) => Refilter();
+
+    partial void OnSelectedSortChanged(OptionItem value)
+    {
+        Refilter();
+        if (!_syncing)
+        {
+            _ = _settings.UpdateAsync(s => s with { Library = s.Library with { SortOrder = (LibrarySortOrder)value.Value } });
+        }
+    }
+
+    partial void OnIsListViewChanged(bool value)
+    {
+        if (!_syncing)
+        {
+            _ = _settings.UpdateAsync(s => s with { Library = s.Library with { ViewMode = value ? LibraryViewMode.List : LibraryViewMode.Grid } });
+        }
+    }
+
+    [RelayCommand]
+    private async Task AddFile()
+    {
+        var path = await UiShell.PickFileAsync("Library.Picker.File");
+        if (path is not null)
+        {
+            await AddFromPathAsync(path);
+        }
+    }
+
+    [RelayCommand]
+    private async Task AddFolder()
+    {
+        var path = await UiShell.PickFolderAsync("Library.Picker.Folder");
+        if (path is not null)
+        {
+            await AddFromPathAsync(path);
+        }
+    }
+
+    [RelayCommand]
+    private void CloseDetail() => Detail = null;
+
+    [RelayCommand]
+    private void SetGridView() => IsListView = false;
+
+    [RelayCommand]
+    private void SetListView() => IsListView = true;
+
+    /// <summary>Detects the game at <paramref name="path"/> and adds it, asking for confirmation when needed.</summary>
+    public async Task AddFromPathAsync(string path)
+    {
+        var isWindows = OperatingSystem.IsWindows();
+        var detection = await Task.Run(() => GameDetector.Detect(path, isWindows));
+        if (!detection.IsSuccess)
+        {
+            _shell.Error(LocalizableText.Of("Library.Detect.Failed"), LocalizableText.Of($"Library.Detect.{detection.Problem}"));
+            return;
+        }
+
+        var existing = await _library.FindByExecutableAsync(detection.MainExecutable!);
+        if (existing.Count > 0)
+        {
+            _shell.Info(Format.Text("Library.AlreadyInLibrary", ("title", existing[0].Title)));
+            OpenDetails(existing[0].Id);
+            return;
+        }
+
+        var needsDialog = detection.NeedsConfirmation || detection.LooksLikeInstaller || detection.Kind == GameKind.Translated;
+        if (needsDialog)
+        {
+            _shell.ShowDialog(dialog => new AddGameDialogViewModel(dialog, detection, AddAsync));
+            return;
+        }
+
+        await AddAsync(new AddGameRequest
+        {
+            Title = detection.SuggestedTitle,
+            Kind = detection.Kind,
+            InstallDirectory = detection.InstallDirectory,
+            MainExecutable = detection.MainExecutable!,
+            AdditionalExecutables = detection.ConfigurationTools,
+        });
+    }
+
+    private async Task AddAsync(AddGameRequest request)
+    {
+        var game = await _library.AddAsync(request);
+        _shell.Success(Format.Text("Library.Added", ("title", game.Title)));
+    }
+
+    private async Task LoadAsync()
+    {
+        var games = await _library.GetAllAsync();
+        foreach (var game in games)
+        {
+            _items[game.Id] = new GameItemViewModel(game, _actions, _sessions.GetActive(game.Id));
+        }
+
+        IsLoaded = true;
+        Refilter();
+        UpdateClock();
+    }
+
+    private void OnLibraryChanged(LibraryChange change)
+    {
+        switch (change.Kind)
+        {
+            case LibraryChangeKind.Added when change.Game is not null:
+                _items[change.GameId] = new GameItemViewModel(change.Game, _actions, _sessions.GetActive(change.GameId));
+                break;
+            case LibraryChangeKind.Updated when change.Game is not null:
+                if (_items.TryGetValue(change.GameId, out var item))
+                {
+                    item.Update(change.Game);
+                }
+
+                Detail?.OnGameChanged(change.Game);
+                break;
+            case LibraryChangeKind.Removed:
+                _items.Remove(change.GameId);
+                if (Detail?.Item.Id == change.GameId)
+                {
+                    Detail = null;
+                }
+
+                break;
+        }
+
+        Refilter();
+    }
+
+    private void OnSessionChanged(ActiveSession session)
+    {
+        if (_items.TryGetValue(session.GameId, out var item))
+        {
+            item.UpdateSession(session.Phase == MonitorPhase.Ended ? null : session);
+        }
+
+        UpdateClock();
+    }
+
+    private void OpenDetails(Guid gameId)
+    {
+        if (!_items.TryGetValue(gameId, out var item))
+        {
+            return;
+        }
+
+        var detail = ActivatorUtilities.CreateInstance<GameDetailViewModel>(_services, item);
+        detail.CloseRequested += (_, _) => Detail = null;
+        Detail = detail;
+    }
+
+    private void TickRunning()
+    {
+        foreach (var item in _items.Values)
+        {
+            item.Tick();
+        }
+
+        Detail?.Tick();
+    }
+
+    private void UpdateClock()
+    {
+        var anyRunning = _items.Values.Any(i => i.IsActive);
+        if (anyRunning && !_clock.IsEnabled)
+        {
+            _clock.Start();
+        }
+        else if (!anyRunning && _clock.IsEnabled)
+        {
+            _clock.Stop();
+        }
+    }
+
+    private void Refilter()
+    {
+        if (!IsLoaded)
+        {
+            return;
+        }
+
+        var filter = (LibraryFilter)SelectedFilter.Value;
+        var query = SearchText.Trim();
+        var culture = Localizer.Instance.Culture;
+        IEnumerable<GameItemViewModel> items = _items.Values;
+
+        items = filter switch
+        {
+            LibraryFilter.Favorites => items.Where(i => i.IsFavorite && !i.IsHidden),
+            LibraryFilter.Recent => items.Where(i => i.Game.LastPlayedAt is not null && !i.IsHidden),
+            LibraryFilter.Hidden => items.Where(i => i.IsHidden),
+            _ => items.Where(i => !i.IsHidden),
+        };
+
+        if (query.Length > 0)
+        {
+            items = items.Where(i => Matches(i.Game, query, culture));
+        }
+
+        var comparer = StringComparer.Create(culture, ignoreCase: true);
+        items = (filter == LibraryFilter.Recent ? LibrarySortOrder.LastPlayed : (LibrarySortOrder)SelectedSort.Value) switch
+        {
+            LibrarySortOrder.LastPlayed => items.OrderByDescending(i => i.Game.LastPlayedAt ?? DateTimeOffset.MinValue)
+                .ThenByDescending(i => i.Game.AddedAt),
+            LibrarySortOrder.Playtime => items.OrderByDescending(i => i.Game.PlaytimeSeconds),
+            LibrarySortOrder.Added => items.OrderByDescending(i => i.Game.AddedAt),
+            _ => items.OrderBy(i => i.Game.EffectiveSortTitle, comparer),
+        };
+
+        var list = items.ToList();
+        if (!list.SequenceEqual(Visible))
+        {
+            Visible.Clear();
+            foreach (var item in list)
+            {
+                Visible.Add(item);
+            }
+        }
+
+        OnPropertyChanged(nameof(TotalCount));
+        OnPropertyChanged(nameof(IsLibraryEmpty));
+        OnPropertyChanged(nameof(HasNoResults));
+    }
+
+    private static bool Matches(Game game, string query, CultureInfo culture)
+    {
+        var compare = culture.CompareInfo;
+        const CompareOptions options = CompareOptions.IgnoreCase | CompareOptions.IgnoreWidth | CompareOptions.IgnoreKanaType;
+        return compare.IndexOf(game.Title, query, options) >= 0
+               || (game.SortTitle is { } sort && compare.IndexOf(sort, query, options) >= 0)
+               || (game.OriginalTitle is { } original && compare.IndexOf(original, query, options) >= 0);
+    }
+}

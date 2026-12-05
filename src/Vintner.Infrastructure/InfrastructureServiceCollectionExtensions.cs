@@ -1,7 +1,9 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Vintner.Core.Library;
 using Vintner.Core.Platform;
 using Vintner.Core.Settings;
+using Vintner.Infrastructure.Library;
 using Vintner.Infrastructure.Persistence;
 using Vintner.Infrastructure.Settings;
 
@@ -20,6 +22,8 @@ public static class InfrastructureServiceCollectionExtensions
             options.UseSqlite($"Data Source={paths.DatabasePath}");
         });
         services.AddSingleton<DatabaseInitializer>();
+        services.AddSingleton<IGameRepository, GameRepository>();
+        services.AddSingleton<IPlaySessionRepository, PlaySessionRepository>();
 
         return services;
     }

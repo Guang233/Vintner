@@ -1,6 +1,9 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Vintner.Core.Launching;
+using Vintner.Core.Library;
 using Vintner.Core.Tasks;
+using Vintner.Core.Tracking;
 
 namespace Vintner.Core;
 
@@ -12,6 +15,11 @@ public static class CoreServiceCollectionExtensions
         services.TryAddSingleton(new TaskQueueOptions());
         services.AddSingleton<TaskQueue>();
         services.AddSingleton<ITaskQueue>(sp => sp.GetRequiredService<TaskQueue>());
+
+        services.TryAddSingleton(new TrackingOptions());
+        services.AddSingleton<LaunchLogStore>();
+        services.AddSingleton<LibraryService>();
+        services.AddSingleton<GameSessionService>();
         return services;
     }
 }

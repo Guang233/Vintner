@@ -204,4 +204,406 @@
   <data name="Task.DemoFailing.Title" xml:space="preserve">
     <value>Failing demo task</value>
   </data>
+  <data name="Common.Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Common.Save" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="Common.Back" xml:space="preserve">
+    <value>Back</value>
+  </data>
+  <data name="Common.Edit" xml:space="preserve">
+    <value>Edit</value>
+  </data>
+  <data name="Common.Add" xml:space="preserve">
+    <value>Add</value>
+  </data>
+  <data name="Common.Delete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="Common.Browse" xml:space="preserve">
+    <value>Browse…</value>
+  </data>
+  <data name="Common.Saved" xml:space="preserve">
+    <value>Saved</value>
+  </data>
+  <data name="Library.Filter.All" xml:space="preserve">
+    <value>All</value>
+  </data>
+  <data name="Library.Filter.Favorites" xml:space="preserve">
+    <value>Favorites</value>
+  </data>
+  <data name="Library.Filter.Recent" xml:space="preserve">
+    <value>Recently played</value>
+  </data>
+  <data name="Library.Filter.Hidden" xml:space="preserve">
+    <value>Hidden</value>
+  </data>
+  <data name="Library.Sort.Title" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Library.Sort.LastPlayed" xml:space="preserve">
+    <value>Last played</value>
+  </data>
+  <data name="Library.Sort.Playtime" xml:space="preserve">
+    <value>Play time</value>
+  </data>
+  <data name="Library.Sort.Added" xml:space="preserve">
+    <value>Date added</value>
+  </data>
+  <data name="Library.View.Grid" xml:space="preserve">
+    <value>Grid view</value>
+  </data>
+  <data name="Library.View.List" xml:space="preserve">
+    <value>List view</value>
+  </data>
+  <data name="Library.AddFile" xml:space="preserve">
+    <value>Add executable…</value>
+  </data>
+  <data name="Library.AddFolder" xml:space="preserve">
+    <value>Add game folder…</value>
+  </data>
+  <data name="Library.NoResults" xml:space="preserve">
+    <value>No games match the current filter.</value>
+  </data>
+  <data name="Library.Picker.File" xml:space="preserve">
+    <value>Select the game executable</value>
+  </data>
+  <data name="Library.Picker.Folder" xml:space="preserve">
+    <value>Select the game folder</value>
+  </data>
+  <data name="Library.Added" xml:space="preserve">
+    <value>Added “{title}”</value>
+  </data>
+  <data name="Library.AlreadyInLibrary" xml:space="preserve">
+    <value>“{title}” is already in your library.</value>
+  </data>
+  <data name="Library.Detect.NotFound" xml:space="preserve">
+    <value>The selected path does not exist.</value>
+  </data>
+  <data name="Library.Detect.NotExecutable" xml:space="preserve">
+    <value>The selected file is not a supported executable.</value>
+  </data>
+  <data name="Library.Detect.WrongPlatform" xml:space="preserve">
+    <value>This is a Linux program and cannot run on Windows.</value>
+  </data>
+  <data name="Library.Detect.NoExecutableInDirectory" xml:space="preserve">
+    <value>No executable was found in this folder.</value>
+  </data>
+  <data name="Library.Detect.IsInstaller" xml:space="preserve">
+    <value>Installers are not supported yet. Install the game first, then add its executable.</value>
+  </data>
+  <data name="Library.Detect.IsShortcut" xml:space="preserve">
+    <value>Shortcuts are not supported yet. Please select the game's executable.</value>
+  </data>
+  <data name="Library.Detect.Failed" xml:space="preserve">
+    <value>Cannot add game</value>
+  </data>
+  <data name="Game.Kind.Native" xml:space="preserve">
+    <value>Native</value>
+  </data>
+  <data name="Game.Kind.Translated" xml:space="preserve">
+    <value>Windows (Proton/Wine)</value>
+  </data>
+  <data name="Game.Kind.Steam" xml:space="preserve">
+    <value>Steam</value>
+  </data>
+  <data name="Game.Status.NotStarted" xml:space="preserve">
+    <value>Not started</value>
+  </data>
+  <data name="Game.Status.Playing" xml:space="preserve">
+    <value>Playing</value>
+  </data>
+  <data name="Game.Status.Completed" xml:space="preserve">
+    <value>Completed</value>
+  </data>
+  <data name="Game.Status.Abandoned" xml:space="preserve">
+    <value>Abandoned</value>
+  </data>
+  <data name="Game.Status.OnHold" xml:space="preserve">
+    <value>On hold</value>
+  </data>
+  <data name="Game.Playtime.Never" xml:space="preserve">
+    <value>Never played</value>
+  </data>
+  <data name="Game.LastPlayed" xml:space="preserve">
+    <value>Last played {when}</value>
+  </data>
+  <data name="Duration.HoursMinutes" xml:space="preserve">
+    <value>{h} h {m} min</value>
+  </data>
+  <data name="Duration.Hours" xml:space="preserve">
+    <value>{h} h</value>
+  </data>
+  <data name="Duration.Minutes" xml:space="preserve">
+    <value>{m} min</value>
+  </data>
+  <data name="Duration.LessThanMinute" xml:space="preserve">
+    <value>&lt; 1 min</value>
+  </data>
+  <data name="Date.Today" xml:space="preserve">
+    <value>today</value>
+  </data>
+  <data name="Date.Yesterday" xml:space="preserve">
+    <value>yesterday</value>
+  </data>
+  <data name="Date.DaysAgo" xml:space="preserve">
+    <value>{n} days ago</value>
+  </data>
+  <data name="Launch.Play" xml:space="preserve">
+    <value>Play</value>
+  </data>
+  <data name="Launch.Launching" xml:space="preserve">
+    <value>Starting…</value>
+  </data>
+  <data name="Launch.Running" xml:space="preserve">
+    <value>Running</value>
+  </data>
+  <data name="Launch.Stop" xml:space="preserve">
+    <value>Stop</value>
+  </data>
+  <data name="Launch.Ended" xml:space="preserve">
+    <value>You played “{title}” for {duration}.</value>
+  </data>
+  <data name="Launch.NeverStarted" xml:space="preserve">
+    <value>“{title}” exited before the game started. Check the launch log for details.</value>
+  </data>
+  <data name="Launch.Error.Title" xml:space="preserve">
+    <value>Cannot start game</value>
+  </data>
+  <data name="Launch.Error.RunnerRequired" xml:space="preserve">
+    <value>Running Windows games on Linux needs Proton/Wine support, which arrives in the next update.</value>
+  </data>
+  <data name="Launch.Error.SteamNotSupported" xml:space="preserve">
+    <value>Steam games are not supported yet.</value>
+  </data>
+  <data name="Launch.Error.ExecutableNotFound" xml:space="preserve">
+    <value>Executable not found: {path}</value>
+  </data>
+  <data name="Launch.Error.WorkingDirectoryNotFound" xml:space="preserve">
+    <value>Working directory not found: {path}</value>
+  </data>
+  <data name="Launch.Error.InvalidArguments" xml:space="preserve">
+    <value>Invalid launch arguments: {detail}</value>
+  </data>
+  <data name="Launch.Error.AlreadyRunning" xml:space="preserve">
+    <value>This game is already running.</value>
+  </data>
+  <data name="Launch.Error.StartFailed" xml:space="preserve">
+    <value>Failed to start: {detail}</value>
+  </data>
+  <data name="Launch.Error.GameNotFound" xml:space="preserve">
+    <value>The game no longer exists.</value>
+  </data>
+  <data name="Launch.Error.NoProfile" xml:space="preserve">
+    <value>The game has no launch profile.</value>
+  </data>
+  <data name="Game.Menu.Details" xml:space="preserve">
+    <value>Details</value>
+  </data>
+  <data name="Game.Menu.OpenFolder" xml:space="preserve">
+    <value>Open game folder</value>
+  </data>
+  <data name="Game.Menu.Favorite" xml:space="preserve">
+    <value>Add to favorites</value>
+  </data>
+  <data name="Game.Menu.Unfavorite" xml:space="preserve">
+    <value>Remove from favorites</value>
+  </data>
+  <data name="Game.Menu.Hide" xml:space="preserve">
+    <value>Hide</value>
+  </data>
+  <data name="Game.Menu.Unhide" xml:space="preserve">
+    <value>Show again</value>
+  </data>
+  <data name="Game.Menu.Remove" xml:space="preserve">
+    <value>Remove from library…</value>
+  </data>
+  <data name="Remove.Title" xml:space="preserve">
+    <value>Remove “{title}”?</value>
+  </data>
+  <data name="Remove.Description" xml:space="preserve">
+    <value>The game and its play history will be removed from your library.</value>
+  </data>
+  <data name="Remove.DeleteFiles" xml:space="preserve">
+    <value>Also delete the game files</value>
+  </data>
+  <data name="Remove.DeleteFilesWarning" xml:space="preserve">
+    <value>This permanently deletes {path}</value>
+  </data>
+  <data name="Remove.DeleteFilesUnsafe" xml:space="preserve">
+    <value>This folder cannot be deleted automatically.</value>
+  </data>
+  <data name="Remove.Confirm" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="Remove.Done" xml:space="preserve">
+    <value>Removed “{title}”</value>
+  </data>
+  <data name="Add.Title" xml:space="preserve">
+    <value>Add game</value>
+  </data>
+  <data name="Add.Name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Add.Executable" xml:space="preserve">
+    <value>Main executable</value>
+  </data>
+  <data name="Add.Kind" xml:space="preserve">
+    <value>Type</value>
+  </data>
+  <data name="Add.ExtraProfiles" xml:space="preserve">
+    <value>Also added as launch profiles: {names}</value>
+  </data>
+  <data name="Add.InstallerWarning" xml:space="preserve">
+    <value>This looks like an installer. Installation support comes later; add it only if it is the game itself.</value>
+  </data>
+  <data name="Add.TranslatedNote" xml:space="preserve">
+    <value>Windows games need Proton/Wine, which arrives in the next update. You can add it now and play it later.</value>
+  </data>
+  <data name="Add.Confirm" xml:space="preserve">
+    <value>Add</value>
+  </data>
+  <data name="Detail.Tab.Overview" xml:space="preserve">
+    <value>Overview</value>
+  </data>
+  <data name="Detail.Tab.Sessions" xml:space="preserve">
+    <value>Sessions</value>
+  </data>
+  <data name="Detail.Tab.Settings" xml:space="preserve">
+    <value>Launch settings</value>
+  </data>
+  <data name="Detail.Tab.Logs" xml:space="preserve">
+    <value>Logs</value>
+  </data>
+  <data name="Detail.Info" xml:space="preserve">
+    <value>Information</value>
+  </data>
+  <data name="Detail.Title" xml:space="preserve">
+    <value>Title</value>
+  </data>
+  <data name="Detail.SortTitle" xml:space="preserve">
+    <value>Sort title</value>
+  </data>
+  <data name="Detail.Status" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="Detail.Rating" xml:space="preserve">
+    <value>Rating</value>
+  </data>
+  <data name="Detail.Favorite" xml:space="preserve">
+    <value>Favorite</value>
+  </data>
+  <data name="Detail.Hidden" xml:space="preserve">
+    <value>Hidden</value>
+  </data>
+  <data name="Detail.Notes" xml:space="preserve">
+    <value>Notes</value>
+  </data>
+  <data name="Detail.Description" xml:space="preserve">
+    <value>Description</value>
+  </data>
+  <data name="Detail.InstallDirectory" xml:space="preserve">
+    <value>Install folder</value>
+  </data>
+  <data name="Detail.Kind" xml:space="preserve">
+    <value>Type</value>
+  </data>
+  <data name="Detail.Added" xml:space="preserve">
+    <value>Added</value>
+  </data>
+  <data name="Detail.TotalPlaytime" xml:space="preserve">
+    <value>Total play time</value>
+  </data>
+  <data name="Detail.LastPlayed" xml:space="preserve">
+    <value>Last played</value>
+  </data>
+  <data name="Detail.SessionCount" xml:space="preserve">
+    <value>Sessions</value>
+  </data>
+  <data name="Detail.Sessions.Empty" xml:space="preserve">
+    <value>No sessions yet. Play the game to start recording.</value>
+  </data>
+  <data name="Detail.Sessions.Recovered" xml:space="preserve">
+    <value>recovered</value>
+  </data>
+  <data name="Detail.Profiles" xml:space="preserve">
+    <value>Launch profiles</value>
+  </data>
+  <data name="Detail.Preview" xml:space="preserve">
+    <value>Preview command</value>
+  </data>
+  <data name="Detail.Preview.Title" xml:space="preserve">
+    <value>Launch command preview</value>
+  </data>
+  <data name="Detail.Preview.Environment" xml:space="preserve">
+    <value>Environment variables (non-inherited)</value>
+  </data>
+  <data name="Profile.Main" xml:space="preserve">
+    <value>Main</value>
+  </data>
+  <data name="Profile.Name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Profile.Executable" xml:space="preserve">
+    <value>Executable</value>
+  </data>
+  <data name="Profile.Arguments" xml:space="preserve">
+    <value>Arguments</value>
+  </data>
+  <data name="Profile.WorkingDirectory" xml:space="preserve">
+    <value>Working directory</value>
+  </data>
+  <data name="Profile.WorkingDirectory.Hint" xml:space="preserve">
+    <value>Empty = the executable's folder</value>
+  </data>
+  <data name="Profile.CommandTemplate" xml:space="preserve">
+    <value>Launch options</value>
+  </data>
+  <data name="Profile.CommandTemplate.Hint" xml:space="preserve">
+    <value>Steam syntax, e.g. gamemoderun %command% -windowed</value>
+  </data>
+  <data name="Profile.Environment" xml:space="preserve">
+    <value>Environment variables</value>
+  </data>
+  <data name="Profile.Environment.Hint" xml:space="preserve">
+    <value>One per line: NAME=value. Use -NAME to remove an inherited variable.</value>
+  </data>
+  <data name="Profile.Default" xml:space="preserve">
+    <value>Default</value>
+  </data>
+  <data name="Profile.SetDefault" xml:space="preserve">
+    <value>Set as default</value>
+  </data>
+  <data name="Profile.Add" xml:space="preserve">
+    <value>Add profile</value>
+  </data>
+  <data name="Profile.Delete" xml:space="preserve">
+    <value>Delete profile</value>
+  </data>
+  <data name="Profile.Launch" xml:space="preserve">
+    <value>Launch this profile</value>
+  </data>
+  <data name="Profile.Invalid" xml:space="preserve">
+    <value>Invalid environment line: {line}</value>
+  </data>
+  <data name="Logs.Empty" xml:space="preserve">
+    <value>No launch logs yet.</value>
+  </data>
+  <data name="Logs.OpenFolder" xml:space="preserve">
+    <value>Open log folder</value>
+  </data>
+  <data name="Settings.Launch" xml:space="preserve">
+    <value>Launching</value>
+  </data>
+  <data name="Settings.Launch.Hint" xml:space="preserve">
+    <value>Applies to every game. Games and launch profiles can override these.</value>
+  </data>
+  <data name="Settings.Launch.CommandTemplate" xml:space="preserve">
+    <value>Default launch options</value>
+  </data>
+  <data name="Settings.Launch.ExtraArguments" xml:space="preserve">
+    <value>Extra arguments for all games</value>
+  </data>
 </root>

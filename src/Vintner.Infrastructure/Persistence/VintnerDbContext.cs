@@ -1,8 +1,26 @@
 using Microsoft.EntityFrameworkCore;
+using Vintner.Core.Games;
 
 namespace Vintner.Infrastructure.Persistence;
 
-/// <summary>
-/// Main SQLite database (docs/03-data-model.md). Entities are added starting with M1.
-/// </summary>
-public sealed class VintnerDbContext(DbContextOptions<VintnerDbContext> options) : DbContext(options);
+/// <summary>Main SQLite database (docs/03-data-model.md).</summary>
+public sealed class VintnerDbContext(DbContextOptions<VintnerDbContext> options) : DbContext(options)
+{
+    public DbSet<Game> Games => Set<Game>();
+
+    public DbSet<LaunchProfile> LaunchProfiles => Set<LaunchProfile>();
+
+    public DbSet<PlaySession> PlaySessions => Set<PlaySession>();
+
+    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
+    {
+        ArgumentNullException.ThrowIfNull(configurationBuilder);
+        configurationBuilder.Properties<DateTimeOffset>().HaveConversion<UnixMillisecondsConverter>();
+    }
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        ArgumentNullException.ThrowIfNull(modelBuilder);
+        modelBuilder.ApplyConfigurationsFromAssembly(typeof(VintnerDbContext).Assembly);
+    }
+}

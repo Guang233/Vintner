@@ -7,6 +7,7 @@ using Vintner.Bootstrap;
 using Vintner.Core.Localization;
 using Vintner.Core.Platform;
 using Vintner.Core.Settings;
+using Vintner.Core.Tracking;
 using Vintner.Infrastructure.Persistence;
 using Vintner.Localization;
 using Vintner.Services;
@@ -36,13 +37,16 @@ internal static class Program
         try
         {
             Log.Information("Starting Vintner {Version} on {OS}", typeof(Program).Assembly.GetName().Version, Environment.OSVersion);
-            using var host = AppHost.Build(paths, args);
+            var host = AppHost.Build(paths, args);
 
             // Blocking waits are intentional: the main thread must stay the STA UI thread.
             var settings = host.Services.GetRequiredService<ISettingsService>();
             settings.LoadAsync().GetAwaiter().GetResult();
             host.Services.GetRequiredService<DatabaseInitializer>().InitializeAsync().GetAwaiter().GetResult();
             host.StartAsync().GetAwaiter().GetResult();
+
+            // Close or re-attach sessions left running by a previous instance (FR-PT-02).
+            host.Services.GetRequiredService<GameSessionService>().RecoverAsync().GetAwaiter().GetResult();
 
             var language = UiLanguage.ResolveSetting(settings.Current.Language, () => SystemLanguages.Preferences);
             Localizer.Instance.SetCulture(language);
@@ -51,6 +55,9 @@ internal static class Program
             var exitCode = BuildAvaloniaApp(language).StartWithClassicDesktopLifetime(args);
 
             host.StopAsync().GetAwaiter().GetResult();
+
+            // Async disposal: GameSessionService persists running sessions for re-attach.
+            ((IAsyncDisposable)host).DisposeAsync().AsTask().GetAwaiter().GetResult();
             return exitCode;
         }
         catch (Exception ex)

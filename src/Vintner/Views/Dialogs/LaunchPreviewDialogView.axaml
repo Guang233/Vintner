@@ -1,0 +1,22 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Vintner.Localization"
+             xmlns:d="using:Vintner.ViewModels.Dialogs"
+             x:Class="Vintner.Views.Dialogs.LaunchPreviewDialogView"
+             x:DataType="d:LaunchPreviewDialogViewModel"
+             Width="640">
+    <StackPanel Spacing="8">
+        <TextBlock Text="{loc:Loc Detail.Preview.Title}" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,8" />
+        <TextBlock Text="{loc:Loc Profile.WorkingDirectory}" Opacity="0.7" FontSize="12" />
+        <SelectableTextBlock Text="{Binding WorkingDirectory}" FontFamily="monospace" TextWrapping="Wrap" />
+        <TextBlock Text="{loc:Loc Profile.Arguments}" Opacity="0.7" FontSize="12" Margin="0,8,0,0" />
+        <Border CornerRadius="8" Padding="10" Background="{DynamicResource SukiBackground}">
+            <SelectableTextBlock Text="{Binding Command}" FontFamily="monospace" TextWrapping="Wrap" />
+        </Border>
+        <TextBlock IsVisible="{Binding HasEnvironment}" Text="{loc:Loc Detail.Preview.Environment}" Opacity="0.7" FontSize="12" Margin="0,8,0,0" />
+        <Border IsVisible="{Binding HasEnvironment}" CornerRadius="8" Padding="10" Background="{DynamicResource SukiBackground}">
+            <SelectableTextBlock Text="{Binding Environment}" FontFamily="monospace" TextWrapping="Wrap" />
+        </Border>
+        <Button HorizontalAlignment="Right" Margin="0,12,0,0" Content="OK" Command="{Binding CloseCommand}" IsDefault="True" />
+    </StackPanel>
+</UserControl>

@@ -65,7 +65,7 @@ public static class AccentPalette
         return FromHsl((h + 35) % 360, s, Math.Clamp(l + 0.06, 0, MaxLightness + 0.08));
     }
 
-    internal static (double H, double S, double L) ToHsl(RgbColor color)
+    public static (double H, double S, double L) ToHsl(RgbColor color)
     {
         var r = color.R / 255d;
         var g = color.G / 255d;
@@ -97,7 +97,7 @@ public static class AccentPalette
         return (h * 60, s, l);
     }
 
-    internal static RgbColor FromHsl(double h, double s, double l)
+    public static RgbColor FromHsl(double h, double s, double l)
     {
         if (s < 1e-9)
         {

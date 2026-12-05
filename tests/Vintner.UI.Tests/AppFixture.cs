@@ -68,6 +68,44 @@ internal sealed class AppFixture : IDisposable
         }
     }
 
+    public string Root => _root;
+
+    /// <summary>Creates a fake native game (a shell script) and adds it to the library.</summary>
+    public async Task<Vintner.Core.Games.Game> AddScriptGameAsync(string title, string script = "sleep 0.1", bool translated = false)
+    {
+        var directory = Path.Combine(_root, "games", title);
+        Directory.CreateDirectory(directory);
+        var executable = Path.Combine(directory, translated ? "game.exe" : "start.sh");
+        await File.WriteAllTextAsync(executable, "#!/bin/sh\n" + script + "\n");
+        if (!OperatingSystem.IsWindows())
+        {
+            File.SetUnixFileMode(executable, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+        }
+
+        return await Services.GetRequiredService<Vintner.Core.Library.LibraryService>().AddAsync(new Vintner.Core.Library.AddGameRequest
+        {
+            Title = title,
+            Kind = translated ? Vintner.Core.Games.GameKind.Translated : Vintner.Core.Games.GameKind.Native,
+            InstallDirectory = directory,
+            MainExecutable = executable,
+        });
+    }
+
+    public static async Task WaitUntil(Func<bool> condition, int seconds = 15)
+    {
+        var deadline = DateTime.UtcNow.AddSeconds(seconds);
+        while (!condition())
+        {
+            if (DateTime.UtcNow > deadline)
+            {
+                throw new TimeoutException("Condition not met.");
+            }
+
+            Pump();
+            await Task.Delay(20);
+        }
+    }
+
     public static string SaveScreenshot(TopLevel topLevel, string name)
     {
         Pump();
@@ -86,7 +124,7 @@ internal sealed class AppFixture : IDisposable
 
     public void Dispose()
     {
-        Host.Dispose();
+        ((IAsyncDisposable)Host).DisposeAsync().AsTask().GetAwaiter().GetResult();
         SqliteConnection.ClearAllPools();
         try
         {

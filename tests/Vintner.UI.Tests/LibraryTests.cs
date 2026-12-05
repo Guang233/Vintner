@@ -1,0 +1,152 @@
+using Avalonia.Controls;
+using Microsoft.Extensions.DependencyInjection;
+using Vintner.Core.Detection;
+using Vintner.Core.Games;
+using Vintner.Core.Library;
+using Vintner.Core.Settings;
+using Vintner.Services;
+using Vintner.ViewModels;
+using Vintner.ViewModels.Dialogs;
+using Vintner.ViewModels.Library;
+using Vintner.Views;
+
+namespace Vintner.UI.Tests;
+
+/// <summary>
+/// Library UI: rendering with real data and an end-to-end launch. Kept in its own class;
+/// xUnit runs classes in parallel, but all bodies are dispatched to the single UI thread.
+/// </summary>
+public sealed class LibraryTests
+{
+    private static async Task<(AppFixture App, MainWindow Window, LibraryPageViewModel Library)> StartAsync(
+        string language = "zh-Hans", ThemeMode theme = ThemeMode.Dark)
+    {
+        var app = new AppFixture();
+        await app.ApplySettingsAsync(s => s with { Language = language, Appearance = s.Appearance with { Theme = theme, Accent = AccentMode.Brand } });
+        app.InitializeAppearance();
+        var window = new MainWindow { DataContext = app.Services.GetRequiredService<MainWindowViewModel>() };
+        window.Show();
+        var library = app.Services.GetRequiredService<LibraryPageViewModel>();
+        await AppFixture.WaitUntil(() => library.IsLoaded);
+        return (app, window, library);
+    }
+
+    [Fact]
+    public Task Grid_and_list_views_show_games() => Ui.Run(async () =>
+    {
+        var (app, window, library) = await StartAsync();
+        using var _ = app;
+        await app.AddScriptGameAsync("Hollow Knight");
+        await app.AddScriptGameAsync("サクラノ詩");
+        var favorite = await app.AddScriptGameAsync("Stardew Valley");
+        await app.AddScriptGameAsync("Windows Only Game", translated: true);
+        favorite.IsFavorite = true;
+        await app.Services.GetRequiredService<LibraryService>().UpdateAsync(favorite);
+        await AppFixture.WaitUntil(() => library.Visible.Count == 4);
+
+        AppFixture.SaveScreenshot(window, "library-grid-dark-zh");
+        var texts = AppFixture.VisibleTexts(window).ToList();
+        Assert.Contains("サクラノ詩", texts);
+        Assert.Contains("尚未游玩", texts);
+
+        library.SearchText = "stardew";
+        AppFixture.Pump();
+        Assert.Equal(["Stardew Valley"], library.Visible.Select(v => v.Title));
+
+        library.SearchText = string.Empty;
+        library.SelectedFilter = library.Filters.Single(f => (LibraryFilter)f.Value == LibraryFilter.Favorites);
+        AppFixture.Pump();
+        Assert.Single(library.Visible);
+
+        library.SelectedFilter = library.Filters[0];
+        library.IsListView = true;
+        AppFixture.Pump();
+        AppFixture.SaveScreenshot(window, "library-list-dark-zh");
+    });
+
+    [Fact]
+    public Task Detail_page_shows_all_tabs() => Ui.Run(async () =>
+    {
+        var (app, window, library) = await StartAsync("en", ThemeMode.Light);
+        using var _ = app;
+        var game = await app.AddScriptGameAsync("Celeste");
+        await AppFixture.WaitUntil(() => library.Visible.Count == 1);
+
+        library.Visible[0].ShowDetailsCommand.Execute(null);
+        await AppFixture.WaitUntil(() => library.Detail is not null);
+        AppFixture.SaveScreenshot(window, "detail-overview-light-en");
+        Assert.Contains("Celeste", AppFixture.VisibleTexts(window));
+
+        var tabs = window.GetVisualDescendantsOfType<TabControl>().Single();
+        tabs.SelectedIndex = 2;
+        AppFixture.Pump();
+        AppFixture.SaveScreenshot(window, "detail-launch-settings-light-en");
+        Assert.Contains("Launch options", AppFixture.VisibleTexts(window));
+
+        library.Detail!.BackCommand.Execute(null);
+        AppFixture.Pump();
+        Assert.Null(library.Detail);
+        Assert.Equal(game.Id, library.Visible[0].Id);
+    });
+
+    [Fact]
+    public Task Add_dialog_for_windows_game_explains_runner_requirement() => Ui.Run(async () =>
+    {
+        var (app, window, _) = await StartAsync();
+        using var __ = app;
+        var dir = Path.Combine(app.Root, "Some Windows Game");
+        Directory.CreateDirectory(dir);
+        var exe = Path.Combine(dir, "Game.exe");
+        await File.WriteAllBytesAsync(exe, MinimalPe());
+        var detection = GameDetector.Detect(exe, isWindowsHost: false);
+
+        app.Services.GetRequiredService<UiShell>().ShowDialog(d => new AddGameDialogViewModel(d, detection, _ => Task.CompletedTask));
+        AppFixture.Pump();
+
+        // No screenshot: the dialog backdrop blur renders as solid black in headless mode.
+
+        Assert.Equal(GameKind.Translated, detection.Kind);
+        Assert.Contains("Windows（Proton/Wine）", AppFixture.VisibleTexts(window));
+    });
+
+    [Fact]
+    public Task Launching_a_native_game_records_a_session() => Ui.Run(async () =>
+    {
+        Assert.SkipUnless(OperatingSystem.IsLinux(), "End-to-end launch uses a shell script.");
+        var (app, window, library) = await StartAsync();
+        using var _ = app;
+        await app.AddScriptGameAsync("Quick Game", "sleep 1.5");
+        await AppFixture.WaitUntil(() => library.Visible.Count == 1);
+        var item = library.Visible[0];
+
+        await item.LaunchCommand.ExecuteAsync(null);
+        await AppFixture.WaitUntil(() => item.IsRunning);
+        AppFixture.SaveScreenshot(window, "library-running-dark-zh");
+        await AppFixture.WaitUntil(() => item.IsIdle && item.Game.PlaytimeSeconds > 0, seconds: 30);
+
+        var sessions = await app.Services.GetRequiredService<IPlaySessionRepository>().GetForGameAsync(item.Id);
+        var session = Assert.Single(sessions);
+        Assert.Equal(SessionState.Completed, session.State);
+        Assert.InRange(session.DurationSeconds, 1, 10);
+        Assert.NotNull(item.Game.LastPlayedAt);
+    });
+
+    private static byte[] MinimalPe()
+    {
+        var data = new byte[0x200];
+        data[0] = (byte)'M';
+        data[1] = (byte)'Z';
+        BitConverter.GetBytes(0x80).CopyTo(data, 0x3C);
+        "PE\0\0"u8.ToArray().CopyTo(data, 0x80);
+        BitConverter.GetBytes((ushort)0x8664).CopyTo(data, 0x84);
+        BitConverter.GetBytes((ushort)0x20B).CopyTo(data, 0x80 + 24);
+        BitConverter.GetBytes((ushort)2).CopyTo(data, 0x80 + 24 + 68);
+        return data;
+    }
+}
+
+internal static class VisualExtensions
+{
+    public static IEnumerable<T> GetVisualDescendantsOfType<T>(this Avalonia.Visual root) =>
+        Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(root).OfType<T>();
+}

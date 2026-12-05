@@ -1,0 +1,16 @@
+using System.Runtime.Versioning;
+using Microsoft.Extensions.DependencyInjection;
+using Vintner.Core.Tracking;
+using Vintner.Platform.Windows.Processes;
+
+namespace Vintner.Platform.Windows;
+
+public static class WindowsServiceCollectionExtensions
+{
+    [SupportedOSPlatform("windows")]
+    public static IServiceCollection AddVintnerWindows(this IServiceCollection services)
+    {
+        services.AddSingleton<IGameProcessHost, WindowsGameProcessHost>();
+        return services;
+    }
+}

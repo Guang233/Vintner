@@ -79,6 +79,28 @@
                 </StackPanel>
             </suki:GlassCard>
 
+            <!-- Launching -->
+            <suki:GlassCard>
+                <StackPanel Spacing="4">
+                    <TextBlock Classes="SectionTitle" Text="{loc:Loc Settings.Launch}" Margin="0" />
+                    <TextBlock Classes="Hint" Text="{loc:Loc Settings.Launch.Hint}" Margin="0,0,0,8" />
+
+                    <TextBlock Text="{loc:Loc Settings.Launch.CommandTemplate}" />
+                    <TextBox Text="{Binding GlobalCommandTemplate}" FontFamily="monospace"
+                             PlaceholderText="gamemoderun %command%" />
+                    <TextBlock Classes="Hint" Text="{loc:Loc Profile.CommandTemplate.Hint}" Margin="0,0,0,8" />
+
+                    <TextBlock Text="{loc:Loc Settings.Launch.ExtraArguments}" />
+                    <TextBox Text="{Binding GlobalExtraArguments}" FontFamily="monospace" />
+
+                    <TextBlock Classes="Hint" Foreground="{DynamicResource SukiDangerColor}"
+                               IsVisible="{Binding LaunchError, Converter={x:Static ObjectConverters.IsNotNull}}"
+                               Text="{Binding LaunchError}" />
+                    <Button HorizontalAlignment="Right" Margin="0,8,0,0" Classes="Flat"
+                            Content="{loc:Loc Common.Save}" Command="{Binding SaveLaunchDefaultsCommand}" />
+                </StackPanel>
+            </suki:GlassCard>
+
             <!-- About -->
             <suki:GlassCard>
                 <StackPanel>

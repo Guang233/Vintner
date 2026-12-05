@@ -1,3 +1,4 @@
+using Vintner.Core.Launching;
 using Vintner.Core.Localization;
 
 namespace Vintner.Core.Settings;
@@ -16,6 +17,34 @@ public sealed record AppSettings
     public string Language { get; init; } = UiLanguage.System;
 
     public AppearanceSettings Appearance { get; init; } = new();
+
+    /// <summary>Outermost layer of the launch settings chain (applies to every game).</summary>
+    public LaunchSettings Launch { get; init; } = new();
+
+    public LibrarySettings Library { get; init; } = new();
+}
+
+public sealed record LibrarySettings
+{
+    public LibraryViewMode ViewMode { get; init; } = LibraryViewMode.Grid;
+
+    public LibrarySortOrder SortOrder { get; init; } = LibrarySortOrder.LastPlayed;
+
+    public bool ShowHidden { get; init; }
+}
+
+public enum LibraryViewMode
+{
+    Grid,
+    List,
+}
+
+public enum LibrarySortOrder
+{
+    Title,
+    LastPlayed,
+    Playtime,
+    Added,
 }
 
 public sealed record AppearanceSettings

@@ -1,0 +1,73 @@
+using Vintner.Core.Localization;
+
+namespace Vintner.Core.Launching;
+
+/// <summary>Everything needed to start a game process. Built by <see cref="LaunchPlanBuilder"/>.</summary>
+public sealed record LaunchPlan
+{
+    public required Guid GameId { get; init; }
+
+    public required Guid ProfileId { get; init; }
+
+    public required string GameTitle { get; init; }
+
+    public required string InstallDirectory { get; init; }
+
+    /// <summary>The resolved main executable of the profile (before wrappers).</summary>
+    public required string ExecutablePath { get; init; }
+
+    /// <summary>Full argument vector: <c>Command[0]</c> is the program to execute.</summary>
+    public required IReadOnlyList<string> Command { get; init; }
+
+    public required string WorkingDirectory { get; init; }
+
+    /// <summary>Variables to add or override on top of Vintner's own environment.</summary>
+    public IReadOnlyDictionary<string, string> EnvironmentSet { get; init; } = new Dictionary<string, string>();
+
+    /// <summary>Variables to remove from the inherited environment.</summary>
+    public IReadOnlyCollection<string> EnvironmentRemove { get; init; } = [];
+
+    /// <summary>Which settings layer produced each value (for the preview).</summary>
+    public IReadOnlyDictionary<string, LaunchLayer> Sources { get; init; } = new Dictionary<string, LaunchLayer>();
+}
+
+public enum LaunchError
+{
+    ExecutableNotFound,
+    WorkingDirectoryNotFound,
+    InvalidArguments,
+    RunnerRequired,
+    SteamNotSupportedYet,
+    UnsupportedPlatform,
+    AlreadyRunning,
+    StartFailed,
+}
+
+/// <summary>A launch failure with a user-facing, localizable message.</summary>
+public sealed class LaunchException : Exception
+{
+    public LaunchException()
+    {
+    }
+
+    public LaunchException(string message)
+        : base(message)
+    {
+    }
+
+    public LaunchException(string message, Exception innerException)
+        : base(message, innerException)
+    {
+    }
+
+    public LaunchException(LaunchError error, LocalizableText userMessage, string? detail = null, Exception? innerException = null)
+        : base(detail ?? error.ToString(), innerException)
+    {
+        Error = error;
+        UserMessage = userMessage;
+    }
+
+    public LaunchError Error { get; }
+
+    public LocalizableText? UserMessage { get; }
+}

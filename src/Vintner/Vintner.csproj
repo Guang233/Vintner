@@ -28,6 +28,7 @@
             <PrivateAssets Condition="'$(Configuration)' != 'Debug'">All</PrivateAssets>
         </PackageReference>
         <PackageReference Include="SukiUI" />
+        <PackageReference Include="Avalonia.Controls.ItemsRepeater" />
         <PackageReference Include="Material.Icons.Avalonia" />
         <PackageReference Include="CommunityToolkit.Mvvm" />
         <PackageReference Include="Microsoft.Extensions.Hosting" />
