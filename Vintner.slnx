@@ -1,3 +1,23 @@
 <Solution>
-  <Project Path="Vintner/Vintner.csproj" />
+  <Folder Name="/src/">
+    <Project Path="src/Vintner/Vintner.csproj" />
+    <Project Path="src/Vintner.Core/Vintner.Core.csproj" />
+    <Project Path="src/Vintner.Infrastructure/Vintner.Infrastructure.csproj" />
+    <Project Path="src/Vintner.Platform.Linux/Vintner.Platform.Linux.csproj" />
+    <Project Path="src/Vintner.Platform.Windows/Vintner.Platform.Windows.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Vintner.Core.Tests/Vintner.Core.Tests.csproj" />
+    <Project Path="tests/Vintner.Infrastructure.Tests/Vintner.Infrastructure.Tests.csproj" />
+    <Project Path="tests/Vintner.Platform.Tests/Vintner.Platform.Tests.csproj" />
+    <Project Path="tests/Vintner.UI.Tests/Vintner.UI.Tests.csproj" />
+  </Folder>
+  <Folder Name="/docs/">
+    <File Path="docs/README.md" />
+  </Folder>
+  <Folder Name="/build/">
+    <File Path="Directory.Build.props" />
+    <File Path="Directory.Packages.props" />
+    <File Path="global.json" />
+  </Folder>
 </Solution>

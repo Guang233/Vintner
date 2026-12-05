@@ -46,10 +46,23 @@
 | 快照测试 | 主程序打分、启动计划、`.reg` 生成、日期/时长格式化 | Verify | 输出变化需人工审阅 |
 | 契约测试 | 元数据提供者、GitHub API | 录制的 HTTP 响应 | 测试不访问真实网络 |
 | 文件系统测试 | Steam 定位、运行器发现、Prefix 布局识别 | 临时目录中的伪造目录树 | — |
+| 界面测试 | 主题/语言切换、页面渲染、任务面板 | Avalonia.Headless（`HeadlessUnitTestSession`）+ Skia | 截图输出到 `tests/Vintner.UI.Tests/bin/<配置>/net11.0/screenshots/`，CI 中作为构件上传 |
 | 平台集成测试 | Linux 进程追踪（cgroup/标记扫描）、Windows Job Object | 测试辅助程序模拟各种进程行为 | 在对应平台的 CI 运行 |
 | 手工兼容性测试 | 真实游戏、真实 Steam | 兼容性矩阵 | 每个里程碑执行 |
 
 兼容性矩阵（最低覆盖）：CachyOS/Arch、Ubuntu LTS、Fedora × (KDE Wayland, GNOME Wayland, X11) × (原生 Steam, Flatpak Steam)；Windows 10、Windows 11。
+
+常用命令：
+
+```bash
+dotnet build Vintner.slnx
+dotnet test --solution Vintner.slnx          # 全部测试（global.json 已启用 Microsoft.Testing.Platform）
+dotnet format Vintner.slnx                   # 按 .editorconfig 格式化
+dotnet tool restore && dotnet ef migrations add <Name> \
+    --project src/Vintner.Infrastructure --output-dir Persistence/Migrations
+```
+
+> 注意：`Avalonia.Headless.XUnit` 与 xunit.v3 4.x 不兼容，界面测试直接使用 `HeadlessUnitTestSession`（见 `tests/Vintner.UI.Tests/TestAppBuilder.cs`）。
 
 ## 6. 持续集成
 

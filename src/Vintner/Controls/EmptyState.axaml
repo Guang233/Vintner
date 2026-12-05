@@ -1,0 +1,38 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:controls="using:Vintner.Controls"
+                    xmlns:mi="using:Material.Icons.Avalonia">
+
+    <ControlTheme x:Key="{x:Type controls:EmptyState}" TargetType="controls:EmptyState">
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <StackPanel MaxWidth="440" Spacing="12" HorizontalAlignment="Center">
+                    <Border Width="88" Height="88" CornerRadius="44" HorizontalAlignment="Center"
+                            Background="{DynamicResource SukiPrimaryColor10}">
+                        <mi:MaterialIcon Width="44" Height="44"
+                                         Kind="{TemplateBinding Icon}"
+                                         Foreground="{DynamicResource SukiPrimaryColor}" />
+                    </Border>
+                    <TextBlock Margin="0,8,0,0"
+                               HorizontalAlignment="Center"
+                               FontSize="20"
+                               FontWeight="SemiBold"
+                               TextAlignment="Center"
+                               TextWrapping="Wrap"
+                               Text="{TemplateBinding Title}" />
+                    <TextBlock HorizontalAlignment="Center"
+                               Opacity="0.7"
+                               TextAlignment="Center"
+                               TextWrapping="Wrap"
+                               Text="{TemplateBinding Description}" />
+                    <ContentPresenter Margin="0,8,0,0"
+                                      HorizontalAlignment="Center"
+                                      Content="{TemplateBinding Content}"
+                                      ContentTemplate="{TemplateBinding ContentTemplate}" />
+                </StackPanel>
+            </ControlTemplate>
+        </Setter>
+    </ControlTheme>
+</ResourceDictionary>

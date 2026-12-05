@@ -32,7 +32,7 @@
 - **背景**：默认 `GradientSoft`；设置中可选 `Flat`、`Gradient`、`Bubble` 等 SukiUI 背景样式，并提供“降低动效”时自动使用 `Flat`；
 - **圆角**：卡片与封面 12 px，按钮与输入框沿用 SukiUI 默认；
 - **间距**：4 px 基准网格，常用 8 / 12 / 16 / 24 / 32；
-- **图标**：统一使用一套线性图标（如 Material Symbols / Lucide 的 Avalonia 包，二选一，不混用）。
+- **图标**：统一使用 Material Design Icons（`Material.Icons.Avalonia`，与 SukiUI 官方示例一致，已支持 Avalonia 12），不混用其他图标库。
 
 ### 2.2 字体与排版
 
@@ -344,5 +344,4 @@ SukiWindow（自定义标题栏：返回 / 全局搜索 / 任务指示器）
 ## 11. 待确认
 
 - 回退用品牌色的最终色值与应用图标；
-- 图标库选择（Material Symbols 或 Lucide）；
 - 封面墙卡片下方是否显示标题（Cartridges 显示；也可只在悬停时显示，更“画廊化”）。

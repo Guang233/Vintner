@@ -1,0 +1,133 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:suki="https://github.com/kikipoulet/SukiUI"
+             xmlns:loc="using:Vintner.Localization"
+             xmlns:vm="using:Vintner.ViewModels"
+             xmlns:pages="using:Vintner.ViewModels.Pages"
+             x:Class="Vintner.Views.Pages.SettingsPageView"
+             x:DataType="pages:SettingsPageViewModel">
+
+    <UserControl.Styles>
+        <Style Selector="TextBlock.SectionTitle">
+            <Setter Property="FontSize" Value="18" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Margin" Value="0,0,0,12" />
+        </Style>
+        <Style Selector="TextBlock.Hint">
+            <Setter Property="Opacity" Value="0.65" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style Selector="Grid.SettingRow">
+            <Setter Property="Margin" Value="0,8" />
+        </Style>
+        <Style Selector="ComboBox">
+            <Setter Property="MinWidth" Value="220" />
+        </Style>
+    </UserControl.Styles>
+
+    <UserControl.DataTemplates>
+        <DataTemplate x:DataType="vm:OptionItem">
+            <TextBlock Text="{Binding Label}" />
+        </DataTemplate>
+    </UserControl.DataTemplates>
+
+    <ScrollViewer>
+        <StackPanel Margin="32,24,32,32" MaxWidth="860" HorizontalAlignment="Stretch" Spacing="20">
+            <TextBlock Text="{Binding Title}" FontSize="28" FontWeight="SemiBold" />
+
+            <!-- Appearance -->
+            <suki:GlassCard>
+                <StackPanel>
+                    <TextBlock Classes="SectionTitle" Text="{loc:Loc Settings.Appearance}" />
+
+                    <Grid Classes="SettingRow" ColumnDefinitions="*,Auto">
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="{loc:Loc Settings.Language}" />
+                            <TextBlock Classes="Hint" Text="{loc:Loc Settings.Language.Description}" />
+                        </StackPanel>
+                        <ComboBox Grid.Column="1" ItemsSource="{Binding Languages}" SelectedItem="{Binding SelectedLanguage}" />
+                    </Grid>
+
+                    <Grid Classes="SettingRow" ColumnDefinitions="*,Auto">
+                        <TextBlock VerticalAlignment="Center" Text="{loc:Loc Settings.Theme}" />
+                        <ComboBox Grid.Column="1" ItemsSource="{Binding Themes}" SelectedItem="{Binding SelectedTheme}" />
+                    </Grid>
+
+                    <Grid Classes="SettingRow" ColumnDefinitions="*,Auto">
+                        <TextBlock VerticalAlignment="Center" Text="{loc:Loc Settings.Accent}" />
+                        <ComboBox Grid.Column="1" ItemsSource="{Binding Accents}" SelectedItem="{Binding SelectedAccent}" />
+                    </Grid>
+
+                    <Grid Classes="SettingRow" ColumnDefinitions="*,Auto" IsVisible="{Binding IsCustomAccent}">
+                        <TextBlock VerticalAlignment="Center" Text="{loc:Loc Settings.Accent.CustomColor}" />
+                        <TextBox Grid.Column="1" MinWidth="220" Text="{Binding CustomAccentColor}" />
+                    </Grid>
+
+                    <Grid Classes="SettingRow" ColumnDefinitions="*,Auto">
+                        <TextBlock VerticalAlignment="Center" Text="{loc:Loc Settings.Background}" />
+                        <ComboBox Grid.Column="1" ItemsSource="{Binding Backgrounds}" SelectedItem="{Binding SelectedBackground}" />
+                    </Grid>
+
+                    <Grid Classes="SettingRow" ColumnDefinitions="*,Auto">
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="{loc:Loc Settings.ReduceMotion}" />
+                            <TextBlock Classes="Hint" Text="{loc:Loc Settings.ReduceMotion.Description}" />
+                        </StackPanel>
+                        <ToggleSwitch Grid.Column="1" IsChecked="{Binding ReduceMotion}" />
+                    </Grid>
+                </StackPanel>
+            </suki:GlassCard>
+
+            <!-- About -->
+            <suki:GlassCard>
+                <StackPanel>
+                    <TextBlock Classes="SectionTitle" Text="{loc:Loc Settings.About}" />
+
+                    <Grid Classes="SettingRow" ColumnDefinitions="*,Auto">
+                        <TextBlock VerticalAlignment="Center" Text="{loc:Loc Settings.About.Version}" />
+                        <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{Binding Version}" />
+                    </Grid>
+
+                    <Grid Classes="SettingRow" ColumnDefinitions="*,Auto">
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="{loc:Loc Settings.About.DataDirectory}" />
+                            <SelectableTextBlock Classes="Hint" Text="{Binding Paths.DataDirectory}" />
+                        </StackPanel>
+                        <Button Grid.Column="1" Content="{loc:Loc Common.Open}"
+                                Command="{Binding OpenFolderCommand}" CommandParameter="{Binding Paths.DataDirectory}" />
+                    </Grid>
+
+                    <Grid Classes="SettingRow" ColumnDefinitions="*,Auto">
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="{loc:Loc Settings.About.ConfigDirectory}" />
+                            <SelectableTextBlock Classes="Hint" Text="{Binding Paths.ConfigDirectory}" />
+                        </StackPanel>
+                        <Button Grid.Column="1" Content="{loc:Loc Common.Open}"
+                                Command="{Binding OpenFolderCommand}" CommandParameter="{Binding Paths.ConfigDirectory}" />
+                    </Grid>
+
+                    <Grid Classes="SettingRow" ColumnDefinitions="*,Auto">
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="{loc:Loc Settings.About.LogsDirectory}" />
+                            <SelectableTextBlock Classes="Hint" Text="{Binding Paths.LogsDirectory}" />
+                        </StackPanel>
+                        <Button Grid.Column="1" Content="{loc:Loc Common.Open}"
+                                Command="{Binding OpenFolderCommand}" CommandParameter="{Binding Paths.LogsDirectory}" />
+                    </Grid>
+                </StackPanel>
+            </suki:GlassCard>
+
+            <!-- Developer (debug builds only) -->
+            <suki:GlassCard IsVisible="{x:Static pages:SettingsPageViewModel.IsDeveloperMode}">
+                <StackPanel>
+                    <TextBlock Classes="SectionTitle" Text="{loc:Loc Settings.Developer}" />
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Button Content="{loc:Loc Settings.Developer.DemoTask}" Command="{Binding RunDemoTaskCommand}" />
+                        <Button Content="{loc:Loc Settings.Developer.DemoFailingTask}" Command="{Binding RunFailingDemoTaskCommand}" />
+                    </StackPanel>
+                </StackPanel>
+            </suki:GlassCard>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

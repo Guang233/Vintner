@@ -1,0 +1,71 @@
+<suki:SukiWindow xmlns="https://github.com/avaloniaui"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                 xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+                 xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                 xmlns:suki="https://github.com/kikipoulet/SukiUI"
+                 xmlns:mi="using:Material.Icons.Avalonia"
+                 xmlns:vm="using:Vintner.ViewModels"
+                 xmlns:tasks="using:Vintner.Views.Tasks"
+                 xmlns:loc="using:Vintner.Localization"
+                 mc:Ignorable="d" d:DesignWidth="1280" d:DesignHeight="800"
+                 x:Class="Vintner.Views.MainWindow"
+                 x:DataType="vm:MainWindowViewModel"
+                 Title="Vintner"
+                 Icon="/Assets/avalonia-logo.ico"
+                 Width="1280" Height="800"
+                 MinWidth="960" MinHeight="600"
+                 WindowStartupLocation="CenterScreen"
+                 BackgroundStyle="{Binding BackgroundStyle}"
+                 BackgroundAnimationEnabled="{Binding BackgroundAnimationEnabled}"
+                 BackgroundTransitionsEnabled="{Binding BackgroundTransitionsEnabled}">
+
+    <suki:SukiWindow.Hosts>
+        <suki:SukiToastHost Manager="{Binding ToastManager}" />
+        <suki:SukiDialogHost Manager="{Binding DialogManager}" />
+    </suki:SukiWindow.Hosts>
+
+    <suki:SukiWindow.LogoContent>
+        <mi:MaterialIcon Width="20" Height="20"
+                         VerticalAlignment="Center"
+                         Kind="GlassWine"
+                         Foreground="{DynamicResource SukiPrimaryColor}" />
+    </suki:SukiWindow.LogoContent>
+
+    <suki:SukiWindow.RightWindowTitleBarControls>
+        <Button Classes="WindowControlsButton" ToolTip.Tip="{loc:Loc Tasks.Title}">
+            <Panel>
+                <mi:MaterialIcon Kind="ProgressClock" Foreground="{DynamicResource SukiText}" />
+                <Border IsVisible="{Binding Tasks.HasActive}"
+                        MinWidth="14" Height="14" Padding="3,0"
+                        Margin="0,-6,-8,0"
+                        HorizontalAlignment="Right" VerticalAlignment="Top"
+                        CornerRadius="7"
+                        Background="{DynamicResource SukiPrimaryColor}">
+                    <TextBlock Text="{Binding Tasks.ActiveCount}"
+                               FontSize="9" FontWeight="Bold"
+                               Foreground="White"
+                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Border>
+            </Panel>
+            <Button.Flyout>
+                <Flyout Placement="BottomEdgeAlignedRight">
+                    <tasks:TaskPanelView DataContext="{Binding Tasks}" />
+                </Flyout>
+            </Button.Flyout>
+        </Button>
+    </suki:SukiWindow.RightWindowTitleBarControls>
+
+    <suki:SukiSideMenu ItemsSource="{Binding Pages}"
+                       SelectedItem="{Binding ActivePage}"
+                       IsSearchEnabled="False">
+        <suki:SukiSideMenu.ItemTemplate>
+            <DataTemplate x:DataType="vm:PageViewModel">
+                <suki:SukiSideMenuItem Header="{Binding Title}">
+                    <suki:SukiSideMenuItem.Icon>
+                        <mi:MaterialIcon Kind="{Binding Icon}" />
+                    </suki:SukiSideMenuItem.Icon>
+                </suki:SukiSideMenuItem>
+            </DataTemplate>
+        </suki:SukiSideMenu.ItemTemplate>
+    </suki:SukiSideMenu>
+</suki:SukiWindow>

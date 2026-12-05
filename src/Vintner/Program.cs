@@ -1,0 +1,83 @@
+using Avalonia;
+using Avalonia.Media;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Serilog;
+using Vintner.Bootstrap;
+using Vintner.Core.Localization;
+using Vintner.Core.Platform;
+using Vintner.Core.Settings;
+using Vintner.Infrastructure.Persistence;
+using Vintner.Localization;
+using Vintner.Services;
+
+namespace Vintner;
+
+internal static class Program
+{
+    // Initialization code. Don't use any Avalonia, third-party APIs or any
+    // SynchronizationContext-reliant code before AppMain is called: things aren't initialized
+    // yet and stuff might break.
+    [STAThread]
+    public static int Main(string[] args)
+    {
+        // Capture OS language preferences before anything changes the process culture.
+        _ = SystemLanguages.Preferences;
+
+        IAppPaths paths = AppHost.ResolvePaths();
+        paths.EnsureCreated();
+        AppHost.ConfigureLogging(paths);
+
+        AppDomain.CurrentDomain.UnhandledException += (_, e) =>
+            Log.Fatal(e.ExceptionObject as Exception, "Unhandled exception");
+        TaskScheduler.UnobservedTaskException += (_, e) =>
+            Log.Error(e.Exception, "Unobserved task exception");
+
+        try
+        {
+            Log.Information("Starting Vintner {Version} on {OS}", typeof(Program).Assembly.GetName().Version, Environment.OSVersion);
+            using var host = AppHost.Build(paths, args);
+
+            // Blocking waits are intentional: the main thread must stay the STA UI thread.
+            var settings = host.Services.GetRequiredService<ISettingsService>();
+            settings.LoadAsync().GetAwaiter().GetResult();
+            host.Services.GetRequiredService<DatabaseInitializer>().InitializeAsync().GetAwaiter().GetResult();
+            host.StartAsync().GetAwaiter().GetResult();
+
+            var language = UiLanguage.ResolveSetting(settings.Current.Language, () => SystemLanguages.Preferences);
+            Localizer.Instance.SetCulture(language);
+
+            App.Services = host.Services;
+            var exitCode = BuildAvaloniaApp(language).StartWithClassicDesktopLifetime(args);
+
+            host.StopAsync().GetAwaiter().GetResult();
+            return exitCode;
+        }
+        catch (Exception ex)
+        {
+            Log.Fatal(ex, "Vintner terminated unexpectedly");
+            return 1;
+        }
+        finally
+        {
+            Log.CloseAndFlush();
+        }
+    }
+
+    // Avalonia configuration, don't remove; also used by visual designer.
+    public static AppBuilder BuildAvaloniaApp() => BuildAvaloniaApp(UiLanguage.Fallback);
+
+    private static AppBuilder BuildAvaloniaApp(string language)
+        => AppBuilder.Configure<App>()
+            .UsePlatformDetect()
+#if DEBUG
+            .WithDeveloperTools()
+#endif
+            .WithInterFont()
+            .With(new FontManagerOptions
+            {
+                DefaultFamilyName = "fonts:Inter#Inter",
+                FontFallbacks = UiFonts.CreateFallbacks(language),
+            })
+            .LogToTrace();
+}

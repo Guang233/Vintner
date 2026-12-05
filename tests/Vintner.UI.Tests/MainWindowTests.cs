@@ -1,0 +1,162 @@
+using Avalonia.Controls;
+using Avalonia.Styling;
+using Microsoft.Extensions.DependencyInjection;
+using Vintner.Core.Settings;
+using Vintner.Core.Tasks;
+using Vintner.ViewModels;
+using Vintner.ViewModels.Pages;
+using Vintner.ViewModels.Tasks;
+using Vintner.Views;
+using Vintner.Views.Tasks;
+
+namespace Vintner.UI.Tests;
+
+public sealed class MainWindowTests
+{
+    private static MainWindow ShowMainWindow(AppFixture app)
+    {
+        var window = new MainWindow { DataContext = app.Services.GetRequiredService<MainWindowViewModel>() };
+        window.Show();
+        AppFixture.Pump();
+        return window;
+    }
+
+    [Fact]
+    public Task Light_theme_and_japanese_are_applied() => Ui.Run(async () =>
+    {
+        using var app = new AppFixture();
+        await app.ApplySettingsAsync(s => s with
+        {
+            Language = "ja",
+            Appearance = s.Appearance with { Theme = ThemeMode.Light, Accent = AccentMode.Brand },
+        });
+        app.InitializeAppearance();
+
+        var window = ShowMainWindow(app);
+        AppFixture.SaveScreenshot(window, "main-light-ja");
+
+        Assert.Equal(ThemeVariant.Light, window.ActualThemeVariant);
+        Assert.Contains("ライブラリは空です", AppFixture.VisibleTexts(window));
+    });
+
+    [Fact]
+    public Task Dark_theme_and_simplified_chinese_are_applied() => Ui.Run(async () =>
+    {
+        using var app = new AppFixture();
+        await app.ApplySettingsAsync(s => s with
+        {
+            Language = "zh-Hans",
+            Appearance = s.Appearance with { Theme = ThemeMode.Dark, Accent = AccentMode.Brand },
+        });
+        app.InitializeAppearance();
+
+        var window = ShowMainWindow(app);
+        AppFixture.SaveScreenshot(window, "main-dark-zh");
+
+        Assert.Equal(ThemeVariant.Dark, window.ActualThemeVariant);
+        Assert.Contains("还没有游戏", AppFixture.VisibleTexts(window));
+    });
+
+    [Fact]
+    public Task Language_switches_at_runtime() => Ui.Run(async () =>
+    {
+        using var app = new AppFixture();
+        await app.ApplySettingsAsync(s => s with { Language = "en" });
+        app.InitializeAppearance();
+        var window = ShowMainWindow(app);
+        Assert.Contains("Your library is empty", AppFixture.VisibleTexts(window));
+
+        await app.ApplySettingsAsync(s => s with { Language = "zh-Hans" });
+
+        var texts = AppFixture.VisibleTexts(window).ToList();
+        Assert.Contains("还没有游戏", texts);
+        Assert.DoesNotContain("Your library is empty", texts);
+    });
+
+    [Fact]
+    public Task Theme_switches_at_runtime() => Ui.Run(async () =>
+    {
+        using var app = new AppFixture();
+        await app.ApplySettingsAsync(s => s with { Appearance = s.Appearance with { Theme = ThemeMode.Dark } });
+        app.InitializeAppearance();
+        var window = ShowMainWindow(app);
+        Assert.Equal(ThemeVariant.Dark, window.ActualThemeVariant);
+
+        await app.ApplySettingsAsync(s => s with { Appearance = s.Appearance with { Theme = ThemeMode.Light } });
+
+        Assert.Equal(ThemeVariant.Light, window.ActualThemeVariant);
+    });
+
+    [Fact]
+    public Task Settings_page_renders() => Ui.Run(async () =>
+    {
+        using var app = new AppFixture();
+        await app.ApplySettingsAsync(s => s with { Language = "zh-Hans", Appearance = s.Appearance with { Theme = ThemeMode.Light } });
+        app.InitializeAppearance();
+        var window = ShowMainWindow(app);
+        var vm = (MainWindowViewModel)window.DataContext!;
+
+        vm.ActivePage = app.Services.GetRequiredService<SettingsPageViewModel>();
+        AppFixture.Pump();
+        AppFixture.SaveScreenshot(window, "settings-light-zh");
+
+        var texts = AppFixture.VisibleTexts(window).ToList();
+        Assert.Contains("外观", texts);
+        Assert.Contains("数据目录", texts);
+    });
+
+    [Fact]
+    public Task Task_panel_shows_running_and_failed_tasks() => Ui.Run(async () =>
+    {
+        using var app = new AppFixture();
+        await app.ApplySettingsAsync(s => s with { Language = "zh-Hans", Appearance = s.Appearance with { Theme = ThemeMode.Dark } });
+        app.InitializeAppearance();
+        var queue = app.Services.GetRequiredService<ITaskQueue>();
+        var panelVm = app.Services.GetRequiredService<TaskPanelViewModel>();
+        var gate = new TaskCompletionSource();
+
+        queue.Enqueue(new BackgroundTaskRequest
+        {
+            Title = Core.Localization.LocalizableText.Of("Task.Demo.Title"),
+            Work = async ctx =>
+            {
+                ctx.ReportProgress(0.4, Core.Localization.LocalizableText.Of("Task.Demo.Step", ("current", 4), ("total", 10)));
+                await gate.Task;
+            },
+        });
+        var failing = queue.Enqueue(new BackgroundTaskRequest
+        {
+            Title = Core.Localization.LocalizableText.Of("Task.DemoFailing.Title"),
+            Work = _ => throw new InvalidOperationException("Intentional failure"),
+        });
+        await failing.Completion;
+        await WaitUntil(() => panelVm.Items.Count == 2 && panelVm.Items.Any(i => i.IsRunning) && panelVm.Items.Any(i => i.IsFailed));
+
+        var window = new SukiUI.Controls.SukiWindow { Width = 480, Height = 520, Content = new TaskPanelView { DataContext = panelVm, Margin = new Avalonia.Thickness(16) } };
+        window.Show();
+        AppFixture.SaveScreenshot(window, "task-panel-dark-zh");
+
+        Assert.Equal(1, panelVm.ActiveCount);
+        var texts = AppFixture.VisibleTexts(window).ToList();
+        Assert.Contains("演示任务", texts);
+        Assert.Contains("第 4/10 步", texts);
+        Assert.Contains("失败", texts);
+
+        gate.SetResult();
+    });
+
+    private static async Task WaitUntil(Func<bool> condition)
+    {
+        var deadline = DateTime.UtcNow.AddSeconds(10);
+        while (!condition())
+        {
+            if (DateTime.UtcNow > deadline)
+            {
+                throw new TimeoutException("Condition not met.");
+            }
+
+            AppFixture.Pump();
+            await Task.Delay(20);
+        }
+    }
+}

@@ -1,0 +1,42 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <OutputType>WinExe</OutputType>
+        <ApplicationManifest>app.manifest</ApplicationManifest>
+        <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+        <AssemblyName>Vintner</AssemblyName>
+        <RootNamespace>Vintner</RootNamespace>
+        <SatelliteResourceLanguages>en;zh-Hans;ja</SatelliteResourceLanguages>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <AvaloniaResource Include="Assets\**"/>
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="../Vintner.Core/Vintner.Core.csproj" />
+        <ProjectReference Include="../Vintner.Infrastructure/Vintner.Infrastructure.csproj" />
+        <ProjectReference Include="../Vintner.Platform.Linux/Vintner.Platform.Linux.csproj" />
+        <ProjectReference Include="../Vintner.Platform.Windows/Vintner.Platform.Windows.csproj" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Avalonia" />
+        <PackageReference Include="Avalonia.Desktop" />
+        <PackageReference Include="Avalonia.Fonts.Inter" />
+        <PackageReference Include="AvaloniaUI.DiagnosticsSupport">
+            <IncludeAssets Condition="'$(Configuration)' != 'Debug'">None</IncludeAssets>
+            <PrivateAssets Condition="'$(Configuration)' != 'Debug'">All</PrivateAssets>
+        </PackageReference>
+        <PackageReference Include="SukiUI" />
+        <PackageReference Include="Material.Icons.Avalonia" />
+        <PackageReference Include="CommunityToolkit.Mvvm" />
+        <PackageReference Include="Microsoft.Extensions.Hosting" />
+        <PackageReference Include="Serilog.Extensions.Hosting" />
+        <PackageReference Include="Serilog.Sinks.File" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <InternalsVisibleTo Include="Vintner.UI.Tests" />
+    </ItemGroup>
+
+</Project>

@@ -1,0 +1,207 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="App.Name" xml:space="preserve">
+    <value>Vintner</value>
+  </data>
+  <data name="Nav.Library" xml:space="preserve">
+    <value>ライブラリ</value>
+  </data>
+  <data name="Nav.Stats" xml:space="preserve">
+    <value>統計</value>
+  </data>
+  <data name="Nav.Steam" xml:space="preserve">
+    <value>Steam</value>
+  </data>
+  <data name="Nav.Runtime" xml:space="preserve">
+    <value>実行環境</value>
+  </data>
+  <data name="Nav.Settings" xml:space="preserve">
+    <value>設定</value>
+  </data>
+  <data name="Common.ComingSoon" xml:space="preserve">
+    <value>近日公開</value>
+  </data>
+  <data name="Common.Open" xml:space="preserve">
+    <value>開く</value>
+  </data>
+  <data name="Library.Search.Placeholder" xml:space="preserve">
+    <value>ゲームを検索</value>
+  </data>
+  <data name="Library.Add" xml:space="preserve">
+    <value>ゲームを追加</value>
+  </data>
+  <data name="Library.ImportSteam" xml:space="preserve">
+    <value>Steam からインポート</value>
+  </data>
+  <data name="Library.Empty.Title" xml:space="preserve">
+    <value>ライブラリは空です</value>
+  </data>
+  <data name="Library.Empty.Description" xml:space="preserve">
+    <value>最初のゲームを追加するか、Steam からインポートしましょう。</value>
+  </data>
+  <data name="Stats.Placeholder.Description" xml:space="preserve">
+    <value>ゲームをプレイすると、ここにプレイ時間の統計が表示されます。</value>
+  </data>
+  <data name="Steam.Placeholder.Description" xml:space="preserve">
+    <value>インストール済みの Steam ゲームをライブラリにインポートします。</value>
+  </data>
+  <data name="Runtime.Placeholder.Description" xml:space="preserve">
+    <value>Proton・Wine のバージョン、プレフィックス、依存関係、フォントを管理します。</value>
+  </data>
+  <data name="Settings.Appearance" xml:space="preserve">
+    <value>外観</value>
+  </data>
+  <data name="Settings.Language" xml:space="preserve">
+    <value>言語</value>
+  </data>
+  <data name="Settings.Language.Description" xml:space="preserve">
+    <value>変更はすぐに反映されます。</value>
+  </data>
+  <data name="Settings.Language.System" xml:space="preserve">
+    <value>システムの既定</value>
+  </data>
+  <data name="Settings.Theme" xml:space="preserve">
+    <value>テーマ</value>
+  </data>
+  <data name="Settings.Theme.System" xml:space="preserve">
+    <value>システムに従う</value>
+  </data>
+  <data name="Settings.Theme.Light" xml:space="preserve">
+    <value>ライト</value>
+  </data>
+  <data name="Settings.Theme.Dark" xml:space="preserve">
+    <value>ダーク</value>
+  </data>
+  <data name="Settings.Accent" xml:space="preserve">
+    <value>アクセントカラー</value>
+  </data>
+  <data name="Settings.Accent.System" xml:space="preserve">
+    <value>システムのアクセントカラー</value>
+  </data>
+  <data name="Settings.Accent.Brand" xml:space="preserve">
+    <value>Vintner ワインレッド</value>
+  </data>
+  <data name="Settings.Accent.Blue" xml:space="preserve">
+    <value>ブルー</value>
+  </data>
+  <data name="Settings.Accent.Green" xml:space="preserve">
+    <value>グリーン</value>
+  </data>
+  <data name="Settings.Accent.Red" xml:space="preserve">
+    <value>レッド</value>
+  </data>
+  <data name="Settings.Accent.Orange" xml:space="preserve">
+    <value>オレンジ</value>
+  </data>
+  <data name="Settings.Accent.Custom" xml:space="preserve">
+    <value>カスタム</value>
+  </data>
+  <data name="Settings.Accent.CustomColor" xml:space="preserve">
+    <value>色（#RRGGBB）</value>
+  </data>
+  <data name="Settings.Background" xml:space="preserve">
+    <value>背景スタイル</value>
+  </data>
+  <data name="Settings.Background.GradientSoft" xml:space="preserve">
+    <value>ソフトグラデーション</value>
+  </data>
+  <data name="Settings.Background.Gradient" xml:space="preserve">
+    <value>グラデーション</value>
+  </data>
+  <data name="Settings.Background.GradientDarker" xml:space="preserve">
+    <value>ダークグラデーション</value>
+  </data>
+  <data name="Settings.Background.Flat" xml:space="preserve">
+    <value>フラット</value>
+  </data>
+  <data name="Settings.Background.Bubble" xml:space="preserve">
+    <value>バブル</value>
+  </data>
+  <data name="Settings.ReduceMotion" xml:space="preserve">
+    <value>動きを減らす</value>
+  </data>
+  <data name="Settings.ReduceMotion.Description" xml:space="preserve">
+    <value>背景のアニメーションとトランジションを無効にします。</value>
+  </data>
+  <data name="Settings.About" xml:space="preserve">
+    <value>情報</value>
+  </data>
+  <data name="Settings.About.Version" xml:space="preserve">
+    <value>バージョン</value>
+  </data>
+  <data name="Settings.About.DataDirectory" xml:space="preserve">
+    <value>データフォルダー</value>
+  </data>
+  <data name="Settings.About.ConfigDirectory" xml:space="preserve">
+    <value>設定フォルダー</value>
+  </data>
+  <data name="Settings.About.LogsDirectory" xml:space="preserve">
+    <value>ログフォルダー</value>
+  </data>
+  <data name="Settings.Developer" xml:space="preserve">
+    <value>開発者</value>
+  </data>
+  <data name="Settings.Developer.DemoTask" xml:space="preserve">
+    <value>デモタスクを実行</value>
+  </data>
+  <data name="Settings.Developer.DemoFailingTask" xml:space="preserve">
+    <value>失敗するデモタスクを実行</value>
+  </data>
+  <data name="Tasks.Title" xml:space="preserve">
+    <value>タスク</value>
+  </data>
+  <data name="Tasks.Empty" xml:space="preserve">
+    <value>バックグラウンドタスクはありません</value>
+  </data>
+  <data name="Tasks.ClearFinished" xml:space="preserve">
+    <value>完了したものを消去</value>
+  </data>
+  <data name="Tasks.Cancel" xml:space="preserve">
+    <value>キャンセル</value>
+  </data>
+  <data name="Tasks.ShowLog" xml:space="preserve">
+    <value>ログ</value>
+  </data>
+  <data name="Tasks.State.Queued" xml:space="preserve">
+    <value>待機中</value>
+  </data>
+  <data name="Tasks.State.Running" xml:space="preserve">
+    <value>実行中</value>
+  </data>
+  <data name="Tasks.State.Succeeded" xml:space="preserve">
+    <value>完了</value>
+  </data>
+  <data name="Tasks.State.Failed" xml:space="preserve">
+    <value>失敗</value>
+  </data>
+  <data name="Tasks.State.Canceled" xml:space="preserve">
+    <value>キャンセル済み</value>
+  </data>
+  <data name="Tasks.Toast.Succeeded" xml:space="preserve">
+    <value>「{title}」が完了しました</value>
+  </data>
+  <data name="Tasks.Toast.Failed" xml:space="preserve">
+    <value>「{title}」が失敗しました</value>
+  </data>
+  <data name="Task.Demo.Title" xml:space="preserve">
+    <value>デモタスク</value>
+  </data>
+  <data name="Task.Demo.Step" xml:space="preserve">
+    <value>ステップ {current}/{total}</value>
+  </data>
+  <data name="Task.DemoFailing.Title" xml:space="preserve">
+    <value>失敗するデモタスク</value>
+  </data>
+</root>

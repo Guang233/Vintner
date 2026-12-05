@@ -1,0 +1,207 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="App.Name" xml:space="preserve">
+    <value>Vintner</value>
+  </data>
+  <data name="Nav.Library" xml:space="preserve">
+    <value>Library</value>
+  </data>
+  <data name="Nav.Stats" xml:space="preserve">
+    <value>Statistics</value>
+  </data>
+  <data name="Nav.Steam" xml:space="preserve">
+    <value>Steam</value>
+  </data>
+  <data name="Nav.Runtime" xml:space="preserve">
+    <value>Runtime</value>
+  </data>
+  <data name="Nav.Settings" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="Common.ComingSoon" xml:space="preserve">
+    <value>Coming soon</value>
+  </data>
+  <data name="Common.Open" xml:space="preserve">
+    <value>Open</value>
+  </data>
+  <data name="Library.Search.Placeholder" xml:space="preserve">
+    <value>Search games</value>
+  </data>
+  <data name="Library.Add" xml:space="preserve">
+    <value>Add game</value>
+  </data>
+  <data name="Library.ImportSteam" xml:space="preserve">
+    <value>Import from Steam</value>
+  </data>
+  <data name="Library.Empty.Title" xml:space="preserve">
+    <value>Your library is empty</value>
+  </data>
+  <data name="Library.Empty.Description" xml:space="preserve">
+    <value>Add your first game, or import games from Steam.</value>
+  </data>
+  <data name="Stats.Placeholder.Description" xml:space="preserve">
+    <value>Play time charts will appear here after you play some games.</value>
+  </data>
+  <data name="Steam.Placeholder.Description" xml:space="preserve">
+    <value>Import installed Steam games into your library.</value>
+  </data>
+  <data name="Runtime.Placeholder.Description" xml:space="preserve">
+    <value>Manage Proton and Wine versions, prefixes, dependencies and fonts.</value>
+  </data>
+  <data name="Settings.Appearance" xml:space="preserve">
+    <value>Appearance</value>
+  </data>
+  <data name="Settings.Language" xml:space="preserve">
+    <value>Language</value>
+  </data>
+  <data name="Settings.Language.Description" xml:space="preserve">
+    <value>Changes apply immediately.</value>
+  </data>
+  <data name="Settings.Language.System" xml:space="preserve">
+    <value>System default</value>
+  </data>
+  <data name="Settings.Theme" xml:space="preserve">
+    <value>Theme</value>
+  </data>
+  <data name="Settings.Theme.System" xml:space="preserve">
+    <value>Follow system</value>
+  </data>
+  <data name="Settings.Theme.Light" xml:space="preserve">
+    <value>Light</value>
+  </data>
+  <data name="Settings.Theme.Dark" xml:space="preserve">
+    <value>Dark</value>
+  </data>
+  <data name="Settings.Accent" xml:space="preserve">
+    <value>Accent color</value>
+  </data>
+  <data name="Settings.Accent.System" xml:space="preserve">
+    <value>System accent color</value>
+  </data>
+  <data name="Settings.Accent.Brand" xml:space="preserve">
+    <value>Vintner wine red</value>
+  </data>
+  <data name="Settings.Accent.Blue" xml:space="preserve">
+    <value>Blue</value>
+  </data>
+  <data name="Settings.Accent.Green" xml:space="preserve">
+    <value>Green</value>
+  </data>
+  <data name="Settings.Accent.Red" xml:space="preserve">
+    <value>Red</value>
+  </data>
+  <data name="Settings.Accent.Orange" xml:space="preserve">
+    <value>Orange</value>
+  </data>
+  <data name="Settings.Accent.Custom" xml:space="preserve">
+    <value>Custom</value>
+  </data>
+  <data name="Settings.Accent.CustomColor" xml:space="preserve">
+    <value>Color (#RRGGBB)</value>
+  </data>
+  <data name="Settings.Background" xml:space="preserve">
+    <value>Background style</value>
+  </data>
+  <data name="Settings.Background.GradientSoft" xml:space="preserve">
+    <value>Soft gradient</value>
+  </data>
+  <data name="Settings.Background.Gradient" xml:space="preserve">
+    <value>Gradient</value>
+  </data>
+  <data name="Settings.Background.GradientDarker" xml:space="preserve">
+    <value>Dark gradient</value>
+  </data>
+  <data name="Settings.Background.Flat" xml:space="preserve">
+    <value>Flat</value>
+  </data>
+  <data name="Settings.Background.Bubble" xml:space="preserve">
+    <value>Bubbles</value>
+  </data>
+  <data name="Settings.ReduceMotion" xml:space="preserve">
+    <value>Reduce motion</value>
+  </data>
+  <data name="Settings.ReduceMotion.Description" xml:space="preserve">
+    <value>Disables background animations and transitions.</value>
+  </data>
+  <data name="Settings.About" xml:space="preserve">
+    <value>About</value>
+  </data>
+  <data name="Settings.About.Version" xml:space="preserve">
+    <value>Version</value>
+  </data>
+  <data name="Settings.About.DataDirectory" xml:space="preserve">
+    <value>Data directory</value>
+  </data>
+  <data name="Settings.About.ConfigDirectory" xml:space="preserve">
+    <value>Config directory</value>
+  </data>
+  <data name="Settings.About.LogsDirectory" xml:space="preserve">
+    <value>Logs directory</value>
+  </data>
+  <data name="Settings.Developer" xml:space="preserve">
+    <value>Developer</value>
+  </data>
+  <data name="Settings.Developer.DemoTask" xml:space="preserve">
+    <value>Run demo task</value>
+  </data>
+  <data name="Settings.Developer.DemoFailingTask" xml:space="preserve">
+    <value>Run failing demo task</value>
+  </data>
+  <data name="Tasks.Title" xml:space="preserve">
+    <value>Tasks</value>
+  </data>
+  <data name="Tasks.Empty" xml:space="preserve">
+    <value>No background tasks</value>
+  </data>
+  <data name="Tasks.ClearFinished" xml:space="preserve">
+    <value>Clear finished</value>
+  </data>
+  <data name="Tasks.Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Tasks.ShowLog" xml:space="preserve">
+    <value>Log</value>
+  </data>
+  <data name="Tasks.State.Queued" xml:space="preserve">
+    <value>Waiting</value>
+  </data>
+  <data name="Tasks.State.Running" xml:space="preserve">
+    <value>Running</value>
+  </data>
+  <data name="Tasks.State.Succeeded" xml:space="preserve">
+    <value>Completed</value>
+  </data>
+  <data name="Tasks.State.Failed" xml:space="preserve">
+    <value>Failed</value>
+  </data>
+  <data name="Tasks.State.Canceled" xml:space="preserve">
+    <value>Canceled</value>
+  </data>
+  <data name="Tasks.Toast.Succeeded" xml:space="preserve">
+    <value>{title} completed</value>
+  </data>
+  <data name="Tasks.Toast.Failed" xml:space="preserve">
+    <value>{title} failed</value>
+  </data>
+  <data name="Task.Demo.Title" xml:space="preserve">
+    <value>Demo task</value>
+  </data>
+  <data name="Task.Demo.Step" xml:space="preserve">
+    <value>Step {current} of {total}</value>
+  </data>
+  <data name="Task.DemoFailing.Title" xml:space="preserve">
+    <value>Failing demo task</value>
+  </data>
+</root>

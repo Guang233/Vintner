@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-test:
+    name: Build & test (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    env:
+      DOTNET_NOLOGO: true
+      DOTNET_CLI_TELEMETRY_OPTOUT: true
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Restore
+        run: dotnet restore Vintner.slnx
+
+      - name: Check formatting
+        if: runner.os == 'Linux'
+        run: dotnet format Vintner.slnx --verify-no-changes --no-restore
+
+      - name: Build
+        run: dotnet build Vintner.slnx --configuration Release --no-restore
+
+      - name: Test
+        run: dotnet test --solution Vintner.slnx --configuration Release --no-build
+
+      - name: Upload UI screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui-screenshots-${{ matrix.os }}
+          path: tests/Vintner.UI.Tests/bin/Release/net11.0/screenshots/
+          if-no-files-found: ignore

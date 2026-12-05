@@ -1,0 +1,16 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="using:Vintner.Controls"
+             xmlns:loc="using:Vintner.Localization"
+             xmlns:mi="using:Material.Icons.Avalonia"
+             xmlns:pages="using:Vintner.ViewModels.Pages"
+             x:Class="Vintner.Views.Pages.StatsPageView"
+             x:DataType="pages:StatsPageViewModel">
+    <Grid RowDefinitions="Auto,*" Margin="32,24,32,24">
+        <TextBlock Text="{Binding Title}" FontSize="28" FontWeight="SemiBold" />
+        <controls:EmptyState Grid.Row="1"
+                             Icon="ChartBar"
+                             Title="{loc:Loc Common.ComingSoon}"
+                             Description="{loc:Loc Stats.Placeholder.Description}" />
+    </Grid>
+</UserControl>

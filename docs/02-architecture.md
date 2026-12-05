@@ -29,7 +29,7 @@
 | 图像 | Avalonia 内置（Skia） | 缩略图生成与缓存 |
 | 图表 | LiveCharts2（Avalonia） | 数据看板 |
 | 本地化 | `.resx` + SmartFormat.NET（复数） | 见 M09 |
-| 测试 | xUnit + NSubstitute + Verify（快照） | — |
+| 测试 | xUnit v3（Microsoft.Testing.Platform）+ NSubstitute；界面测试用 Avalonia.Headless + Skia 离屏渲染 | Verify 快照测试按需引入 |
 
 > 具体包版本以实现时最新稳定版为准，在 `Directory.Packages.props` 中集中管理。
 
@@ -71,10 +71,14 @@ Vintner.slnx
 ├─ tests/
 │  ├─ Vintner.Core.Tests/
 │  ├─ Vintner.Infrastructure.Tests/
-│  └─ Vintner.Platform.Linux.Tests/ # 需 Linux 的集成测试
+│  ├─ Vintner.Platform.Tests/       # 平台层（路径解析等；后续含需要真实平台的集成测试）
+│  └─ Vintner.UI.Tests/             # Avalonia Headless 离屏界面测试，输出截图供评审
 ├─ data/                            # 随程序发布的数据文件（运行器源清单、Steam 工具黑名单等）
 ├─ docs/
-└─ Directory.Packages.props
+├─ Directory.Build.props          # 公共编译属性（net11.0、Nullable、警告视为错误）
+├─ Directory.Packages.props       # 集中包版本管理
+├─ global.json                    # SDK 版本 + 测试运行器（Microsoft.Testing.Platform）
+└─ dotnet-tools.json              # 本地工具（dotnet-ef）
 ```
 
 - 两个平台工程都以 `net11.0` 编译（不使用 OS 特定 TFM），平台 API 用 `[SupportedOSPlatform]` 标注；启动时按 `OperatingSystem.IsLinux()/IsWindows()` 注册对应实现。这样单一构建产物在 CI 中可同时编译验证。
@@ -172,7 +176,7 @@ Vintner.slnx
 | 配置 `<config>` | `$XDG_CONFIG_HOME/vintner`（默认 `~/.config/vintner`） | `%LOCALAPPDATA%\Vintner\config` |
 | 数据 `<data>` | `$XDG_DATA_HOME/vintner`（默认 `~/.local/share/vintner`） | `%LOCALAPPDATA%\Vintner\data` |
 | 缓存 `<cache>` | `$XDG_CACHE_HOME/vintner` | `%LOCALAPPDATA%\Vintner\cache` |
-| 状态/日志 `<state>` | `$XDG_STATE_HOME/vintner` | `%LOCALAPPDATA%\Vintner\logs` |
+| 状态/日志 `<state>` | `$XDG_STATE_HOME/vintner`（日志在 `<state>/logs`） | `%LOCALAPPDATA%\Vintner\state`（日志在 `<state>\logs`） |
 
 `<data>` 内部布局：
 

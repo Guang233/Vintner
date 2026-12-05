@@ -1,0 +1,72 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Vintner.Localization"
+             xmlns:mi="using:Material.Icons.Avalonia"
+             xmlns:tasks="using:Vintner.ViewModels.Tasks"
+             x:Class="Vintner.Views.Tasks.TaskPanelView"
+             x:DataType="tasks:TaskPanelViewModel"
+             Width="400"
+             Foreground="{DynamicResource SukiText}">
+
+    <Grid RowDefinitions="Auto,*" Margin="4">
+        <DockPanel Margin="4,0,4,8">
+            <Button DockPanel.Dock="Right" Classes="Basic"
+                    IsVisible="{Binding HasFinished}"
+                    Content="{loc:Loc Tasks.ClearFinished}"
+                    Command="{Binding ClearFinishedCommand}" />
+            <TextBlock Text="{loc:Loc Tasks.Title}" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" />
+        </DockPanel>
+
+        <TextBlock Grid.Row="1" IsVisible="{Binding IsEmpty}"
+                   Margin="4,12" Opacity="0.6" HorizontalAlignment="Center"
+                   Text="{loc:Loc Tasks.Empty}" />
+
+        <ScrollViewer Grid.Row="1" MaxHeight="460" IsVisible="{Binding !IsEmpty}">
+            <ItemsControl ItemsSource="{Binding Items}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Spacing="8" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="tasks:TaskItemViewModel">
+                        <Border Padding="12" CornerRadius="10"
+                                Background="{DynamicResource SukiCardBackground}"
+                                BorderBrush="{DynamicResource SukiLightBorderBrush}"
+                                BorderThickness="1">
+                            <StackPanel Spacing="6">
+                                <DockPanel>
+                                    <Button DockPanel.Dock="Right" Classes="Basic"
+                                            IsVisible="{Binding CanCancel}"
+                                            ToolTip.Tip="{loc:Loc Tasks.Cancel}"
+                                            Command="{Binding CancelCommand}">
+                                        <mi:MaterialIcon Kind="Close" />
+                                    </Button>
+                                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold"
+                                               TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                </DockPanel>
+                                <ProgressBar IsVisible="{Binding !IsFinished}"
+                                             Value="{Binding ProgressPercent}"
+                                             IsIndeterminate="{Binding IsIndeterminate}" />
+                                <DockPanel>
+                                    <TextBlock DockPanel.Dock="Right" FontSize="12" Opacity="0.7" Text="{Binding StateText}" />
+                                    <TextBlock FontSize="12" Opacity="0.7" TextTrimming="CharacterEllipsis"
+                                               Text="{Binding StatusText}" />
+                                </DockPanel>
+                                <TextBlock IsVisible="{Binding IsFailed}" FontSize="12" TextWrapping="Wrap"
+                                           Foreground="{DynamicResource SukiDangerColor}"
+                                           Text="{Binding ErrorMessage}" />
+                                <Expander IsVisible="{Binding HasLog}" Header="{loc:Loc Tasks.ShowLog}">
+                                    <ScrollViewer MaxHeight="160">
+                                        <SelectableTextBlock FontFamily="monospace" FontSize="11"
+                                                             TextWrapping="Wrap" Text="{Binding LogText}" />
+                                    </ScrollViewer>
+                                </Expander>
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

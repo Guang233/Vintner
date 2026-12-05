@@ -1,0 +1,207 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="App.Name" xml:space="preserve">
+    <value>Vintner</value>
+  </data>
+  <data name="Nav.Library" xml:space="preserve">
+    <value>游戏库</value>
+  </data>
+  <data name="Nav.Stats" xml:space="preserve">
+    <value>统计</value>
+  </data>
+  <data name="Nav.Steam" xml:space="preserve">
+    <value>Steam</value>
+  </data>
+  <data name="Nav.Runtime" xml:space="preserve">
+    <value>运行环境</value>
+  </data>
+  <data name="Nav.Settings" xml:space="preserve">
+    <value>设置</value>
+  </data>
+  <data name="Common.ComingSoon" xml:space="preserve">
+    <value>即将推出</value>
+  </data>
+  <data name="Common.Open" xml:space="preserve">
+    <value>打开</value>
+  </data>
+  <data name="Library.Search.Placeholder" xml:space="preserve">
+    <value>搜索游戏</value>
+  </data>
+  <data name="Library.Add" xml:space="preserve">
+    <value>添加游戏</value>
+  </data>
+  <data name="Library.ImportSteam" xml:space="preserve">
+    <value>从 Steam 导入</value>
+  </data>
+  <data name="Library.Empty.Title" xml:space="preserve">
+    <value>还没有游戏</value>
+  </data>
+  <data name="Library.Empty.Description" xml:space="preserve">
+    <value>添加你的第一个游戏，或从 Steam 导入。</value>
+  </data>
+  <data name="Stats.Placeholder.Description" xml:space="preserve">
+    <value>启动游戏后，这里会显示游玩统计。</value>
+  </data>
+  <data name="Steam.Placeholder.Description" xml:space="preserve">
+    <value>将已安装的 Steam 游戏导入到游戏库。</value>
+  </data>
+  <data name="Runtime.Placeholder.Description" xml:space="preserve">
+    <value>管理 Proton / Wine 版本、Prefix、依赖与字体。</value>
+  </data>
+  <data name="Settings.Appearance" xml:space="preserve">
+    <value>外观</value>
+  </data>
+  <data name="Settings.Language" xml:space="preserve">
+    <value>语言</value>
+  </data>
+  <data name="Settings.Language.Description" xml:space="preserve">
+    <value>更改立即生效。</value>
+  </data>
+  <data name="Settings.Language.System" xml:space="preserve">
+    <value>跟随系统</value>
+  </data>
+  <data name="Settings.Theme" xml:space="preserve">
+    <value>主题</value>
+  </data>
+  <data name="Settings.Theme.System" xml:space="preserve">
+    <value>跟随系统</value>
+  </data>
+  <data name="Settings.Theme.Light" xml:space="preserve">
+    <value>浅色</value>
+  </data>
+  <data name="Settings.Theme.Dark" xml:space="preserve">
+    <value>深色</value>
+  </data>
+  <data name="Settings.Accent" xml:space="preserve">
+    <value>主题色</value>
+  </data>
+  <data name="Settings.Accent.System" xml:space="preserve">
+    <value>系统主题色</value>
+  </data>
+  <data name="Settings.Accent.Brand" xml:space="preserve">
+    <value>Vintner 酒红</value>
+  </data>
+  <data name="Settings.Accent.Blue" xml:space="preserve">
+    <value>蓝色</value>
+  </data>
+  <data name="Settings.Accent.Green" xml:space="preserve">
+    <value>绿色</value>
+  </data>
+  <data name="Settings.Accent.Red" xml:space="preserve">
+    <value>红色</value>
+  </data>
+  <data name="Settings.Accent.Orange" xml:space="preserve">
+    <value>橙色</value>
+  </data>
+  <data name="Settings.Accent.Custom" xml:space="preserve">
+    <value>自定义</value>
+  </data>
+  <data name="Settings.Accent.CustomColor" xml:space="preserve">
+    <value>颜色（#RRGGBB）</value>
+  </data>
+  <data name="Settings.Background" xml:space="preserve">
+    <value>背景样式</value>
+  </data>
+  <data name="Settings.Background.GradientSoft" xml:space="preserve">
+    <value>柔和渐变</value>
+  </data>
+  <data name="Settings.Background.Gradient" xml:space="preserve">
+    <value>渐变</value>
+  </data>
+  <data name="Settings.Background.GradientDarker" xml:space="preserve">
+    <value>深色渐变</value>
+  </data>
+  <data name="Settings.Background.Flat" xml:space="preserve">
+    <value>纯色</value>
+  </data>
+  <data name="Settings.Background.Bubble" xml:space="preserve">
+    <value>气泡</value>
+  </data>
+  <data name="Settings.ReduceMotion" xml:space="preserve">
+    <value>减少动效</value>
+  </data>
+  <data name="Settings.ReduceMotion.Description" xml:space="preserve">
+    <value>关闭背景动画与过渡效果。</value>
+  </data>
+  <data name="Settings.About" xml:space="preserve">
+    <value>关于</value>
+  </data>
+  <data name="Settings.About.Version" xml:space="preserve">
+    <value>版本</value>
+  </data>
+  <data name="Settings.About.DataDirectory" xml:space="preserve">
+    <value>数据目录</value>
+  </data>
+  <data name="Settings.About.ConfigDirectory" xml:space="preserve">
+    <value>配置目录</value>
+  </data>
+  <data name="Settings.About.LogsDirectory" xml:space="preserve">
+    <value>日志目录</value>
+  </data>
+  <data name="Settings.Developer" xml:space="preserve">
+    <value>开发者</value>
+  </data>
+  <data name="Settings.Developer.DemoTask" xml:space="preserve">
+    <value>运行演示任务</value>
+  </data>
+  <data name="Settings.Developer.DemoFailingTask" xml:space="preserve">
+    <value>运行会失败的演示任务</value>
+  </data>
+  <data name="Tasks.Title" xml:space="preserve">
+    <value>任务</value>
+  </data>
+  <data name="Tasks.Empty" xml:space="preserve">
+    <value>没有后台任务</value>
+  </data>
+  <data name="Tasks.ClearFinished" xml:space="preserve">
+    <value>清除已完成</value>
+  </data>
+  <data name="Tasks.Cancel" xml:space="preserve">
+    <value>取消</value>
+  </data>
+  <data name="Tasks.ShowLog" xml:space="preserve">
+    <value>日志</value>
+  </data>
+  <data name="Tasks.State.Queued" xml:space="preserve">
+    <value>等待中</value>
+  </data>
+  <data name="Tasks.State.Running" xml:space="preserve">
+    <value>进行中</value>
+  </data>
+  <data name="Tasks.State.Succeeded" xml:space="preserve">
+    <value>已完成</value>
+  </data>
+  <data name="Tasks.State.Failed" xml:space="preserve">
+    <value>失败</value>
+  </data>
+  <data name="Tasks.State.Canceled" xml:space="preserve">
+    <value>已取消</value>
+  </data>
+  <data name="Tasks.Toast.Succeeded" xml:space="preserve">
+    <value>“{title}”已完成</value>
+  </data>
+  <data name="Tasks.Toast.Failed" xml:space="preserve">
+    <value>“{title}”失败</value>
+  </data>
+  <data name="Task.Demo.Title" xml:space="preserve">
+    <value>演示任务</value>
+  </data>
+  <data name="Task.Demo.Step" xml:space="preserve">
+    <value>第 {current}/{total} 步</value>
+  </data>
+  <data name="Task.DemoFailing.Title" xml:space="preserve">
+    <value>会失败的演示任务</value>
+  </data>
+</root>

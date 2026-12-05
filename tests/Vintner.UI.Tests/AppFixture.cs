@@ -1,0 +1,100 @@
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Headless;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
+using Microsoft.Data.Sqlite;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Vintner.Bootstrap;
+using Vintner.Core.Platform;
+using Vintner.Core.Settings;
+using Vintner.Infrastructure.Persistence;
+using Vintner.Services;
+
+namespace Vintner.UI.Tests;
+
+/// <summary>
+/// The app uses process-wide singletons (Localizer, SukiTheme), so all UI tests
+/// live in one test class and therefore run sequentially.
+/// Builds the real composition root against a temporary data directory and
+/// offers helpers to render and inspect windows headlessly.
+/// </summary>
+internal sealed class AppFixture : IDisposable
+{
+    private readonly string _root;
+
+    public AppFixture()
+    {
+        _root = Path.Combine(Path.GetTempPath(), "vintner-ui-tests-" + Guid.NewGuid().ToString("N"));
+        Paths = new AppPaths(
+            Path.Combine(_root, "config"),
+            Path.Combine(_root, "data"),
+            Path.Combine(_root, "cache"),
+            Path.Combine(_root, "state"));
+        Paths.EnsureCreated();
+
+        Host = AppHost.Build(Paths, []);
+        Settings = Host.Services.GetRequiredService<ISettingsService>();
+        Settings.LoadAsync().GetAwaiter().GetResult();
+        Host.Services.GetRequiredService<DatabaseInitializer>().InitializeAsync().GetAwaiter().GetResult();
+    }
+
+    public IAppPaths Paths { get; }
+
+    public IHost Host { get; }
+
+    public IServiceProvider Services => Host.Services;
+
+    public ISettingsService Settings { get; }
+
+    public static string ScreenshotDirectory { get; } = Path.Combine(AppContext.BaseDirectory, "screenshots");
+
+    public async Task ApplySettingsAsync(Func<AppSettings, AppSettings> update)
+    {
+        await Settings.UpdateAsync(update);
+        Pump();
+    }
+
+    public void InitializeAppearance() => Services.GetRequiredService<AppearanceService>().Initialize();
+
+    /// <summary>Runs pending dispatcher jobs and renders a frame.</summary>
+    public static void Pump()
+    {
+        for (var i = 0; i < 3; i++)
+        {
+            Dispatcher.UIThread.RunJobs();
+            AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+        }
+    }
+
+    public static string SaveScreenshot(TopLevel topLevel, string name)
+    {
+        Pump();
+        Directory.CreateDirectory(ScreenshotDirectory);
+        var path = Path.Combine(ScreenshotDirectory, name + ".png");
+        using var frame = topLevel.CaptureRenderedFrame() ?? throw new InvalidOperationException("No frame rendered.");
+        frame.Save(path, Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
+        return path;
+    }
+
+    public static IEnumerable<string> VisibleTexts(Visual root) =>
+        root.GetVisualDescendants()
+            .OfType<TextBlock>()
+            .Where(t => t.IsEffectivelyVisible && !string.IsNullOrEmpty(t.Text))
+            .Select(t => t.Text!);
+
+    public void Dispose()
+    {
+        Host.Dispose();
+        SqliteConnection.ClearAllPools();
+        try
+        {
+            Directory.Delete(_root, recursive: true);
+        }
+        catch (IOException)
+        {
+            // Best effort.
+        }
+    }
+}

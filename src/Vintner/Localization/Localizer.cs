@@ -1,0 +1,79 @@
+using System.Globalization;
+using System.Resources;
+using Vintner.Core.Localization;
+
+namespace Vintner.Localization;
+
+/// <summary>
+/// Resolves UI strings from <c>Strings.resx</c> for the current UI culture and
+/// notifies bindings when the culture changes (runtime language switching).
+/// </summary>
+public sealed class Localizer
+{
+    private static readonly ResourceManager Resources =
+        new("Vintner.Localization.Strings", typeof(Localizer).Assembly);
+
+    public static Localizer Instance { get; } = new();
+
+    private Localizer()
+    {
+    }
+
+    public CultureInfo Culture { get; private set; } = CultureInfo.GetCultureInfo(UiLanguage.Fallback);
+
+    /// <summary>Raised on the thread that called <see cref="SetCulture"/> (the UI thread).</summary>
+    public event EventHandler? CultureChanged;
+
+    public string this[string key] => Get(key);
+
+    public void SetCulture(string cultureName)
+    {
+        var culture = CultureInfo.GetCultureInfo(cultureName);
+        if (Equals(culture, Culture))
+        {
+            return;
+        }
+
+        Culture = culture;
+        CultureInfo.DefaultThreadCurrentUICulture = culture;
+        CultureInfo.DefaultThreadCurrentCulture = culture;
+        CultureInfo.CurrentUICulture = culture;
+        CultureInfo.CurrentCulture = culture;
+        CultureChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>Returns the translated string, falling back to English, then to the key itself.</summary>
+    public string Get(string key) => Resources.GetString(key, Culture) ?? key;
+
+    /// <summary>Formats a <see cref="LocalizableText"/> replacing named <c>{placeholders}</c>.</summary>
+    public string Format(LocalizableText text)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        var template = Get(text.Key);
+        return text.Arguments is null or { Count: 0 } ? template : TextTemplate.Format(template, text.Arguments, Culture);
+    }
+
+    /// <summary>An observable that emits the current translation and re-emits on culture changes.</summary>
+    public IObservable<string> Observe(string key) => new LocalizedObservable(this, () => Get(key));
+
+    public IObservable<string> Observe(LocalizableText text) => new LocalizedObservable(this, () => Format(text));
+
+    private sealed class LocalizedObservable(Localizer localizer, Func<string> resolve) : IObservable<string>
+    {
+        public IDisposable Subscribe(IObserver<string> observer)
+        {
+            void OnChanged(object? sender, EventArgs e) => observer.OnNext(resolve());
+
+            localizer.CultureChanged += OnChanged;
+            observer.OnNext(resolve());
+            return new Subscription(() => localizer.CultureChanged -= OnChanged);
+        }
+    }
+
+    private sealed class Subscription(Action dispose) : IDisposable
+    {
+        private Action? _dispose = dispose;
+
+        public void Dispose() => Interlocked.Exchange(ref _dispose, null)?.Invoke();
+    }
+}
