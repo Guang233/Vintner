@@ -110,6 +110,6 @@ public sealed class SteamUiTests
         var page = app.Services.GetRequiredService<SteamPageViewModel>();
         main.ActivePage = page;
         await AppFixture.WaitUntil(() => page.ShowNotFound);
-        Assert.Contains("未找到 Steam", AppFixture.VisibleTexts(window));
+        await AppFixture.WaitUntil(() => AppFixture.VisibleTexts(window).Contains("未找到 Steam"));
     });
 }

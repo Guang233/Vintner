@@ -94,7 +94,7 @@ internal sealed class FakeSteam
     /// <summary>Creates an image file in <c>appcache/librarycache</c> at the given relative path.</summary>
     public string AddArtwork(string relativePath)
     {
-        var path = Path.Combine(Root, "appcache", "librarycache", relativePath);
+        var path = Path.Combine(Root, "appcache", "librarycache", relativePath.Replace('/', Path.DirectorySeparatorChar));
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         File.WriteAllBytes(path, [0xFF, 0xD8, 0xFF]);
         return path;
