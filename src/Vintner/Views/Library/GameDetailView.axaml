@@ -5,6 +5,8 @@
              xmlns:mi="using:Material.Icons.Avalonia"
              xmlns:vm="using:Vintner.ViewModels"
              xmlns:lib="using:Vintner.ViewModels.Library"
+             xmlns:d="using:Vintner.ViewModels.Dialogs"
+             xmlns:meta="using:Vintner.Core.Metadata"
              x:Class="Vintner.Views.Library.GameDetailView"
              x:DataType="lib:GameDetailViewModel">
 
@@ -23,6 +25,14 @@
             <Setter Property="FontSize" Value="12" />
             <Setter Property="TextWrapping" Value="Wrap" />
         </Style>
+        <Style Selector="Image.Blurred">
+            <Setter Property="Effect">
+                <BlurEffect Radius="28" />
+            </Setter>
+        </Style>
+        <Style Selector="Border:pointerover > Image.Blurred">
+            <Setter Property="Effect" Value="{x:Null}" />
+        </Style>
         <Style Selector="TextBox.Mono">
             <Setter Property="FontFamily" Value="monospace" />
         </Style>
@@ -40,6 +50,8 @@
             <!-- Hero -->
             <Border Height="240" CornerRadius="16" ClipToBounds="True" Background="{Binding Item.HeroBrush}">
                 <Grid>
+                    <Image Source="{Binding HeroImage}" Stretch="UniformToFill" IsVisible="{Binding HasHeroImage}"
+                           Classes.Blurred="{Binding IsHeroBlurred}" />
                     <Border>
                         <Border.Background>
                             <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
@@ -49,11 +61,13 @@
                         </Border.Background>
                     </Border>
                     <TextBlock Text="{Binding Item.Initials}" FontSize="120" FontWeight="Black" Foreground="White" Opacity="0.12"
-                               HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-10,32,0" />
+                               HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-10,32,0" IsVisible="{Binding !HasHeroImage}" />
                     <DockPanel Margin="28,0,28,24" VerticalAlignment="Bottom" LastChildFill="False">
                         <StackPanel DockPanel.Dock="Left" Spacing="8" VerticalAlignment="Bottom" MaxWidth="620">
+                            <Image Source="{Binding LogoImage}" IsVisible="{Binding HasLogoImage}" MaxHeight="96" MaxWidth="380"
+                                   HorizontalAlignment="Left" Stretch="Uniform" ToolTip.Tip="{Binding Item.Title}" />
                             <TextBlock Text="{Binding Item.Title}" FontSize="34" FontWeight="Bold" Foreground="White"
-                                       TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
+                                       TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" IsVisible="{Binding !HasLogoImage}" />
                             <StackPanel Orientation="Horizontal" Spacing="8">
                                 <Border Background="#55000000" CornerRadius="8" Padding="8,3">
                                     <TextBlock Text="{Binding Item.KindText}" Foreground="White" FontSize="12" />
@@ -127,15 +141,50 @@
             <TabControl>
                 <!-- Overview -->
                 <TabItem Header="{loc:Loc Detail.Tab.Overview}">
-                    <Grid ColumnDefinitions="*,24,320" Margin="0,12,0,0">
+                    <StackPanel Spacing="16" Margin="0,12,0,0">
+                    <!-- Match needed -->
+                    <Border IsVisible="{Binding IsPendingMatch}" CornerRadius="10" Padding="14,10" Background="{DynamicResource SukiPrimaryColor10}">
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" Classes="Flat" Content="{loc:Loc Metadata.Match}" Command="{Binding MatchCommand}" />
+                            <TextBlock Text="{loc:Loc Metadata.Pending.Banner}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                        </DockPanel>
+                    </Border>
+                    <Border IsVisible="{Binding IsNotFound}" CornerRadius="10" Padding="14,10" Background="{DynamicResource SukiPrimaryColor10}">
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" Classes="Flat" Content="{loc:Loc Metadata.Match}" Command="{Binding MatchCommand}" />
+                            <TextBlock Text="{loc:Loc Metadata.NotFound.Banner}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                        </DockPanel>
+                    </Border>
+
+                    <Grid ColumnDefinitions="*,24,320">
                         <suki:GlassCard>
                             <StackPanel>
                                 <TextBlock Classes="Label" Margin="0,0,0,4" Text="{loc:Loc Detail.Title}" />
                                 <TextBox Text="{Binding EditTitle}" />
-                                <TextBlock Classes="Label" Text="{loc:Loc Detail.SortTitle}" />
-                                <TextBox Text="{Binding EditSortTitle}" />
+                                <Grid ColumnDefinitions="*,12,*">
+                                    <StackPanel>
+                                        <TextBlock Classes="Label" Text="{loc:Loc Detail.OriginalTitle}" />
+                                        <TextBox Text="{Binding EditOriginalTitle}" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Classes="Label" Text="{loc:Loc Detail.SortTitle}" />
+                                        <TextBox Text="{Binding EditSortTitle}" />
+                                    </StackPanel>
+                                </Grid>
+                                <Grid ColumnDefinitions="160,12,*">
+                                    <StackPanel>
+                                        <TextBlock Classes="Label" Text="{loc:Loc Detail.ReleaseDate}" />
+                                        <TextBox Text="{Binding EditReleaseDate}" PlaceholderText="YYYY-MM-DD" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Classes="Label" Text="{loc:Loc Detail.Developers}" />
+                                        <TextBox Text="{Binding EditDevelopers}" />
+                                    </StackPanel>
+                                </Grid>
+                                <TextBlock Classes="Label" Text="{loc:Loc Detail.Tags}" />
+                                <TextBox Text="{Binding EditTags}" />
                                 <TextBlock Classes="Label" Text="{loc:Loc Detail.Description}" />
-                                <TextBox Text="{Binding EditDescription}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="90" />
+                                <TextBox Text="{Binding EditDescription}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="120" MaxHeight="320" />
                                 <TextBlock Classes="Label" Text="{loc:Loc Detail.Notes}" />
                                 <TextBox Text="{Binding EditNotes}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="70" />
                                 <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Margin="0,12,0,0"
@@ -146,7 +195,8 @@
                             </StackPanel>
                         </suki:GlassCard>
 
-                        <suki:GlassCard Grid.Column="2" VerticalAlignment="Top">
+                        <StackPanel Grid.Column="2" Spacing="16">
+                        <suki:GlassCard>
                             <StackPanel>
                                 <TextBlock Classes="Label" Margin="0,0,0,4" Text="{loc:Loc Detail.Status}" />
                                 <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding Statuses}" SelectedItem="{Binding SelectedStatus}">
@@ -186,7 +236,68 @@
                                 </Button>
                             </StackPanel>
                         </suki:GlassCard>
+
+                        <!-- Metadata -->
+                        <suki:GlassCard>
+                            <StackPanel Spacing="6">
+                                <DockPanel>
+                                    <ProgressBar DockPanel.Dock="Right" IsIndeterminate="True" Width="60" IsVisible="{Binding IsMetadataBusy}"
+                                                 VerticalAlignment="Center" />
+                                    <TextBlock Text="{loc:Loc Metadata.Title}" FontWeight="SemiBold" />
+                                </DockPanel>
+                                <ItemsControl ItemsSource="{Binding Links}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="lib:MetadataLinkRow">
+                                            <Button Classes="Basic" HorizontalAlignment="Left" Padding="0,2" Content="{Binding Text}"
+                                                    Command="{Binding $parent[UserControl].((lib:GameDetailViewModel)DataContext).OpenLinkCommand}"
+                                                    CommandParameter="{Binding}" />
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <TextBlock Classes="Hint" IsVisible="{Binding !HasLinks}" Text="{loc:Loc Metadata.NoLinks}" />
+                                <StackPanel IsVisible="{Binding PublishersText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                                    <TextBlock Classes="Label" Text="{loc:Loc Detail.Publishers}" />
+                                    <TextBlock Text="{Binding PublishersText}" FontSize="12" TextWrapping="Wrap" />
+                                </StackPanel>
+                                <UniformGrid Columns="2" Margin="0,8,0,0">
+                                    <Button Margin="0,0,4,4" Command="{Binding MatchCommand}" Content="{loc:Loc Metadata.Match}" />
+                                    <Button Margin="4,0,0,4" Command="{Binding RefreshMetadataCommand}" Content="{loc:Loc Metadata.Refresh}" />
+                                    <Button Margin="0,0,4,4" Command="{Binding PickArtworkCommand}" CommandParameter="{x:Static meta:MediaKind.Cover}"
+                                            Content="{loc:Loc Metadata.Artwork}" />
+                                    <Button Margin="4,0,0,4" Command="{Binding UnlinkCommand}" IsEnabled="{Binding HasLinks}" Content="{loc:Loc Metadata.Unlink}" />
+                                </UniformGrid>
+                                <StackPanel IsVisible="{Binding HasLockedFields}" Spacing="4" Margin="0,6,0,0">
+                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <mi:MaterialIcon Kind="LockOutline" Width="14" Height="14" Opacity="0.7" />
+                                        <TextBlock Classes="Label" Margin="0" Text="{loc:Loc Metadata.Locked}" />
+                                    </StackPanel>
+                                    <TextBlock Text="{Binding LockedFieldsText}" FontSize="12" TextWrapping="Wrap" />
+                                    <Button Classes="Basic" HorizontalAlignment="Left" Padding="0,2" Content="{loc:Loc Metadata.Unlock}"
+                                            Command="{Binding UnlockFieldsCommand}" />
+                                </StackPanel>
+                            </StackPanel>
+                        </suki:GlassCard>
+                        </StackPanel>
                     </Grid>
+
+                    <!-- Screenshots -->
+                    <ScrollViewer IsVisible="{Binding HasScreenshots}" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                        <ItemsControl ItemsSource="{Binding Screenshots}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Orientation="Horizontal" Spacing="12" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="d:ArtworkRow">
+                                    <Border Width="300" Height="169" CornerRadius="10" ClipToBounds="True" Background="#22000000">
+                                        <Image Source="{Binding Thumbnail}" Stretch="UniformToFill" Classes.Blurred="{Binding IsBlurred}" />
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                    </StackPanel>
                 </TabItem>
 
                 <!-- Sessions -->

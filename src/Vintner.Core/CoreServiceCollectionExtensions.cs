@@ -19,6 +19,7 @@ public static class CoreServiceCollectionExtensions
         services.TryAddSingleton(new TrackingOptions());
         services.AddSingleton<LaunchLogStore>();
         services.AddSingleton<LibraryService>();
+        services.AddSingleton<Metadata.MetadataService>();
         services.AddSingleton<GameSessionService>();
         return services;
     }

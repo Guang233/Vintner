@@ -66,6 +66,14 @@
         <Style Selector="Grid.Row:pointerover">
             <Setter Property="Background" Value="{DynamicResource SukiPrimaryColor10}" />
         </Style>
+        <Style Selector="Image.Blurred">
+            <Setter Property="Effect">
+                <BlurEffect Radius="28" />
+            </Setter>
+        </Style>
+        <Style Selector="Panel.Card:pointerover Image.Blurred">
+            <Setter Property="Effect" Value="{x:Null}" />
+        </Style>
     </UserControl.Styles>
 
     <UserControl.Resources>
@@ -161,7 +169,14 @@
                                                 Background="{Binding CoverBrush}" BoxShadow="0 4 14 0 #30000000">
                                             <Panel>
                                                 <TextBlock Text="{Binding Initials}" FontSize="44" FontWeight="Bold" Foreground="White" Opacity="0.85"
-                                                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                           HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding ShowPlaceholder}" />
+                                                <Image Source="{Binding CoverImage}" Stretch="UniformToFill" IsVisible="{Binding HasCoverImage}"
+                                                       Classes.Blurred="{Binding IsCoverBlurred}" />
+                                                <Border Classes="Badge" IsVisible="{Binding IsPendingMatch}" Background="#CC000000"
+                                                        Margin="8,8,8,36" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                                                        ToolTip.Tip="{loc:Loc Metadata.Pending.Hint}">
+                                                    <TextBlock Text="{loc:Loc Metadata.Pending}" Foreground="White" />
+                                                </Border>
                                                 <mi:MaterialIcon Kind="Heart" IsVisible="{Binding IsFavorite}" Foreground="White"
                                                                  Width="18" Height="18" Margin="10" HorizontalAlignment="Left" VerticalAlignment="Top" />
                                                 <Border Classes="Badge" IsVisible="{Binding IsActive}" Background="{DynamicResource SukiPrimaryColor}"
@@ -205,8 +220,12 @@
                                 <Grid Classes="Row" ColumnDefinitions="Auto,*,160,140,Auto" Height="64" Tapped="OnItemTapped"
                                       ContextMenu="{StaticResource GameMenu}">
                                     <Border Width="36" Height="54" CornerRadius="6" Margin="8,0,16,0" ClipToBounds="True" Background="{Binding CoverBrush}">
-                                        <TextBlock Text="{Binding Initials}" FontSize="13" FontWeight="Bold" Foreground="White"
-                                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        <Panel>
+                                            <TextBlock Text="{Binding Initials}" FontSize="13" FontWeight="Bold" Foreground="White"
+                                                       HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding ShowPlaceholder}" />
+                                            <Image Source="{Binding CoverImage}" Stretch="UniformToFill" IsVisible="{Binding HasCoverImage}"
+                                                   Classes.Blurred="{Binding IsCoverBlurred}" />
+                                        </Panel>
                                     </Border>
                                     <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
                                         <StackPanel Orientation="Horizontal" Spacing="6">

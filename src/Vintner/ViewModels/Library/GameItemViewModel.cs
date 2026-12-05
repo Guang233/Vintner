@@ -1,8 +1,12 @@
 using Avalonia;
 using Avalonia.Media;
+using Avalonia.Media.Imaging;
+using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Vintner.Core.Appearance;
 using Vintner.Core.Games;
+using Vintner.Core.Metadata;
+using Vintner.Core.Settings;
 using Vintner.Core.Tracking;
 using Vintner.Localization;
 using Vintner.Services;
@@ -28,6 +32,34 @@ public sealed partial class GameItemViewModel : ViewModelBase
         Game = game;
         _session = session;
         (CoverBrush, HeroBrush) = CreateBrushes(game.Title);
+        _ = LoadCoverAsync();
+    }
+
+    /// <summary>Decoded cover (null until loaded, or when the game has none).</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasCoverImage), nameof(ShowPlaceholder))]
+    public partial Bitmap? CoverImage { get; set; }
+
+    public bool HasCoverImage => CoverImage is not null;
+
+    public bool ShowPlaceholder => CoverImage is null;
+
+    /// <summary>NSFW covers are blurred by default (docs/modules/06-metadata.md §7).</summary>
+    public bool IsCoverBlurred => Game.Cover?.IsNsfw == true && _actions.NsfwMode == NsfwMode.Blur;
+
+    /// <summary>The match needs the user's confirmation.</summary>
+    public bool IsPendingMatch => Game.MetadataStatus == MetadataStatus.Pending;
+
+    private string? CoverSource => Game.Cover?.IsNsfw == true && _actions.NsfwMode == NsfwMode.Hide ? null : Game.Cover?.Display;
+
+    private async Task LoadCoverAsync()
+    {
+        var source = CoverSource;
+        var bitmap = source is null ? null : await _actions.Images.LoadAsync(source, 336);
+        if (source == CoverSource)
+        {
+            CoverImage = bitmap;
+        }
     }
 
     public Game Game { get; private set; }
@@ -99,6 +131,7 @@ public sealed partial class GameItemViewModel : ViewModelBase
     public void Update(Game game)
     {
         var titleChanged = game.Title != Game.Title;
+        var coverChanged = game.Cover != Game.Cover;
         Game = game;
         if (titleChanged)
         {
@@ -106,6 +139,10 @@ public sealed partial class GameItemViewModel : ViewModelBase
         }
 
         OnPropertyChanged(string.Empty);
+        if (coverChanged)
+        {
+            _ = LoadCoverAsync();
+        }
     }
 
     public void UpdateSession(ActiveSession? session)
@@ -124,7 +161,11 @@ public sealed partial class GameItemViewModel : ViewModelBase
         }
     }
 
-    public void RefreshTexts() => OnPropertyChanged(string.Empty);
+    public void RefreshTexts()
+    {
+        OnPropertyChanged(string.Empty);
+        _ = LoadCoverAsync();
+    }
 
     [RelayCommand]
     private Task Launch() => _actions.LaunchAsync(this, null);

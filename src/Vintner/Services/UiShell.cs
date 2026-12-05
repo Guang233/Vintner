@@ -85,6 +85,15 @@ public sealed class UiShell(ISukiToastManager toasts, ISukiDialogManager dialogs
         Process.Start(new ProcessStartInfo { FileName = path, UseShellExecute = true })?.Dispose();
     }
 
+    /// <summary>Opens a web page in the default browser (http/https only).</summary>
+    public static void OpenUrl(string url)
+    {
+        if (Uri.TryCreate(url, UriKind.Absolute, out var uri) && uri.Scheme is "http" or "https")
+        {
+            Process.Start(new ProcessStartInfo { FileName = uri.AbsoluteUri, UseShellExecute = true })?.Dispose();
+        }
+    }
+
     private void Toast(string title, string? content, NotificationType type, int seconds)
     {
         var builder = toasts.CreateToast().WithTitle(title).OfType(type);

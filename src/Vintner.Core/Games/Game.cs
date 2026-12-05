@@ -1,4 +1,5 @@
 using Vintner.Core.Launching;
+using Vintner.Core.Metadata;
 
 namespace Vintner.Core.Games;
 
@@ -17,6 +18,28 @@ public sealed class Game
     public string? OriginalTitle { get; set; }
 
     public string? Description { get; set; }
+
+    /// <summary><c>YYYY-MM-DD</c>, <c>YYYY-MM</c> or <c>YYYY</c>.</summary>
+    public string? ReleaseDate { get; set; }
+
+    public List<string> Developers { get; set; } = [];
+
+    public List<string> Publishers { get; set; } = [];
+
+    public List<string> Tags { get; set; } = [];
+
+    /// <summary>Fields the user edited; metadata refreshes never overwrite them (docs/03-data-model.md §4).</summary>
+    public List<string> LockedFields { get; set; } = [];
+
+    public MetadataStatus MetadataStatus { get; set; }
+
+    public MediaRef? Cover { get; set; }
+
+    public MediaRef? Hero { get; set; }
+
+    public MediaRef? Logo { get; set; }
+
+    public List<MediaRef> Screenshots { get; set; } = [];
 
     public string? Notes { get; set; }
 
@@ -46,6 +69,16 @@ public sealed class Game
     public LaunchSettings Settings { get; set; } = new();
 
     public List<LaunchProfile> LaunchProfiles { get; set; } = [];
+
+    public bool IsLocked(string field) => LockedFields.Contains(field, StringComparer.Ordinal);
+
+    public void Lock(string field)
+    {
+        if (!IsLocked(field))
+        {
+            LockedFields.Add(field);
+        }
+    }
 
     public string EffectiveSortTitle => string.IsNullOrWhiteSpace(SortTitle) ? Title : SortTitle;
 

@@ -1,0 +1,70 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Vintner.Localization"
+             xmlns:vm="using:Vintner.ViewModels"
+             xmlns:d="using:Vintner.ViewModels.Dialogs"
+             x:Class="Vintner.Views.Dialogs.ArtworkDialogView"
+             x:DataType="d:ArtworkDialogViewModel"
+             Width="820">
+    <UserControl.DataTemplates>
+        <DataTemplate x:DataType="vm:OptionItem">
+            <TextBlock Text="{Binding Label}" />
+        </DataTemplate>
+    </UserControl.DataTemplates>
+    <UserControl.Styles>
+        <Style Selector="Image.Blurred">
+            <Setter Property="Effect">
+                <BlurEffect Radius="20" />
+            </Setter>
+        </Style>
+        <Style Selector="Button.Tile">
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Margin" Value="0,0,10,10" />
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="ClipToBounds" Value="True" />
+        </Style>
+    </UserControl.Styles>
+    <Grid RowDefinitions="Auto,Auto,*,Auto" Height="600">
+        <DockPanel>
+            <ListBox DockPanel.Dock="Right" ItemsSource="{Binding Kinds}" SelectedItem="{Binding SelectedKind}">
+                <ListBox.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Orientation="Horizontal" />
+                    </ItemsPanelTemplate>
+                </ListBox.ItemsPanel>
+            </ListBox>
+            <TextBlock Text="{loc:Loc Metadata.Artwork.Title}" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center" />
+        </DockPanel>
+        <TextBlock Grid.Row="1" IsVisible="{Binding NeedsSteamGridDb}" Text="{loc:Loc Metadata.Artwork.NeedsKey}"
+                   Opacity="0.7" FontSize="12" TextWrapping="Wrap" Margin="0,6,0,0" />
+        <Panel Grid.Row="2" Margin="0,10,0,0">
+            <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsLoading}" VerticalAlignment="Top" />
+            <TextBlock IsVisible="{Binding ShowEmpty}" Text="{loc:Loc Metadata.Artwork.Empty}" Opacity="0.6"
+                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+            <ScrollViewer>
+                <ItemsControl ItemsSource="{Binding Items}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="d:ArtworkRow">
+                            <Button Classes="Tile" ToolTip.Tip="{Binding Source}"
+                                    Command="{Binding $parent[UserControl].((d:ArtworkDialogViewModel)DataContext).ChooseCommand}" CommandParameter="{Binding}">
+                                <Border Width="180" Height="180" Background="#22000000">
+                                    <Image Source="{Binding Thumbnail}" Stretch="Uniform" Classes.Blurred="{Binding IsBlurred}" />
+                                </Border>
+                            </Button>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+        </Panel>
+        <StackPanel Grid.Row="3" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Margin="0,10,0,0">
+            <Button Content="{loc:Loc Metadata.Artwork.Remove}" Command="{Binding RemoveCommand}" />
+            <Button Content="{loc:Loc Metadata.Artwork.FromFile}" Command="{Binding PickFileCommand}" />
+            <Button Content="{loc:Loc Common.Cancel}" Command="{Binding CancelCommand}" />
+        </StackPanel>
+    </Grid>
+</UserControl>

@@ -29,6 +29,8 @@ public sealed class ViewLocator : IDataTemplate
         [typeof(RemoveGameDialogViewModel)] = () => new RemoveGameDialogView(),
         [typeof(LaunchPreviewDialogViewModel)] = () => new LaunchPreviewDialogView(),
         [typeof(ConfirmDialogViewModel)] = () => new ConfirmDialogView(),
+        [typeof(MatchDialogViewModel)] = () => new MatchDialogView(),
+        [typeof(ArtworkDialogViewModel)] = () => new ArtworkDialogView(),
         [typeof(CreatePrefixDialogViewModel)] = () => new CreatePrefixDialogView(),
         [typeof(GameRuntimeViewModel)] = () => new GameRuntimeView(),
     };

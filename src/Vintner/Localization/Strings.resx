@@ -871,7 +871,7 @@
     <value>GitHub token (optional)</value>
   </data>
   <data name="Settings.GitHubToken.Hint" xml:space="preserve">
-    <value>Vintner checks GitHub for Proton/Wine releases. Without a token GitHub allows 60 requests per hour; a personal token without any scopes raises the limit. It is stored only in your settings file.</value>
+    <value>Vintner checks GitHub for Proton/Wine releases. Without a token GitHub allows 60 requests per hour; a personal token without any scopes raises the limit.</value>
   </data>
   <data name="Settings.Network" xml:space="preserve">
     <value>Network</value>
@@ -932,5 +932,209 @@
   </data>
   <data name="Tool.Winetricks.Description" xml:space="preserve">
     <value>Installs Windows components (Visual C++, DirectX, fonts) into prefixes.</value>
+  </data>
+  <data name="Detail.Developers" xml:space="preserve">
+    <value>Developers</value>
+  </data>
+  <data name="Detail.OriginalTitle" xml:space="preserve">
+    <value>Original title</value>
+  </data>
+  <data name="Detail.Publishers" xml:space="preserve">
+    <value>Publishers</value>
+  </data>
+  <data name="Detail.ReleaseDate" xml:space="preserve">
+    <value>Release date</value>
+  </data>
+  <data name="Detail.Tags" xml:space="preserve">
+    <value>Tags (comma-separated)</value>
+  </data>
+  <data name="Metadata.Applied" xml:space="preserve">
+    <value>Metadata updated</value>
+  </data>
+  <data name="Metadata.Refreshed" xml:space="preserve">
+    <value>Metadata refreshed</value>
+  </data>
+  <data name="Metadata.Artwork" xml:space="preserve">
+    <value>Change artwork…</value>
+  </data>
+  <data name="Metadata.Artwork.Empty" xml:space="preserve">
+    <value>No images found.</value>
+  </data>
+  <data name="Metadata.Artwork.FromFile" xml:space="preserve">
+    <value>From file…</value>
+  </data>
+  <data name="Metadata.Artwork.NeedsKey" xml:space="preserve">
+    <value>Add a SteamGridDB API key in Settings for many more covers, backgrounds and logos.</value>
+  </data>
+  <data name="Metadata.Artwork.Picker" xml:space="preserve">
+    <value>Choose an image</value>
+  </data>
+  <data name="Metadata.Artwork.Remove" xml:space="preserve">
+    <value>Remove image</value>
+  </data>
+  <data name="Metadata.Artwork.Title" xml:space="preserve">
+    <value>Artwork</value>
+  </data>
+  <data name="Metadata.Field.Cover" xml:space="preserve">
+    <value>cover</value>
+  </data>
+  <data name="Metadata.Field.Description" xml:space="preserve">
+    <value>description</value>
+  </data>
+  <data name="Metadata.Field.Developers" xml:space="preserve">
+    <value>developers</value>
+  </data>
+  <data name="Metadata.Field.Hero" xml:space="preserve">
+    <value>background</value>
+  </data>
+  <data name="Metadata.Field.Logo" xml:space="preserve">
+    <value>logo</value>
+  </data>
+  <data name="Metadata.Field.OriginalTitle" xml:space="preserve">
+    <value>original title</value>
+  </data>
+  <data name="Metadata.Field.Publishers" xml:space="preserve">
+    <value>publishers</value>
+  </data>
+  <data name="Metadata.Field.ReleaseDate" xml:space="preserve">
+    <value>release date</value>
+  </data>
+  <data name="Metadata.Field.Tags" xml:space="preserve">
+    <value>tags</value>
+  </data>
+  <data name="Metadata.Field.Title" xml:space="preserve">
+    <value>title</value>
+  </data>
+  <data name="Metadata.Locked" xml:space="preserve">
+    <value>Kept when refreshing (edited by you)</value>
+  </data>
+  <data name="Metadata.Match" xml:space="preserve">
+    <value>Match…</value>
+  </data>
+  <data name="Metadata.Match.Empty" xml:space="preserve">
+    <value>No results. Try another name, the original title, or paste a VNDB / Bangumi / Steam link.</value>
+  </data>
+  <data name="Metadata.Match.Hint" xml:space="preserve">
+    <value>Search by name, or paste a link such as https://vndb.org/v17, https://bgm.tv/subject/123 or a Steam store page.</value>
+  </data>
+  <data name="Metadata.Match.Open" xml:space="preserve">
+    <value>Open in browser</value>
+  </data>
+  <data name="Metadata.Match.Placeholder" xml:space="preserve">
+    <value>Name or link</value>
+  </data>
+  <data name="Metadata.Match.Title" xml:space="preserve">
+    <value>Find game information</value>
+  </data>
+  <data name="Metadata.Match.Use" xml:space="preserve">
+    <value>Use</value>
+  </data>
+  <data name="Metadata.Media.Cover" xml:space="preserve">
+    <value>Cover</value>
+  </data>
+  <data name="Metadata.Media.Hero" xml:space="preserve">
+    <value>Background</value>
+  </data>
+  <data name="Metadata.Media.Logo" xml:space="preserve">
+    <value>Logo</value>
+  </data>
+  <data name="Metadata.NoLinks" xml:space="preserve">
+    <value>Not linked to any database yet.</value>
+  </data>
+  <data name="Metadata.NotFound.Banner" xml:space="preserve">
+    <value>No information was found automatically. Search manually or paste a link.</value>
+  </data>
+  <data name="Metadata.Pending" xml:space="preserve">
+    <value>Check match</value>
+  </data>
+  <data name="Metadata.Pending.Banner" xml:space="preserve">
+    <value>Several possible matches were found. Pick the right one.</value>
+  </data>
+  <data name="Metadata.Pending.Hint" xml:space="preserve">
+    <value>Open the game and choose the right match</value>
+  </data>
+  <data name="Metadata.Provider.All" xml:space="preserve">
+    <value>All sources</value>
+  </data>
+  <data name="Metadata.Refresh" xml:space="preserve">
+    <value>Refresh</value>
+  </data>
+  <data name="Metadata.Title" xml:space="preserve">
+    <value>Game information</value>
+  </data>
+  <data name="Metadata.Unlink" xml:space="preserve">
+    <value>Unlink</value>
+  </data>
+  <data name="Metadata.Unlock" xml:space="preserve">
+    <value>Allow refreshes to update them</value>
+  </data>
+  <data name="Settings.Bangumi.Hint" xml:space="preserve">
+    <value>Optional. Needed to find adult titles on Bangumi.</value>
+  </data>
+  <data name="Settings.Credentials" xml:space="preserve">
+    <value>Accounts and API keys</value>
+  </data>
+  <data name="Settings.Credentials.GetKey" xml:space="preserve">
+    <value>Get one</value>
+  </data>
+  <data name="Settings.Credentials.Hint" xml:space="preserve">
+    <value>Vintner is open source and ships no keys of its own. Keys you enter are stored on this computer only:</value>
+  </data>
+  <data name="Settings.Metadata" xml:space="preserve">
+    <value>Game information</value>
+  </data>
+  <data name="Settings.Metadata.AutoAdopt" xml:space="preserve">
+    <value>Use confident matches automatically</value>
+  </data>
+  <data name="Settings.Metadata.AutoAdopt.Hint" xml:space="preserve">
+    <value>Otherwise every match waits for your confirmation.</value>
+  </data>
+  <data name="Settings.Metadata.AutoFetch" xml:space="preserve">
+    <value>Look up information for new games</value>
+  </data>
+  <data name="Settings.Metadata.AutoFetch.Hint" xml:space="preserve">
+    <value>Searches VNDB, Bangumi and the Steam store; covers from SteamGridDB when a key is set.</value>
+  </data>
+  <data name="Settings.Metadata.FetchMissing" xml:space="preserve">
+    <value>Look up all games without information</value>
+  </data>
+  <data name="Settings.Metadata.FetchQueued" xml:space="preserve">
+    <value>Looking up {count} games…</value>
+  </data>
+  <data name="Settings.Nsfw" xml:space="preserve">
+    <value>Adult images</value>
+  </data>
+  <data name="Settings.Nsfw.Blur" xml:space="preserve">
+    <value>Blur</value>
+  </data>
+  <data name="Settings.Nsfw.Hide" xml:space="preserve">
+    <value>Hide</value>
+  </data>
+  <data name="Settings.Nsfw.Hint" xml:space="preserve">
+    <value>Blurred images are revealed on hover.</value>
+  </data>
+  <data name="Settings.Nsfw.Show" xml:space="preserve">
+    <value>Show</value>
+  </data>
+  <data name="Settings.SteamGridDb.Hint" xml:space="preserve">
+    <value>Optional. Many more covers, backgrounds and logos.</value>
+  </data>
+  <data name="Settings.TitleLanguage" xml:space="preserve">
+    <value>Game titles</value>
+  </data>
+  <data name="Settings.TitleLanguage.Interface" xml:space="preserve">
+    <value>Official title in the interface language</value>
+  </data>
+  <data name="Settings.TitleLanguage.Original" xml:space="preserve">
+    <value>Original title</value>
+  </data>
+  <data name="Task.Metadata" xml:space="preserve">
+    <value>Look up information · {title}</value>
+  </data>
+  <data name="Task.Step.Applying" xml:space="preserve">
+    <value>Applying…</value>
+  </data>
+  <data name="Task.Step.Searching" xml:space="preserve">
+    <value>Searching…</value>
   </data>
 </root>

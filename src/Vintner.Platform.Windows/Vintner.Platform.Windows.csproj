@@ -8,4 +8,7 @@
   <ItemGroup>
     <InternalsVisibleTo Include="Vintner.Platform.Tests" />
   </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" />
+  </ItemGroup>
 </Project>

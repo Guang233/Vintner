@@ -11,6 +11,7 @@ public static class WindowsServiceCollectionExtensions
     public static IServiceCollection AddVintnerWindows(this IServiceCollection services)
     {
         services.AddSingleton<IGameProcessHost, WindowsGameProcessHost>();
+        services.AddSingleton<Core.Metadata.ICredentialStore, Security.DpapiCredentialStore>();
         return services;
     }
 }

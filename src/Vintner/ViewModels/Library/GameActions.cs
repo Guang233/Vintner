@@ -5,6 +5,7 @@ using Vintner.Core.Library;
 using Vintner.Core.Localization;
 using Vintner.Core.Prefixes;
 using Vintner.Core.Runners;
+using Vintner.Core.Settings;
 using Vintner.Core.Tracking;
 using Vintner.Localization;
 using Vintner.Services;
@@ -22,15 +23,28 @@ public sealed class GameActions
     private readonly GameSessionService _sessions;
     private readonly UiShell _shell;
     private readonly PrefixService? _prefixes;
+    private readonly ISettingsService _settings;
 
-    public GameActions(LibraryService library, GameSessionService sessions, UiShell shell, PrefixService? prefixes = null)
+    public GameActions(
+        LibraryService library,
+        GameSessionService sessions,
+        UiShell shell,
+        ImageLoader images,
+        ISettingsService settings,
+        PrefixService? prefixes = null)
     {
         _library = library;
         _sessions = sessions;
         _shell = shell;
+        _settings = settings;
         _prefixes = prefixes;
+        Images = images;
         _sessions.SessionEnded += (_, e) => Dispatcher.UIThread.Post(() => _ = OnSessionEndedAsync(e));
     }
+
+    public ImageLoader Images { get; }
+
+    public NsfwMode NsfwMode => _settings.Current.Metadata.Nsfw;
 
     /// <summary>Raised when the user asks to open a game's detail page.</summary>
     public event EventHandler<Guid>? DetailsRequested;

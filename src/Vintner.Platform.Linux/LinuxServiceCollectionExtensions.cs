@@ -15,6 +15,7 @@ public static class LinuxServiceCollectionExtensions
     public static IServiceCollection AddVintnerLinux(this IServiceCollection services)
     {
         services.AddSingleton<IGameProcessHost, LinuxGameProcessHost>();
+        services.AddSingleton<Core.Metadata.ICredentialStore, Security.SecretServiceCredentialStore>();
 
         // Runners and prefixes (docs/modules/02-runners.md, 03-prefix.md) exist only on Linux.
         services.AddSingleton(sp => RunnerPaths.ForLinux(sp.GetRequiredService<IAppPaths>()));

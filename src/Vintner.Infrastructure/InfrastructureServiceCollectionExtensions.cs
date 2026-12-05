@@ -1,12 +1,16 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Vintner.Core.Library;
+using Vintner.Core.Metadata;
 using Vintner.Core.Net;
 using Vintner.Core.Platform;
 using Vintner.Core.Prefixes;
 using Vintner.Core.Processes;
+using Vintner.Core.Security;
 using Vintner.Core.Settings;
 using Vintner.Infrastructure.Library;
+using Vintner.Infrastructure.Metadata;
 using Vintner.Infrastructure.Net;
 using Vintner.Infrastructure.Persistence;
 using Vintner.Infrastructure.Processes;
@@ -36,6 +40,16 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddSingleton<IFileDownloader, HttpFileDownloader>();
         services.AddSingleton<IArchiveExtractor, ArchiveExtractor>();
         services.AddSingleton<IProcessRunner, ProcessRunner>();
+
+        // Metadata (docs/modules/06-metadata.md). Platforms may replace the credential store.
+        services.AddSingleton<IMetadataLinkRepository, MetadataLinkRepository>();
+        services.TryAddSingleton<ICredentialStore, FileCredentialStore>();
+        services.AddSingleton<MetadataOptions>();
+        services.AddSingleton<MetadataHttp>();
+        services.AddSingleton<IMetadataProvider, VndbProvider>();
+        services.AddSingleton<IMetadataProvider, BangumiProvider>();
+        services.AddSingleton<IMetadataProvider, SteamStoreProvider>();
+        services.AddSingleton<IArtworkProvider, SteamGridDbProvider>();
 
         return services;
     }

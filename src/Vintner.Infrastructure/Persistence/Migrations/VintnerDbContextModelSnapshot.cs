@@ -15,7 +15,7 @@ partial class VintnerDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261205062329_AddPrefixes";
+    public override string LastMigrationId => "20261205101220_AddMetadata";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -31,7 +31,17 @@ partial class VintnerDbContextModelSnapshot : ModelSnapshot
                 b.Property<long>("AddedAt")
                     .HasColumnType("INTEGER");
 
+                b.Property<string>("Cover")
+                    .HasColumnType("TEXT");
+
                 b.Property<string>("Description")
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("Developers")
+                    .IsRequired()
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("Hero")
                     .HasColumnType("TEXT");
 
                 b.Property<string>("InstallDirectory")
@@ -52,6 +62,18 @@ partial class VintnerDbContextModelSnapshot : ModelSnapshot
                 b.Property<long?>("LastPlayedAt")
                     .HasColumnType("INTEGER");
 
+                b.Property<string>("LockedFields")
+                    .IsRequired()
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("Logo")
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("MetadataStatus")
+                    .IsRequired()
+                    .HasMaxLength(16)
+                    .HasColumnType("TEXT");
+
                 b.Property<string>("Notes")
                     .HasColumnType("TEXT");
 
@@ -64,8 +86,19 @@ partial class VintnerDbContextModelSnapshot : ModelSnapshot
                 b.Property<Guid?>("PrefixId")
                     .HasColumnType("TEXT");
 
+                b.Property<string>("Publishers")
+                    .IsRequired()
+                    .HasColumnType("TEXT");
+
                 b.Property<int?>("Rating")
                     .HasColumnType("INTEGER");
+
+                b.Property<string>("ReleaseDate")
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("Screenshots")
+                    .IsRequired()
+                    .HasColumnType("TEXT");
 
                 b.Property<string>("Settings")
                     .IsRequired()
@@ -77,6 +110,10 @@ partial class VintnerDbContextModelSnapshot : ModelSnapshot
                 b.Property<string>("Status")
                     .IsRequired()
                     .HasMaxLength(32)
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("Tags")
+                    .IsRequired()
                     .HasColumnType("TEXT");
 
                 b.Property<string>("Title")
@@ -177,6 +214,44 @@ partial class VintnerDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("PlaySessions");
             });
 
+        modelBuilder.Entity("Vintner.Core.Metadata.MetadataLink", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("TEXT");
+
+                b.Property<double>("Confidence")
+                    .HasColumnType("REAL");
+
+                b.Property<string>("ExternalId")
+                    .IsRequired()
+                    .HasColumnType("TEXT");
+
+                b.Property<Guid>("GameId")
+                    .HasColumnType("TEXT");
+
+                b.Property<long>("LastFetchedAt")
+                    .HasColumnType("INTEGER");
+
+                b.Property<long>("MatchedAt")
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("Provider")
+                    .IsRequired()
+                    .HasMaxLength(16)
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("RawSnapshot")
+                    .HasColumnType("TEXT");
+
+                b.HasKey("Id");
+
+                b.HasIndex("GameId", "Provider")
+                    .IsUnique();
+
+                b.ToTable("MetadataLinks");
+            });
+
         modelBuilder.Entity("Vintner.Core.Prefixes.Prefix", b =>
             {
                 b.Property<Guid>("Id")
@@ -244,6 +319,15 @@ partial class VintnerDbContextModelSnapshot : ModelSnapshot
             });
 
         modelBuilder.Entity("Vintner.Core.Games.PlaySession", b =>
+            {
+                b.HasOne("Vintner.Core.Games.Game", null)
+                    .WithMany()
+                    .HasForeignKey("GameId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Vintner.Core.Metadata.MetadataLink", b =>
             {
                 b.HasOne("Vintner.Core.Games.Game", null)
                     .WithMany()

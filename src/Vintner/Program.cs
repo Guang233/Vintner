@@ -50,6 +50,7 @@ internal static class Program
 
             var language = UiLanguage.ResolveSetting(settings.Current.Language, () => SystemLanguages.Preferences);
             Localizer.Instance.SetCulture(language);
+            AppHost.StartMetadataAsync(host.Services).GetAwaiter().GetResult();
 
             App.Services = host.Services;
             var exitCode = BuildAvaloniaApp(language).StartWithClassicDesktopLifetime(args);

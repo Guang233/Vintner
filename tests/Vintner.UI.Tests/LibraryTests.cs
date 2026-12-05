@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Vintner.Core.Detection;
 using Vintner.Core.Games;
 using Vintner.Core.Library;
+using Vintner.Core.Metadata;
 using Vintner.Core.Settings;
 using Vintner.Services;
 using Vintner.ViewModels;
@@ -132,6 +133,56 @@ public sealed class LibraryTests
         Assert.NotNull(item.Game.LastPlayedAt);
     });
 
+    [Fact]
+    public Task Covers_and_metadata_are_shown() => Ui.Run(async () =>
+    {
+        var (app, window, library) = await StartAsync();
+        using var _ = app;
+        var games = app.Services.GetRequiredService<LibraryService>();
+        Avalonia.Media.Color C(string hex) => Avalonia.Media.Color.Parse(hex);
+
+        var matched = await app.AddScriptGameAsync("Example Visual Novel");
+        matched.Cover = new MediaRef { LocalPath = app.MakeImage("cover1", 600, 900, C("#3a1c71"), C("#d76d77")), Source = "Test" };
+        matched.Hero = new MediaRef { LocalPath = app.MakeImage("hero1", 1920, 620, C("#0f2027"), C("#2c5364")), Source = "Test" };
+        matched.OriginalTitle = "エグザンプル";
+        matched.ReleaseDate = "2015-10-23";
+        matched.Developers = ["Studio Example"];
+        matched.Publishers = ["Publisher Example"];
+        matched.Tags = ["Drama", "School", "Slice of Life"];
+        matched.MetadataStatus = MetadataStatus.Matched;
+        matched.LockedFields = [MetadataFields.Title];
+        await games.UpdateAsync(matched);
+
+        var adult = await app.AddScriptGameAsync("Adult Game");
+        adult.Cover = new MediaRef { LocalPath = app.MakeImage("cover2", 600, 900, C("#ff512f"), C("#dd2476")), IsNsfw = true };
+        await games.UpdateAsync(adult);
+
+        var pending = await app.AddScriptGameAsync("Needs Confirmation");
+        pending.MetadataStatus = MetadataStatus.Pending;
+        await games.UpdateAsync(pending);
+
+        await AppFixture.WaitUntil(() => library.Visible.Count == 3 && library.Visible.Count(v => v.HasCoverImage) == 2);
+        AppFixture.Pump();
+        AppFixture.SaveScreenshot(window, "library-covers-dark-zh");
+        Assert.True(library.Visible.Single(v => v.Title == "Adult Game").IsCoverBlurred);
+        Assert.True(library.Visible.Single(v => v.Title == "Needs Confirmation").IsPendingMatch);
+        Assert.Contains("待确认", AppFixture.VisibleTexts(window));
+
+        library.Visible.Single(v => v.Title == "Example Visual Novel").ShowDetailsCommand.Execute(null);
+        await AppFixture.WaitUntil(() => library.Detail?.HasHeroImage == true);
+        AppFixture.Pump();
+        AppFixture.SaveScreenshot(window, "detail-metadata-dark-zh");
+        Assert.Equal("Studio Example", library.Detail!.EditDevelopers);
+        Assert.True(library.Detail.HasLockedFields);
+
+        // Editing a field locks it.
+        library.Detail.EditTags = "Drama, Romance";
+        await library.Detail.SaveInfoCommand.ExecuteAsync(null);
+        var saved = await games.GetAsync(matched.Id);
+        Assert.Equal(["Drama", "Romance"], saved!.Tags);
+        Assert.True(saved.IsLocked(MetadataFields.Tags));
+    });
+
     private static byte[] MinimalPe()
     {
         var data = new byte[0x200];
@@ -150,4 +201,21 @@ internal static class VisualExtensions
 {
     public static IEnumerable<T> GetVisualDescendantsOfType<T>(this Avalonia.Visual root) =>
         Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(root).OfType<T>();
+}
+
+public sealed class StartupTests
+{
+    [Fact]
+    public Task Startup_moves_github_token_into_the_credential_store() => Ui.Run(async () =>
+    {
+        using var app = new AppFixture();
+        await app.ApplySettingsAsync(s => s with { Network = s.Network with { GitHubToken = "ghp_example" } });
+
+        await Vintner.Bootstrap.AppHost.StartMetadataAsync(app.Services);
+
+        var credentials = app.Services.GetRequiredService<ICredentialStore>();
+        Assert.Equal("ghp_example", credentials.GetValue(CredentialNames.GitHubToken));
+        Assert.Null(app.Settings.Current.Network.GitHubToken);
+        Assert.DoesNotContain("ghp_example", await File.ReadAllTextAsync(app.Paths.SettingsPath));
+    });
 }

@@ -1,11 +1,15 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Vintner.Core.Games;
+using Vintner.Core.Metadata;
 
 namespace Vintner.Infrastructure.Persistence.Configurations;
 
 internal sealed class GameConfiguration : IEntityTypeConfiguration<Game>
 {
+    private static PropertyBuilder<T> Json<T>(PropertyBuilder<T> property) =>
+        property.HasConversion(new JsonColumnConverter<T>(), new JsonColumnComparer<T>());
+
     public void Configure(EntityTypeBuilder<Game> builder)
     {
         builder.ToTable("Games");
@@ -18,12 +22,38 @@ internal sealed class GameConfiguration : IEntityTypeConfiguration<Game>
             .HasConversion(new LaunchSettingsJsonConverter(), new LaunchSettingsComparer())
             .IsRequired();
 
+        builder.Property(g => g.MetadataStatus).HasConversion<string>().HasMaxLength(16);
+        Json(builder.Property(g => g.Developers)).IsRequired();
+        Json(builder.Property(g => g.Publishers)).IsRequired();
+        Json(builder.Property(g => g.Tags)).IsRequired();
+        Json(builder.Property(g => g.LockedFields)).IsRequired();
+        Json(builder.Property(g => g.Screenshots)).IsRequired();
+        Json(builder.Property(g => g.Cover));
+        Json(builder.Property(g => g.Hero));
+        Json(builder.Property(g => g.Logo));
+
         builder.Ignore(g => g.EffectiveSortTitle);
         builder.Ignore(g => g.DefaultProfile);
 
         builder.HasMany(g => g.LaunchProfiles)
             .WithOne()
             .HasForeignKey(p => p.GameId)
+            .OnDelete(DeleteBehavior.Cascade);
+    }
+}
+
+internal sealed class MetadataLinkConfiguration : IEntityTypeConfiguration<MetadataLink>
+{
+    public void Configure(EntityTypeBuilder<MetadataLink> builder)
+    {
+        builder.ToTable("MetadataLinks");
+        builder.HasKey(l => l.Id);
+        builder.Property(l => l.Provider).HasConversion<string>().HasMaxLength(16);
+        builder.Property(l => l.ExternalId).IsRequired();
+        builder.HasIndex(l => new { l.GameId, l.Provider }).IsUnique();
+        builder.HasOne<Game>()
+            .WithMany()
+            .HasForeignKey(l => l.GameId)
             .OnDelete(DeleteBehavior.Cascade);
     }
 }

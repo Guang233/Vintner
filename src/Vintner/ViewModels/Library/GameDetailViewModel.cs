@@ -1,10 +1,13 @@
 using System.Collections.ObjectModel;
+using Avalonia.Media.Imaging;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Vintner.Core.Games;
 using Vintner.Core.Launching;
 using Vintner.Core.Library;
 using Vintner.Core.Localization;
+using Vintner.Core.Metadata;
+using Vintner.Core.Settings;
 using Vintner.Core.Tracking;
 using Vintner.Localization;
 using Vintner.Services;
@@ -17,6 +20,20 @@ public sealed record SessionRow(string Started, string Duration, string Note);
 
 public sealed record LogRow(LaunchLogInfo Info, string Name);
 
+/// <summary>A linked metadata entry, e.g. "VNDB v562".</summary>
+public sealed record MetadataLinkRow(MetadataLink Link)
+{
+    public string Text => $"{Link.Provider} · {Link.ExternalId}";
+
+    public string Url => Link.Provider switch
+    {
+        MetadataProviderId.Vndb => "https://vndb.org/" + Link.ExternalId,
+        MetadataProviderId.Bangumi => "https://bgm.tv/subject/" + Link.ExternalId,
+        MetadataProviderId.Steam => "https://store.steampowered.com/app/" + Link.ExternalId,
+        _ => string.Empty,
+    };
+}
+
 /// <summary>Game detail page (docs/06-ui-design.md §4.2–4.4).</summary>
 public sealed partial class GameDetailViewModel : ViewModelBase
 {
@@ -26,6 +43,7 @@ public sealed partial class GameDetailViewModel : ViewModelBase
     private readonly LaunchLogStore _logs;
     private readonly GameActions _actions;
     private readonly UiShell _shell;
+    private readonly MetadataService _metadata;
 
     public GameDetailViewModel(
         GameItemViewModel item,
@@ -35,9 +53,11 @@ public sealed partial class GameDetailViewModel : ViewModelBase
         LaunchLogStore logs,
         GameActions actions,
         UiShell shell,
+        MetadataService metadata,
         IServiceProvider services)
     {
         Item = item;
+        _metadata = metadata;
         _library = library;
         _sessionRepository = sessionRepository;
         _sessions = sessions;
@@ -51,9 +71,136 @@ public sealed partial class GameDetailViewModel : ViewModelBase
             : null;
         _ = LoadSessionsAsync();
         LoadLogs();
+        _ = LoadMetadataAsync();
     }
 
     public GameItemViewModel Item { get; }
+
+    // ---- Metadata (docs/modules/06-metadata.md) ----
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasHeroImage))]
+    public partial Bitmap? HeroImage { get; set; }
+
+    public bool HasHeroImage => HeroImage is not null;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasLogoImage))]
+    public partial Bitmap? LogoImage { get; set; }
+
+    public bool HasLogoImage => LogoImage is not null;
+
+    public bool IsHeroBlurred => Item.Game.Hero?.IsNsfw == true && _actions.NsfwMode == NsfwMode.Blur;
+
+    public ObservableCollection<ArtworkRow> Screenshots { get; } = [];
+
+    public bool HasScreenshots => Screenshots.Count > 0;
+
+    public ObservableCollection<MetadataLinkRow> Links { get; } = [];
+
+    public bool HasLinks => Links.Count > 0;
+
+    public bool IsPendingMatch => Item.Game.MetadataStatus == MetadataStatus.Pending;
+
+    public bool IsNotFound => Item.Game.MetadataStatus == MetadataStatus.NotFound;
+
+    public string? ReleaseDateText => Item.Game.ReleaseDate;
+
+    public string DevelopersText => string.Join(", ", Item.Game.Developers);
+
+    public string PublishersText => string.Join(", ", Item.Game.Publishers);
+
+    public IReadOnlyList<string> Tags => Item.Game.Tags;
+
+    public bool HasLockedFields => Item.Game.LockedFields.Count > 0;
+
+    public string LockedFieldsText => string.Join(", ", Item.Game.LockedFields.Select(f => Localizer.Instance[$"Metadata.Field.{f}"]));
+
+    [ObservableProperty]
+    public partial bool IsMetadataBusy { get; set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsInfoDirty))]
+    public partial string? EditOriginalTitle { get; set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsInfoDirty))]
+    public partial string? EditReleaseDate { get; set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsInfoDirty))]
+    public partial string? EditDevelopers { get; set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsInfoDirty))]
+    public partial string? EditTags { get; set; }
+
+    [RelayCommand]
+    private void Match() =>
+        _shell.ShowDialog(dialog => new MatchDialogViewModel(dialog, _metadata, _actions.Images, Item.Game, _actions.NsfwMode, ApplyMatchAsync));
+
+    [RelayCommand]
+    private void PickArtwork(MediaKind kind) =>
+        _shell.ShowDialog(dialog => new ArtworkDialogViewModel(dialog, _metadata, _actions.Images, Item.Game, kind, _actions.NsfwMode, _shell));
+
+    [RelayCommand]
+    private Task RefreshMetadata() => RunMetadataAsync(() => _metadata.RefreshAsync(Item.Id), "Metadata.Refreshed");
+
+    [RelayCommand]
+    private Task Unlink() => RunMetadataAsync(() => _metadata.UnlinkAsync(Item.Id), null);
+
+    [RelayCommand]
+    private Task UnlockFields() => SaveAsync(g => g.LockedFields.Clear());
+
+    [RelayCommand]
+    private static void OpenLink(MetadataLinkRow row) => UiShell.OpenUrl(row.Url);
+
+    private Task ApplyMatchAsync(MetadataCandidate candidate) =>
+        RunMetadataAsync(() => _metadata.ApplyAsync(Item.Id, candidate), "Metadata.Applied");
+
+    private async Task RunMetadataAsync(Func<Task> action, string? successKey)
+    {
+        IsMetadataBusy = true;
+        try
+        {
+            await action();
+            if (successKey is not null)
+            {
+                _shell.Success(Localizer.Instance[successKey]);
+            }
+        }
+        catch (Exception ex) when (ex is HttpRequestException or IOException or InvalidOperationException or TaskCanceledException
+                                       or System.Text.Json.JsonException)
+        {
+            _shell.Error(ex);
+        }
+        finally
+        {
+            IsMetadataBusy = false;
+        }
+    }
+
+    private async Task LoadMetadataAsync()
+    {
+        var game = Item.Game;
+        OnPropertyChanged(nameof(IsHeroBlurred));
+        HeroImage = game.Hero?.IsNsfw == true && _actions.NsfwMode == NsfwMode.Hide ? null : await _actions.Images.LoadAsync(game.Hero?.Display, 1600);
+        LogoImage = await _actions.Images.LoadAsync(game.Logo?.Display, 640);
+
+        Screenshots.Clear();
+        foreach (var shot in game.Screenshots.Where(s => !(s.IsNsfw && _actions.NsfwMode == NsfwMode.Hide)))
+        {
+            Screenshots.Add(new ArtworkRow(shot, _actions.Images, _actions.NsfwMode == NsfwMode.Blur));
+        }
+
+        Links.Clear();
+        foreach (var link in await _metadata.GetLinksAsync(Item.Id))
+        {
+            Links.Add(new MetadataLinkRow(link));
+        }
+
+        OnPropertyChanged(nameof(HasScreenshots));
+        OnPropertyChanged(nameof(HasLinks));
+    }
 
     /// <summary>Runner, prefix, locale and wrappers (Linux only).</summary>
     public GameRuntimeViewModel? Runtime { get; }
@@ -90,7 +237,11 @@ public sealed partial class GameDetailViewModel : ViewModelBase
 
     public bool IsInfoDirty =>
         EditTitle != Item.Game.Title || Normalize(EditSortTitle) != Item.Game.SortTitle
-                                     || Normalize(EditNotes) != Item.Game.Notes || Normalize(EditDescription) != Item.Game.Description;
+                                     || Normalize(EditNotes) != Item.Game.Notes || Normalize(EditDescription) != Item.Game.Description
+                                     || Normalize(EditOriginalTitle) != Item.Game.OriginalTitle
+                                     || Normalize(EditReleaseDate) != Item.Game.ReleaseDate
+                                     || (Normalize(EditDevelopers) ?? string.Empty) != string.Join(", ", Item.Game.Developers)
+                                     || (Normalize(EditTags) ?? string.Empty) != string.Join(", ", Item.Game.Tags);
 
     public string InstallDirectory => Item.Game.InstallDirectory;
 
@@ -147,7 +298,17 @@ public sealed partial class GameDetailViewModel : ViewModelBase
 
         OnPropertyChanged(nameof(LastPlayedText));
         OnPropertyChanged(nameof(IsInfoDirty));
+        foreach (var name in new[]
+                 {
+                     nameof(ReleaseDateText), nameof(DevelopersText), nameof(PublishersText), nameof(Tags), nameof(HasLockedFields),
+                     nameof(LockedFieldsText), nameof(IsPendingMatch), nameof(IsNotFound),
+                 })
+        {
+            OnPropertyChanged(name);
+        }
+
         _ = LoadSessionsAsync();
+        _ = LoadMetadataAsync();
         LoadLogs();
     }
 
@@ -180,10 +341,23 @@ public sealed partial class GameDetailViewModel : ViewModelBase
 
         await SaveAsync(g =>
         {
-            g.Title = EditTitle.Trim();
+            void Set<T>(string field, T current, T edited, Action<T> assign)
+            {
+                if (!EqualityComparer<T>.Default.Equals(current, edited))
+                {
+                    assign(edited);
+                    g.Lock(field); // user edits win over metadata refreshes
+                }
+            }
+
+            Set(MetadataFields.Title, g.Title, EditTitle.Trim(), v => g.Title = v);
+            Set(MetadataFields.OriginalTitle, g.OriginalTitle, Normalize(EditOriginalTitle), v => g.OriginalTitle = v);
+            Set(MetadataFields.Description, g.Description, Normalize(EditDescription), v => g.Description = v);
+            Set(MetadataFields.ReleaseDate, g.ReleaseDate, Normalize(EditReleaseDate), v => g.ReleaseDate = v);
+            Set(MetadataFields.Developers, string.Join(", ", g.Developers), Normalize(EditDevelopers) ?? string.Empty, v => g.Developers = SplitList(v));
+            Set(MetadataFields.Tags, string.Join(", ", g.Tags), Normalize(EditTags) ?? string.Empty, v => g.Tags = SplitList(v));
             g.SortTitle = Normalize(EditSortTitle);
             g.Notes = Normalize(EditNotes);
-            g.Description = Normalize(EditDescription);
         });
         _shell.Success(Localizer.Instance["Common.Saved"]);
     }
@@ -311,6 +485,10 @@ public sealed partial class GameDetailViewModel : ViewModelBase
         EditSortTitle = game.SortTitle;
         EditNotes = game.Notes;
         EditDescription = game.Description;
+        EditOriginalTitle = game.OriginalTitle;
+        EditReleaseDate = game.ReleaseDate;
+        EditDevelopers = string.Join(", ", game.Developers);
+        EditTags = string.Join(", ", game.Tags);
         SelectedStatus = Statuses.First(s => (PlayStatus)s.Value == game.Status);
         Rating = game.Rating;
     }
@@ -374,4 +552,7 @@ public sealed partial class GameDetailViewModel : ViewModelBase
     }
 
     private static string? Normalize(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+
+    private static List<string> SplitList(string value) =>
+        value.Split([',', '，', '、'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Distinct().ToList();
 }

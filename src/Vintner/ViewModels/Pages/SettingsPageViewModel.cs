@@ -5,11 +5,14 @@ using CommunityToolkit.Mvvm.Input;
 using Material.Icons;
 using Vintner.Core.Appearance;
 using Vintner.Core.Launching;
+using Vintner.Core.Library;
 using Vintner.Core.Localization;
+using Vintner.Core.Metadata;
 using Vintner.Core.Platform;
 using Vintner.Core.Settings;
 using Vintner.Core.Tasks;
 using Vintner.Localization;
+using Vintner.Services;
 
 namespace Vintner.ViewModels.Pages;
 
@@ -17,14 +20,32 @@ public sealed partial class SettingsPageViewModel : PageViewModel
 {
     private readonly ISettingsService _settings;
     private readonly ITaskQueue _tasks;
+    private readonly ICredentialStore _credentials;
+    private readonly MetadataService _metadata;
+    private readonly LibraryService _library;
+    private readonly UiShell _shell;
     private bool _syncing;
 
-    public SettingsPageViewModel(ISettingsService settings, ITaskQueue tasks, IAppPaths paths)
+    public SettingsPageViewModel(
+        ISettingsService settings,
+        ITaskQueue tasks,
+        IAppPaths paths,
+        ICredentialStore credentials,
+        MetadataService metadata,
+        LibraryService library,
+        UiShell shell)
         : base("Nav.Settings", MaterialIconKind.Cog)
     {
         _settings = settings;
         _tasks = tasks;
+        _credentials = credentials;
+        _metadata = metadata;
+        _library = library;
+        _shell = shell;
         Paths = paths;
+        TitleLanguages = Enum.GetValues<TitleLanguage>().Select(v => OptionItem.Localized(v, $"Settings.TitleLanguage.{v}")).ToList();
+        NsfwModes = Enum.GetValues<NsfwMode>().Select(v => OptionItem.Localized(v, $"Settings.Nsfw.{v}")).ToList();
+        LoadCredentials();
 
         Languages =
         [
@@ -41,7 +62,7 @@ public sealed partial class SettingsPageViewModel : PageViewModel
         settings.Changed += (_, s) => Dispatcher.UIThread.Post(() => SyncFrom(s));
         Localizer.Instance.CultureChanged += (_, _) =>
         {
-            foreach (var option in Languages.Concat(Themes).Concat(Accents).Concat(Backgrounds))
+            foreach (var option in Languages.Concat(Themes).Concat(Accents).Concat(Backgrounds).Concat(TitleLanguages).Concat(NsfwModes))
             {
                 option.RefreshLabel();
             }
@@ -83,15 +104,78 @@ public sealed partial class SettingsPageViewModel : PageViewModel
     [ObservableProperty]
     public partial string? GlobalExtraArguments { get; set; }
 
-    /// <summary>User's own GitHub token (optional, raises the API rate limit).</summary>
+    // ---- Metadata ----
+    public IReadOnlyList<OptionItem> TitleLanguages { get; }
+
+    public IReadOnlyList<OptionItem> NsfwModes { get; }
+
+    [ObservableProperty]
+    public partial bool AutoFetchMetadata { get; set; }
+
+    [ObservableProperty]
+    public partial bool AutoAdoptMetadata { get; set; }
+
+    [ObservableProperty]
+    public partial OptionItem? SelectedTitleLanguage { get; set; }
+
+    [ObservableProperty]
+    public partial OptionItem? SelectedNsfwMode { get; set; }
+
+    // ---- Credentials (entered by the user; Vintner ships none) ----
     [ObservableProperty]
     public partial string? GitHubToken { get; set; }
 
+    [ObservableProperty]
+    public partial string? SteamGridDbKey { get; set; }
+
+    [ObservableProperty]
+    public partial string? BangumiToken { get; set; }
+
+    public string CredentialBackend => _credentials.Backend;
+
     [RelayCommand]
-    private async Task SaveNetwork()
+    private async Task SaveCredentials()
     {
-        var token = string.IsNullOrWhiteSpace(GitHubToken) ? null : GitHubToken.Trim();
-        await _settings.UpdateAsync(s => s with { Network = s.Network with { GitHubToken = token } });
+        static string? Clean(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+        await _credentials.SetAsync(CredentialNames.GitHubToken, Clean(GitHubToken));
+        await _credentials.SetAsync(CredentialNames.SteamGridDbKey, Clean(SteamGridDbKey));
+        await _credentials.SetAsync(CredentialNames.BangumiToken, Clean(BangumiToken));
+        OnPropertyChanged(nameof(CredentialBackend));
+        _shell.Success(Localizer.Instance["Common.Saved"]);
+    }
+
+    [RelayCommand]
+    private static void OpenUrl(string url) => UiShell.OpenUrl(url);
+
+    /// <summary>Looks up every game that has no metadata yet (FR-META-09).</summary>
+    [RelayCommand]
+    private async Task FetchMissingMetadata()
+    {
+        var games = await _library.GetAllAsync();
+        var missing = games.Where(g => g.MetadataStatus is MetadataStatus.None or MetadataStatus.NotFound).ToList();
+        foreach (var game in missing)
+        {
+            _metadata.EnqueueAutoMatch(game);
+        }
+
+        _shell.Info(Format.Text("Settings.Metadata.FetchQueued", ("count", missing.Count)));
+    }
+
+    partial void OnAutoFetchMetadataChanged(bool value) => Save(s => s with { Metadata = s.Metadata with { AutoFetch = value } });
+
+    partial void OnAutoAdoptMetadataChanged(bool value) => Save(s => s with { Metadata = s.Metadata with { AutoAdopt = value } });
+
+    partial void OnSelectedTitleLanguageChanged(OptionItem? value) =>
+        Save(s => value?.Value is TitleLanguage language ? s with { Metadata = s.Metadata with { TitleLanguage = language } } : s);
+
+    partial void OnSelectedNsfwModeChanged(OptionItem? value) =>
+        Save(s => value?.Value is NsfwMode mode ? s with { Metadata = s.Metadata with { Nsfw = mode } } : s);
+
+    private void LoadCredentials()
+    {
+        GitHubToken = _credentials.GetValue(CredentialNames.GitHubToken);
+        SteamGridDbKey = _credentials.GetValue(CredentialNames.SteamGridDbKey);
+        BangumiToken = _credentials.GetValue(CredentialNames.BangumiToken);
     }
 
     [ObservableProperty]
@@ -208,7 +292,10 @@ public sealed partial class SettingsPageViewModel : PageViewModel
             ReduceMotion = settings.Appearance.ReduceMotion;
             GlobalCommandTemplate = settings.Launch.CommandTemplate;
             GlobalExtraArguments = settings.Launch.ExtraArguments;
-            GitHubToken = settings.Network.GitHubToken;
+            AutoFetchMetadata = settings.Metadata.AutoFetch;
+            AutoAdoptMetadata = settings.Metadata.AutoAdopt;
+            SelectedTitleLanguage = TitleLanguages.First(o => (TitleLanguage)o.Value == settings.Metadata.TitleLanguage);
+            SelectedNsfwMode = NsfwModes.First(o => (NsfwMode)o.Value == settings.Metadata.Nsfw);
         }
         finally
         {

@@ -101,15 +101,73 @@
                 </StackPanel>
             </suki:GlassCard>
 
-            <!-- Network -->
+            <!-- Metadata -->
+            <suki:GlassCard>
+                <StackPanel>
+                    <TextBlock Classes="SectionTitle" Text="{loc:Loc Settings.Metadata}" />
+                    <Grid Classes="SettingRow" ColumnDefinitions="*,Auto">
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="{loc:Loc Settings.Metadata.AutoFetch}" />
+                            <TextBlock Classes="Hint" Text="{loc:Loc Settings.Metadata.AutoFetch.Hint}" />
+                        </StackPanel>
+                        <ToggleSwitch Grid.Column="1" IsChecked="{Binding AutoFetchMetadata}" />
+                    </Grid>
+                    <Grid Classes="SettingRow" ColumnDefinitions="*,Auto">
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="{loc:Loc Settings.Metadata.AutoAdopt}" />
+                            <TextBlock Classes="Hint" Text="{loc:Loc Settings.Metadata.AutoAdopt.Hint}" />
+                        </StackPanel>
+                        <ToggleSwitch Grid.Column="1" IsChecked="{Binding AutoAdoptMetadata}" />
+                    </Grid>
+                    <Grid Classes="SettingRow" ColumnDefinitions="*,Auto">
+                        <TextBlock VerticalAlignment="Center" Text="{loc:Loc Settings.TitleLanguage}" />
+                        <ComboBox Grid.Column="1" ItemsSource="{Binding TitleLanguages}" SelectedItem="{Binding SelectedTitleLanguage}" />
+                    </Grid>
+                    <Grid Classes="SettingRow" ColumnDefinitions="*,Auto">
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="{loc:Loc Settings.Nsfw}" />
+                            <TextBlock Classes="Hint" Text="{loc:Loc Settings.Nsfw.Hint}" />
+                        </StackPanel>
+                        <ComboBox Grid.Column="1" ItemsSource="{Binding NsfwModes}" SelectedItem="{Binding SelectedNsfwMode}" />
+                    </Grid>
+                    <Button HorizontalAlignment="Left" Margin="0,8,0,0" Content="{loc:Loc Settings.Metadata.FetchMissing}"
+                            Command="{Binding FetchMissingMetadataCommand}" />
+                </StackPanel>
+            </suki:GlassCard>
+
+            <!-- Accounts and API keys -->
             <suki:GlassCard>
                 <StackPanel Spacing="4">
-                    <TextBlock Classes="SectionTitle" Text="{loc:Loc Settings.Network}" Margin="0" />
-                    <TextBlock Text="{loc:Loc Settings.GitHubToken}" Margin="0,8,0,0" />
+                    <TextBlock Classes="SectionTitle" Text="{loc:Loc Settings.Credentials}" Margin="0" />
+                    <TextBlock Classes="Hint" Text="{loc:Loc Settings.Credentials.Hint}" />
+                    <TextBlock Classes="Hint" Text="{Binding CredentialBackend}" />
+
+                    <DockPanel Margin="0,10,0,0">
+                        <Button DockPanel.Dock="Right" Classes="Basic" Padding="0" Content="{loc:Loc Settings.Credentials.GetKey}"
+                                Command="{Binding OpenUrlCommand}" CommandParameter="https://www.steamgriddb.com/profile/preferences/api" />
+                        <TextBlock Text="SteamGridDB API key" />
+                    </DockPanel>
+                    <TextBox Text="{Binding SteamGridDbKey}" PasswordChar="•" FontFamily="monospace" />
+                    <TextBlock Classes="Hint" Text="{loc:Loc Settings.SteamGridDb.Hint}" />
+
+                    <DockPanel Margin="0,10,0,0">
+                        <Button DockPanel.Dock="Right" Classes="Basic" Padding="0" Content="{loc:Loc Settings.Credentials.GetKey}"
+                                Command="{Binding OpenUrlCommand}" CommandParameter="https://next.bgm.tv/demo/access-token" />
+                        <TextBlock Text="Bangumi Access Token" />
+                    </DockPanel>
+                    <TextBox Text="{Binding BangumiToken}" PasswordChar="•" FontFamily="monospace" />
+                    <TextBlock Classes="Hint" Text="{loc:Loc Settings.Bangumi.Hint}" />
+
+                    <DockPanel Margin="0,10,0,0">
+                        <Button DockPanel.Dock="Right" Classes="Basic" Padding="0" Content="{loc:Loc Settings.Credentials.GetKey}"
+                                Command="{Binding OpenUrlCommand}" CommandParameter="https://github.com/settings/personal-access-tokens" />
+                        <TextBlock Text="{loc:Loc Settings.GitHubToken}" />
+                    </DockPanel>
                     <TextBox Text="{Binding GitHubToken}" PasswordChar="•" FontFamily="monospace" />
                     <TextBlock Classes="Hint" Text="{loc:Loc Settings.GitHubToken.Hint}" />
+
                     <Button HorizontalAlignment="Right" Margin="0,8,0,0" Classes="Flat"
-                            Content="{loc:Loc Common.Save}" Command="{Binding SaveNetworkCommand}" />
+                            Content="{loc:Loc Common.Save}" Command="{Binding SaveCredentialsCommand}" />
                 </StackPanel>
             </suki:GlassCard>
 

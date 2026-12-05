@@ -871,7 +871,7 @@
     <value>GitHub Token（可选）</value>
   </data>
   <data name="Settings.GitHubToken.Hint" xml:space="preserve">
-    <value>Vintner 会从 GitHub 获取 Proton/Wine 的发布列表。未填写时 GitHub 每小时只允许 60 次请求；填写一个无需任何权限的个人 Token 可提高限额。Token 只保存在你的本地设置文件中。</value>
+    <value>Vintner 会从 GitHub 获取 Proton/Wine 的发布列表。未填写时 GitHub 每小时只允许 60 次请求；填写一个无需任何权限的个人 Token 可提高限额。</value>
   </data>
   <data name="Settings.Network" xml:space="preserve">
     <value>网络</value>
@@ -932,5 +932,209 @@
   </data>
   <data name="Tool.Winetricks.Description" xml:space="preserve">
     <value>向 Prefix 安装 Windows 组件（Visual C++、DirectX、字体等）。</value>
+  </data>
+  <data name="Detail.Developers" xml:space="preserve">
+    <value>开发商</value>
+  </data>
+  <data name="Detail.OriginalTitle" xml:space="preserve">
+    <value>原名</value>
+  </data>
+  <data name="Detail.Publishers" xml:space="preserve">
+    <value>发行商</value>
+  </data>
+  <data name="Detail.ReleaseDate" xml:space="preserve">
+    <value>发售日期</value>
+  </data>
+  <data name="Detail.Tags" xml:space="preserve">
+    <value>标签（用逗号分隔）</value>
+  </data>
+  <data name="Metadata.Applied" xml:space="preserve">
+    <value>已更新游戏信息</value>
+  </data>
+  <data name="Metadata.Refreshed" xml:space="preserve">
+    <value>已刷新游戏信息</value>
+  </data>
+  <data name="Metadata.Artwork" xml:space="preserve">
+    <value>更换图片…</value>
+  </data>
+  <data name="Metadata.Artwork.Empty" xml:space="preserve">
+    <value>没有找到图片。</value>
+  </data>
+  <data name="Metadata.Artwork.FromFile" xml:space="preserve">
+    <value>从文件选择…</value>
+  </data>
+  <data name="Metadata.Artwork.NeedsKey" xml:space="preserve">
+    <value>在设置中填写 SteamGridDB API Key 可获得更多封面、背景和 Logo。</value>
+  </data>
+  <data name="Metadata.Artwork.Picker" xml:space="preserve">
+    <value>选择图片</value>
+  </data>
+  <data name="Metadata.Artwork.Remove" xml:space="preserve">
+    <value>移除图片</value>
+  </data>
+  <data name="Metadata.Artwork.Title" xml:space="preserve">
+    <value>图片</value>
+  </data>
+  <data name="Metadata.Field.Cover" xml:space="preserve">
+    <value>封面</value>
+  </data>
+  <data name="Metadata.Field.Description" xml:space="preserve">
+    <value>简介</value>
+  </data>
+  <data name="Metadata.Field.Developers" xml:space="preserve">
+    <value>开发商</value>
+  </data>
+  <data name="Metadata.Field.Hero" xml:space="preserve">
+    <value>背景</value>
+  </data>
+  <data name="Metadata.Field.Logo" xml:space="preserve">
+    <value>Logo</value>
+  </data>
+  <data name="Metadata.Field.OriginalTitle" xml:space="preserve">
+    <value>原名</value>
+  </data>
+  <data name="Metadata.Field.Publishers" xml:space="preserve">
+    <value>发行商</value>
+  </data>
+  <data name="Metadata.Field.ReleaseDate" xml:space="preserve">
+    <value>发售日期</value>
+  </data>
+  <data name="Metadata.Field.Tags" xml:space="preserve">
+    <value>标签</value>
+  </data>
+  <data name="Metadata.Field.Title" xml:space="preserve">
+    <value>标题</value>
+  </data>
+  <data name="Metadata.Locked" xml:space="preserve">
+    <value>刷新时保留（你修改过的字段）</value>
+  </data>
+  <data name="Metadata.Match" xml:space="preserve">
+    <value>匹配…</value>
+  </data>
+  <data name="Metadata.Match.Empty" xml:space="preserve">
+    <value>没有结果。试试其他名称、原名，或粘贴 VNDB / Bangumi / Steam 链接。</value>
+  </data>
+  <data name="Metadata.Match.Hint" xml:space="preserve">
+    <value>按名称搜索，或粘贴链接，例如 https://vndb.org/v17、https://bgm.tv/subject/123 或 Steam 商店页面。</value>
+  </data>
+  <data name="Metadata.Match.Open" xml:space="preserve">
+    <value>在浏览器中打开</value>
+  </data>
+  <data name="Metadata.Match.Placeholder" xml:space="preserve">
+    <value>名称或链接</value>
+  </data>
+  <data name="Metadata.Match.Title" xml:space="preserve">
+    <value>查找游戏信息</value>
+  </data>
+  <data name="Metadata.Match.Use" xml:space="preserve">
+    <value>使用</value>
+  </data>
+  <data name="Metadata.Media.Cover" xml:space="preserve">
+    <value>封面</value>
+  </data>
+  <data name="Metadata.Media.Hero" xml:space="preserve">
+    <value>背景</value>
+  </data>
+  <data name="Metadata.Media.Logo" xml:space="preserve">
+    <value>Logo</value>
+  </data>
+  <data name="Metadata.NoLinks" xml:space="preserve">
+    <value>尚未关联任何数据库。</value>
+  </data>
+  <data name="Metadata.NotFound.Banner" xml:space="preserve">
+    <value>没有自动找到游戏信息，可以手动搜索或粘贴链接。</value>
+  </data>
+  <data name="Metadata.Pending" xml:space="preserve">
+    <value>待确认</value>
+  </data>
+  <data name="Metadata.Pending.Banner" xml:space="preserve">
+    <value>找到了几个可能的结果，请选择正确的一个。</value>
+  </data>
+  <data name="Metadata.Pending.Hint" xml:space="preserve">
+    <value>打开游戏并选择正确的匹配</value>
+  </data>
+  <data name="Metadata.Provider.All" xml:space="preserve">
+    <value>全部来源</value>
+  </data>
+  <data name="Metadata.Refresh" xml:space="preserve">
+    <value>刷新</value>
+  </data>
+  <data name="Metadata.Title" xml:space="preserve">
+    <value>游戏信息</value>
+  </data>
+  <data name="Metadata.Unlink" xml:space="preserve">
+    <value>解除关联</value>
+  </data>
+  <data name="Metadata.Unlock" xml:space="preserve">
+    <value>允许刷新时更新这些字段</value>
+  </data>
+  <data name="Settings.Bangumi.Hint" xml:space="preserve">
+    <value>可选。用于在 Bangumi 上检索成人向条目。</value>
+  </data>
+  <data name="Settings.Credentials" xml:space="preserve">
+    <value>账号与 API 密钥</value>
+  </data>
+  <data name="Settings.Credentials.GetKey" xml:space="preserve">
+    <value>去获取</value>
+  </data>
+  <data name="Settings.Credentials.Hint" xml:space="preserve">
+    <value>Vintner 是开源项目，不内置任何密钥。你填写的密钥只保存在本机：</value>
+  </data>
+  <data name="Settings.Metadata" xml:space="preserve">
+    <value>游戏信息</value>
+  </data>
+  <data name="Settings.Metadata.AutoAdopt" xml:space="preserve">
+    <value>自动采用高置信度的匹配</value>
+  </data>
+  <data name="Settings.Metadata.AutoAdopt.Hint" xml:space="preserve">
+    <value>关闭后每个匹配都需要你确认。</value>
+  </data>
+  <data name="Settings.Metadata.AutoFetch" xml:space="preserve">
+    <value>为新添加的游戏获取信息</value>
+  </data>
+  <data name="Settings.Metadata.AutoFetch.Hint" xml:space="preserve">
+    <value>从 VNDB、Bangumi 和 Steam 商店获取；填写密钥后从 SteamGridDB 获取封面。</value>
+  </data>
+  <data name="Settings.Metadata.FetchMissing" xml:space="preserve">
+    <value>为所有缺少信息的游戏获取</value>
+  </data>
+  <data name="Settings.Metadata.FetchQueued" xml:space="preserve">
+    <value>正在为 {count} 个游戏获取信息…</value>
+  </data>
+  <data name="Settings.Nsfw" xml:space="preserve">
+    <value>成人图片</value>
+  </data>
+  <data name="Settings.Nsfw.Blur" xml:space="preserve">
+    <value>模糊</value>
+  </data>
+  <data name="Settings.Nsfw.Hide" xml:space="preserve">
+    <value>隐藏</value>
+  </data>
+  <data name="Settings.Nsfw.Hint" xml:space="preserve">
+    <value>模糊的图片在鼠标悬停时显示。</value>
+  </data>
+  <data name="Settings.Nsfw.Show" xml:space="preserve">
+    <value>显示</value>
+  </data>
+  <data name="Settings.SteamGridDb.Hint" xml:space="preserve">
+    <value>可选。提供更多封面、背景和 Logo。</value>
+  </data>
+  <data name="Settings.TitleLanguage" xml:space="preserve">
+    <value>游戏标题</value>
+  </data>
+  <data name="Settings.TitleLanguage.Interface" xml:space="preserve">
+    <value>界面语言的官方标题</value>
+  </data>
+  <data name="Settings.TitleLanguage.Original" xml:space="preserve">
+    <value>原名</value>
+  </data>
+  <data name="Task.Metadata" xml:space="preserve">
+    <value>获取信息 · {title}</value>
+  </data>
+  <data name="Task.Step.Applying" xml:space="preserve">
+    <value>正在应用…</value>
+  </data>
+  <data name="Task.Step.Searching" xml:space="preserve">
+    <value>正在搜索…</value>
   </data>
 </root>

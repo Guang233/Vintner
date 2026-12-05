@@ -26,6 +26,38 @@ public sealed record AppSettings
     public RunnerSettings Runners { get; init; } = new();
 
     public NetworkSettings Network { get; init; } = new();
+
+    public MetadataSettings Metadata { get; init; } = new();
+}
+
+public sealed record MetadataSettings
+{
+    /// <summary>Look up metadata when a game is added.</summary>
+    public bool AutoFetch { get; init; } = true;
+
+    /// <summary>Adopt confident matches without asking (docs/modules/06-metadata.md §5).</summary>
+    public bool AutoAdopt { get; init; } = true;
+
+    public TitleLanguage TitleLanguage { get; init; } = TitleLanguage.Interface;
+
+    public NsfwMode Nsfw { get; init; } = NsfwMode.Blur;
+}
+
+public enum TitleLanguage
+{
+    /// <summary>The official title in the interface language when one exists, else the original.</summary>
+    Interface,
+
+    /// <summary>Always the original-language title.</summary>
+    Original,
+}
+
+/// <summary>How adult images are shown (docs/modules/06-metadata.md §7).</summary>
+public enum NsfwMode
+{
+    Show,
+    Blur,
+    Hide,
 }
 
 public sealed record RunnerSettings

@@ -35,14 +35,19 @@ internal sealed class AppFixture : IDisposable
         Paths.EnsureCreated();
 
         // Runners: a fake Steam install and an empty PATH, so results do not depend on the machine.
-        Host = AppHost.Build(Paths, [], services => services.AddSingleton(new Vintner.Core.Runners.RunnerPaths
+        // Credentials: a file in the temp directory, never the user's keyring.
+        Host = AppHost.Build(Paths, [], services =>
         {
-            ManagedRoot = Path.Combine(_root, "data", "runners"),
-            ToolsRoot = Path.Combine(_root, "data", "tools"),
-            DownloadsDirectory = Path.Combine(_root, "cache", "downloads"),
-            SteamRootCandidates = [Path.Combine(_root, "steam")],
-            SearchPath = Path.Combine(_root, "bin"),
-        }));
+            services.AddSingleton(new Vintner.Core.Runners.RunnerPaths
+            {
+                ManagedRoot = Path.Combine(_root, "data", "runners"),
+                ToolsRoot = Path.Combine(_root, "data", "tools"),
+                DownloadsDirectory = Path.Combine(_root, "cache", "downloads"),
+                SteamRootCandidates = [Path.Combine(_root, "steam")],
+                SearchPath = Path.Combine(_root, "bin"),
+            });
+            services.AddSingleton<Vintner.Core.Metadata.ICredentialStore>(new Vintner.Core.Security.FileCredentialStore(Paths));
+        });
         Settings = Host.Services.GetRequiredService<ISettingsService>();
         Settings.LoadAsync().GetAwaiter().GetResult();
         Host.Services.GetRequiredService<DatabaseInitializer>().InitializeAsync().GetAwaiter().GetResult();
@@ -112,6 +117,28 @@ internal sealed class AppFixture : IDisposable
             Pump();
             await Task.Delay(20);
         }
+    }
+
+    /// <summary>Renders a gradient PNG (stand-in for downloaded artwork).</summary>
+    public string MakeImage(string name, int width, int height, Avalonia.Media.Color from, Avalonia.Media.Color to)
+    {
+        var path = Path.Combine(_root, "images", name + ".png");
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        using var bitmap = new Avalonia.Media.Imaging.RenderTargetBitmap(new PixelSize(width, height));
+        using (var context = bitmap.CreateDrawingContext())
+        {
+            var brush = new Avalonia.Media.LinearGradientBrush
+            {
+                StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative),
+                EndPoint = new RelativePoint(1, 1, RelativeUnit.Relative),
+                GradientStops = { new Avalonia.Media.GradientStop(from, 0), new Avalonia.Media.GradientStop(to, 1) },
+            };
+            context.FillRectangle(brush, new Rect(0, 0, width, height));
+            context.DrawEllipse(Avalonia.Media.Brushes.White, null, new Point(width * 0.7, height * 0.3), width / 6.0, width / 6.0);
+        }
+
+        bitmap.Save(path, Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
+        return path;
     }
 
     /// <summary>Creates fake runners: a managed GE-Proton, a Steam Proton and a managed Wine.</summary>

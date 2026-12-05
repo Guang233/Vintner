@@ -5,8 +5,11 @@ using Serilog.Events;
 using SukiUI.Dialogs;
 using SukiUI.Toasts;
 using Vintner.Core;
+using Vintner.Core.Metadata;
 using Vintner.Core.Platform;
+using Vintner.Core.Settings;
 using Vintner.Infrastructure;
+using Vintner.Localization;
 using Vintner.Platform.Linux;
 using Vintner.Platform.Windows;
 using Vintner.Services;
@@ -77,6 +80,27 @@ internal static class AppHost
         return builder.Build();
     }
 
+    /// <summary>
+    /// Loads user credentials (moving a GitHub token from the old settings field), keeps the
+    /// metadata language in sync with the UI and starts automatic metadata lookups.
+    /// </summary>
+    public static async Task StartMetadataAsync(IServiceProvider services)
+    {
+        var credentials = services.GetRequiredService<ICredentialStore>();
+        await credentials.LoadAsync().ConfigureAwait(false);
+        var settings = services.GetRequiredService<ISettingsService>();
+        if (settings.Current.Network.GitHubToken is { Length: > 0 } token)
+        {
+            await credentials.SetAsync(CredentialNames.GitHubToken, token).ConfigureAwait(false);
+            await settings.UpdateAsync(s => s with { Network = s.Network with { GitHubToken = null } }).ConfigureAwait(false);
+        }
+
+        var options = services.GetRequiredService<MetadataOptions>();
+        options.Language = Localizer.Instance.Culture.Name;
+        Localizer.Instance.CultureChanged += (_, _) => options.Language = Localizer.Instance.Culture.Name;
+        services.GetRequiredService<MetadataService>().AttachToLibrary();
+    }
+
     private static void AddPlatform(IServiceCollection services)
     {
         if (OperatingSystem.IsLinux())
@@ -95,6 +119,7 @@ internal static class AppHost
         services.AddSingleton<ISukiToastManager, SukiToastManager>();
         services.AddSingleton<ISukiDialogManager, SukiDialogManager>();
         services.AddSingleton<UiShell>();
+        services.AddSingleton<ImageLoader>();
         services.AddSingleton<GameActions>();
 
         services.AddSingleton<TaskPanelViewModel>();

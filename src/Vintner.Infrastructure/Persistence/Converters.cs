@@ -35,3 +35,14 @@ internal static class JsonOptions
         DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull,
     };
 }
+
+/// <summary>Stores any JSON-serializable value (lists, small records) in a text column.</summary>
+internal sealed class JsonColumnConverter<T>() : ValueConverter<T, string>(
+    v => JsonSerializer.Serialize(v, JsonOptions.Default),
+    v => JsonSerializer.Deserialize<T>(v, JsonOptions.Default)!);
+
+/// <summary>Compares JSON column values by their serialized form (snapshot copies are deep).</summary>
+internal sealed class JsonColumnComparer<T>() : ValueComparer<T>(
+    (a, b) => JsonSerializer.Serialize(a, JsonOptions.Default) == JsonSerializer.Serialize(b, JsonOptions.Default),
+    v => JsonSerializer.Serialize(v, JsonOptions.Default).GetHashCode(StringComparison.Ordinal),
+    v => JsonSerializer.Deserialize<T>(JsonSerializer.Serialize(v, JsonOptions.Default), JsonOptions.Default)!);

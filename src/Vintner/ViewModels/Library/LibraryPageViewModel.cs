@@ -77,6 +77,19 @@ public sealed partial class LibraryPageViewModel : PageViewModel
             }
         };
 
+        var nsfw = settings.Current.Metadata.Nsfw;
+        settings.Changed += (_, current) => Dispatcher.UIThread.Post(() =>
+        {
+            if (current.Metadata.Nsfw != nsfw)
+            {
+                nsfw = current.Metadata.Nsfw;
+                foreach (var item in _items.Values)
+                {
+                    item.RefreshTexts();
+                }
+            }
+        });
+
         _clock = new DispatcherTimer(TimeSpan.FromSeconds(1), DispatcherPriority.Background, (_, _) => TickRunning());
         _ = LoadAsync();
     }

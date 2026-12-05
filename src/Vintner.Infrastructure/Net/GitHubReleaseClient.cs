@@ -3,6 +3,7 @@ using System.Net.Http.Headers;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Vintner.Core.Localization;
+using Vintner.Core.Metadata;
 using Vintner.Core.Net;
 using Vintner.Core.Platform;
 using Vintner.Core.Runners;
@@ -20,10 +21,12 @@ internal sealed class GitHubReleaseClient : IReleaseClient
 
     private readonly HttpClient _http;
     private readonly ISettingsService _settings;
+    private readonly ICredentialStore _credentials;
     private readonly string _cacheDirectory;
 
-    public GitHubReleaseClient(VintnerHttp http, ISettingsService settings, IAppPaths paths)
+    public GitHubReleaseClient(VintnerHttp http, ISettingsService settings, ICredentialStore credentials, IAppPaths paths)
     {
+        _credentials = credentials;
         ArgumentNullException.ThrowIfNull(http);
         ArgumentNullException.ThrowIfNull(paths);
         _http = http.Client;
@@ -44,7 +47,7 @@ internal sealed class GitHubReleaseClient : IReleaseClient
         using var request = new HttpRequestMessage(HttpMethod.Get, new Uri(BaseAddress, $"repos/{repository}/releases?per_page=30"));
         request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/vnd.github+json"));
         request.Headers.Add("X-GitHub-Api-Version", "2022-11-28");
-        if (_settings.Current.Network.GitHubToken is { Length: > 0 } token)
+        if ((_credentials.GetValue(CredentialNames.GitHubToken) ?? _settings.Current.Network.GitHubToken) is { Length: > 0 } token)
         {
             request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
         }

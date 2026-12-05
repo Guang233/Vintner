@@ -57,13 +57,15 @@
 - 已用真实 GE-Proton（直接调用模式）验证 Prefix 创建与程序运行；umu 模式只验证了命令与环境变量的构造（本机未安装 umu）；
 - 移到后续：组件（DXVK 等）、模板与字体（M5）、运行器更新检查、umu-database 查询。
 
-## M3 元数据
+## M3 元数据 ✅（2026-12-05 完成）
 
 - VNDB、Steam 商店、SteamGridDB 提供者；凭据安全存储；
 - 规范化、打分、候选确认、字段合并与锁定（M06）；
 - 封面选择器、NSFW 策略。
 
 **交付**：添加游戏后自动出现封面与信息；用户可编辑任何字段。
+
+实现说明（详见 [M06 §9](modules/06-metadata.md)）：VNDB、Bangumi、Steam 商店、SteamGridDB；自动匹配、待确认/未找到提示、手动匹配（支持粘贴链接）、刷新、解除关联、封面/背景/Logo 选择器（含本地文件）、字段锁定、NSFW 模糊/隐藏、凭据安全存储（Secret Service / DPAPI）。IGDB 与批量刷新的更多选项留待后续。
 
 ## M4 Steam 集成
 
