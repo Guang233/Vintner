@@ -13,6 +13,7 @@ using Vintner.Services;
 using Vintner.ViewModels;
 using Vintner.ViewModels.Library;
 using Vintner.ViewModels.Pages;
+using Vintner.ViewModels.Runtime;
 using Vintner.ViewModels.Tasks;
 
 namespace Vintner.Bootstrap;
@@ -55,7 +56,8 @@ internal static class AppHost
             .CreateLogger();
     }
 
-    public static IHost Build(IAppPaths paths, string[] args)
+    /// <param name="configure">Extra registrations applied last (tests replace services here).</param>
+    public static IHost Build(IAppPaths paths, string[] args, Action<IServiceCollection>? configure = null)
     {
         var builder = Host.CreateApplicationBuilder(new HostApplicationBuilderSettings
         {
@@ -70,6 +72,7 @@ internal static class AppHost
         builder.Services.AddVintnerInfrastructure();
         AddPlatform(builder.Services);
         AddUi(builder.Services);
+        configure?.Invoke(builder.Services);
 
         return builder.Build();
     }

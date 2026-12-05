@@ -94,7 +94,7 @@
             </Border>
 
             <!-- Not playable yet -->
-            <Border IsVisible="{Binding Item.IsTranslated}" CornerRadius="10" Padding="14,10"
+            <Border IsVisible="{Binding Item.LaunchBlockedReason, Converter={x:Static ObjectConverters.IsNotNull}}" CornerRadius="10" Padding="14,10"
                     Background="{DynamicResource SukiPrimaryColor10}">
                 <StackPanel Orientation="Horizontal" Spacing="10">
                     <mi:MaterialIcon Kind="InformationOutline" Foreground="{DynamicResource SukiPrimaryColor}" />
@@ -275,6 +275,11 @@
                         <Button Classes="Flat" Content="{loc:Loc Common.Save}" Command="{Binding SaveProfilesCommand}" />
                     </StackPanel>
                     </StackPanel>
+                </TabItem>
+
+                <!-- Runtime (Linux) -->
+                <TabItem Header="{loc:Loc Detail.Tab.Runtime}" IsVisible="{Binding HasRuntime}">
+                    <ContentControl Content="{Binding Runtime}" />
                 </TabItem>
 
                 <!-- Logs -->

@@ -13,6 +13,8 @@ Prefix 与运行器**类型**绑定（Proton Prefix 与 Wine Prefix 结构不同
 
 ## 2. 运行器发现
 
+运行器 Id 形如 `<type>:<origin>:<目录名>`（如 `proton:managed:GE-Proton11-16`、`proton:steam:GE-Proton10-34`），系统 Wine 固定为 `wine:system`；同一目录经符号链接出现多次时按真实路径去重，托管来源优先。运行器不入库：每次扫描得到，自定义目录保存在设置（`Runners.CustomPaths`）中。
+
 每次启动应用及打开运行器页面时扫描（结果缓存，文件系统变化时刷新）：
 
 | 来源 | 位置 | 识别方式 |
@@ -30,7 +32,24 @@ Prefix 与运行器**类型**绑定（Proton Prefix 与 Wine Prefix 结构不同
 
 ## 3. 下载源（数据驱动）
 
-下载源定义在随程序发布的 `data/runner-sources.json` 中，可在不改代码的情况下增加来源（参考 ProtonPlus 的做法）。每个来源描述：
+下载源定义在 `src/Vintner.Core/Runners/runner-sources.json`（嵌入程序集）中，可在不改代码的情况下增加来源（参考 ProtonPlus 的做法）。实际格式（M2 实现）：
+
+```jsonc
+{
+  "id": "proton-cachyos",
+  "type": "Proton",
+  "family": "Proton-CachyOS",
+  "repo": "CachyOS/proton-cachyos",
+  "tagPattern": "^cachyos-.*-slr$",          // 只列出匹配的 tag（同一仓库可拆成多个来源，如 Kron4ek 的 Wine 与 Wine-Proton）
+  "variants": [
+    { "id": "x86_64_v3", "assetPattern": "-x86_64_v3\\.tar\\.xz$", "requires": "x86-64-v3" },
+    { "id": "x86_64", "assetPattern": "-x86_64\\.tar\\.xz$" }
+  ],
+  "checksum": { "algorithm": "sha512", "sidecarSuffix": ".sha512sum" }   // 或 { "algorithm": "sha256", "listAsset": "sha256sums.txt" }
+}
+```
+
+预发布（如 CachyOS 的 nightly）不列出。最初设计稿如下（保留供参考）：
 
 ```jsonc
 {
@@ -131,7 +150,9 @@ STEAM_COMPAT_CLIENT_INSTALL_PATH=<SteamRoot 或空目录>
 <proton>/proton waitforexitandrun <exe> <args...>
 ```
 
-此模式不在运行时容器中执行，兼容性可能下降，界面明确提示。
+同时设置 `SteamAppId=0`、`SteamGameId=0`：GE-Proton 等带 protonfixes 的版本在没有游戏 Id 时会从 `STEAM_COMPAT_DATA_PATH` 中提取数字，提取失败直接崩溃（M2 实测发现）。
+
+此模式不在运行时容器中执行，兼容性可能下降，界面明确提示（启动日志中注明 “Proton without umu”）。
 
 ### 7.3 Wine
 
@@ -175,7 +196,13 @@ DXVK / VKD3D-Proton / DXVK-NVAPI 的安装方式：
 | 不存在 | 提示安装发行版包，或一键下载 zipapp 到 `<data>/tools/umu/`（需要系统 `python3`，检测并提示） |
 | 有更新 | 仅对 Vintner 下载的 zipapp 提供更新 |
 
-## 10. 测试要点
+## 10. M2 实现状态
+
+已实现：发现（Steam/Flatpak Steam/系统目录/托管/自定义/系统 Wine）、版本排序与引用解析、GE-Proton / Proton-CachyOS / Kron4ek Wine / Wine-Proton 下载（断点续传、校验、tar.gz 进程内解压、xz/zst 调用系统 tar）、删除托管运行器、umu zipapp 与 winetricks 下载、umu / 直接 Proton / Wine 三种运行方式、ETag 缓存与用户自填 GitHub Token。
+
+未实现（后续里程碑）：组件管理（§8，DXVK 等）、检查更新与自动保留最近 N 个、链接到 Steam `compatibilitytools.d`（FR-RNR-10）、umu-database 查询 GAMEID（目前固定 `umu-default`，可在环境变量中覆盖 `GAMEID`）、运行器层配置的界面、§7.4 的可视化开关（目前通过环境变量设置）、`latest:` 引用在未安装时自动下载。
+
+## 11. 测试要点
 
 - 发现逻辑：使用伪造的目录树测试原生/Flatpak Steam、系统级目录、损坏目录；
 - 版本排序：各系列真实版本名样本；

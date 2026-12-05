@@ -22,18 +22,41 @@ public sealed record LaunchSettings
     /// <summary>Steam-style launch options, e.g. <c>DXVK_HUD=1 gamemoderun %command% -windowed</c>.</summary>
     public string? CommandTemplate { get; init; }
 
+    /// <summary>Locale for the game (<c>LANG</c>/<c>LC_ALL</c>), e.g. <c>ja_JP.UTF-8</c>. Linux only.</summary>
+    public string? Locale { get; init; }
+
+    /// <summary>Run through <c>gamemoderun</c>. Linux only.</summary>
+    public bool? GameMode { get; init; }
+
+    /// <summary>Run through <c>mangohud</c>. Linux only.</summary>
+    public bool? MangoHud { get; init; }
+
+    /// <summary>Run inside <c>gamescope</c>. Linux only.</summary>
+    public bool? Gamescope { get; init; }
+
+    /// <summary>Arguments placed before <c>--</c> in the gamescope command, e.g. <c>-W 1920 -H 1080 -f</c>.</summary>
+    public string? GamescopeArguments { get; init; }
+
     public bool IsEmpty =>
         WorkingDirectory is null && (Environment is null || Environment.Count == 0)
-                                 && string.IsNullOrWhiteSpace(ExtraArguments) && string.IsNullOrWhiteSpace(CommandTemplate);
+                                 && string.IsNullOrWhiteSpace(ExtraArguments) && string.IsNullOrWhiteSpace(CommandTemplate)
+                                 && Locale is null && GameMode is null && MangoHud is null && Gamescope is null
+                                 && GamescopeArguments is null;
 
     public bool Equals(LaunchSettings? other) =>
         other is not null
         && WorkingDirectory == other.WorkingDirectory
         && ExtraArguments == other.ExtraArguments
         && CommandTemplate == other.CommandTemplate
+        && Locale == other.Locale
+        && GameMode == other.GameMode
+        && MangoHud == other.MangoHud
+        && Gamescope == other.Gamescope
+        && GamescopeArguments == other.GamescopeArguments
         && EnvironmentEquals(Environment, other.Environment);
 
-    public override int GetHashCode() => HashCode.Combine(WorkingDirectory, ExtraArguments, CommandTemplate, Environment?.Count ?? 0);
+    public override int GetHashCode() =>
+        HashCode.Combine(WorkingDirectory, ExtraArguments, CommandTemplate, Locale, GameMode, MangoHud, Gamescope, Environment?.Count ?? 0);
 
     private static bool EnvironmentEquals(Dictionary<string, string?>? a, Dictionary<string, string?>? b)
     {

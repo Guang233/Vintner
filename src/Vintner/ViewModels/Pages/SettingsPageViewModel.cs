@@ -83,6 +83,17 @@ public sealed partial class SettingsPageViewModel : PageViewModel
     [ObservableProperty]
     public partial string? GlobalExtraArguments { get; set; }
 
+    /// <summary>User's own GitHub token (optional, raises the API rate limit).</summary>
+    [ObservableProperty]
+    public partial string? GitHubToken { get; set; }
+
+    [RelayCommand]
+    private async Task SaveNetwork()
+    {
+        var token = string.IsNullOrWhiteSpace(GitHubToken) ? null : GitHubToken.Trim();
+        await _settings.UpdateAsync(s => s with { Network = s.Network with { GitHubToken = token } });
+    }
+
     [ObservableProperty]
     public partial string? LaunchError { get; set; }
 
@@ -197,6 +208,7 @@ public sealed partial class SettingsPageViewModel : PageViewModel
             ReduceMotion = settings.Appearance.ReduceMotion;
             GlobalCommandTemplate = settings.Launch.CommandTemplate;
             GlobalExtraArguments = settings.Launch.ExtraArguments;
+            GitHubToken = settings.Network.GitHubToken;
         }
         finally
         {

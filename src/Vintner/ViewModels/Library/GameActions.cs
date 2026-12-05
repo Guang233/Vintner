@@ -3,6 +3,8 @@ using Vintner.Core.Games;
 using Vintner.Core.Launching;
 using Vintner.Core.Library;
 using Vintner.Core.Localization;
+using Vintner.Core.Prefixes;
+using Vintner.Core.Runners;
 using Vintner.Core.Tracking;
 using Vintner.Localization;
 using Vintner.Services;
@@ -19,12 +21,14 @@ public sealed class GameActions
     private readonly LibraryService _library;
     private readonly GameSessionService _sessions;
     private readonly UiShell _shell;
+    private readonly PrefixService? _prefixes;
 
-    public GameActions(LibraryService library, GameSessionService sessions, UiShell shell)
+    public GameActions(LibraryService library, GameSessionService sessions, UiShell shell, PrefixService? prefixes = null)
     {
         _library = library;
         _sessions = sessions;
         _shell = shell;
+        _prefixes = prefixes;
         _sessions.SessionEnded += (_, e) => Dispatcher.UIThread.Post(() => _ = OnSessionEndedAsync(e));
     }
 
@@ -54,9 +58,13 @@ public sealed class GameActions
         SaveAsync(item.Game, g => g.IsHidden = !g.IsHidden);
 
     public void ConfirmRemove(GameItemViewModel item) =>
-        _shell.ShowDialog(dialog => new RemoveGameDialogViewModel(dialog, item.Game, deleteFiles => RemoveAsync(item, deleteFiles)));
+        _shell.ShowDialog(dialog => new RemoveGameDialogViewModel(
+            dialog,
+            item.Game,
+            _prefixes is not null && item.Game.PrefixId is not null,
+            (deleteFiles, deletePrefix) => RemoveAsync(item, deleteFiles, deletePrefix)));
 
-    private async Task RemoveAsync(GameItemViewModel item, bool deleteFiles)
+    private async Task RemoveAsync(GameItemViewModel item, bool deleteFiles, bool deletePrefix)
     {
         if (_sessions.GetActive(item.Id) is not null)
         {
@@ -66,10 +74,16 @@ public sealed class GameActions
 
         try
         {
+            if (_prefixes is not null)
+            {
+                // Keep the files unless asked: prefixes hold save games.
+                await _prefixes.DeleteDedicatedAsync(item.Game, deletePrefix);
+            }
+
             await _library.DeleteAsync(item.Id, deleteFiles);
             _shell.Success(Format.Text("Remove.Done", ("title", item.Title)));
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException or RunnerException)
         {
             _shell.Error(Localizer.Instance["Remove.DeleteFilesUnsafe"], ex.Message);
         }

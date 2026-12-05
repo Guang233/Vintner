@@ -22,6 +22,37 @@ public sealed record AppSettings
     public LaunchSettings Launch { get; init; } = new();
 
     public LibrarySettings Library { get; init; } = new();
+
+    public RunnerSettings Runners { get; init; } = new();
+
+    public NetworkSettings Network { get; init; } = new();
+}
+
+public sealed record RunnerSettings
+{
+    /// <summary>Stored <see cref="Runners.RunnerRef"/> of the global default runner; null picks automatically.</summary>
+    public string? DefaultRunner { get; init; }
+
+    /// <summary>Run Proton through umu-launcher (Steam Linux Runtime) when available.</summary>
+    public bool UseUmu { get; init; } = true;
+
+    /// <summary>Runner directories added by the user.</summary>
+    public IReadOnlyList<string> CustomPaths { get; init; } = [];
+
+    public bool Equals(RunnerSettings? other) =>
+        other is not null && DefaultRunner == other.DefaultRunner && UseUmu == other.UseUmu
+        && CustomPaths.SequenceEqual(other.CustomPaths, StringComparer.Ordinal);
+
+    public override int GetHashCode() => HashCode.Combine(DefaultRunner, UseUmu, CustomPaths.Count);
+}
+
+public sealed record NetworkSettings
+{
+    /// <summary>
+    /// Optional personal GitHub token to raise the API rate limit. Supplied by the user;
+    /// Vintner ships no credentials.
+    /// </summary>
+    public string? GitHubToken { get; init; }
 }
 
 public sealed record LibrarySettings

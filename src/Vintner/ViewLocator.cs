@@ -4,9 +4,11 @@ using Vintner.ViewModels;
 using Vintner.ViewModels.Dialogs;
 using Vintner.ViewModels.Library;
 using Vintner.ViewModels.Pages;
+using Vintner.ViewModels.Runtime;
 using Vintner.Views.Dialogs;
 using Vintner.Views.Library;
 using Vintner.Views.Pages;
+using Vintner.Views.Runtime;
 
 namespace Vintner;
 
@@ -26,6 +28,9 @@ public sealed class ViewLocator : IDataTemplate
         [typeof(AddGameDialogViewModel)] = () => new AddGameDialogView(),
         [typeof(RemoveGameDialogViewModel)] = () => new RemoveGameDialogView(),
         [typeof(LaunchPreviewDialogViewModel)] = () => new LaunchPreviewDialogView(),
+        [typeof(ConfirmDialogViewModel)] = () => new ConfirmDialogView(),
+        [typeof(CreatePrefixDialogViewModel)] = () => new CreatePrefixDialogView(),
+        [typeof(GameRuntimeViewModel)] = () => new GameRuntimeView(),
     };
 
     public Control? Build(object? param) =>

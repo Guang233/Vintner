@@ -373,7 +373,7 @@
     <value>无法启动游戏</value>
   </data>
   <data name="Launch.Error.RunnerRequired" xml:space="preserve">
-    <value>在 Linux 上运行 Windows 游戏需要 Proton/Wine 支持，将在下一个版本提供。</value>
+    <value>此游戏需要 Proton 或 Wine，Vintner 仅在 Linux 上支持。</value>
   </data>
   <data name="Launch.Error.SteamNotSupported" xml:space="preserve">
     <value>暂不支持 Steam 游戏。</value>
@@ -605,5 +605,332 @@
   </data>
   <data name="Settings.Launch.ExtraArguments" xml:space="preserve">
     <value>所有游戏的附加参数</value>
+  </data>
+  <data name="Common.Create" xml:space="preserve">
+    <value>创建</value>
+  </data>
+  <data name="Common.OpenFolder" xml:space="preserve">
+    <value>打开文件夹</value>
+  </data>
+  <data name="Common.OperationFailed" xml:space="preserve">
+    <value>操作失败</value>
+  </data>
+  <data name="Common.Refresh" xml:space="preserve">
+    <value>刷新</value>
+  </data>
+  <data name="Detail.Tab.Runtime" xml:space="preserve">
+    <value>运行环境</value>
+  </data>
+  <data name="Launch.Error.NoRunnerInstalled" xml:space="preserve">
+    <value>尚未安装任何 Proton 或 Wine，请先在“运行环境”页面下载。</value>
+  </data>
+  <data name="Launch.Error.RunnerNotFound" xml:space="preserve">
+    <value>运行器“{runner}”未安装，请在游戏的“运行环境”标签中改选其他运行器。</value>
+  </data>
+  <data name="Launch.Error.WrapperNotFound" xml:space="preserve">
+    <value>已启用“{program}”但系统中未安装。请用包管理器安装，或关闭该选项。</value>
+  </data>
+  <data name="Prefix.Create.Description" xml:space="preserve">
+    <value>共享 Prefix 可以被多个游戏使用，例如需要相同依赖的一系列游戏。</value>
+  </data>
+  <data name="Prefix.Create.Name" xml:space="preserve">
+    <value>名称</value>
+  </data>
+  <data name="Prefix.Create.Title" xml:space="preserve">
+    <value>新建共享 Prefix</value>
+  </data>
+  <data name="Prefix.Delete.Files" xml:space="preserve">
+    <value>同时删除文件夹 {path}（包括其中的存档）</value>
+  </data>
+  <data name="Prefix.Delete.Message" xml:space="preserve">
+    <value>使用此 Prefix 的游戏下次启动时会使用新的独立 Prefix。</value>
+  </data>
+  <data name="Prefix.Delete.Title" xml:space="preserve">
+    <value>删除 Prefix“{name}”？</value>
+  </data>
+  <data name="Prefix.Error.CommandFailed" xml:space="preserve">
+    <value>命令执行失败（退出码 {code}），详情见任务日志。</value>
+  </data>
+  <data name="Prefix.Error.InUse" xml:space="preserve">
+    <value>“{name}”仍有游戏在使用，请先让这些游戏改用其他 Prefix。</value>
+  </data>
+  <data name="Prefix.Error.TypeMismatch" xml:space="preserve">
+    <value>此 Prefix 是为 {type} 创建的，Proton 与 Wine 的 Prefix 不能混用。</value>
+  </data>
+  <data name="Prefix.Error.WinetricksMissing" xml:space="preserve">
+    <value>未安装 winetricks，请在“运行环境 → 工具”中安装。</value>
+  </data>
+  <data name="Prefix.Games" xml:space="preserve">
+    <value>{count} 个游戏</value>
+  </data>
+  <data name="Prefix.State.Ready" xml:space="preserve">
+    <value>已创建</value>
+  </data>
+  <data name="Prefix.State.Uninitialized" xml:space="preserve">
+    <value>首次启动时创建</value>
+  </data>
+  <data name="Prefix.Tool.ControlPanel" xml:space="preserve">
+    <value>控制面板</value>
+  </data>
+  <data name="Prefix.Tool.KillAll" xml:space="preserve">
+    <value>结束所有进程</value>
+  </data>
+  <data name="Prefix.Tool.Registry" xml:space="preserve">
+    <value>注册表编辑器</value>
+  </data>
+  <data name="Prefix.Tool.RunExe" xml:space="preserve">
+    <value>运行程序…</value>
+  </data>
+  <data name="Prefix.Tool.TaskManager" xml:space="preserve">
+    <value>任务管理器</value>
+  </data>
+  <data name="Prefix.Tool.Uninstaller" xml:space="preserve">
+    <value>卸载程序</value>
+  </data>
+  <data name="Prefix.Tool.WineConfig" xml:space="preserve">
+    <value>Wine 配置</value>
+  </data>
+  <data name="Remove.DeletePrefix" xml:space="preserve">
+    <value>同时删除该游戏的 Prefix（Wine 环境，可能包含存档）</value>
+  </data>
+  <data name="Runner.Choice.Automatic" xml:space="preserve">
+    <value>自动</value>
+  </data>
+  <data name="Runner.Choice.Default" xml:space="preserve">
+    <value>全局默认</value>
+  </data>
+  <data name="Runner.Choice.Latest" xml:space="preserve">
+    <value>最新 {family}（{name}）</value>
+  </data>
+  <data name="Runner.Choice.Missing" xml:space="preserve">
+    <value>未安装：{ref}</value>
+  </data>
+  <data name="Runner.Error.AlreadyInstalled" xml:space="preserve">
+    <value>{name} 已安装。</value>
+  </data>
+  <data name="Runner.Error.ChecksumMismatch" xml:space="preserve">
+    <value>{file} 下载损坏（校验和不匹配），请重试。</value>
+  </data>
+  <data name="Runner.Error.ChecksumMissing" xml:space="preserve">
+    <value>未找到 {file} 的校验和，已放弃安装。</value>
+  </data>
+  <data name="Runner.Error.InvalidArchive" xml:space="preserve">
+    <value>{file} 中没有可用的运行器。</value>
+  </data>
+  <data name="Runner.Error.NoAsset" xml:space="preserve">
+    <value>{tag} 中没有“{variant}”版本的下载。</value>
+  </data>
+  <data name="Runner.Error.NoRelease" xml:space="preserve">
+    <value>未找到 {name} 的发布版本。</value>
+  </data>
+  <data name="Runner.Error.NotARunner" xml:space="preserve">
+    <value>{path} 不是 Proton 或 Wine（应包含 proton 脚本或 bin/wine）。</value>
+  </data>
+  <data name="Runner.Error.RateLimited" xml:space="preserve">
+    <value>已达到 GitHub 访问频率限制。请稍后再试，或在设置中填写你自己的 GitHub Token。</value>
+  </data>
+  <data name="Runner.Origin.Custom" xml:space="preserve">
+    <value>自定义</value>
+  </data>
+  <data name="Runner.Origin.Managed" xml:space="preserve">
+    <value>Vintner</value>
+  </data>
+  <data name="Runner.Origin.Steam" xml:space="preserve">
+    <value>Steam</value>
+  </data>
+  <data name="Runner.Origin.System" xml:space="preserve">
+    <value>系统</value>
+  </data>
+  <data name="Runtime.AddCustom" xml:space="preserve">
+    <value>添加目录…</value>
+  </data>
+  <data name="Runtime.AddCustom.Picker" xml:space="preserve">
+    <value>选择 Proton 或 Wine 所在目录</value>
+  </data>
+  <data name="Runtime.CreateSharedPrefix" xml:space="preserve">
+    <value>新建共享 Prefix</value>
+  </data>
+  <data name="Runtime.DefaultRunner" xml:space="preserve">
+    <value>默认运行器</value>
+  </data>
+  <data name="Runtime.DefaultRunner.Hint" xml:space="preserve">
+    <value>未单独指定运行器的游戏都会使用它。“自动”优先选择 GE-Proton，其次是 Proton-CachyOS。</value>
+  </data>
+  <data name="Runtime.DeleteRunner.CustomMessage" xml:space="preserve">
+    <value>Vintner 将不再使用此目录，{path} 中的文件会保留。</value>
+  </data>
+  <data name="Runtime.DeleteRunner.Message" xml:space="preserve">
+    <value>将删除文件夹 {path}。使用它的 Prefix 会改用默认运行器。</value>
+  </data>
+  <data name="Runtime.DeleteRunner.Title" xml:space="preserve">
+    <value>移除 {name}？</value>
+  </data>
+  <data name="Runtime.Downloads.Hint" xml:space="preserve">
+    <value>从各项目的 GitHub Releases 下载，并用其发布的校验和进行验证。</value>
+  </data>
+  <data name="Runtime.Environment" xml:space="preserve">
+    <value>运行选项</value>
+  </data>
+  <data name="Runtime.Install" xml:space="preserve">
+    <value>安装</value>
+  </data>
+  <data name="Runtime.Installed" xml:space="preserve">
+    <value>已安装</value>
+  </data>
+  <data name="Runtime.Locale" xml:space="preserve">
+    <value>区域设置</value>
+  </data>
+  <data name="Runtime.Locale.Hint" xml:space="preserve">
+    <value>设置 LANG 与 LC_ALL。日文游戏通常需要 ja_JP.UTF-8 才不会乱码。</value>
+  </data>
+  <data name="Runtime.Locale.Missing" xml:space="preserve">
+    <value>系统中尚未生成 {locale}（见 locale -a）。请在 /etc/locale.gen 中启用并运行 locale-gen，或安装发行版对应的语言包。</value>
+  </data>
+  <data name="Runtime.Locale.None" xml:space="preserve">
+    <value>不设置</value>
+  </data>
+  <data name="Runtime.NoPrefixes.Description" xml:space="preserve">
+    <value>Windows 游戏首次启动时会自动创建 Prefix。</value>
+  </data>
+  <data name="Runtime.NoPrefixes.Title" xml:space="preserve">
+    <value>还没有 Prefix</value>
+  </data>
+  <data name="Runtime.NoRunners.Description" xml:space="preserve">
+    <value>在“下载”标签中安装 GE-Proton，或添加已有的目录。</value>
+  </data>
+  <data name="Runtime.NoRunners.Title" xml:space="preserve">
+    <value>未找到 Proton 或 Wine</value>
+  </data>
+  <data name="Runtime.OpenPrefixRoot" xml:space="preserve">
+    <value>打开 Prefix 目录</value>
+  </data>
+  <data name="Runtime.Prefix" xml:space="preserve">
+    <value>Prefix</value>
+  </data>
+  <data name="Runtime.Prefix.Dedicated" xml:space="preserve">
+    <value>独立 Prefix（仅此游戏）</value>
+  </data>
+  <data name="Runtime.Prefix.Shared" xml:space="preserve">
+    <value>共享：{name}</value>
+  </data>
+  <data name="Runtime.PrefixTools" xml:space="preserve">
+    <value>Prefix 工具</value>
+  </data>
+  <data name="Runtime.Prefixes.Hint" xml:space="preserve">
+    <value>默认每个 Windows 游戏使用独立的 Prefix；共享 Prefix 为可选。</value>
+  </data>
+  <data name="Runtime.Recommended" xml:space="preserve">
+    <value>推荐</value>
+  </data>
+  <data name="Runtime.RunExe.Picker" xml:space="preserve">
+    <value>选择要在此 Prefix 中运行的 Windows 程序</value>
+  </data>
+  <data name="Runtime.Runner" xml:space="preserve">
+    <value>运行器</value>
+  </data>
+  <data name="Runtime.SharedBadge" xml:space="preserve">
+    <value>共享</value>
+  </data>
+  <data name="Runtime.SharedRunner.Hint" xml:space="preserve">
+    <value>这是共享 Prefix：更改运行器会影响所有使用它的游戏。</value>
+  </data>
+  <data name="Runtime.Tab.Downloads" xml:space="preserve">
+    <value>下载</value>
+  </data>
+  <data name="Runtime.Tab.Prefixes" xml:space="preserve">
+    <value>Prefix</value>
+  </data>
+  <data name="Runtime.Tab.Runners" xml:space="preserve">
+    <value>运行器</value>
+  </data>
+  <data name="Runtime.Tab.Tools" xml:space="preserve">
+    <value>工具</value>
+  </data>
+  <data name="Runtime.UseUmu" xml:space="preserve">
+    <value>通过 umu-launcher 运行 Proton</value>
+  </data>
+  <data name="Runtime.UseUmu.Hint" xml:space="preserve">
+    <value>像 Steam 一样在 Steam Linux Runtime 中运行 Proton，并应用针对具体游戏的修复。首次启动会下载运行时（数百 MB）。</value>
+  </data>
+  <data name="Runtime.Winetricks" xml:space="preserve">
+    <value>依赖（winetricks）</value>
+  </data>
+  <data name="Runtime.Winetricks.Hint" xml:space="preserve">
+    <value>输入 winetricks 组件名，用空格分隔。</value>
+  </data>
+  <data name="Runtime.Winetricks.Installed" xml:space="preserve">
+    <value>已安装</value>
+  </data>
+  <data name="Runtime.Winetricks.None" xml:space="preserve">
+    <value>无</value>
+  </data>
+  <data name="Runtime.Wrapper.Missing" xml:space="preserve">
+    <value>未安装 {program}</value>
+  </data>
+  <data name="Settings.GitHubToken" xml:space="preserve">
+    <value>GitHub Token（可选）</value>
+  </data>
+  <data name="Settings.GitHubToken.Hint" xml:space="preserve">
+    <value>Vintner 会从 GitHub 获取 Proton/Wine 的发布列表。未填写时 GitHub 每小时只允许 60 次请求；填写一个无需任何权限的个人 Token 可提高限额。Token 只保存在你的本地设置文件中。</value>
+  </data>
+  <data name="Settings.Network" xml:space="preserve">
+    <value>网络</value>
+  </data>
+  <data name="Task.InstallRunner" xml:space="preserve">
+    <value>安装 {name}</value>
+  </data>
+  <data name="Task.InstallTool" xml:space="preserve">
+    <value>安装 {name}</value>
+  </data>
+  <data name="Task.PrefixTool" xml:space="preserve">
+    <value>{tool} · {prefix}</value>
+  </data>
+  <data name="Task.Step.CreatingPrefix" xml:space="preserve">
+    <value>正在创建 Prefix…</value>
+  </data>
+  <data name="Task.Step.Downloading" xml:space="preserve">
+    <value>正在下载…</value>
+  </data>
+  <data name="Task.Step.Extracting" xml:space="preserve">
+    <value>正在解压…</value>
+  </data>
+  <data name="Task.Step.Verifying" xml:space="preserve">
+    <value>正在校验…</value>
+  </data>
+  <data name="Task.Winetricks" xml:space="preserve">
+    <value>winetricks {verbs} · {prefix}</value>
+  </data>
+  <data name="Tool.GameMode.Description" xml:space="preserve">
+    <value>Feral GameMode：游戏运行期间应用性能优化。</value>
+  </data>
+  <data name="Tool.Gamescope.Description" xml:space="preserve">
+    <value>Valve 的微型合成器：分辨率缩放、帧率限制、HDR。</value>
+  </data>
+  <data name="Tool.Install" xml:space="preserve">
+    <value>安装</value>
+  </data>
+  <data name="Tool.MangoHud.Description" xml:space="preserve">
+    <value>性能叠加层（帧率、CPU/GPU 负载）。</value>
+  </data>
+  <data name="Tool.Python.Description" xml:space="preserve">
+    <value>运行 Vintner 下载的 umu-launcher 所需。</value>
+  </data>
+  <data name="Tool.Status.Managed" xml:space="preserve">
+    <value>由 Vintner 安装</value>
+  </data>
+  <data name="Tool.Status.Missing" xml:space="preserve">
+    <value>未安装</value>
+  </data>
+  <data name="Tool.Status.System" xml:space="preserve">
+    <value>系统</value>
+  </data>
+  <data name="Tool.Umu.Description" xml:space="preserve">
+    <value>在 Steam 之外通过 Steam Linux Runtime 运行 Proton。推荐使用发行版软件包。</value>
+  </data>
+  <data name="Tool.Update" xml:space="preserve">
+    <value>更新</value>
+  </data>
+  <data name="Tool.Winetricks.Description" xml:space="preserve">
+    <value>向 Prefix 安装 Windows 组件（Visual C++、DirectX、字体等）。</value>
   </data>
 </root>

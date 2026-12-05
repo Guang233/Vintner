@@ -82,12 +82,12 @@ public sealed partial class GameItemViewModel : ViewModelBase
 
     public string RunningClock => _session is { } s ? Format.Clock(s.PlayedDuration(DateTimeOffset.UtcNow)) : string.Empty;
 
-    public bool CanLaunch => IsIdle && Game.Kind == GameKind.Native;
+    public bool CanLaunch => IsIdle && LaunchBlockedReason is null;
 
     /// <summary>Why the game cannot be launched (tooltip), or null.</summary>
     public string? LaunchBlockedReason => Game.Kind switch
     {
-        GameKind.Translated => Localizer.Instance["Launch.Error.RunnerRequired"],
+        GameKind.Translated when !OperatingSystem.IsLinux() => Localizer.Instance["Launch.Error.RunnerRequired"],
         GameKind.Steam => Localizer.Instance["Launch.Error.SteamNotSupported"],
         _ => null,
     };

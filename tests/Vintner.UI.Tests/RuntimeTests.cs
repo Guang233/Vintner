@@ -1,0 +1,130 @@
+using Avalonia.Controls;
+using Microsoft.Extensions.DependencyInjection;
+using Vintner.Core.Games;
+using Vintner.Core.Library;
+using Vintner.Core.Prefixes;
+using Vintner.Core.Runners;
+using Vintner.Core.Settings;
+using Vintner.ViewModels;
+using Vintner.ViewModels.Library;
+using Vintner.ViewModels.Runtime;
+using Vintner.Views;
+
+namespace Vintner.UI.Tests;
+
+/// <summary>Runtime page, the game runtime tab and launching through a runner (Linux only).</summary>
+public sealed class RuntimeTests
+{
+    private static async Task<(AppFixture App, MainWindow Window, MainWindowViewModel Main)> StartAsync(string language = "zh-Hans")
+    {
+        var app = new AppFixture();
+        app.AddFakeRunners();
+        await app.ApplySettingsAsync(s => s with { Language = language, Appearance = s.Appearance with { Theme = ThemeMode.Dark, Accent = AccentMode.Brand } });
+        app.InitializeAppearance();
+        var main = app.Services.GetRequiredService<MainWindowViewModel>();
+        var window = new MainWindow { DataContext = main };
+        window.Show();
+        AppFixture.Pump();
+        return (app, window, main);
+    }
+
+    [Fact]
+    public Task Runtime_page_lists_runners_prefixes_and_tools() => Ui.Run(async () =>
+    {
+        Assert.SkipUnless(OperatingSystem.IsLinux(), "Runners are Linux-only.");
+        var (app, window, main) = await StartAsync();
+        using var _ = app;
+        var game = await app.AddScriptGameAsync("サクラノ詩", translated: true);
+        await app.Services.GetRequiredService<PrefixService>().EnsureForGameAsync(game);
+        await app.Services.GetRequiredService<PrefixService>().CreateSharedAsync("Galgames", RunnerRef.Latest("GE-Proton"));
+
+        var runtime = app.Services.GetRequiredService<RuntimePageViewModel>();
+        main.ActivePage = runtime;
+        await AppFixture.WaitUntil(() => runtime.Installed.Count == 3 && runtime.Prefixes.Count == 2);
+        AppFixture.SaveScreenshot(window, "runtime-runners-dark-zh");
+
+        Assert.Equal(
+            ["proton:managed:GE-Proton11-16", "proton:steam:Proton 9.0 (Beta)", "wine:managed:wine-11.23-staging-amd64"],
+            runtime.Installed.Select(r => r.Runner.Id));
+        Assert.Contains("自动 · GE-Proton11-16", runtime.DefaultChoices.Select(c => c.Label));
+
+        runtime.SelectedTab = 2;
+        AppFixture.Pump();
+        AppFixture.SaveScreenshot(window, "runtime-prefixes-dark-zh");
+        Assert.Contains("Galgames", AppFixture.VisibleTexts(window));
+
+        runtime.SelectedTab = 3;
+        AppFixture.Pump();
+        AppFixture.SaveScreenshot(window, "runtime-tools-dark-zh");
+        Assert.Contains("umu-run", AppFixture.VisibleTexts(window));
+    });
+
+    [Fact]
+    public Task Game_runtime_tab_selects_prefix_runner_and_wrappers() => Ui.Run(async () =>
+    {
+        Assert.SkipUnless(OperatingSystem.IsLinux(), "Runners are Linux-only.");
+        var (app, window, main) = await StartAsync("en");
+        using var _ = app;
+        await app.AddScriptGameAsync("Windows Game", translated: true);
+        var library = app.Services.GetRequiredService<LibraryPageViewModel>();
+        await AppFixture.WaitUntil(() => library.Visible.Count == 1);
+
+        library.Visible[0].ShowDetailsCommand.Execute(null);
+        await AppFixture.WaitUntil(() => library.Detail?.Runtime?.Prefix is not null);
+        var runtime = library.Detail!.Runtime!;
+        AppFixture.Pump();
+        window.GetVisualDescendantsOfType<TabControl>().First().SelectedIndex = 3;
+        AppFixture.Pump();
+        AppFixture.SaveScreenshot(window, "detail-runtime-dark-en");
+
+        Assert.Equal("Dedicated prefix (this game only)", runtime.SelectedPrefixChoice!.Label);
+        Assert.StartsWith("Global default · GE-Proton11-16", runtime.SelectedRunner!.Label, StringComparison.Ordinal);
+
+        // Pick Wine and turn on GameMode + Japanese locale.
+        runtime.SelectedRunner = runtime.RunnerOptions.Single(o => (string)o.Value == "exact:wine:managed:wine-11.23-staging-amd64");
+        runtime.SelectedLocale = runtime.LocaleOptions.Single(o => (string)o.Value == "ja_JP.UTF-8");
+        runtime.GameMode = true;
+        await runtime.SaveWrappersCommand.ExecuteAsync(null);
+        await AppFixture.WaitUntil(() => runtime.Prefix?.RunnerRef == "exact:wine:managed:wine-11.23-staging-amd64");
+
+        var game = await app.Services.GetRequiredService<LibraryService>().GetAsync(library.Visible[0].Id);
+        Assert.Equal("ja_JP.UTF-8", game!.Settings.Locale);
+        Assert.True(game.Settings.GameMode);
+        var prefix = await app.Services.GetRequiredService<PrefixService>().GetAsync(game.PrefixId!.Value);
+        Assert.Equal(RunnerType.Wine, prefix!.RunnerType);
+    });
+
+    [Fact]
+    public Task Launching_a_windows_game_runs_it_through_the_runner() => Ui.Run(async () =>
+    {
+        Assert.SkipUnless(OperatingSystem.IsLinux(), "Runners are Linux-only.");
+        var (app, _, _) = await StartAsync();
+        using var _ = app;
+
+        // A fake "wine" that records its environment and then plays for a moment.
+        var wine = Directory.GetFiles(Path.Combine(app.Root, "data", "runners", "wine"), "wine", SearchOption.AllDirectories).Single();
+        var record = Path.Combine(app.Root, "wine-env.txt");
+        await File.WriteAllTextAsync(wine, $"#!/bin/sh\necho \"$WINEPREFIX|$1\" > '{record}'\nsleep 1.5\n");
+        if (OperatingSystem.IsLinux())
+        {
+            File.SetUnixFileMode(wine, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+        }
+
+        await app.Services.GetRequiredService<RunnerService>().SetDefaultAsync(RunnerRef.Latest("Wine-Staging"));
+
+        var library = app.Services.GetRequiredService<LibraryPageViewModel>();
+        var game = await app.AddScriptGameAsync("Windows Game", translated: true);
+        await AppFixture.WaitUntil(() => library.Visible.Count == 1);
+        var item = library.Visible[0];
+        Assert.True(item.CanLaunch);
+
+        await item.LaunchCommand.ExecuteAsync(null);
+        await AppFixture.WaitUntil(() => item.IsIdle && item.Game.PlaytimeSeconds > 0, seconds: 30);
+
+        var prefix = await app.Services.GetRequiredService<PrefixService>().GetAsync((await app.Services.GetRequiredService<LibraryService>().GetAsync(game.Id))!.PrefixId!.Value);
+        Assert.Equal($"{prefix!.Path}|{game.LaunchProfiles[0].ResolveExecutablePath(game.InstallDirectory)}", (await File.ReadAllTextAsync(record)).Trim());
+        Assert.Equal("wine:managed:wine-11.23-staging-amd64", prefix.LastRunnerId);
+        var log = Directory.GetFiles(Path.Combine(app.Root, "state", "logs", "games"), "*.log", SearchOption.AllDirectories).Single();
+        Assert.Contains("Runner:    wine-11.23-staging-amd64", await File.ReadAllTextAsync(log), StringComparison.Ordinal);
+    });
+}

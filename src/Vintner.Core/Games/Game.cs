@@ -39,6 +39,9 @@ public sealed class Game
     /// <summary>Total tracked play time; denormalized from sessions for fast sorting.</summary>
     public long PlaytimeSeconds { get; set; }
 
+    /// <summary>Wine/Proton prefix of a translated game; created on first use.</summary>
+    public Guid? PrefixId { get; set; }
+
     /// <summary>Game-level launch settings (inherits from global settings).</summary>
     public LaunchSettings Settings { get; set; } = new();
 

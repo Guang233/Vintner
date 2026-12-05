@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Vintner.Core.Tasks;
 using Vintner.Localization;
+using Vintner.Services;
 
 namespace Vintner.ViewModels.Tasks;
 
@@ -34,7 +35,7 @@ public sealed partial class TaskItemViewModel : ViewModelBase
 
     public string? StatusText => _task.Status is null ? null : Localizer.Instance.Format(_task.Status);
 
-    public string? ErrorMessage => _task.Error?.Message;
+    public string? ErrorMessage => UiShell.Describe(_task.Error);
 
     public bool IsRunning => _task.State == BackgroundTaskState.Running;
 

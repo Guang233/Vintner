@@ -159,7 +159,17 @@ galgame 在 Wine 下最常见的问题是缺少日文字体导致方块字或排
 - 以 `tar.zst` 打包 Prefix（可排除 `drive_c/windows` 以减小体积，恢复时执行 `wineboot -u`）；
 - 恢复前自动备份当前状态。
 
-## 12. 测试要点
+## 12. M2 实现状态
+
+已实现：默认独立 Prefix（记录在首次查看/启动时创建，目录 `<data>/prefixes/<游戏标题>`，`OwnerGameId` 记录归属，切到共享后再切回仍使用原目录）、共享 Prefix 的创建/分配/删除（有游戏使用时拒绝删除）、运行器切换（已创建的 Prefix 禁止跨 Proton/Wine 类型，降级只在启动日志中警告）、Prefix 工具（winecfg、regedit、taskmgr、control、uninstaller、运行任意 exe、打开 drive_c、`wineserver -k`）、winetricks（umu 模式使用 umu 自带，其余模式使用系统或下载的 winetricks，未初始化时先 `wineboot -u`）、`winetricks.log` 解析、区域设置（`LANG`/`LC_ALL` + `locale -a` 检查）、移除游戏时可选删除其 Prefix。
+
+与设计的差异与遗留：
+
+- Prefix 状态不入库，以 `drive_c` 是否存在判断（Uninitialized / Ready），`Broken` 尚未实现；
+- `.vintner/prefix.json`、注册表改动记录与备份（§8）、模板（§4）、字体（§6）、32 位 Prefix、Prefix 根目录迁移尚未实现（模板与字体随 M5 galgame 特化一起做）；
+- Windows 端转区（§7.2）在 M5 实现。
+
+## 13. 测试要点
 
 - 布局识别：umu 布局、Proton compatdata 布局、纯 Wine 布局、迁移来的 Steam compatdata；
 - `winetricks.log` 解析与状态同步；

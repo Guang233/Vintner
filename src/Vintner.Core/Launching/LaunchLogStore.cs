@@ -37,6 +37,11 @@ public sealed partial class LaunchLogStore(IAppPaths paths, TimeProvider timePro
         builder.AppendLine(CultureInfo.InvariantCulture, $"Game:      {plan.GameTitle} ({plan.GameId:N})");
         builder.AppendLine(CultureInfo.InvariantCulture, $"Profile:   {plan.ProfileId:N}");
         builder.AppendLine(CultureInfo.InvariantCulture, $"Session:   {sessionId:N}");
+        foreach (var note in plan.Notes)
+        {
+            builder.AppendLine(note);
+        }
+
         builder.AppendLine(CultureInfo.InvariantCulture, $"Directory: {plan.WorkingDirectory}");
         builder.AppendLine(CultureInfo.InvariantCulture, $"Command:   {ShellWords.Join(plan.Command)}");
         if (plan.EnvironmentSet.Count > 0 || plan.EnvironmentRemove.Count > 0)

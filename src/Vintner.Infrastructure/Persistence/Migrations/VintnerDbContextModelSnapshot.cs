@@ -15,7 +15,7 @@ partial class VintnerDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261205052811_AddGamesAndSessions";
+    public override string LastMigrationId => "20261205062329_AddPrefixes";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -61,6 +61,9 @@ partial class VintnerDbContextModelSnapshot : ModelSnapshot
                 b.Property<long>("PlaytimeSeconds")
                     .HasColumnType("INTEGER");
 
+                b.Property<Guid?>("PrefixId")
+                    .HasColumnType("TEXT");
+
                 b.Property<int?>("Rating")
                     .HasColumnType("INTEGER");
 
@@ -81,6 +84,8 @@ partial class VintnerDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("TEXT");
 
                 b.HasKey("Id");
+
+                b.HasIndex("PrefixId");
 
                 b.ToTable("Games");
             });
@@ -170,6 +175,63 @@ partial class VintnerDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("GameId", "StartedAt");
 
                 b.ToTable("PlaySessions");
+            });
+
+        modelBuilder.Entity("Vintner.Core.Prefixes.Prefix", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("TEXT");
+
+                b.Property<long>("CreatedAt")
+                    .HasColumnType("INTEGER");
+
+                b.Property<bool>("IsExternal")
+                    .HasColumnType("INTEGER");
+
+                b.Property<bool>("IsShared")
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("LastRunnerId")
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasColumnType("TEXT");
+
+                b.Property<Guid?>("OwnerGameId")
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("Path")
+                    .IsRequired()
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("RunnerRef")
+                    .IsRequired()
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("RunnerType")
+                    .IsRequired()
+                    .HasMaxLength(16)
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("Settings")
+                    .IsRequired()
+                    .HasColumnType("TEXT");
+
+                b.HasKey("Id");
+
+                b.HasIndex("OwnerGameId");
+
+                b.ToTable("Prefixes");
+            });
+
+        modelBuilder.Entity("Vintner.Core.Games.Game", b =>
+            {
+                b.HasOne("Vintner.Core.Prefixes.Prefix", null)
+                    .WithMany()
+                    .HasForeignKey("PrefixId")
+                    .OnDelete(DeleteBehavior.SetNull);
             });
 
         modelBuilder.Entity("Vintner.Core.Games.LaunchProfile", b =>

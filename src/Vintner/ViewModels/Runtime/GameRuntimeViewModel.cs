@@ -1,0 +1,383 @@
+using System.Collections.ObjectModel;
+using Avalonia.Threading;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using Vintner.Core.Games;
+using Vintner.Core.Library;
+using Vintner.Core.Prefixes;
+using Vintner.Core.Processes;
+using Vintner.Core.Runners;
+using Vintner.Localization;
+using Vintner.Services;
+
+namespace Vintner.ViewModels.Runtime;
+
+/// <summary>
+/// The "Runtime" tab of the game detail page: prefix, runner, prefix tools, winetricks,
+/// locale and wrappers (docs/06-ui-design.md §4.4). Linux only.
+/// </summary>
+public sealed partial class GameRuntimeViewModel : ViewModelBase
+{
+    /// <summary>Common winetricks verbs offered as one-click suggestions.</summary>
+    public static IReadOnlyList<string> SuggestedVerbs { get; } =
+        ["vcrun2022", "d3dx9", "dotnet48", "quartz", "lavfilters", "cjkfonts", "corefonts", "fakejapanese", "win10"];
+
+    private static readonly string[] Locales = ["ja_JP.UTF-8", "zh_CN.UTF-8", "zh_TW.UTF-8", "ko_KR.UTF-8", "en_US.UTF-8"];
+    private static Task<HashSet<string>>? _availableLocales;
+
+    private readonly LibraryService _library;
+    private readonly PrefixService _prefixes;
+    private readonly RunnerService _runners;
+    private readonly IProcessRunner _processes;
+    private readonly UiShell _shell;
+    private Game _game;
+    private bool _syncing;
+
+    public GameRuntimeViewModel(Game game, LibraryService library, PrefixService prefixes, RunnerService runners, IProcessRunner processes, UiShell shell)
+    {
+        _game = game;
+        _library = library;
+        _prefixes = prefixes;
+        _runners = runners;
+        _processes = processes;
+        _shell = shell;
+        LocaleOptions =
+        [
+            OptionItem.Localized(string.Empty, "Runtime.Locale.None"),
+            .. Locales.Select(l => OptionItem.Fixed(l, l)),
+        ];
+        _prefixes.Changed += OnPrefixesChanged;
+        _runners.Changed += OnPrefixesChanged;
+        LoadWrappers(game);
+        _ = LoadAsync();
+    }
+
+    public bool IsTranslated => _game.Kind == GameKind.Translated;
+
+    // ---- Prefix & runner ----
+    [ObservableProperty]
+    public partial List<OptionItem> PrefixChoices { get; set; } = [];
+
+    [ObservableProperty]
+    public partial OptionItem? SelectedPrefixChoice { get; set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(PrefixPath), nameof(PrefixStateText), nameof(IsSharedPrefix), nameof(InstalledVerbsText), nameof(HasPrefix))]
+    public partial Prefix? Prefix { get; set; }
+
+    public bool HasPrefix => Prefix is not null;
+
+    public string PrefixPath => Prefix?.Path ?? string.Empty;
+
+    public bool IsSharedPrefix => Prefix?.IsShared == true;
+
+    public string PrefixStateText => Prefix is null
+        ? string.Empty
+        : Localizer.Instance[PrefixLayout.IsInitialized(Prefix.Path) ? "Prefix.State.Ready" : "Prefix.State.Uninitialized"];
+
+    [ObservableProperty]
+    public partial List<OptionItem> RunnerOptions { get; set; } = [];
+
+    [ObservableProperty]
+    public partial OptionItem? SelectedRunner { get; set; }
+
+    // ---- Winetricks ----
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(InstallVerbsCommand))]
+    public partial string VerbsText { get; set; } = string.Empty;
+
+    public string InstalledVerbsText
+    {
+        get
+        {
+            var verbs = Prefix is null ? [] : PrefixLayout.InstalledVerbs(Prefix.Path);
+            return verbs.Count == 0 ? Localizer.Instance["Runtime.Winetricks.None"] : string.Join(", ", verbs);
+        }
+    }
+
+    // ---- Locale & wrappers ----
+    public IReadOnlyList<OptionItem> LocaleOptions { get; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsDirty))]
+    public partial OptionItem? SelectedLocale { get; set; }
+
+    [ObservableProperty]
+    public partial string? LocaleWarning { get; set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsDirty))]
+    public partial bool GameMode { get; set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsDirty))]
+    public partial bool MangoHud { get; set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsDirty))]
+    public partial bool Gamescope { get; set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsDirty))]
+    public partial string? GamescopeArguments { get; set; }
+
+    public string GameModeHint => ToolHint("gamemoderun");
+
+    public string MangoHudHint => ToolHint("mangohud");
+
+    public string GamescopeHint => ToolHint("gamescope");
+
+    public bool IsDirty =>
+        Normalize((string?)SelectedLocale?.Value) != _game.Settings.Locale
+        || GameMode != (_game.Settings.GameMode ?? false)
+        || MangoHud != (_game.Settings.MangoHud ?? false)
+        || Gamescope != (_game.Settings.Gamescope ?? false)
+        || Normalize(GamescopeArguments) != _game.Settings.GamescopeArguments;
+
+    public void Detach()
+    {
+        _prefixes.Changed -= OnPrefixesChanged;
+        _runners.Changed -= OnPrefixesChanged;
+    }
+
+    public void Update(Game game)
+    {
+        _game = game;
+        OnPropertyChanged(nameof(IsDirty));
+    }
+
+    [RelayCommand]
+    private async Task SaveWrappers()
+    {
+        var copy = await _library.GetAsync(_game.Id);
+        if (copy is null)
+        {
+            return;
+        }
+
+        copy.Settings = copy.Settings with
+        {
+            Locale = Normalize((string?)SelectedLocale?.Value),
+            GameMode = GameMode ? true : null,
+            MangoHud = MangoHud ? true : null,
+            Gamescope = Gamescope ? true : null,
+            GamescopeArguments = Normalize(GamescopeArguments),
+        };
+        await _library.UpdateAsync(copy);
+        _game = copy;
+        OnPropertyChanged(nameof(IsDirty));
+        _shell.Success(Localizer.Instance["Common.Saved"]);
+    }
+
+    [RelayCommand]
+    private void OpenPrefixFolder()
+    {
+        if (Prefix is not null)
+        {
+            var path = PrefixLayout.DriveC(Prefix.Path) ?? Prefix.Path;
+            Directory.CreateDirectory(path);
+            UiShell.OpenFolder(path);
+        }
+    }
+
+    [RelayCommand]
+    private void RunTool(PrefixTool tool)
+    {
+        if (Prefix is not null)
+        {
+            _prefixes.RunTool(Prefix, tool);
+        }
+    }
+
+    [RelayCommand]
+    private async Task RunExecutable()
+    {
+        if (Prefix is null)
+        {
+            return;
+        }
+
+        var file = await UiShell.PickFileAsync("Runtime.RunExe.Picker");
+        if (file is not null)
+        {
+            _prefixes.RunExecutable(Prefix, file);
+        }
+    }
+
+    [RelayCommand]
+    private async Task KillAll()
+    {
+        if (Prefix is null)
+        {
+            return;
+        }
+
+        try
+        {
+            await _prefixes.KillAllAsync(Prefix);
+        }
+        catch (Exception ex) when (ex is RunnerException or System.ComponentModel.Win32Exception or IOException)
+        {
+            _shell.Error(ex);
+        }
+    }
+
+    [RelayCommand]
+    private void AddVerb(string verb) =>
+        VerbsText = string.IsNullOrWhiteSpace(VerbsText) ? verb : $"{VerbsText.Trim()} {verb}";
+
+    private bool CanInstallVerbs() => ParseVerbs(VerbsText) is { Count: > 0 };
+
+    [RelayCommand(CanExecute = nameof(CanInstallVerbs))]
+    private void InstallVerbs()
+    {
+        var verbs = ParseVerbs(VerbsText);
+        if (Prefix is null || verbs is null)
+        {
+            return;
+        }
+
+        _prefixes.InstallVerbs(Prefix, verbs);
+        VerbsText = string.Empty;
+    }
+
+    /// <summary>Space-separated verbs, or null when any of them is invalid.</summary>
+    internal static List<string>? ParseVerbs(string? text)
+    {
+        var verbs = (text ?? string.Empty).Split(' ', StringSplitOptions.RemoveEmptyEntries).Distinct(StringComparer.Ordinal).ToList();
+        return verbs.All(PrefixService.IsValidVerb) ? verbs : null;
+    }
+
+    partial void OnSelectedPrefixChoiceChanged(OptionItem? value)
+    {
+        if (_syncing || value is null)
+        {
+            return;
+        }
+
+        var id = (Guid)value.Value;
+        _ = AssignAsync(id == Guid.Empty ? null : id);
+    }
+
+    partial void OnSelectedRunnerChanged(OptionItem? value)
+    {
+        if (_syncing || value?.Value is not string reference || Prefix is null)
+        {
+            return;
+        }
+
+        _ = SetRunnerAsync(Prefix, reference);
+    }
+
+    partial void OnSelectedLocaleChanged(OptionItem? value) => _ = CheckLocaleAsync((string?)value?.Value);
+
+    private async Task AssignAsync(Guid? sharedId)
+    {
+        try
+        {
+            await _prefixes.AssignAsync(_game, sharedId);
+        }
+        catch (Exception ex) when (ex is RunnerException or InvalidOperationException)
+        {
+            _shell.Error(ex);
+        }
+    }
+
+    private async Task SetRunnerAsync(Prefix prefix, string reference)
+    {
+        try
+        {
+            await _prefixes.SetRunnerAsync(prefix, RunnerRef.Parse(reference));
+        }
+        catch (RunnerException ex)
+        {
+            _shell.Error(ex);
+            await LoadAsync();
+        }
+    }
+
+    private void OnPrefixesChanged(object? sender, EventArgs e) => Dispatcher.UIThread.Post(() => _ = LoadAsync());
+
+    private async Task LoadAsync()
+    {
+        if (!IsTranslated)
+        {
+            return;
+        }
+
+        var game = await _library.GetAsync(_game.Id) ?? _game;
+        var prefix = await _prefixes.EnsureForGameAsync(game);
+        var shared = (await _prefixes.GetAllAsync()).Where(p => p.IsShared).ToList();
+
+        _syncing = true;
+        try
+        {
+            Prefix = prefix;
+            var choices = new List<OptionItem> { OptionItem.Localized(Guid.Empty, "Runtime.Prefix.Dedicated") };
+            choices.AddRange(shared.Select(p => OptionItem.Fixed(p.Id, Format.Text("Runtime.Prefix.Shared", ("name", p.Name)))));
+            PrefixChoices = choices;
+            SelectedPrefixChoice = prefix.IsShared ? choices.FirstOrDefault(c => c.Value is Guid id && id == prefix.Id) : choices[0];
+
+            var runners = RunnerChoices.Build(
+                _runners, "Runner.Choice.Default", PrefixLayout.IsInitialized(prefix.Path) ? prefix.RunnerType : null);
+            var selected = RunnerChoices.Select(runners, prefix.RunnerRef);
+            RunnerOptions = runners;
+            SelectedRunner = selected;
+        }
+        finally
+        {
+            _syncing = false;
+        }
+
+        OnPropertyChanged(nameof(InstalledVerbsText));
+        OnPropertyChanged(nameof(PrefixStateText));
+    }
+
+    private void LoadWrappers(Game game)
+    {
+        var locale = game.Settings.Locale ?? string.Empty;
+        SelectedLocale = LocaleOptions.FirstOrDefault(o => (string)o.Value == locale) ?? OptionItem.Fixed(locale, locale);
+        GameMode = game.Settings.GameMode ?? false;
+        MangoHud = game.Settings.MangoHud ?? false;
+        Gamescope = game.Settings.Gamescope ?? false;
+        GamescopeArguments = game.Settings.GamescopeArguments;
+    }
+
+    private async Task CheckLocaleAsync(string? locale)
+    {
+        if (string.IsNullOrEmpty(locale))
+        {
+            LocaleWarning = null;
+            return;
+        }
+
+        var available = await (_availableLocales ??= LoadLocalesAsync(_processes));
+        LocaleWarning = available.Count == 0 || available.Contains(NormalizeLocale(locale))
+            ? null
+            : Format.Text("Runtime.Locale.Missing", ("locale", locale));
+    }
+
+    private static async Task<HashSet<string>> LoadLocalesAsync(IProcessRunner processes)
+    {
+        try
+        {
+            var result = await processes.RunAsync(new ProcessSpec { Command = ["locale", "-a"] });
+            return result.Output.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                .Select(NormalizeLocale)
+                .ToHashSet(StringComparer.Ordinal);
+        }
+        catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or IOException or InvalidOperationException)
+        {
+            return [];
+        }
+    }
+
+    /// <summary><c>ja_JP.UTF-8</c> and <c>ja_JP.utf8</c> name the same locale.</summary>
+    internal static string NormalizeLocale(string locale) =>
+        locale.Replace("-", string.Empty, StringComparison.Ordinal).ToLowerInvariant();
+
+    private string ToolHint(string program) =>
+        _runners.FindProgram(program) is null ? Format.Text("Runtime.Wrapper.Missing", ("program", program)) : string.Empty;
+
+    private static string? Normalize(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+}

@@ -1,0 +1,53 @@
+[
+  {
+    "id": "ge-proton",
+    "type": "Proton",
+    "family": "GE-Proton",
+    "repo": "GloriousEggroll/proton-ge-custom",
+    "tagPattern": "^GE-Proton\\d+-\\d+$",
+    "variants": [
+      { "id": "x86_64", "assetPattern": "^GE-Proton\\d+-\\d+(-x86_64)?\\.tar\\.gz$" }
+    ],
+    "checksum": { "algorithm": "sha512", "sidecarSuffix": ".sha512sum" }
+  },
+  {
+    "id": "proton-cachyos",
+    "type": "Proton",
+    "family": "Proton-CachyOS",
+    "repo": "CachyOS/proton-cachyos",
+    "tagPattern": "^cachyos-.*-slr$",
+    "variants": [
+      { "id": "x86_64_v3", "assetPattern": "-x86_64_v3\\.tar\\.xz$", "requires": "x86-64-v3" },
+      { "id": "x86_64", "assetPattern": "-x86_64\\.tar\\.xz$" }
+    ],
+    "checksum": { "algorithm": "sha512", "sidecarSuffix": ".sha512sum" }
+  },
+  {
+    "id": "kron4ek-wine",
+    "type": "Wine",
+    "family": "Kron4ek-Wine",
+    "repo": "Kron4ek/Wine-Builds",
+    "tagPattern": "^\\d+\\.\\d+(\\.\\d+)?$",
+    "variants": [
+      { "id": "staging-tkg-amd64-wow64", "assetPattern": "^wine-[\\d.]+-staging-tkg-amd64-wow64\\.tar\\.xz$" },
+      { "id": "staging-amd64-wow64", "assetPattern": "^wine-[\\d.]+-staging-amd64-wow64\\.tar\\.xz$" },
+      { "id": "amd64-wow64", "assetPattern": "^wine-[\\d.]+-amd64-wow64\\.tar\\.xz$" },
+      { "id": "staging-tkg-amd64", "assetPattern": "^wine-[\\d.]+-staging-tkg-amd64\\.tar\\.xz$" },
+      { "id": "staging-amd64", "assetPattern": "^wine-[\\d.]+-staging-amd64\\.tar\\.xz$" },
+      { "id": "amd64", "assetPattern": "^wine-[\\d.]+-amd64\\.tar\\.xz$" }
+    ],
+    "checksum": { "algorithm": "sha256", "listAsset": "sha256sums.txt" }
+  },
+  {
+    "id": "kron4ek-wine-proton",
+    "type": "Wine",
+    "family": "Wine-Proton",
+    "repo": "Kron4ek/Wine-Builds",
+    "tagPattern": "^proton-",
+    "variants": [
+      { "id": "amd64-wow64", "assetPattern": "^wine-proton-.*-amd64-wow64\\.tar\\.xz$" },
+      { "id": "amd64", "assetPattern": "^wine-proton-.*-amd64\\.tar\\.xz$" }
+    ],
+    "checksum": { "algorithm": "sha256", "listAsset": "sha256sums.txt" }
+  }
+]

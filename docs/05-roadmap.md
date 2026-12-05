@@ -39,7 +39,7 @@
 - Windows 端不重定向游戏的 stdout/stderr，启动日志只包含 Vintner 自身记录。
 - Windows 追踪（Job Object、提权回退）仅在 CI 的 Windows 集成测试中验证，尚未经真机手测。
 
-## M2 转译运行（Linux 核心能力）
+## M2 转译运行（Linux 核心能力）✅（2026-12-05 完成）
 
 - 运行器发现、GE-Proton/Proton-CachyOS 下载安装、umu 管理（M02）；
 - Prefix 生命周期、默认独立 Prefix、Prefix 工具（M03）；
@@ -47,6 +47,15 @@
 - 包装器（gamemode、MangoHud、gamescope）与 `%command%`。
 
 **交付**：UC-01 在 Linux 上完整可用。（**MVP = M0 + M1 + M2 + M3 中的 P0 项**）
+
+实现说明与遗留（详见 [M02 §10](modules/02-runners.md) 与 [M03 §12](modules/03-prefix.md)）：
+
+- “运行环境”页：已安装运行器、默认运行器、下载（GE-Proton、Proton-CachyOS、Kron4ek Wine/Wine-Proton）、Prefix 列表与共享 Prefix、工具状态（umu、winetricks、python3、gamemode、MangoHud、gamescope）；
+- 游戏详情新增“运行环境”标签：Prefix 与运行器选择、Prefix 工具、winetricks、区域设置、包装器；
+- 包装器顺序：`gamescope [参数] -- gamemoderun mangohud <命令>`，再套用 `%command%` 模板；
+- 转译游戏的启动超时为 10 分钟（首次运行要创建 Prefix，umu 还要下载运行时）；
+- 已用真实 GE-Proton（直接调用模式）验证 Prefix 创建与程序运行；umu 模式只验证了命令与环境变量的构造（本机未安装 umu）；
+- 移到后续：组件（DXVK 等）、模板与字体（M5）、运行器更新检查、umu-database 查询。
 
 ## M3 元数据
 

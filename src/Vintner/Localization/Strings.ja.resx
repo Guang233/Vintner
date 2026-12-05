@@ -373,7 +373,7 @@
     <value>ゲームを起動できません</value>
   </data>
   <data name="Launch.Error.RunnerRequired" xml:space="preserve">
-    <value>Linux で Windows ゲームを実行するには Proton/Wine が必要です。次のアップデートで対応予定です。</value>
+    <value>このゲームには Proton または Wine が必要です。Vintner では Linux でのみ対応しています。</value>
   </data>
   <data name="Launch.Error.SteamNotSupported" xml:space="preserve">
     <value>Steam ゲームにはまだ対応していません。</value>
@@ -605,5 +605,332 @@
   </data>
   <data name="Settings.Launch.ExtraArguments" xml:space="preserve">
     <value>全ゲーム共通の追加引数</value>
+  </data>
+  <data name="Common.Create" xml:space="preserve">
+    <value>作成</value>
+  </data>
+  <data name="Common.OpenFolder" xml:space="preserve">
+    <value>フォルダーを開く</value>
+  </data>
+  <data name="Common.OperationFailed" xml:space="preserve">
+    <value>操作に失敗しました</value>
+  </data>
+  <data name="Common.Refresh" xml:space="preserve">
+    <value>更新</value>
+  </data>
+  <data name="Detail.Tab.Runtime" xml:space="preserve">
+    <value>実行環境</value>
+  </data>
+  <data name="Launch.Error.NoRunnerInstalled" xml:space="preserve">
+    <value>Proton も Wine もインストールされていません。「実行環境」ページでダウンロードしてください。</value>
+  </data>
+  <data name="Launch.Error.RunnerNotFound" xml:space="preserve">
+    <value>ランナー「{runner}」がインストールされていません。ゲームの「実行環境」タブで別のランナーを選んでください。</value>
+  </data>
+  <data name="Launch.Error.WrapperNotFound" xml:space="preserve">
+    <value>「{program}」が有効ですがインストールされていません。パッケージマネージャーでインストールするか、オフにしてください。</value>
+  </data>
+  <data name="Prefix.Create.Description" xml:space="preserve">
+    <value>共有 Prefix は複数のゲームで使えます（同じ依存関係が必要なゲームなど）。</value>
+  </data>
+  <data name="Prefix.Create.Name" xml:space="preserve">
+    <value>名前</value>
+  </data>
+  <data name="Prefix.Create.Title" xml:space="preserve">
+    <value>共有 Prefix を作成</value>
+  </data>
+  <data name="Prefix.Delete.Files" xml:space="preserve">
+    <value>フォルダー {path} も削除する（中のセーブデータを含む）</value>
+  </data>
+  <data name="Prefix.Delete.Message" xml:space="preserve">
+    <value>この Prefix を使うゲームは、次回起動時に新しい専用 Prefix を使います。</value>
+  </data>
+  <data name="Prefix.Delete.Title" xml:space="preserve">
+    <value>Prefix「{name}」を削除しますか？</value>
+  </data>
+  <data name="Prefix.Error.CommandFailed" xml:space="preserve">
+    <value>コマンドが失敗しました（終了コード {code}）。詳細はタスクログを確認してください。</value>
+  </data>
+  <data name="Prefix.Error.InUse" xml:space="preserve">
+    <value>「{name}」はまだゲームで使われています。先に別の Prefix に切り替えてください。</value>
+  </data>
+  <data name="Prefix.Error.TypeMismatch" xml:space="preserve">
+    <value>この Prefix は {type} 用に作成されています。Proton と Wine の Prefix は混在できません。</value>
+  </data>
+  <data name="Prefix.Error.WinetricksMissing" xml:space="preserve">
+    <value>winetricks がインストールされていません。「実行環境 → ツール」でインストールしてください。</value>
+  </data>
+  <data name="Prefix.Games" xml:space="preserve">
+    <value>ゲーム {count} 本</value>
+  </data>
+  <data name="Prefix.State.Ready" xml:space="preserve">
+    <value>作成済み</value>
+  </data>
+  <data name="Prefix.State.Uninitialized" xml:space="preserve">
+    <value>初回起動時に作成</value>
+  </data>
+  <data name="Prefix.Tool.ControlPanel" xml:space="preserve">
+    <value>コントロールパネル</value>
+  </data>
+  <data name="Prefix.Tool.KillAll" xml:space="preserve">
+    <value>すべてのプロセスを終了</value>
+  </data>
+  <data name="Prefix.Tool.Registry" xml:space="preserve">
+    <value>レジストリエディタ</value>
+  </data>
+  <data name="Prefix.Tool.RunExe" xml:space="preserve">
+    <value>プログラムを実行…</value>
+  </data>
+  <data name="Prefix.Tool.TaskManager" xml:space="preserve">
+    <value>タスクマネージャー</value>
+  </data>
+  <data name="Prefix.Tool.Uninstaller" xml:space="preserve">
+    <value>プログラムのアンインストール</value>
+  </data>
+  <data name="Prefix.Tool.WineConfig" xml:space="preserve">
+    <value>Wine の設定</value>
+  </data>
+  <data name="Remove.DeletePrefix" xml:space="preserve">
+    <value>このゲームの Prefix も削除する（Wine 環境。セーブデータを含む場合があります）</value>
+  </data>
+  <data name="Runner.Choice.Automatic" xml:space="preserve">
+    <value>自動</value>
+  </data>
+  <data name="Runner.Choice.Default" xml:space="preserve">
+    <value>グローバル既定</value>
+  </data>
+  <data name="Runner.Choice.Latest" xml:space="preserve">
+    <value>最新の {family}（{name}）</value>
+  </data>
+  <data name="Runner.Choice.Missing" xml:space="preserve">
+    <value>未インストール：{ref}</value>
+  </data>
+  <data name="Runner.Error.AlreadyInstalled" xml:space="preserve">
+    <value>{name} はすでにインストールされています。</value>
+  </data>
+  <data name="Runner.Error.ChecksumMismatch" xml:space="preserve">
+    <value>{file} のダウンロードが破損しています（チェックサム不一致）。もう一度お試しください。</value>
+  </data>
+  <data name="Runner.Error.ChecksumMissing" xml:space="preserve">
+    <value>{file} のチェックサムが見つからないため、インストールを中止しました。</value>
+  </data>
+  <data name="Runner.Error.InvalidArchive" xml:space="preserve">
+    <value>{file} に使用可能なランナーが含まれていません。</value>
+  </data>
+  <data name="Runner.Error.NoAsset" xml:space="preserve">
+    <value>{tag} に「{variant}」のダウンロードがありません。</value>
+  </data>
+  <data name="Runner.Error.NoRelease" xml:space="preserve">
+    <value>{name} のリリースが見つかりません。</value>
+  </data>
+  <data name="Runner.Error.NotARunner" xml:space="preserve">
+    <value>{path} は Proton または Wine ではありません（proton スクリプトか bin/wine が必要です）。</value>
+  </data>
+  <data name="Runner.Error.RateLimited" xml:space="preserve">
+    <value>GitHub のレート制限に達しました。しばらくしてから再試行するか、設定で自分の GitHub トークンを入力してください。</value>
+  </data>
+  <data name="Runner.Origin.Custom" xml:space="preserve">
+    <value>カスタム</value>
+  </data>
+  <data name="Runner.Origin.Managed" xml:space="preserve">
+    <value>Vintner</value>
+  </data>
+  <data name="Runner.Origin.Steam" xml:space="preserve">
+    <value>Steam</value>
+  </data>
+  <data name="Runner.Origin.System" xml:space="preserve">
+    <value>システム</value>
+  </data>
+  <data name="Runtime.AddCustom" xml:space="preserve">
+    <value>フォルダーを追加…</value>
+  </data>
+  <data name="Runtime.AddCustom.Picker" xml:space="preserve">
+    <value>Proton または Wine のフォルダーを選択</value>
+  </data>
+  <data name="Runtime.CreateSharedPrefix" xml:space="preserve">
+    <value>共有 Prefix を作成</value>
+  </data>
+  <data name="Runtime.DefaultRunner" xml:space="preserve">
+    <value>既定のランナー</value>
+  </data>
+  <data name="Runtime.DefaultRunner.Hint" xml:space="preserve">
+    <value>個別に指定していないゲームで使われます。「自動」は GE-Proton、次に Proton-CachyOS を優先します。</value>
+  </data>
+  <data name="Runtime.DeleteRunner.CustomMessage" xml:space="preserve">
+    <value>Vintner はこのフォルダーを使わなくなります。{path} のファイルは残ります。</value>
+  </data>
+  <data name="Runtime.DeleteRunner.Message" xml:space="preserve">
+    <value>フォルダー {path} を削除します。これを使う Prefix は既定のランナーに切り替わります。</value>
+  </data>
+  <data name="Runtime.DeleteRunner.Title" xml:space="preserve">
+    <value>{name} を削除しますか？</value>
+  </data>
+  <data name="Runtime.Downloads.Hint" xml:space="preserve">
+    <value>各プロジェクトの GitHub Releases からダウンロードし、公開されているチェックサムで検証します。</value>
+  </data>
+  <data name="Runtime.Environment" xml:space="preserve">
+    <value>実行オプション</value>
+  </data>
+  <data name="Runtime.Install" xml:space="preserve">
+    <value>インストール</value>
+  </data>
+  <data name="Runtime.Installed" xml:space="preserve">
+    <value>インストール済み</value>
+  </data>
+  <data name="Runtime.Locale" xml:space="preserve">
+    <value>ロケール</value>
+  </data>
+  <data name="Runtime.Locale.Hint" xml:space="preserve">
+    <value>LANG と LC_ALL を設定します。日本語のゲームは文字化けを防ぐため通常 ja_JP.UTF-8 が必要です。</value>
+  </data>
+  <data name="Runtime.Locale.Missing" xml:space="preserve">
+    <value>このシステムでは {locale} が生成されていません（locale -a を参照）。/etc/locale.gen で有効にして locale-gen を実行するか、ディストリビューションの言語パックをインストールしてください。</value>
+  </data>
+  <data name="Runtime.Locale.None" xml:space="preserve">
+    <value>設定しない</value>
+  </data>
+  <data name="Runtime.NoPrefixes.Description" xml:space="preserve">
+    <value>Windows ゲームを初めて起動すると Prefix が自動的に作成されます。</value>
+  </data>
+  <data name="Runtime.NoPrefixes.Title" xml:space="preserve">
+    <value>Prefix はまだありません</value>
+  </data>
+  <data name="Runtime.NoRunners.Description" xml:space="preserve">
+    <value>「ダウンロード」タブで GE-Proton をインストールするか、既存のフォルダーを追加してください。</value>
+  </data>
+  <data name="Runtime.NoRunners.Title" xml:space="preserve">
+    <value>Proton も Wine も見つかりません</value>
+  </data>
+  <data name="Runtime.OpenPrefixRoot" xml:space="preserve">
+    <value>Prefix フォルダーを開く</value>
+  </data>
+  <data name="Runtime.Prefix" xml:space="preserve">
+    <value>Prefix</value>
+  </data>
+  <data name="Runtime.Prefix.Dedicated" xml:space="preserve">
+    <value>専用 Prefix（このゲームのみ）</value>
+  </data>
+  <data name="Runtime.Prefix.Shared" xml:space="preserve">
+    <value>共有：{name}</value>
+  </data>
+  <data name="Runtime.PrefixTools" xml:space="preserve">
+    <value>Prefix ツール</value>
+  </data>
+  <data name="Runtime.Prefixes.Hint" xml:space="preserve">
+    <value>既定では Windows ゲームごとに専用の Prefix を使います。共有 Prefix は任意です。</value>
+  </data>
+  <data name="Runtime.Recommended" xml:space="preserve">
+    <value>推奨</value>
+  </data>
+  <data name="Runtime.RunExe.Picker" xml:space="preserve">
+    <value>この Prefix で実行する Windows プログラムを選択</value>
+  </data>
+  <data name="Runtime.Runner" xml:space="preserve">
+    <value>ランナー</value>
+  </data>
+  <data name="Runtime.SharedBadge" xml:space="preserve">
+    <value>共有</value>
+  </data>
+  <data name="Runtime.SharedRunner.Hint" xml:space="preserve">
+    <value>共有 Prefix です。ランナーを変えると、これを使うすべてのゲームに影響します。</value>
+  </data>
+  <data name="Runtime.Tab.Downloads" xml:space="preserve">
+    <value>ダウンロード</value>
+  </data>
+  <data name="Runtime.Tab.Prefixes" xml:space="preserve">
+    <value>Prefix</value>
+  </data>
+  <data name="Runtime.Tab.Runners" xml:space="preserve">
+    <value>ランナー</value>
+  </data>
+  <data name="Runtime.Tab.Tools" xml:space="preserve">
+    <value>ツール</value>
+  </data>
+  <data name="Runtime.UseUmu" xml:space="preserve">
+    <value>Proton を umu-launcher で実行</value>
+  </data>
+  <data name="Runtime.UseUmu.Hint" xml:space="preserve">
+    <value>Steam と同様に Steam Linux Runtime 上で Proton を実行し、ゲームごとの修正を適用します。初回起動時にランタイム（数百 MB）をダウンロードします。</value>
+  </data>
+  <data name="Runtime.Winetricks" xml:space="preserve">
+    <value>依存関係（winetricks）</value>
+  </data>
+  <data name="Runtime.Winetricks.Hint" xml:space="preserve">
+    <value>winetricks の verb をスペース区切りで入力します。</value>
+  </data>
+  <data name="Runtime.Winetricks.Installed" xml:space="preserve">
+    <value>インストール済み</value>
+  </data>
+  <data name="Runtime.Winetricks.None" xml:space="preserve">
+    <value>なし</value>
+  </data>
+  <data name="Runtime.Wrapper.Missing" xml:space="preserve">
+    <value>{program} はインストールされていません</value>
+  </data>
+  <data name="Settings.GitHubToken" xml:space="preserve">
+    <value>GitHub トークン（任意）</value>
+  </data>
+  <data name="Settings.GitHubToken.Hint" xml:space="preserve">
+    <value>Vintner は GitHub から Proton/Wine のリリースを取得します。トークンなしでは 1 時間あたり 60 リクエストまでです。権限なしの個人トークンを入力すると上限が上がります。トークンはローカルの設定ファイルにのみ保存されます。</value>
+  </data>
+  <data name="Settings.Network" xml:space="preserve">
+    <value>ネットワーク</value>
+  </data>
+  <data name="Task.InstallRunner" xml:space="preserve">
+    <value>{name} をインストール</value>
+  </data>
+  <data name="Task.InstallTool" xml:space="preserve">
+    <value>{name} をインストール</value>
+  </data>
+  <data name="Task.PrefixTool" xml:space="preserve">
+    <value>{tool} · {prefix}</value>
+  </data>
+  <data name="Task.Step.CreatingPrefix" xml:space="preserve">
+    <value>Prefix を作成中…</value>
+  </data>
+  <data name="Task.Step.Downloading" xml:space="preserve">
+    <value>ダウンロード中…</value>
+  </data>
+  <data name="Task.Step.Extracting" xml:space="preserve">
+    <value>展開中…</value>
+  </data>
+  <data name="Task.Step.Verifying" xml:space="preserve">
+    <value>検証中…</value>
+  </data>
+  <data name="Task.Winetricks" xml:space="preserve">
+    <value>winetricks {verbs} · {prefix}</value>
+  </data>
+  <data name="Tool.GameMode.Description" xml:space="preserve">
+    <value>Feral GameMode：ゲーム実行中にパフォーマンス設定を適用します。</value>
+  </data>
+  <data name="Tool.Gamescope.Description" xml:space="preserve">
+    <value>Valve のマイクロコンポジター：解像度スケーリング、フレーム制限、HDR。</value>
+  </data>
+  <data name="Tool.Install" xml:space="preserve">
+    <value>インストール</value>
+  </data>
+  <data name="Tool.MangoHud.Description" xml:space="preserve">
+    <value>パフォーマンスオーバーレイ（FPS、CPU/GPU 負荷）。</value>
+  </data>
+  <data name="Tool.Python.Description" xml:space="preserve">
+    <value>Vintner がダウンロードした umu-launcher の実行に必要です。</value>
+  </data>
+  <data name="Tool.Status.Managed" xml:space="preserve">
+    <value>Vintner がインストール</value>
+  </data>
+  <data name="Tool.Status.Missing" xml:space="preserve">
+    <value>未インストール</value>
+  </data>
+  <data name="Tool.Status.System" xml:space="preserve">
+    <value>システム</value>
+  </data>
+  <data name="Tool.Umu.Description" xml:space="preserve">
+    <value>Steam 外で Steam Linux Runtime を使って Proton を実行します。ディストリビューションのパッケージを推奨します。</value>
+  </data>
+  <data name="Tool.Update" xml:space="preserve">
+    <value>更新</value>
+  </data>
+  <data name="Tool.Winetricks.Description" xml:space="preserve">
+    <value>Prefix に Windows コンポーネント（Visual C++、DirectX、フォントなど）をインストールします。</value>
   </data>
 </root>

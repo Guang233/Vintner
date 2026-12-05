@@ -63,6 +63,18 @@ public sealed class UiShell(ISukiToastManager toasts, ISukiDialogManager dialogs
     public void Error(LocalizableText title, LocalizableText? detail = null) =>
         Error(Localizer.Instance.Format(title), detail is null ? null : Localizer.Instance.Format(detail));
 
+    /// <summary>Shows an operation failure; user-facing messages are localized.</summary>
+    public void Error(Exception exception) =>
+        Error(Localizer.Instance["Common.OperationFailed"], Describe(exception));
+
+    /// <summary>The localized message of an exception, or its technical message.</summary>
+    public static string? Describe(Exception? exception) => exception switch
+    {
+        null => null,
+        IHasUserMessage { UserMessage: { } message } => Localizer.Instance.Format(message),
+        _ => exception.Message,
+    };
+
     public static void OpenFolder(string path)
     {
         if (!Directory.Exists(path))

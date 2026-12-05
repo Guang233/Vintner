@@ -9,6 +9,7 @@ using Vintner.Core.Tracking;
 using Vintner.Localization;
 using Vintner.Services;
 using Vintner.ViewModels.Dialogs;
+using Vintner.ViewModels.Runtime;
 
 namespace Vintner.ViewModels.Library;
 
@@ -33,7 +34,8 @@ public sealed partial class GameDetailViewModel : ViewModelBase
         GameSessionService sessions,
         LaunchLogStore logs,
         GameActions actions,
-        UiShell shell)
+        UiShell shell,
+        IServiceProvider services)
     {
         Item = item;
         _library = library;
@@ -44,11 +46,19 @@ public sealed partial class GameDetailViewModel : ViewModelBase
         _shell = shell;
         Statuses = Enum.GetValues<PlayStatus>().Select(s => OptionItem.Localized(s, $"Game.Status.{s}")).ToList();
         LoadEditors(item.Game);
+        Runtime = OperatingSystem.IsLinux()
+            ? Microsoft.Extensions.DependencyInjection.ActivatorUtilities.CreateInstance<GameRuntimeViewModel>(services, item.Game)
+            : null;
         _ = LoadSessionsAsync();
         LoadLogs();
     }
 
     public GameItemViewModel Item { get; }
+
+    /// <summary>Runner, prefix, locale and wrappers (Linux only).</summary>
+    public GameRuntimeViewModel? Runtime { get; }
+
+    public bool HasRuntime => Runtime is not null;
 
     /// <summary>Raised when the user navigates back to the library.</summary>
     public event EventHandler? CloseRequested;
@@ -179,7 +189,11 @@ public sealed partial class GameDetailViewModel : ViewModelBase
     }
 
     [RelayCommand]
-    private void Back() => CloseRequested?.Invoke(this, EventArgs.Empty);
+    private void Back()
+    {
+        Runtime?.Detach();
+        CloseRequested?.Invoke(this, EventArgs.Empty);
+    }
 
     [RelayCommand]
     private void ResetInfo() => LoadInfo(Item.Game);
@@ -264,7 +278,7 @@ public sealed partial class GameDetailViewModel : ViewModelBase
 
         try
         {
-            var plan = _sessions.BuildPlan(game, profile);
+            var plan = await _sessions.BuildPlanAsync(game, profile);
             _shell.ShowDialog(dialog => new LaunchPreviewDialogViewModel(dialog, plan));
         }
         catch (LaunchException ex)

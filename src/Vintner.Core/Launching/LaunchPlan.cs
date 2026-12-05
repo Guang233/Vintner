@@ -29,6 +29,18 @@ public sealed record LaunchPlan
 
     /// <summary>Which settings layer produced each value (for the preview).</summary>
     public IReadOnlyDictionary<string, LaunchLayer> Sources { get; init; } = new Dictionary<string, LaunchLayer>();
+
+    /// <summary>Runner, prefix and fallback information written to the launch log header.</summary>
+    public IReadOnlyList<string> Notes { get; init; } = [];
+
+    /// <summary>The game runs through Wine/Proton (startup can take much longer).</summary>
+    public bool UsesRunner { get; init; }
+
+    /// <summary>Prefix used, when <see cref="UsesRunner"/>.</summary>
+    public Guid? PrefixId { get; init; }
+
+    /// <summary>Runner used, when <see cref="UsesRunner"/>.</summary>
+    public string? RunnerId { get; init; }
 }
 
 public enum LaunchError
@@ -37,6 +49,10 @@ public enum LaunchError
     WorkingDirectoryNotFound,
     InvalidArguments,
     RunnerRequired,
+    NoRunnerInstalled,
+    RunnerNotFound,
+    RunnerTypeMismatch,
+    WrapperNotFound,
     SteamNotSupportedYet,
     UnsupportedPlatform,
     AlreadyRunning,
@@ -44,7 +60,7 @@ public enum LaunchError
 }
 
 /// <summary>A launch failure with a user-facing, localizable message.</summary>
-public sealed class LaunchException : Exception
+public sealed class LaunchException : Exception, IHasUserMessage
 {
     public LaunchException()
     {

@@ -34,7 +34,15 @@ internal sealed class AppFixture : IDisposable
             Path.Combine(_root, "state"));
         Paths.EnsureCreated();
 
-        Host = AppHost.Build(Paths, []);
+        // Runners: a fake Steam install and an empty PATH, so results do not depend on the machine.
+        Host = AppHost.Build(Paths, [], services => services.AddSingleton(new Vintner.Core.Runners.RunnerPaths
+        {
+            ManagedRoot = Path.Combine(_root, "data", "runners"),
+            ToolsRoot = Path.Combine(_root, "data", "tools"),
+            DownloadsDirectory = Path.Combine(_root, "cache", "downloads"),
+            SteamRootCandidates = [Path.Combine(_root, "steam")],
+            SearchPath = Path.Combine(_root, "bin"),
+        }));
         Settings = Host.Services.GetRequiredService<ISettingsService>();
         Settings.LoadAsync().GetAwaiter().GetResult();
         Host.Services.GetRequiredService<DatabaseInitializer>().InitializeAsync().GetAwaiter().GetResult();
@@ -104,6 +112,25 @@ internal sealed class AppFixture : IDisposable
             Pump();
             await Task.Delay(20);
         }
+    }
+
+    /// <summary>Creates fake runners: a managed GE-Proton, a Steam Proton and a managed Wine.</summary>
+    public void AddFakeRunners()
+    {
+        static void Touch(string path)
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            File.WriteAllText(path, string.Empty);
+        }
+
+        var managed = Path.Combine(_root, "data", "runners");
+        Touch(Path.Combine(managed, "proton", "GE-Proton11-16", "proton"));
+        Touch(Path.Combine(managed, "proton", "GE-Proton11-16", Vintner.Core.Runners.RunnerDiscovery.InstalledMarker));
+        Touch(Path.Combine(managed, "wine", "wine-11.23-staging-amd64", "bin", "wine"));
+        Touch(Path.Combine(managed, "wine", "wine-11.23-staging-amd64", Vintner.Core.Runners.RunnerDiscovery.InstalledMarker));
+        Directory.CreateDirectory(Path.Combine(_root, "steam", "steamapps"));
+        Touch(Path.Combine(_root, "steam", "steamapps", "common", "Proton 9.0 (Beta)", "proton"));
+        Touch(Path.Combine(_root, "bin", "gamemoderun"));
     }
 
     public static string SaveScreenshot(TopLevel topLevel, string name)

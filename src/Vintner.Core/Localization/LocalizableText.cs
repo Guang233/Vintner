@@ -16,3 +16,9 @@ public sealed record LocalizableText(string Key, IReadOnlyDictionary<string, obj
 
     public override string ToString() => Key;
 }
+
+/// <summary>An exception that carries a message meant for the user.</summary>
+public interface IHasUserMessage
+{
+    LocalizableText? UserMessage { get; }
+}

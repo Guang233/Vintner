@@ -2,4 +2,7 @@
   <ItemGroup>
     <InternalsVisibleTo Include="Vintner.Core.Tests" />
   </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Runners/runner-sources.json" LogicalName="runner-sources.json" />
+  </ItemGroup>
 </Project>

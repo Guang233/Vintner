@@ -101,6 +101,18 @@
                 </StackPanel>
             </suki:GlassCard>
 
+            <!-- Network -->
+            <suki:GlassCard>
+                <StackPanel Spacing="4">
+                    <TextBlock Classes="SectionTitle" Text="{loc:Loc Settings.Network}" Margin="0" />
+                    <TextBlock Text="{loc:Loc Settings.GitHubToken}" Margin="0,8,0,0" />
+                    <TextBox Text="{Binding GitHubToken}" PasswordChar="•" FontFamily="monospace" />
+                    <TextBlock Classes="Hint" Text="{loc:Loc Settings.GitHubToken.Hint}" />
+                    <Button HorizontalAlignment="Right" Margin="0,8,0,0" Classes="Flat"
+                            Content="{loc:Loc Common.Save}" Command="{Binding SaveNetworkCommand}" />
+                </StackPanel>
+            </suki:GlassCard>
+
             <!-- About -->
             <suki:GlassCard>
                 <StackPanel>

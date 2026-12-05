@@ -15,14 +15,17 @@ public static class LaunchPlanBuilder
         LaunchSettings? globalSettings,
         bool isWindows,
         Func<string, bool> fileExists,
-        Func<string, bool> directoryExists)
+        Func<string, bool> directoryExists,
+        RunnerLaunchContext? runner = null,
+        Func<string, string?>? findProgram = null)
     {
         ArgumentNullException.ThrowIfNull(game);
         ArgumentNullException.ThrowIfNull(profile);
+        findProgram ??= _ => null;
 
         switch (game.Kind)
         {
-            case GameKind.Translated:
+            case GameKind.Translated when runner is null:
                 throw new LaunchException(LaunchError.RunnerRequired, LocalizableText.Of("Launch.Error.RunnerRequired"));
             case GameKind.Steam:
                 throw new LaunchException(LaunchError.SteamNotSupportedYet, LocalizableText.Of("Launch.Error.SteamNotSupported"));
@@ -39,6 +42,8 @@ public static class LaunchPlanBuilder
         var effective = LaunchSettingsResolver.Resolve(
         [
             (LaunchLayer.Global, globalSettings),
+            (LaunchLayer.Runner, runner?.RunnerSettings),
+            (LaunchLayer.Prefix, runner?.Prefix.Settings),
             (LaunchLayer.Game, game.Settings),
             (LaunchLayer.Profile, profile.Settings),
         ]);
@@ -67,7 +72,37 @@ public static class LaunchPlanBuilder
                 ex);
         }
 
-        List<string> command = [.. BaseCommand(executable, isWindows), .. profileArguments, .. extraArguments];
+        List<string> command;
+        var environment = new Dictionary<string, string>(StringComparer.Ordinal);
+        var sources = new Dictionary<string, LaunchLayer>(effective.Sources, StringComparer.Ordinal);
+        if (game.Kind == GameKind.Translated && runner is not null)
+        {
+            (command, var runnerEnvironment) = RunnerCommand.Run(runner, executable, [.. profileArguments, .. extraArguments]);
+            foreach (var (name, value) in runnerEnvironment)
+            {
+                environment[name] = value;
+                sources.TryAdd(LaunchSettingsResolver.EnvironmentKey(name), LaunchLayer.Runner);
+            }
+        }
+        else
+        {
+            command = [.. BaseCommand(executable, isWindows), .. profileArguments, .. extraArguments];
+        }
+
+        if (!isWindows)
+        {
+            command = ApplyWrappers(command, effective, findProgram);
+            if (effective.Locale is { } locale)
+            {
+                var layer = effective.Sources.GetValueOrDefault(LaunchSettingsResolver.LocaleKey, LaunchLayer.Game);
+                foreach (var name in new[] { "LANG", "LC_ALL" })
+                {
+                    environment[name] = locale;
+                    sources.TryAdd(LaunchSettingsResolver.EnvironmentKey(name), layer);
+                }
+            }
+        }
+
         var fullCommand = template.Apply(command);
 
         var workingDirectory = ResolveWorkingDirectory(effective.WorkingDirectory, game.InstallDirectory, executable);
@@ -78,9 +113,17 @@ public static class LaunchPlanBuilder
                 LocalizableText.Of("Launch.Error.WorkingDirectoryNotFound", ("path", workingDirectory)));
         }
 
-        var environment = new Dictionary<string, string>(effective.EnvironmentSet, StringComparer.Ordinal);
-        var sources = new Dictionary<string, LaunchLayer>(effective.Sources, StringComparer.Ordinal);
+        foreach (var (name, value) in effective.EnvironmentSet)
+        {
+            environment[name] = value;
+        }
+
         var remove = new HashSet<string>(effective.EnvironmentRemove, StringComparer.Ordinal);
+        foreach (var name in remove)
+        {
+            environment.Remove(name);
+        }
+
         foreach (var (name, value) in template.Environment)
         {
             environment[name] = value;
@@ -101,7 +144,51 @@ public static class LaunchPlanBuilder
             EnvironmentSet = environment,
             EnvironmentRemove = remove,
             Sources = sources,
+            Notes = runner?.Notes ?? [],
+            UsesRunner = runner is not null && game.Kind == GameKind.Translated,
+            PrefixId = game.Kind == GameKind.Translated ? runner?.Prefix.Id : null,
+            RunnerId = game.Kind == GameKind.Translated ? runner?.Runner.Id : null,
         };
+    }
+
+    /// <summary>Wraps the command: <c>gamescope [args] -- gamemoderun mangohud &lt;command&gt;</c>.</summary>
+    private static List<string> ApplyWrappers(List<string> command, EffectiveLaunchSettings effective, Func<string, string?> findProgram)
+    {
+        string Require(string program) =>
+            findProgram(program) ?? throw new LaunchException(
+                LaunchError.WrapperNotFound,
+                LocalizableText.Of("Launch.Error.WrapperNotFound", ("program", program)));
+
+        if (effective.MangoHud)
+        {
+            command = [Require("mangohud"), .. command];
+        }
+
+        if (effective.GameMode)
+        {
+            command = [Require("gamemoderun"), .. command];
+        }
+
+        if (effective.Gamescope)
+        {
+            IReadOnlyList<string> args;
+            try
+            {
+                args = ShellWords.Split(effective.GamescopeArguments);
+            }
+            catch (FormatException ex)
+            {
+                throw new LaunchException(
+                    LaunchError.InvalidArguments,
+                    LocalizableText.Of("Launch.Error.InvalidArguments", ("detail", ex.Message)),
+                    ex.Message,
+                    ex);
+            }
+
+            command = [Require("gamescope"), .. args, "--", .. command];
+        }
+
+        return command;
     }
 
     private static IEnumerable<string> BaseCommand(string executable, bool isWindows)

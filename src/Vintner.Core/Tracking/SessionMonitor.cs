@@ -14,6 +14,12 @@ public sealed class TrackingOptions
     /// <summary>How long to wait for a game process when only infrastructure is running.</summary>
     public TimeSpan LaunchTimeout { get; set; } = TimeSpan.FromSeconds(90);
 
+    /// <summary>
+    /// Launch timeout for Wine/Proton games: the first run creates the prefix and umu may
+    /// download the Steam Linux Runtime.
+    /// </summary>
+    public TimeSpan RunnerLaunchTimeout { get; set; } = TimeSpan.FromMinutes(10);
+
     /// <summary>How often a running session is persisted (NFR-REL-02).</summary>
     public TimeSpan HeartbeatInterval { get; set; } = TimeSpan.FromSeconds(60);
 
@@ -53,14 +59,16 @@ public enum MonitorEndReason
 public sealed class SessionMonitor
 {
     private readonly TrackingOptions _options;
+    private readonly TimeSpan _launchTimeout;
     private readonly DateTimeOffset _launchedAt;
     private DateTimeOffset? _previousSample;
     private DateTimeOffset _lastGameSeen;
 
-    public SessionMonitor(TrackingOptions options, DateTimeOffset launchedAt)
+    public SessionMonitor(TrackingOptions options, DateTimeOffset launchedAt, TimeSpan? launchTimeout = null)
     {
         _options = options;
         _launchedAt = launchedAt;
+        _launchTimeout = launchTimeout ?? options.LaunchTimeout;
     }
 
     /// <summary>Creates a monitor for a session that was already running (re-attach after restart).</summary>
@@ -136,7 +144,7 @@ public sealed class SessionMonitor
                 _lastGameSeen = now;
                 return true;
 
-            case MonitorPhase.Launching when processes.Count == 0 || now - _launchedAt > _options.LaunchTimeout:
+            case MonitorPhase.Launching when processes.Count == 0 || now - _launchedAt > _launchTimeout:
                 Phase = MonitorPhase.Ended;
                 EndReason = MonitorEndReason.NeverStarted;
                 EndedAt = now;

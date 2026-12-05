@@ -1,0 +1,488 @@
+using System.Collections.ObjectModel;
+using Avalonia.Threading;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using Material.Icons;
+using Vintner.Core.Net;
+using Vintner.Core.Prefixes;
+using Vintner.Core.Runners;
+using Vintner.Core.Settings;
+using Vintner.Localization;
+using Vintner.Services;
+using Vintner.ViewModels.Dialogs;
+
+namespace Vintner.ViewModels.Runtime;
+
+/// <summary>An installed runner row.</summary>
+public sealed partial class RunnerItemViewModel(Runner runner, RuntimePageViewModel page) : ViewModelBase
+{
+    public Runner Runner { get; } = runner;
+
+    public string Name => Runner.DisplayName;
+
+    public string Family => Runner.Family;
+
+    public string TypeText => Runner.Type.ToString();
+
+    public string OriginText => RunnerChoices.OriginText(Runner.Origin);
+
+    public string Location => Runner.Path.Length > 0 ? Runner.Path : Runner.Executable;
+
+    public bool CanDelete => Runner.CanDelete;
+
+    [RelayCommand]
+    private void OpenFolder() => UiShell.OpenFolder(Runner.Path.Length > 0 ? Runner.Path : Path.GetDirectoryName(Runner.Executable)!);
+
+    [RelayCommand]
+    private void Delete() => page.ConfirmDeleteRunner(this);
+}
+
+/// <summary>A downloadable release row.</summary>
+public sealed partial class ReleaseItemViewModel(RunnerSource source, ReleaseInfo release, string variant, bool installed, RuntimePageViewModel page)
+    : ViewModelBase
+{
+    public ReleaseInfo Release { get; } = release;
+
+    public string Tag => Release.Tag;
+
+    public string Published => Release.PublishedAt is { } date ? Format.RelativeDate(date) : string.Empty;
+
+    public string Size => source.FindAsset(Release, variant) is { Size: > 0 } asset ? $"{asset.Size / 1024d / 1024d:0} MB" : string.Empty;
+
+    public bool IsAvailable => source.FindAsset(Release, variant) is not null;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanInstall))]
+    public partial bool IsInstalled { get; set; } = installed;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanInstall))]
+    public partial bool IsQueued { get; set; }
+
+    public bool CanInstall => IsAvailable && !IsInstalled && !IsQueued;
+
+    [RelayCommand]
+    private void Install()
+    {
+        IsQueued = true;
+        page.Install(source, Release, variant);
+    }
+}
+
+/// <summary>A prefix row.</summary>
+public sealed partial class PrefixItemViewModel(Prefix prefix, int games, string runnerText, RuntimePageViewModel page) : ViewModelBase
+{
+    public Prefix Prefix { get; } = prefix;
+
+    public string Name => Prefix.Name;
+
+    public string PathText => Prefix.Path;
+
+    public bool IsShared => Prefix.IsShared;
+
+    public string TypeText => Prefix.RunnerType.ToString();
+
+    public string RunnerText { get; } = runnerText;
+
+    public string GamesText { get; } = Format.Text("Prefix.Games", ("count", games));
+
+    public bool IsInitialized => PrefixLayout.IsInitialized(Prefix.Path);
+
+    public string StateText => Localizer.Instance[IsInitialized ? "Prefix.State.Ready" : "Prefix.State.Uninitialized"];
+
+    [RelayCommand]
+    private void OpenFolder() => UiShell.OpenFolder(PrefixLayout.DriveC(Prefix.Path) ?? Prefix.Path);
+
+    [RelayCommand]
+    private void WineConfig() => page.RunTool(Prefix, PrefixTool.WineConfig);
+
+    [RelayCommand]
+    private void Delete() => page.ConfirmDeletePrefix(this);
+}
+
+/// <summary>An external tool row (umu-run, winetricks, wrappers).</summary>
+public sealed partial class ToolItemViewModel(ToolStatus status, string descriptionKey, Action? install) : ViewModelBase
+{
+    public string Name => status.Name;
+
+    public string Description => Localizer.Instance[descriptionKey];
+
+    public bool IsAvailable => status.IsAvailable;
+
+    public string StatusText => status.Origin switch
+    {
+        ToolOrigin.System => Localizer.Instance["Tool.Status.System"],
+        ToolOrigin.Managed => Localizer.Instance["Tool.Status.Managed"],
+        _ => Localizer.Instance["Tool.Status.Missing"],
+    };
+
+    public string? Location => status.Path;
+
+    public bool CanInstall => install is not null && status.Origin != ToolOrigin.System;
+
+    public string InstallText => Localizer.Instance[status.Origin == ToolOrigin.Managed ? "Tool.Update" : "Tool.Install"];
+
+    [RelayCommand]
+    private void Install() => install?.Invoke();
+}
+
+/// <summary>Runners, prefixes and tools (docs/06-ui-design.md §4.5). Linux only.</summary>
+[System.Diagnostics.CodeAnalysis.SuppressMessage(
+    "Reliability",
+    "CA1001:Types that own disposable fields should be disposable",
+    Justification = "Singleton page; the token source is disposed when replaced.")]
+public sealed partial class RuntimePageViewModel : PageViewModel
+{
+    private readonly RunnerService _runners;
+    private readonly RunnerInstaller _installer;
+    private readonly PrefixService _prefixes;
+    private readonly ISettingsService _settings;
+    private readonly UiShell _shell;
+    private bool _syncing;
+    private CancellationTokenSource? _releaseLoad;
+
+    public RuntimePageViewModel(RunnerService runners, RunnerInstaller installer, PrefixService prefixes, ISettingsService settings, UiShell shell)
+        : base("Nav.Runtime", MaterialIconKind.Wrench)
+    {
+        _runners = runners;
+        _installer = installer;
+        _prefixes = prefixes;
+        _settings = settings;
+        _shell = shell;
+
+        Sources = RunnerSources.All.Where(s => !s.Deprecated).Select(s => OptionItem.Fixed(s, $"{s.Family} ({s.Type})")).ToList();
+        _runners.Changed += (_, _) => Dispatcher.UIThread.Post(() =>
+        {
+            RebuildRunners();
+            RebuildTools();
+            RefreshInstalledFlags();
+        });
+        _prefixes.Changed += (_, _) => Dispatcher.UIThread.Post(() => _ = LoadPrefixesAsync());
+        _settings.Changed += (_, _) => Dispatcher.UIThread.Post(RebuildRunners);
+        Localizer.Instance.CultureChanged += (_, _) =>
+        {
+            RebuildRunners();
+            RebuildTools();
+            _ = LoadPrefixesAsync();
+        };
+
+        UseUmu = settings.Current.Runners.UseUmu;
+        _runners.CleanupStaleFiles(DateTimeOffset.UtcNow);
+        _runners.Refresh();
+        RebuildRunners();
+        RebuildTools();
+        _ = LoadPrefixesAsync();
+        SelectedSource = Sources.Count > 0 ? Sources[0] : null;
+    }
+
+    public const int DownloadsTab = 1;
+
+    /// <summary>Selected tab; release lists are fetched only once the downloads tab is opened.</summary>
+    [ObservableProperty]
+    public partial int SelectedTab { get; set; }
+
+    partial void OnSelectedTabChanged(int value)
+    {
+        if (value == DownloadsTab && Releases.Count == 0 && !IsLoadingReleases)
+        {
+            _ = LoadReleases();
+        }
+    }
+
+    // ---- Runners ----
+    public ObservableCollection<RunnerItemViewModel> Installed { get; } = [];
+
+    public bool HasRunners => Installed.Count > 0;
+
+    [ObservableProperty]
+    public partial List<OptionItem> DefaultChoices { get; set; } = [];
+
+    [ObservableProperty]
+    public partial OptionItem? SelectedDefault { get; set; }
+
+    // ---- Downloads ----
+    public IReadOnlyList<OptionItem> Sources { get; }
+
+    [ObservableProperty]
+    public partial OptionItem? SelectedSource { get; set; }
+
+    [ObservableProperty]
+    public partial List<OptionItem> Variants { get; set; } = [];
+
+    [ObservableProperty]
+    public partial OptionItem? SelectedVariant { get; set; }
+
+    public ObservableCollection<ReleaseItemViewModel> Releases { get; } = [];
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowReleases))]
+    public partial bool IsLoadingReleases { get; set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowReleases))]
+    public partial string? ReleasesError { get; set; }
+
+    public bool ShowReleases => !IsLoadingReleases && ReleasesError is null;
+
+    // ---- Prefixes ----
+    public ObservableCollection<PrefixItemViewModel> Prefixes { get; } = [];
+
+    public bool HasPrefixes => Prefixes.Count > 0;
+
+    // ---- Tools ----
+    public ObservableCollection<ToolItemViewModel> Tools { get; } = [];
+
+    [ObservableProperty]
+    public partial bool UseUmu { get; set; }
+
+    public string PrefixRoot => _prefixes.PrefixRoot;
+
+    [RelayCommand]
+    private void Refresh() => _runners.Refresh();
+
+    [RelayCommand]
+    private async Task AddCustom()
+    {
+        var folder = await UiShell.PickFolderAsync("Runtime.AddCustom.Picker");
+        if (folder is null)
+        {
+            return;
+        }
+
+        try
+        {
+            await _runners.AddCustomAsync(folder);
+        }
+        catch (RunnerException ex)
+        {
+            _shell.Error(ex);
+        }
+    }
+
+    [RelayCommand]
+    private async Task LoadReleases()
+    {
+        if (SelectedSource?.Value is not RunnerSource source)
+        {
+            return;
+        }
+
+        var load = new CancellationTokenSource();
+        var previous = Interlocked.Exchange(ref _releaseLoad, load);
+        previous?.Cancel();
+        previous?.Dispose();
+        var token = load.Token;
+        IsLoadingReleases = true;
+        ReleasesError = null;
+        Releases.Clear();
+        try
+        {
+            var releases = await _runners.GetReleasesAsync(source, token);
+            if (token.IsCancellationRequested)
+            {
+                return;
+            }
+
+            var variant = (string?)SelectedVariant?.Value ?? source.Variants[0].Id;
+            foreach (var release in releases.Take(20))
+            {
+                Releases.Add(new ReleaseItemViewModel(source, release, variant, _runners.IsInstalled(source, release, variant), this));
+            }
+        }
+        catch (OperationCanceledException) when (token.IsCancellationRequested)
+        {
+            return;
+        }
+        catch (Exception ex) when (ex is HttpRequestException or RunnerException or TaskCanceledException or System.Text.Json.JsonException)
+        {
+            ReleasesError = UiShell.Describe(ex);
+        }
+        finally
+        {
+            if (!token.IsCancellationRequested)
+            {
+                IsLoadingReleases = false;
+            }
+        }
+    }
+
+    [RelayCommand]
+    private void CreateSharedPrefix()
+    {
+        var choices = RunnerChoices.Build(_runners, "Runner.Choice.Default");
+        _shell.ShowDialog(dialog => new CreatePrefixDialogViewModel(dialog, choices, async (name, reference) =>
+        {
+            try
+            {
+                await _prefixes.CreateSharedAsync(name, RunnerRef.Parse(reference));
+            }
+            catch (Exception ex) when (ex is RunnerException or IOException)
+            {
+                _shell.Error(ex);
+            }
+        }));
+    }
+
+    [RelayCommand]
+    private void OpenPrefixRoot()
+    {
+        Directory.CreateDirectory(_prefixes.PrefixRoot);
+        UiShell.OpenFolder(_prefixes.PrefixRoot);
+    }
+
+    internal void Install(RunnerSource source, ReleaseInfo release, string variant) =>
+        _installer.EnqueueInstall(source, release, variant);
+
+    internal void RunTool(Prefix prefix, PrefixTool tool) => _prefixes.RunTool(prefix, tool);
+
+    internal void ConfirmDeleteRunner(RunnerItemViewModel item)
+    {
+        var runner = item.Runner;
+        var message = runner.Origin == RunnerOrigin.Custom
+            ? Format.Text("Runtime.DeleteRunner.CustomMessage", ("path", runner.Path))
+            : Format.Text("Runtime.DeleteRunner.Message", ("path", runner.Path));
+        _shell.ShowDialog(dialog => new ConfirmDialogViewModel(
+            dialog,
+            Format.Text("Runtime.DeleteRunner.Title", ("name", runner.DisplayName)),
+            message,
+            Localizer.Instance["Common.Delete"],
+            async _ =>
+            {
+                try
+                {
+                    await _runners.DeleteAsync(runner);
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
+                {
+                    _shell.Error(ex);
+                }
+            }));
+    }
+
+    internal void ConfirmDeletePrefix(PrefixItemViewModel item)
+    {
+        var prefix = item.Prefix;
+        _shell.ShowDialog(dialog => new ConfirmDialogViewModel(
+            dialog,
+            Format.Text("Prefix.Delete.Title", ("name", prefix.Name)),
+            Localizer.Instance["Prefix.Delete.Message"],
+            Localizer.Instance["Common.Delete"],
+            async deleteFiles =>
+            {
+                try
+                {
+                    await _prefixes.DeleteAsync(prefix, deleteFiles);
+                }
+                catch (Exception ex) when (ex is RunnerException or IOException or UnauthorizedAccessException)
+                {
+                    _shell.Error(ex);
+                }
+            },
+            prefix.IsExternal ? null : Format.Text("Prefix.Delete.Files", ("path", prefix.Path))));
+    }
+
+    partial void OnSelectedDefaultChanged(OptionItem? value)
+    {
+        if (_syncing || value?.Value is not string reference)
+        {
+            return;
+        }
+
+        _ = _runners.SetDefaultAsync(RunnerRef.Parse(reference));
+    }
+
+    partial void OnSelectedSourceChanged(OptionItem? value)
+    {
+        if (value?.Value is not RunnerSource source)
+        {
+            return;
+        }
+
+        var recommended = source.RecommendedVariant(RunnerSources.SupportsX86V3);
+        Variants = source.Variants
+            .Select(v => OptionItem.Fixed(v.Id, v == recommended ? $"{v.Id} ({Localizer.Instance["Runtime.Recommended"]})" : v.Id))
+            .ToList();
+        SelectedVariant = Variants.FirstOrDefault(v => (string)v.Value == recommended?.Id) ?? Variants.FirstOrDefault();
+    }
+
+    partial void OnSelectedVariantChanged(OptionItem? value)
+    {
+        if (SelectedTab == DownloadsTab)
+        {
+            _ = LoadReleases();
+        }
+    }
+
+    partial void OnUseUmuChanged(bool value)
+    {
+        if (value != _settings.Current.Runners.UseUmu)
+        {
+            _ = _settings.UpdateAsync(s => s with { Runners = s.Runners with { UseUmu = value } });
+        }
+    }
+
+    private void RebuildRunners()
+    {
+        Installed.Clear();
+        foreach (var runner in _runners.Runners)
+        {
+            Installed.Add(new RunnerItemViewModel(runner, this));
+        }
+
+        OnPropertyChanged(nameof(HasRunners));
+        _syncing = true;
+        try
+        {
+            var choices = RunnerChoices.Build(_runners, "Runner.Choice.Automatic");
+            SelectedDefault = RunnerChoices.Select(choices, _settings.Current.Runners.DefaultRunner);
+            DefaultChoices = choices;
+            SelectedDefault = RunnerChoices.Select(choices, _settings.Current.Runners.DefaultRunner);
+        }
+        finally
+        {
+            _syncing = false;
+        }
+    }
+
+    private void RebuildTools()
+    {
+        Tools.Clear();
+        Tools.Add(new ToolItemViewModel(_runners.Umu(), "Tool.Umu.Description", () => _installer.EnqueueInstallUmu()));
+        Tools.Add(new ToolItemViewModel(_runners.Winetricks(), "Tool.Winetricks.Description", () => _installer.EnqueueInstallWinetricks()));
+        Tools.Add(new ToolItemViewModel(_runners.SystemTool("python3"), "Tool.Python.Description", null));
+        Tools.Add(new ToolItemViewModel(_runners.SystemTool("gamemoderun"), "Tool.GameMode.Description", null));
+        Tools.Add(new ToolItemViewModel(_runners.SystemTool("mangohud"), "Tool.MangoHud.Description", null));
+        Tools.Add(new ToolItemViewModel(_runners.SystemTool("gamescope"), "Tool.Gamescope.Description", null));
+    }
+
+    private void RefreshInstalledFlags()
+    {
+        if (SelectedSource?.Value is not RunnerSource source || SelectedVariant?.Value is not string variant)
+        {
+            return;
+        }
+
+        foreach (var item in Releases)
+        {
+            item.IsInstalled = _runners.IsInstalled(source, item.Release, variant);
+            item.IsQueued = false;
+        }
+    }
+
+    private async Task LoadPrefixesAsync()
+    {
+        var all = await _prefixes.GetAllAsync();
+        var counts = await _prefixes.CountGamesAsync();
+        Prefixes.Clear();
+        foreach (var prefix in all.OrderByDescending(p => p.IsShared).ThenBy(p => p.Name, StringComparer.CurrentCultureIgnoreCase))
+        {
+            var runner = _runners.Resolve(prefix.ParsedRunnerRef, PrefixLayout.IsInitialized(prefix.Path) ? prefix.RunnerType : null);
+            var runnerText = prefix.ParsedRunnerRef.Kind == RunnerRefKind.Default
+                ? $"{Localizer.Instance["Runner.Choice.Default"]} · {runner?.DisplayName ?? "—"}"
+                : runner?.DisplayName ?? prefix.RunnerRef;
+            Prefixes.Add(new PrefixItemViewModel(prefix, counts.GetValueOrDefault(prefix.Id), runnerText, this));
+        }
+
+        OnPropertyChanged(nameof(HasPrefixes));
+    }
+}

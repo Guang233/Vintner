@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Vintner.Core.Games;
+using Vintner.Core.Prefixes;
 
 namespace Vintner.Infrastructure.Persistence;
 
@@ -11,6 +12,8 @@ public sealed class VintnerDbContext(DbContextOptions<VintnerDbContext> options)
     public DbSet<LaunchProfile> LaunchProfiles => Set<LaunchProfile>();
 
     public DbSet<PlaySession> PlaySessions => Set<PlaySession>();
+
+    public DbSet<Prefix> Prefixes => Set<Prefix>();
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {

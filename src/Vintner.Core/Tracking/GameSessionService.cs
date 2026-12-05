@@ -41,6 +41,7 @@ public sealed partial class GameSessionService : IAsyncDisposable
     private readonly TrackingOptions _options;
     private readonly TimeProvider _time;
     private readonly ILogger<GameSessionService> _logger;
+    private readonly ILaunchContextProvider? _contexts;
     private readonly Lock _gate = new();
     private readonly Dictionary<Guid, Tracked> _active = [];
     private readonly CancellationTokenSource _shutdown = new();
@@ -53,8 +54,10 @@ public sealed partial class GameSessionService : IAsyncDisposable
         ISettingsService settings,
         TrackingOptions options,
         TimeProvider time,
-        ILogger<GameSessionService> logger)
+        ILogger<GameSessionService> logger,
+        ILaunchContextProvider? contexts = null)
     {
+        _contexts = contexts;
         _games = games;
         _sessions = sessions;
         _host = host;
@@ -91,8 +94,21 @@ public sealed partial class GameSessionService : IAsyncDisposable
     }
 
     /// <summary>Builds the launch plan without starting anything (launch preview, FR-CFG-06).</summary>
-    public LaunchPlan BuildPlan(Game game, LaunchProfile profile) =>
-        LaunchPlanBuilder.Build(game, profile, _settings.Current.Launch, OperatingSystem.IsWindows(), File.Exists, Directory.Exists);
+    /// <exception cref="LaunchException">The game cannot be launched.</exception>
+    public async Task<LaunchPlan> BuildPlanAsync(Game game, LaunchProfile profile, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(game);
+        var context = _contexts is null ? null : await _contexts.GetContextAsync(game, cancellationToken).ConfigureAwait(false);
+        return LaunchPlanBuilder.Build(
+            game,
+            profile,
+            _settings.Current.Launch,
+            OperatingSystem.IsWindows(),
+            File.Exists,
+            Directory.Exists,
+            context,
+            _contexts is null ? null : _contexts.FindProgram);
+    }
 
     /// <exception cref="LaunchException">The game cannot be launched; carries a user-facing message.</exception>
     public async Task<ActiveSession> LaunchAsync(Guid gameId, Guid? profileId = null, CancellationToken cancellationToken = default)
@@ -102,7 +118,7 @@ public sealed partial class GameSessionService : IAsyncDisposable
         var profile = (profileId is { } id ? game.LaunchProfiles.FirstOrDefault(p => p.Id == id) : null) ?? game.DefaultProfile
                       ?? throw new LaunchException(LaunchError.ExecutableNotFound, LocalizableText.Of("Launch.Error.NoProfile"));
 
-        var plan = BuildPlan(game, profile);
+        var plan = await BuildPlanAsync(game, profile, cancellationToken).ConfigureAwait(false);
         var sessionId = Guid.NewGuid();
         var now = _time.GetUtcNow();
 
@@ -115,7 +131,7 @@ public sealed partial class GameSessionService : IAsyncDisposable
             }
 
             var logPath = _logs.Create(plan, sessionId);
-            tracked = new Tracked(gameId, sessionId, profile.Id, now, logPath, new SessionMonitor(_options, now));
+            tracked = new Tracked(gameId, sessionId, profile.Id, now, logPath, new SessionMonitor(_options, now, plan.UsesRunner ? _options.RunnerLaunchTimeout : null));
             _active[gameId] = tracked;
         }
 

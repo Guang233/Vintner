@@ -1,0 +1,156 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:suki="https://github.com/kikipoulet/SukiUI"
+             xmlns:loc="using:Vintner.Localization"
+             xmlns:mi="using:Material.Icons.Avalonia"
+             xmlns:vm="using:Vintner.ViewModels"
+             xmlns:rt="using:Vintner.ViewModels.Runtime"
+             xmlns:prefixes="using:Vintner.Core.Prefixes"
+             x:Class="Vintner.Views.Runtime.GameRuntimeView"
+             x:DataType="rt:GameRuntimeViewModel">
+
+    <UserControl.Styles>
+        <Style Selector="TextBlock.Label">
+            <Setter Property="Opacity" Value="0.65" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Margin" Value="0,8,0,2" />
+        </Style>
+        <Style Selector="TextBlock.Hint">
+            <Setter Property="Opacity" Value="0.65" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style Selector="TextBlock.Warning">
+            <Setter Property="Foreground" Value="{DynamicResource SukiWarningColor}" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style Selector="TextBlock.Section">
+            <Setter Property="FontSize" Value="16" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style Selector="WrapPanel > Button">
+            <Setter Property="Margin" Value="0,0,8,8" />
+        </Style>
+    </UserControl.Styles>
+
+    <UserControl.DataTemplates>
+        <DataTemplate x:DataType="vm:OptionItem">
+            <TextBlock Text="{Binding Label}" />
+        </DataTemplate>
+    </UserControl.DataTemplates>
+
+    <Grid ColumnDefinitions="*,16,*" Margin="0,12,0,0">
+        <!-- Prefix, runner, tools, winetricks (translated games only) -->
+        <StackPanel Spacing="12" IsVisible="{Binding IsTranslated}">
+            <suki:GlassCard>
+                <StackPanel>
+                    <TextBlock Classes="Section" Text="{loc:Loc Runtime.Prefix}" />
+                    <ComboBox Margin="0,8,0,0" HorizontalAlignment="Stretch"
+                              ItemsSource="{Binding PrefixChoices}" SelectedItem="{Binding SelectedPrefixChoice}" />
+                    <Grid ColumnDefinitions="*,Auto" Margin="0,6,0,0">
+                        <StackPanel>
+                            <SelectableTextBlock Classes="Hint" Text="{Binding PrefixPath}" FontSize="12" Opacity="0.65" TextWrapping="Wrap" />
+                            <TextBlock Classes="Hint" Text="{Binding PrefixStateText}" />
+                        </StackPanel>
+                        <Button Grid.Column="1" Command="{Binding OpenPrefixFolderCommand}" ToolTip.Tip="{loc:Loc Common.OpenFolder}">
+                            <mi:MaterialIcon Kind="FolderOpenOutline" />
+                        </Button>
+                    </Grid>
+
+                    <TextBlock Classes="Label" Text="{loc:Loc Runtime.Runner}" />
+                    <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding RunnerOptions}" SelectedItem="{Binding SelectedRunner}" />
+                    <TextBlock Classes="Hint" Margin="0,4,0,0" IsVisible="{Binding IsSharedPrefix}" Text="{loc:Loc Runtime.SharedRunner.Hint}" />
+                </StackPanel>
+            </suki:GlassCard>
+
+            <suki:GlassCard>
+                <StackPanel>
+                    <TextBlock Classes="Section" Text="{loc:Loc Runtime.PrefixTools}" Margin="0,0,0,8" />
+                    <WrapPanel>
+                        <Button Content="{loc:Loc Prefix.Tool.WineConfig}" Command="{Binding RunToolCommand}"
+                                CommandParameter="{x:Static prefixes:PrefixTool.WineConfig}" />
+                        <Button Content="{loc:Loc Prefix.Tool.Registry}" Command="{Binding RunToolCommand}"
+                                CommandParameter="{x:Static prefixes:PrefixTool.Registry}" />
+                        <Button Content="{loc:Loc Prefix.Tool.TaskManager}" Command="{Binding RunToolCommand}"
+                                CommandParameter="{x:Static prefixes:PrefixTool.TaskManager}" />
+                        <Button Content="{loc:Loc Prefix.Tool.ControlPanel}" Command="{Binding RunToolCommand}"
+                                CommandParameter="{x:Static prefixes:PrefixTool.ControlPanel}" />
+                        <Button Content="{loc:Loc Prefix.Tool.Uninstaller}" Command="{Binding RunToolCommand}"
+                                CommandParameter="{x:Static prefixes:PrefixTool.Uninstaller}" />
+                        <Button Content="{loc:Loc Prefix.Tool.RunExe}" Command="{Binding RunExecutableCommand}" />
+                        <Button Content="{loc:Loc Prefix.Tool.KillAll}" Command="{Binding KillAllCommand}" />
+                    </WrapPanel>
+                </StackPanel>
+            </suki:GlassCard>
+
+            <suki:GlassCard>
+                <StackPanel>
+                    <TextBlock Classes="Section" Text="{loc:Loc Runtime.Winetricks}" />
+                    <TextBlock Classes="Hint" Text="{loc:Loc Runtime.Winetricks.Hint}" Margin="0,4,0,8" />
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBox Text="{Binding VerbsText}" FontFamily="monospace" PlaceholderText="vcrun2022 d3dx9" />
+                        <Button Grid.Column="1" Classes="Flat" Margin="8,0,0,0" Content="{loc:Loc Runtime.Install}"
+                                Command="{Binding InstallVerbsCommand}" />
+                    </Grid>
+                    <ItemsControl ItemsSource="{x:Static rt:GameRuntimeViewModel.SuggestedVerbs}" Margin="0,8,0,0">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="x:String">
+                                <Button Content="{Binding}" Margin="0,0,6,6" Padding="8,2" FontSize="12"
+                                        Command="{Binding $parent[UserControl].((rt:GameRuntimeViewModel)DataContext).AddVerbCommand}"
+                                        CommandParameter="{Binding}" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Classes="Label" Text="{loc:Loc Runtime.Winetricks.Installed}" />
+                    <SelectableTextBlock Text="{Binding InstalledVerbsText}" TextWrapping="Wrap" FontFamily="monospace" FontSize="12" />
+                </StackPanel>
+            </suki:GlassCard>
+        </StackPanel>
+
+        <!-- Locale and wrappers (all games on Linux) -->
+        <suki:GlassCard Grid.Column="2" VerticalAlignment="Top">
+            <StackPanel>
+                <TextBlock Classes="Section" Text="{loc:Loc Runtime.Environment}" />
+
+                <TextBlock Classes="Label" Text="{loc:Loc Runtime.Locale}" />
+                <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding LocaleOptions}" SelectedItem="{Binding SelectedLocale}" />
+                <TextBlock Classes="Hint" Margin="0,4,0,0" Text="{loc:Loc Runtime.Locale.Hint}" />
+                <TextBlock Classes="Warning" Margin="0,4,0,0" Text="{Binding LocaleWarning}"
+                           IsVisible="{Binding LocaleWarning, Converter={x:Static ObjectConverters.IsNotNull}}" />
+
+                <Grid ColumnDefinitions="*,Auto" Margin="0,12,0,0">
+                    <StackPanel>
+                        <TextBlock Text="GameMode" />
+                        <TextBlock Classes="Hint" Text="{Binding GameModeHint}" />
+                    </StackPanel>
+                    <ToggleSwitch Grid.Column="1" IsChecked="{Binding GameMode}" />
+                </Grid>
+                <Grid ColumnDefinitions="*,Auto" Margin="0,8,0,0">
+                    <StackPanel>
+                        <TextBlock Text="MangoHud" />
+                        <TextBlock Classes="Hint" Text="{Binding MangoHudHint}" />
+                    </StackPanel>
+                    <ToggleSwitch Grid.Column="1" IsChecked="{Binding MangoHud}" />
+                </Grid>
+                <Grid ColumnDefinitions="*,Auto" Margin="0,8,0,0">
+                    <StackPanel>
+                        <TextBlock Text="Gamescope" />
+                        <TextBlock Classes="Hint" Text="{Binding GamescopeHint}" />
+                    </StackPanel>
+                    <ToggleSwitch Grid.Column="1" IsChecked="{Binding Gamescope}" />
+                </Grid>
+                <TextBox Margin="0,6,0,0" IsVisible="{Binding Gamescope}" Text="{Binding GamescopeArguments}"
+                         FontFamily="monospace" PlaceholderText="-W 1920 -H 1080 -f" />
+
+                <Button HorizontalAlignment="Right" Margin="0,12,0,0" Classes="Flat" IsEnabled="{Binding IsDirty}"
+                        Content="{loc:Loc Common.Save}" Command="{Binding SaveWrappersCommand}" />
+            </StackPanel>
+        </suki:GlassCard>
+    </Grid>
+</UserControl>

@@ -67,6 +67,8 @@ Kind=Steam 的游戏只有一个隐式启动项（`steam://rungameid/<AppId>`）
 
 运行器表是“发现结果 + 托管记录”的合并视图：`Steam`/`System` 来源每次启动时重新扫描并刷新，`Managed`/`Custom` 持久保存。
 
+> M2 实现：运行器不建表，每次扫描文件系统得到（托管运行器以目录中的 `.vintner-installed` 标记识别）；自定义目录与全局默认运行器引用保存在设置文件中。Id 格式为 `<type>:<origin>:<目录名>`。
+
 **运行器引用（RunnerRef）**：游戏/Prefix 引用运行器时存储引用而非直接 Id：
 
 - `exact:<RunnerId>` —— 固定版本；
@@ -96,6 +98,10 @@ Kind=Steam 的游戏只有一个隐式启动项（`steam://rungameid/<AppId>`）
 | State | `Uninitialized` / `Ready` / `Broken` |
 | Settings | Prefix 层配置（区域、DLL 覆盖、环境变量等） |
 | TemplateId | 创建时应用的模板 |
+| OwnerGameId | 独立 Prefix 所属的游戏（M2） |
+| IsExternal | 外部登记的 Prefix，Vintner 不删除其文件（M2） |
+
+> M2 实现：`State` 不入库，以 `drive_c` 是否存在计算；`Arch`、`TemplateId` 尚未实现。`Game.PrefixId` 删除 Prefix 时置空。
 
 ### 2.6 PrefixDependency / PrefixComponent / Font
 

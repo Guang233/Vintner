@@ -1,0 +1,437 @@
+using Vintner.Core.Games;
+using Vintner.Core.Launching;
+using Vintner.Core.Net;
+using Vintner.Core.Prefixes;
+using Vintner.Core.Runners;
+using Vintner.Core.Steam;
+
+namespace Vintner.Core.Tests.Runners;
+
+public class RunnerVersionTests
+{
+    [Theory]
+    [InlineData("GE-Proton9-20", "GE-Proton10-3")]
+    [InlineData("GE-Proton10-3", "GE-Proton10-34")]
+    [InlineData("proton-cachyos-10.0-20250601-slr-x86_64", "proton-cachyos-11.0-20261015-slr-x86_64")]
+    [InlineData("wine-11.9-amd64", "wine-11.23-amd64")]
+    [InlineData("Proton 8.0", "Proton 9.0 (Beta)")]
+    public void Orders_by_numeric_segments(string older, string newer)
+    {
+        Assert.True(RunnerVersion.Compare(older, newer) < 0);
+        Assert.True(RunnerVersion.Compare(newer, older) > 0);
+    }
+
+    [Theory]
+    [InlineData(RunnerType.Proton, "GE-Proton10-34", "GE-Proton")]
+    [InlineData(RunnerType.Proton, "proton-cachyos-11.0-20261015-slr-x86_64_v3", "Proton-CachyOS")]
+    [InlineData(RunnerType.Proton, "Proton 9.0", "Valve-Proton")]
+    [InlineData(RunnerType.Proton, "Proton - Experimental", "Valve-Proton")]
+    [InlineData(RunnerType.Proton, "dwproton-10.0-24", "DW-Proton")]
+    [InlineData(RunnerType.Wine, "wine-proton-11.0-3-amd64", "Wine-Proton")]
+    [InlineData(RunnerType.Wine, "wine-11.23-staging-tkg-amd64", "Wine-tkg")]
+    [InlineData(RunnerType.Wine, "wine-11.23-amd64", "Wine")]
+    public void Detects_family(RunnerType type, string name, string family)
+    {
+        Assert.Equal(family, RunnerVersion.DetectFamily(type, name));
+    }
+}
+
+public class RunnerRefTests
+{
+    [Theory]
+    [InlineData(null, "default")]
+    [InlineData("", "default")]
+    [InlineData("default", "default")]
+    [InlineData("exact:proton:managed:GE-Proton10-34", "exact:proton:managed:GE-Proton10-34")]
+    [InlineData("latest:GE-Proton", "latest:GE-Proton")]
+    [InlineData("nonsense", "default")]
+    public void Round_trips(string? text, string expected)
+    {
+        Assert.Equal(expected, RunnerRef.Parse(text).ToString());
+    }
+}
+
+public class KeyValuesTests
+{
+    [Fact]
+    public void Parses_nested_sections_comments_and_escapes()
+    {
+        var vdf = KeyValues.Parse("""
+            // comment
+            "libraryfolders"
+            {
+                "0"
+                {
+                    "path"   "/home/u/.local/share/Steam"
+                    "label"  "say \"hi\""
+                }
+                "1" { "path" "/mnt/games/SteamLibrary" [$LINUX] }
+                unquoted value
+            }
+            """);
+
+        var folders = vdf["LibraryFolders"]!;
+        Assert.Equal("/home/u/.local/share/Steam", folders["0"]!.GetString("path"));
+        Assert.Equal("say \"hi\"", folders["0"]!.GetString("label"));
+        Assert.Equal("/mnt/games/SteamLibrary", folders["1"]!.GetString("PATH"));
+        Assert.Equal("value", folders.GetString("unquoted"));
+    }
+
+    [Theory]
+    [InlineData("\"a\" {")]
+    [InlineData("\"a\" \"b")]
+    [InlineData("}")]
+    public void Rejects_malformed_text(string text)
+    {
+        Assert.Throws<FormatException>(() => KeyValues.Parse(text));
+    }
+}
+
+public sealed class RunnerDiscoveryTests : IDisposable
+{
+    private readonly string _root = Path.Combine(Path.GetTempPath(), "vintner-runners-" + Guid.NewGuid().ToString("N"));
+
+    public void Dispose() => Directory.Delete(_root, recursive: true);
+
+    private string Dir(params string[] parts)
+    {
+        var path = Path.Combine([_root, .. parts]);
+        Directory.CreateDirectory(path);
+        return path;
+    }
+
+    private static void Touch(string path, string content = "")
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        File.WriteAllText(path, content);
+    }
+
+    [Fact]
+    public void Finds_managed_steam_system_and_custom_runners()
+    {
+        var managed = Dir("data", "runners");
+        Touch(Path.Combine(managed, "proton", "GE-Proton11-16", "proton"));
+        Touch(Path.Combine(managed, "proton", "GE-Proton11-16", RunnerDiscovery.InstalledMarker));
+        Touch(Path.Combine(managed, "proton", "half-installed", "proton")); // no marker: ignored
+        Touch(Path.Combine(managed, "wine", "wine-11.23-amd64", "bin", "wine"));
+        Touch(Path.Combine(managed, "wine", "wine-11.23-amd64", RunnerDiscovery.InstalledMarker));
+
+        var steam = Dir("home", ".local", "share", "Steam");
+        Dir("home", ".local", "share", "Steam", "steamapps");
+        Touch(Path.Combine(steam, "compatibilitytools.d", "GE-Proton10-34", "proton"));
+        Touch(Path.Combine(steam, "compatibilitytools.d", "GE-Proton10-34", "files", "bin", "wineserver"));
+        Touch(Path.Combine(steam, "compatibilitytools.d", "GE-Proton10-34", "compatibilitytool.vdf"), """
+            "compatibilitytools" { "compat_tools" { "GE-Proton10-34" { "install_path" "." "display_name" "GE-Proton 10-34" } } }
+            """);
+        Directory.CreateSymbolicLink(Path.Combine(steam, "compatibilitytools.d", "Proton-GE Latest"), Path.Combine(steam, "compatibilitytools.d", "GE-Proton10-34"));
+        Dir("home", ".local", "share", "Steam", "compatibilitytools.d", "SteamTinkerLaunch"); // not Proton
+
+        var library = Dir("mnt", "SteamLibrary");
+        Touch(Path.Combine(library, "steamapps", "common", "Proton 9.0 (Beta)", "proton"));
+        Touch(Path.Combine(library, "steamapps", "common", "Some Game", "game.exe"));
+        Touch(Path.Combine(steam, "steamapps", "libraryfolders.vdf"), $$"""
+            "libraryfolders" { "0" { "path" "{{steam}}" } "1" { "path" "{{library}}" } }
+            """);
+
+        var system = Dir("usr", "share", "steam", "compatibilitytools.d");
+        Touch(Path.Combine(system, "proton-cachyos", "proton"));
+
+        var custom = Dir("opt", "my-wine");
+        Touch(Path.Combine(custom, "bin", "wine"));
+
+        var runners = RunnerDiscovery.Discover(new RunnerDiscoveryOptions
+        {
+            ManagedRoot = managed,
+            SteamRoots = SteamLocator.FindRoots([steam, Path.Combine(_root, "nope")]),
+            SystemCompatibilityToolDirectories = [system],
+            CustomPaths = [custom],
+            SystemWine = "/usr/bin/wine",
+        });
+
+        Assert.Equal(
+            [
+                "proton:managed:GE-Proton11-16",
+                "wine:managed:wine-11.23-amd64",
+                "proton:steam:GE-Proton10-34",
+                "proton:steam:Proton 9.0 (Beta)",
+                "proton:system:proton-cachyos",
+                "wine:custom:my-wine",
+                RunnerDiscovery.SystemWineId,
+            ],
+            runners.Select(r => r.Id));
+        var ge = runners.Single(r => r.Id == "proton:steam:GE-Proton10-34");
+        Assert.Equal("GE-Proton 10-34", ge.DisplayName);
+        Assert.Equal("GE-Proton", ge.Family);
+        Assert.EndsWith(Path.Combine("files", "bin", "wineserver"), ge.WineServer, StringComparison.Ordinal);
+        Assert.Equal("Valve-Proton", runners.Single(r => r.Id.Contains("Proton 9.0", StringComparison.Ordinal)).Family);
+    }
+}
+
+public class RunnerSourcesTests
+{
+    private static ReleaseInfo Release(string tag, params string[] assets) => new()
+    {
+        Tag = tag,
+        Assets = assets.Select(a => new ReleaseAsset(a, new Uri("https://example.invalid/" + a), 1)).ToList(),
+    };
+
+    [Fact]
+    public void Built_in_sources_load()
+    {
+        Assert.Contains(RunnerSources.All, s => s.Id == "ge-proton" && s.Type == RunnerType.Proton);
+        Assert.Contains(RunnerSources.All, s => s.Id == "kron4ek-wine" && s.Type == RunnerType.Wine);
+        Assert.All(RunnerSources.All, s => Assert.NotEmpty(s.Variants));
+    }
+
+    [Fact]
+    public void Ge_proton_matches_old_and_new_asset_names_and_sidecar_checksums()
+    {
+        var ge = RunnerSources.All.Single(s => s.Id == "ge-proton");
+        var current = Release("GE-Proton11-16", "GE-Proton11-16-aarch64.tar.gz", "GE-Proton11-16-x86_64.sha512sum", "GE-Proton11-16-x86_64.tar.gz");
+        var old = Release("GE-Proton10-21", "GE-Proton10-21.sha512sum", "GE-Proton10-21.tar.gz", "GE-Proton10-21.tar.zst");
+
+        var asset = ge.FindAsset(current, "x86_64")!;
+        Assert.Equal("GE-Proton11-16-x86_64.tar.gz", asset.Name);
+        Assert.Equal("GE-Proton11-16-x86_64.sha512sum", ge.FindChecksumAsset(current, asset)!.Name);
+        var oldAsset = ge.FindAsset(old, "x86_64")!;
+        Assert.Equal("GE-Proton10-21.tar.gz", oldAsset.Name);
+        Assert.Equal("GE-Proton10-21.sha512sum", ge.FindChecksumAsset(old, oldAsset)!.Name);
+    }
+
+    [Fact]
+    public void Cachyos_lists_only_stable_releases_and_recommends_v3_when_supported()
+    {
+        var cachy = RunnerSources.All.Single(s => s.Id == "proton-cachyos");
+        Assert.False(cachy.Matches(Release("cachyos-11.0-20261201-nightly")));
+        var stable = Release(
+            "cachyos-11.0-20261015-slr",
+            "proton-cachyos-11.0-20261015-slr-x86_64.tar.xz",
+            "proton-cachyos-11.0-20261015-slr-x86_64_v3.tar.xz",
+            "proton-cachyos-11.0-20261015-slr-x86_64_v3.sha512sum");
+        Assert.True(cachy.Matches(stable));
+
+        Assert.Equal("x86_64_v3", cachy.RecommendedVariant(supportsX86V3: true)!.Id);
+        Assert.Equal("x86_64", cachy.RecommendedVariant(supportsX86V3: false)!.Id);
+        Assert.Equal("proton-cachyos-11.0-20261015-slr-x86_64.tar.xz", cachy.FindAsset(stable, "x86_64")!.Name);
+        Assert.Equal("proton-cachyos-11.0-20261015-slr-x86_64_v3.tar.xz", cachy.FindAsset(stable, "x86_64_v3")!.Name);
+    }
+
+    [Fact]
+    public void Kron4ek_sources_split_wine_and_wine_proton_tags()
+    {
+        var wine = RunnerSources.All.Single(s => s.Id == "kron4ek-wine");
+        var proton = RunnerSources.All.Single(s => s.Id == "kron4ek-wine-proton");
+        var release = Release("11.23", "sha256sums.txt", "wine-11.23-amd64-wow64.tar.xz", "wine-11.23-amd64.tar.xz", "wine-11.23-staging-amd64.tar.xz");
+
+        Assert.True(wine.Matches(release));
+        Assert.False(proton.Matches(release));
+        Assert.True(proton.Matches(Release("proton-11.0-3")));
+        Assert.Equal("wine-11.23-amd64.tar.xz", wine.FindAsset(release, "amd64")!.Name);
+        Assert.Equal("wine-11.23-amd64-wow64.tar.xz", wine.FindAsset(release, "amd64-wow64")!.Name);
+        Assert.Equal("sha256sums.txt", wine.FindChecksumAsset(release, wine.FindAsset(release, "amd64")!)!.Name);
+    }
+
+    [Fact]
+    public void Finds_checksums_in_list_and_sidecar_formats()
+    {
+        var hash = new string('a', 64);
+        var other = new string('b', 64);
+        Assert.Equal(hash, RunnerSources.FindChecksum($"{other}  wine-1.tar.xz\n{hash} *./wine-2.tar.xz\n", "wine-2.tar.xz"));
+        Assert.Equal(hash, RunnerSources.FindChecksum(hash.ToUpperInvariant() + "\n", "anything.tar.gz"));
+        Assert.Null(RunnerSources.FindChecksum($"{other}  wine-1.tar.xz\n{hash}  wine-3.tar.xz", "wine-2.tar.xz"));
+    }
+}
+
+public class RunnerCommandTests
+{
+    private static readonly Runner Ge = new()
+    {
+        Id = "proton:managed:GE-Proton11-16",
+        Type = RunnerType.Proton,
+        Family = "GE-Proton",
+        DisplayName = "GE-Proton11-16",
+        Version = "GE-Proton11-16",
+        Path = "/data/runners/proton/GE-Proton11-16",
+        Origin = RunnerOrigin.Managed,
+        Executable = "/data/runners/proton/GE-Proton11-16/proton",
+        WineBinary = "/data/runners/proton/GE-Proton11-16/files/bin/wine",
+        WineServer = "/data/runners/proton/GE-Proton11-16/files/bin/wineserver",
+    };
+
+    private static readonly Runner Wine = new()
+    {
+        Id = "wine:managed:wine-11.23-amd64",
+        Type = RunnerType.Wine,
+        Family = "Wine",
+        DisplayName = "wine-11.23-amd64",
+        Version = "wine-11.23-amd64",
+        Path = "/data/runners/wine/wine-11.23-amd64",
+        Origin = RunnerOrigin.Managed,
+        Executable = "/data/runners/wine/wine-11.23-amd64/bin/wine",
+        WineBinary = "/data/runners/wine/wine-11.23-amd64/bin/wine",
+        WineServer = "/data/runners/wine/wine-11.23-amd64/bin/wineserver",
+    };
+
+    private static RunnerLaunchContext Context(Runner runner, string? umu) => new()
+    {
+        Runner = runner,
+        Prefix = new Prefix { Name = "Game", Path = "/data/prefixes/Game", RunnerType = runner.Type },
+        UmuPath = umu,
+        SteamRoot = "/home/u/.local/share/Steam",
+    };
+
+    [Fact]
+    public void Proton_through_umu()
+    {
+        var (command, env) = RunnerCommand.Run(Context(Ge, "/usr/bin/umu-run"), "/games/g/Game.exe", ["-w"]);
+
+        Assert.Equal(["/usr/bin/umu-run", "/games/g/Game.exe", "-w"], command);
+        Assert.Equal("/data/prefixes/Game", env["WINEPREFIX"]);
+        Assert.Equal(Ge.Path, env["PROTONPATH"]);
+        Assert.Equal("umu-default", env["GAMEID"]);
+        Assert.Equal("waitforexitandrun", env["PROTON_VERB"]);
+    }
+
+    [Fact]
+    public void Proton_directly_when_umu_is_unavailable()
+    {
+        var context = Context(Ge, null);
+        var (command, env) = RunnerCommand.Run(context, "/games/g/Game.exe", []);
+
+        Assert.Equal([Ge.Executable, "waitforexitandrun", "/games/g/Game.exe"], command);
+        Assert.Equal("/data/prefixes/Game", env["STEAM_COMPAT_DATA_PATH"]);
+        Assert.Equal("/home/u/.local/share/Steam", env["STEAM_COMPAT_CLIENT_INSTALL_PATH"]);
+        Assert.Equal("0", env["SteamAppId"]); // protonfixes crashes without a game id
+        Assert.Equal("/data/prefixes/Game/pfx", RunnerCommand.RealPrefix(context));
+    }
+
+    [Fact]
+    public void Wine_sets_prefix_and_wineserver()
+    {
+        var (command, env) = RunnerCommand.Run(Context(Wine, "/usr/bin/umu-run"), "/games/g/Game.exe", []);
+
+        Assert.Equal([Wine.Executable, "/games/g/Game.exe"], command);
+        Assert.Equal("/data/prefixes/Game", env["WINEPREFIX"]);
+        Assert.Equal(Wine.WineServer, env["WINESERVER"]);
+        Assert.Equal("-all", env["WINEDEBUG"]);
+    }
+
+    [Fact]
+    public void Winetricks_uses_umu_or_the_runner_binaries()
+    {
+        var (umuCommand, _) = RunnerCommand.Winetricks(Context(Ge, "/usr/bin/umu-run"), null, ["vcrun2022"]);
+        Assert.Equal(["/usr/bin/umu-run", "winetricks", "-q", "vcrun2022"], umuCommand);
+
+        var (command, env) = RunnerCommand.Winetricks(Context(Ge, null), "/usr/bin/winetricks", ["d3dx9", "quartz"]);
+        Assert.Equal(["/usr/bin/winetricks", "-q", "d3dx9", "quartz"], command);
+        Assert.Equal("/data/prefixes/Game/pfx", env["WINEPREFIX"]);
+        Assert.Equal(Ge.WineBinary, env["WINE"]);
+        Assert.Equal(Ge.WineServer, env["WINESERVER"]);
+    }
+
+    [Fact]
+    public void Plan_for_translated_game_combines_runner_wrappers_locale_and_user_settings()
+    {
+        var game = new Game
+        {
+            Title = "VN",
+            Kind = GameKind.Translated,
+            InstallDirectory = "/games/vn",
+            Settings = new LaunchSettings { Locale = "ja_JP.UTF-8", GameMode = true, MangoHud = true },
+        };
+        var profile = new LaunchProfile { GameId = game.Id, Executable = "vn.exe", IsDefault = true, Arguments = "-window" };
+        game.LaunchProfiles.Add(profile);
+        var context = Context(Ge, "/usr/bin/umu-run") with { Notes = ["Runner: GE"] };
+        context.Prefix.Settings = new LaunchSettings { Environment = new() { ["PROTON_LOG"] = "1", ["GAMEID"] = "umu-1234" } };
+
+        var plan = LaunchPlanBuilder.Build(
+            game, profile, new LaunchSettings { CommandTemplate = "DXVK_HUD=fps %command% -lang=ja" }, isWindows: false,
+            _ => true, _ => true, context, name => "/usr/bin/" + name);
+
+        Assert.Equal(
+            ["/usr/bin/gamemoderun", "/usr/bin/mangohud", "/usr/bin/umu-run", "/games/vn/vn.exe", "-window", "-lang=ja"],
+            plan.Command);
+        Assert.Equal("ja_JP.UTF-8", plan.EnvironmentSet["LANG"]);
+        Assert.Equal("ja_JP.UTF-8", plan.EnvironmentSet["LC_ALL"]);
+        Assert.Equal("umu-1234", plan.EnvironmentSet["GAMEID"]); // the prefix layer overrides the generated value
+        Assert.Equal("fps", plan.EnvironmentSet["DXVK_HUD"]);
+        Assert.Equal(LaunchLayer.Runner, plan.Sources["env:PROTONPATH"]);
+        Assert.Equal(LaunchLayer.Prefix, plan.Sources["env:PROTON_LOG"]);
+        Assert.Equal(LaunchLayer.Game, plan.Sources["env:LANG"]);
+        Assert.True(plan.UsesRunner);
+        Assert.Equal(["Runner: GE"], plan.Notes);
+    }
+
+    [Fact]
+    public void Gamescope_wraps_everything_and_missing_wrappers_fail()
+    {
+        var game = new Game
+        {
+            Title = "G",
+            Kind = GameKind.Native,
+            InstallDirectory = "/games/g",
+            Settings = new LaunchSettings { Gamescope = true, GamescopeArguments = "-W 1920 -H 1080 -f", GameMode = true },
+        };
+        var profile = new LaunchProfile { GameId = game.Id, Executable = "run.sh", IsDefault = true };
+
+        var plan = LaunchPlanBuilder.Build(game, profile, null, false, _ => true, _ => true, null, name => "/usr/bin/" + name);
+        Assert.Equal(["/usr/bin/gamescope", "-W", "1920", "-H", "1080", "-f", "--", "/usr/bin/gamemoderun", "/games/g/run.sh"], plan.Command);
+
+        var ex = Assert.Throws<LaunchException>(() => LaunchPlanBuilder.Build(game, profile, null, false, _ => true, _ => true, null, _ => null));
+        Assert.Equal(LaunchError.WrapperNotFound, ex.Error);
+    }
+
+    [Fact]
+    public void Translated_game_without_runner_context_is_rejected()
+    {
+        var game = new Game { Title = "W", Kind = GameKind.Translated, InstallDirectory = "/g" };
+        var profile = new LaunchProfile { GameId = game.Id, Executable = "w.exe", IsDefault = true };
+
+        var ex = Assert.Throws<LaunchException>(() => LaunchPlanBuilder.Build(game, profile, null, false, _ => true, _ => true));
+        Assert.Equal(LaunchError.RunnerRequired, ex.Error);
+    }
+}
+
+public class PrefixLayoutTests
+{
+    [Fact]
+    public void Parses_winetricks_log()
+    {
+        Assert.Equal(
+            ["vcrun2022", "d3dx9", "win10"],
+            PrefixLayout.ParseWinetricksLog("vcrun2022\nd3dx9\n# comment\nvcrun2022\nwin10\n\nsome other text\n"));
+    }
+
+    [Fact]
+    public void Finds_drive_c_in_wine_and_proton_layouts()
+    {
+        var root = Path.Combine(Path.GetTempPath(), "vintner-pfx-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var wine = Path.Combine(root, "wine");
+            Directory.CreateDirectory(Path.Combine(wine, "drive_c"));
+            var proton = Path.Combine(root, "proton");
+            Directory.CreateDirectory(Path.Combine(proton, "pfx", "drive_c"));
+            File.WriteAllText(Path.Combine(proton, "pfx", "winetricks.log"), "corefonts\n");
+            var empty = Path.Combine(root, "empty");
+
+            Assert.Equal(wine, PrefixLayout.WinePrefix(wine));
+            Assert.Equal(Path.Combine(proton, "pfx"), PrefixLayout.WinePrefix(proton));
+            Assert.False(PrefixLayout.IsInitialized(empty));
+            Assert.Equal(["corefonts"], PrefixLayout.InstalledVerbs(proton));
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Theory]
+    [InlineData("サクラノ詩", "サクラノ詩")]
+    [InlineData("Fate/stay night: Realta Nua", "Fate_stay night_ Realta Nua")]
+    [InlineData("...", "prefix")]
+    public void Slug_keeps_readable_names(string title, string expected)
+    {
+        Assert.Equal(expected, PrefixService.Slug(title));
+    }
+}

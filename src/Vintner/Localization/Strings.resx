@@ -373,7 +373,7 @@
     <value>Cannot start game</value>
   </data>
   <data name="Launch.Error.RunnerRequired" xml:space="preserve">
-    <value>Running Windows games on Linux needs Proton/Wine support, which arrives in the next update.</value>
+    <value>This game needs Proton or Wine, which Vintner supports only on Linux.</value>
   </data>
   <data name="Launch.Error.SteamNotSupported" xml:space="preserve">
     <value>Steam games are not supported yet.</value>
@@ -605,5 +605,332 @@
   </data>
   <data name="Settings.Launch.ExtraArguments" xml:space="preserve">
     <value>Extra arguments for all games</value>
+  </data>
+  <data name="Common.Create" xml:space="preserve">
+    <value>Create</value>
+  </data>
+  <data name="Common.OpenFolder" xml:space="preserve">
+    <value>Open folder</value>
+  </data>
+  <data name="Common.OperationFailed" xml:space="preserve">
+    <value>Operation failed</value>
+  </data>
+  <data name="Common.Refresh" xml:space="preserve">
+    <value>Refresh</value>
+  </data>
+  <data name="Detail.Tab.Runtime" xml:space="preserve">
+    <value>Runtime</value>
+  </data>
+  <data name="Launch.Error.NoRunnerInstalled" xml:space="preserve">
+    <value>No Proton or Wine is installed. Download one on the Runtime page.</value>
+  </data>
+  <data name="Launch.Error.RunnerNotFound" xml:space="preserve">
+    <value>The runner “{runner}” is not installed. Pick another one in the game's Runtime tab.</value>
+  </data>
+  <data name="Launch.Error.WrapperNotFound" xml:space="preserve">
+    <value>“{program}” is enabled but not installed. Install it with your package manager or turn it off.</value>
+  </data>
+  <data name="Prefix.Create.Description" xml:space="preserve">
+    <value>A shared prefix can be used by several games, e.g. games that need the same dependencies.</value>
+  </data>
+  <data name="Prefix.Create.Name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Prefix.Create.Title" xml:space="preserve">
+    <value>New shared prefix</value>
+  </data>
+  <data name="Prefix.Delete.Files" xml:space="preserve">
+    <value>Also delete the folder {path} (including save games stored in it)</value>
+  </data>
+  <data name="Prefix.Delete.Message" xml:space="preserve">
+    <value>Games using this prefix get a new dedicated prefix the next time they start.</value>
+  </data>
+  <data name="Prefix.Delete.Title" xml:space="preserve">
+    <value>Delete prefix “{name}”?</value>
+  </data>
+  <data name="Prefix.Error.CommandFailed" xml:space="preserve">
+    <value>The command failed (exit code {code}). See the task log for details.</value>
+  </data>
+  <data name="Prefix.Error.InUse" xml:space="preserve">
+    <value>“{name}” is still used by games. Switch them to another prefix first.</value>
+  </data>
+  <data name="Prefix.Error.TypeMismatch" xml:space="preserve">
+    <value>This prefix was created for {type}; Proton and Wine prefixes are not interchangeable.</value>
+  </data>
+  <data name="Prefix.Error.WinetricksMissing" xml:space="preserve">
+    <value>winetricks is not installed. Install it on the Runtime page (Tools).</value>
+  </data>
+  <data name="Prefix.Games" xml:space="preserve">
+    <value>{count} games</value>
+  </data>
+  <data name="Prefix.State.Ready" xml:space="preserve">
+    <value>Created</value>
+  </data>
+  <data name="Prefix.State.Uninitialized" xml:space="preserve">
+    <value>Created on first launch</value>
+  </data>
+  <data name="Prefix.Tool.ControlPanel" xml:space="preserve">
+    <value>Control panel</value>
+  </data>
+  <data name="Prefix.Tool.KillAll" xml:space="preserve">
+    <value>Stop all processes</value>
+  </data>
+  <data name="Prefix.Tool.Registry" xml:space="preserve">
+    <value>Registry editor</value>
+  </data>
+  <data name="Prefix.Tool.RunExe" xml:space="preserve">
+    <value>Run a program…</value>
+  </data>
+  <data name="Prefix.Tool.TaskManager" xml:space="preserve">
+    <value>Task manager</value>
+  </data>
+  <data name="Prefix.Tool.Uninstaller" xml:space="preserve">
+    <value>Uninstall programs</value>
+  </data>
+  <data name="Prefix.Tool.WineConfig" xml:space="preserve">
+    <value>Wine configuration</value>
+  </data>
+  <data name="Remove.DeletePrefix" xml:space="preserve">
+    <value>Also delete the game's prefix (Wine environment, may contain save games)</value>
+  </data>
+  <data name="Runner.Choice.Automatic" xml:space="preserve">
+    <value>Automatic</value>
+  </data>
+  <data name="Runner.Choice.Default" xml:space="preserve">
+    <value>Global default</value>
+  </data>
+  <data name="Runner.Choice.Latest" xml:space="preserve">
+    <value>Latest {family} ({name})</value>
+  </data>
+  <data name="Runner.Choice.Missing" xml:space="preserve">
+    <value>Not installed: {ref}</value>
+  </data>
+  <data name="Runner.Error.AlreadyInstalled" xml:space="preserve">
+    <value>{name} is already installed.</value>
+  </data>
+  <data name="Runner.Error.ChecksumMismatch" xml:space="preserve">
+    <value>The download of {file} is corrupted (checksum mismatch). Please try again.</value>
+  </data>
+  <data name="Runner.Error.ChecksumMissing" xml:space="preserve">
+    <value>No checksum for {file} was published; the download was not installed.</value>
+  </data>
+  <data name="Runner.Error.InvalidArchive" xml:space="preserve">
+    <value>{file} does not contain a usable runner.</value>
+  </data>
+  <data name="Runner.Error.NoAsset" xml:space="preserve">
+    <value>No download for “{variant}” in {tag}.</value>
+  </data>
+  <data name="Runner.Error.NoRelease" xml:space="preserve">
+    <value>No release of {name} found.</value>
+  </data>
+  <data name="Runner.Error.NotARunner" xml:space="preserve">
+    <value>{path} is not a Proton or Wine build (expected a “proton” script or “bin/wine”).</value>
+  </data>
+  <data name="Runner.Error.RateLimited" xml:space="preserve">
+    <value>GitHub's rate limit was reached. Try again later or add your own GitHub token in Settings.</value>
+  </data>
+  <data name="Runner.Origin.Custom" xml:space="preserve">
+    <value>Custom</value>
+  </data>
+  <data name="Runner.Origin.Managed" xml:space="preserve">
+    <value>Vintner</value>
+  </data>
+  <data name="Runner.Origin.Steam" xml:space="preserve">
+    <value>Steam</value>
+  </data>
+  <data name="Runner.Origin.System" xml:space="preserve">
+    <value>System</value>
+  </data>
+  <data name="Runtime.AddCustom" xml:space="preserve">
+    <value>Add folder…</value>
+  </data>
+  <data name="Runtime.AddCustom.Picker" xml:space="preserve">
+    <value>Choose a Proton or Wine folder</value>
+  </data>
+  <data name="Runtime.CreateSharedPrefix" xml:space="preserve">
+    <value>New shared prefix</value>
+  </data>
+  <data name="Runtime.DefaultRunner" xml:space="preserve">
+    <value>Default runner</value>
+  </data>
+  <data name="Runtime.DefaultRunner.Hint" xml:space="preserve">
+    <value>Used by every game that does not pick its own. Automatic prefers GE-Proton, then Proton-CachyOS.</value>
+  </data>
+  <data name="Runtime.DeleteRunner.CustomMessage" xml:space="preserve">
+    <value>Vintner forgets this folder; the files in {path} are kept.</value>
+  </data>
+  <data name="Runtime.DeleteRunner.Message" xml:space="preserve">
+    <value>The folder {path} will be deleted. Prefixes that use it switch to the default runner.</value>
+  </data>
+  <data name="Runtime.DeleteRunner.Title" xml:space="preserve">
+    <value>Remove {name}?</value>
+  </data>
+  <data name="Runtime.Downloads.Hint" xml:space="preserve">
+    <value>Builds are downloaded from the projects' GitHub releases and verified with their published checksums.</value>
+  </data>
+  <data name="Runtime.Environment" xml:space="preserve">
+    <value>Environment</value>
+  </data>
+  <data name="Runtime.Install" xml:space="preserve">
+    <value>Install</value>
+  </data>
+  <data name="Runtime.Installed" xml:space="preserve">
+    <value>Installed</value>
+  </data>
+  <data name="Runtime.Locale" xml:space="preserve">
+    <value>Locale</value>
+  </data>
+  <data name="Runtime.Locale.Hint" xml:space="preserve">
+    <value>Sets LANG and LC_ALL. Japanese games usually need ja_JP.UTF-8 to avoid garbled text.</value>
+  </data>
+  <data name="Runtime.Locale.Missing" xml:space="preserve">
+    <value>{locale} is not generated on this system (see “locale -a”). Enable it in /etc/locale.gen and run locale-gen, or install your distribution's language pack.</value>
+  </data>
+  <data name="Runtime.Locale.None" xml:space="preserve">
+    <value>Not set</value>
+  </data>
+  <data name="Runtime.NoPrefixes.Description" xml:space="preserve">
+    <value>Prefixes are created automatically when a Windows game starts for the first time.</value>
+  </data>
+  <data name="Runtime.NoPrefixes.Title" xml:space="preserve">
+    <value>No prefixes yet</value>
+  </data>
+  <data name="Runtime.NoRunners.Description" xml:space="preserve">
+    <value>Install GE-Proton from the Downloads tab, or add an existing folder.</value>
+  </data>
+  <data name="Runtime.NoRunners.Title" xml:space="preserve">
+    <value>No Proton or Wine found</value>
+  </data>
+  <data name="Runtime.OpenPrefixRoot" xml:space="preserve">
+    <value>Open prefixes folder</value>
+  </data>
+  <data name="Runtime.Prefix" xml:space="preserve">
+    <value>Prefix</value>
+  </data>
+  <data name="Runtime.Prefix.Dedicated" xml:space="preserve">
+    <value>Dedicated prefix (this game only)</value>
+  </data>
+  <data name="Runtime.Prefix.Shared" xml:space="preserve">
+    <value>Shared: {name}</value>
+  </data>
+  <data name="Runtime.PrefixTools" xml:space="preserve">
+    <value>Prefix tools</value>
+  </data>
+  <data name="Runtime.Prefixes.Hint" xml:space="preserve">
+    <value>Each Windows game gets its own prefix by default. Shared prefixes are optional.</value>
+  </data>
+  <data name="Runtime.Recommended" xml:space="preserve">
+    <value>recommended</value>
+  </data>
+  <data name="Runtime.RunExe.Picker" xml:space="preserve">
+    <value>Choose a Windows program to run in this prefix</value>
+  </data>
+  <data name="Runtime.Runner" xml:space="preserve">
+    <value>Runner</value>
+  </data>
+  <data name="Runtime.SharedBadge" xml:space="preserve">
+    <value>Shared</value>
+  </data>
+  <data name="Runtime.SharedRunner.Hint" xml:space="preserve">
+    <value>This prefix is shared: changing the runner affects every game that uses it.</value>
+  </data>
+  <data name="Runtime.Tab.Downloads" xml:space="preserve">
+    <value>Downloads</value>
+  </data>
+  <data name="Runtime.Tab.Prefixes" xml:space="preserve">
+    <value>Prefixes</value>
+  </data>
+  <data name="Runtime.Tab.Runners" xml:space="preserve">
+    <value>Runners</value>
+  </data>
+  <data name="Runtime.Tab.Tools" xml:space="preserve">
+    <value>Tools</value>
+  </data>
+  <data name="Runtime.UseUmu" xml:space="preserve">
+    <value>Use umu-launcher for Proton</value>
+  </data>
+  <data name="Runtime.UseUmu.Hint" xml:space="preserve">
+    <value>Runs Proton in the Steam Linux Runtime like Steam does and applies per-game fixes. The first launch downloads the runtime (several hundred MB).</value>
+  </data>
+  <data name="Runtime.Winetricks" xml:space="preserve">
+    <value>Dependencies (winetricks)</value>
+  </data>
+  <data name="Runtime.Winetricks.Hint" xml:space="preserve">
+    <value>Enter winetricks verbs separated by spaces.</value>
+  </data>
+  <data name="Runtime.Winetricks.Installed" xml:space="preserve">
+    <value>Installed</value>
+  </data>
+  <data name="Runtime.Winetricks.None" xml:space="preserve">
+    <value>None</value>
+  </data>
+  <data name="Runtime.Wrapper.Missing" xml:space="preserve">
+    <value>{program} is not installed</value>
+  </data>
+  <data name="Settings.GitHubToken" xml:space="preserve">
+    <value>GitHub token (optional)</value>
+  </data>
+  <data name="Settings.GitHubToken.Hint" xml:space="preserve">
+    <value>Vintner checks GitHub for Proton/Wine releases. Without a token GitHub allows 60 requests per hour; a personal token without any scopes raises the limit. It is stored only in your settings file.</value>
+  </data>
+  <data name="Settings.Network" xml:space="preserve">
+    <value>Network</value>
+  </data>
+  <data name="Task.InstallRunner" xml:space="preserve">
+    <value>Install {name}</value>
+  </data>
+  <data name="Task.InstallTool" xml:space="preserve">
+    <value>Install {name}</value>
+  </data>
+  <data name="Task.PrefixTool" xml:space="preserve">
+    <value>{tool} · {prefix}</value>
+  </data>
+  <data name="Task.Step.CreatingPrefix" xml:space="preserve">
+    <value>Creating prefix…</value>
+  </data>
+  <data name="Task.Step.Downloading" xml:space="preserve">
+    <value>Downloading…</value>
+  </data>
+  <data name="Task.Step.Extracting" xml:space="preserve">
+    <value>Extracting…</value>
+  </data>
+  <data name="Task.Step.Verifying" xml:space="preserve">
+    <value>Verifying…</value>
+  </data>
+  <data name="Task.Winetricks" xml:space="preserve">
+    <value>winetricks {verbs} · {prefix}</value>
+  </data>
+  <data name="Tool.GameMode.Description" xml:space="preserve">
+    <value>Feral GameMode: applies performance tweaks while a game runs.</value>
+  </data>
+  <data name="Tool.Gamescope.Description" xml:space="preserve">
+    <value>Valve's micro-compositor: resolution scaling, frame limiting, HDR.</value>
+  </data>
+  <data name="Tool.Install" xml:space="preserve">
+    <value>Install</value>
+  </data>
+  <data name="Tool.MangoHud.Description" xml:space="preserve">
+    <value>Performance overlay (FPS, CPU/GPU load).</value>
+  </data>
+  <data name="Tool.Python.Description" xml:space="preserve">
+    <value>Needed by the umu-launcher downloaded by Vintner.</value>
+  </data>
+  <data name="Tool.Status.Managed" xml:space="preserve">
+    <value>Installed by Vintner</value>
+  </data>
+  <data name="Tool.Status.Missing" xml:space="preserve">
+    <value>Not installed</value>
+  </data>
+  <data name="Tool.Status.System" xml:space="preserve">
+    <value>System</value>
+  </data>
+  <data name="Tool.Umu.Description" xml:space="preserve">
+    <value>Runs Proton outside Steam in the Steam Linux Runtime. Distribution packages are preferred.</value>
+  </data>
+  <data name="Tool.Update" xml:space="preserve">
+    <value>Update</value>
+  </data>
+  <data name="Tool.Winetricks.Description" xml:space="preserve">
+    <value>Installs Windows components (Visual C++, DirectX, fonts) into prefixes.</value>
   </data>
 </root>

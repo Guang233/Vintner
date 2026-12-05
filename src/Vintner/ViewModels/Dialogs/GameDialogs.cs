@@ -86,8 +86,14 @@ public sealed partial class AddGameDialogViewModel : ViewModelBase
     private void Cancel() => _dialog.Dismiss();
 }
 
-public sealed partial class RemoveGameDialogViewModel(ISukiDialog dialog, Game game, Func<bool, Task> confirm) : ViewModelBase
+public sealed partial class RemoveGameDialogViewModel(ISukiDialog dialog, Game game, bool hasPrefix, Func<bool, bool, Task> confirm) : ViewModelBase
 {
+    /// <summary>The game has a dedicated Wine prefix that may contain save data.</summary>
+    public bool HasPrefix { get; } = hasPrefix;
+
+    [ObservableProperty]
+    public partial bool DeletePrefix { get; set; }
+
     public string Heading => Format.Text("Remove.Title", ("title", game.Title));
 
     public bool CanDeleteFiles { get; } = LibraryService.IsSafeToDelete(game.InstallDirectory) && Directory.Exists(game.InstallDirectory);
@@ -103,7 +109,7 @@ public sealed partial class RemoveGameDialogViewModel(ISukiDialog dialog, Game g
     private async Task Confirm()
     {
         dialog.Dismiss();
-        await confirm(DeleteFiles && CanDeleteFiles);
+        await confirm(DeleteFiles && CanDeleteFiles, DeletePrefix && HasPrefix);
     }
 
     [RelayCommand]
