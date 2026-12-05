@@ -10,6 +10,8 @@ public class XdgAppPathsTests
     [Fact]
     public void Defaults_follow_xdg_spec()
     {
+        Assert.SkipUnless(OperatingSystem.IsLinux(), "XDG base directories are Linux-only.");
+
         var paths = XdgAppPaths.Resolve(_ => null, Home);
 
         Assert.Equal("/home/user/.config/vintner", paths.ConfigDirectory);
@@ -21,6 +23,8 @@ public class XdgAppPathsTests
     [Fact]
     public void Absolute_environment_overrides_are_used()
     {
+        Assert.SkipUnless(OperatingSystem.IsLinux(), "XDG base directories are Linux-only.");
+
         var env = new Dictionary<string, string?>
         {
             ["XDG_CONFIG_HOME"] = "/cfg",
@@ -43,6 +47,8 @@ public class XdgAppPathsTests
     [InlineData("   ")]
     public void Relative_or_empty_values_are_ignored(string value)
     {
+        Assert.SkipUnless(OperatingSystem.IsLinux(), "XDG base directories are Linux-only.");
+
         var paths = XdgAppPaths.Resolve(_ => value, Home);
 
         Assert.Equal("/home/user/.config/vintner", paths.ConfigDirectory);
