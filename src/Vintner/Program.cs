@@ -29,6 +29,16 @@ internal static class Program
         paths.EnsureCreated();
         AppHost.ConfigureLogging(paths);
 
+        // Single instance (docs/modules/01-library.md §5.1): hand the command line to a running Vintner.
+        var command = AppCommand.Parse(args);
+        var channel = AppCommand.ChannelName(paths);
+        if (SingleInstance.TryForward(channel, command, TimeSpan.FromMilliseconds(400)))
+        {
+            Log.Information("Forwarded {Command} to the running instance", command);
+            Log.CloseAndFlush();
+            return 0;
+        }
+
         AppDomain.CurrentDomain.UnhandledException += (_, e) =>
             Log.Fatal(e.ExceptionObject as Exception, "Unhandled exception");
         TaskScheduler.UnobservedTaskException += (_, e) =>
@@ -54,6 +64,9 @@ internal static class Program
             AppHost.StartSteam(host.Services);
 
             App.Services = host.Services;
+            App.StartupCommand = command;
+            using var instance = new SingleInstance(channel, c => host.Services.GetRequiredService<AppCommandHandler>().HandleAsync(c));
+            instance.Start();
             var exitCode = BuildAvaloniaApp(language).StartWithClassicDesktopLifetime(args);
 
             host.StopAsync().GetAwaiter().GetResult();

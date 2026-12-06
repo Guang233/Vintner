@@ -1926,4 +1926,19 @@
   <data name="BatchAdd.NeedsLook.Hint" xml:space="preserve">
     <value>メインの実行ファイルを判別しにくいため、追加後に確認してください。</value>
   </data>
+  <data name="CommandLine.GameNotFound" xml:space="preserve">
+    <value>「{game}」に該当するゲームがありません。</value>
+  </data>
+  <data name="Game.Menu.Shortcut" xml:space="preserve">
+    <value>ショートカットを作成</value>
+  </data>
+  <data name="Game.Menu.Shortcut.Menu" xml:space="preserve">
+    <value>アプリケーションメニューに追加</value>
+  </data>
+  <data name="Game.Menu.Shortcut.Desktop" xml:space="preserve">
+    <value>デスクトップに追加</value>
+  </data>
+  <data name="Shortcut.Created" xml:space="preserve">
+    <value>ショートカットを作成しました：{path}</value>
+  </data>
 </root>

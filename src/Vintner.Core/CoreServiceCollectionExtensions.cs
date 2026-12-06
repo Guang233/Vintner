@@ -27,6 +27,7 @@ public static class CoreServiceCollectionExtensions
         services.AddSingleton<Steam.SteamShortcutImporter>();
         services.AddSingleton<Statistics.StatisticsService>();
         services.AddSingleton<CollectionService>();
+        services.AddSingleton<Platform.DesktopShortcuts>();
         return services;
     }
 }

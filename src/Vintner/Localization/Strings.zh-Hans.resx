@@ -1926,4 +1926,19 @@
   <data name="BatchAdd.NeedsLook.Hint" xml:space="preserve">
     <value>主程序不太确定，添加后请检查。</value>
   </data>
+  <data name="CommandLine.GameNotFound" xml:space="preserve">
+    <value>找不到与“{game}”对应的游戏。</value>
+  </data>
+  <data name="Game.Menu.Shortcut" xml:space="preserve">
+    <value>创建快捷方式</value>
+  </data>
+  <data name="Game.Menu.Shortcut.Menu" xml:space="preserve">
+    <value>添加到应用菜单</value>
+  </data>
+  <data name="Game.Menu.Shortcut.Desktop" xml:space="preserve">
+    <value>添加到桌面</value>
+  </data>
+  <data name="Shortcut.Created" xml:space="preserve">
+    <value>已创建快捷方式：{path}</value>
+  </data>
 </root>

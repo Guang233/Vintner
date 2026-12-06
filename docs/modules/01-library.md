@@ -131,6 +131,30 @@ vintner --minimized             # 启动到托盘
 
 快捷方式统一经由 Vintner 启动，以保证配置生效与时长统计。
 
+### 5.3 M6 实现状态
+
+**命令行**
+
+- 支持 `vintner`、`vintner launch <游戏>`、`vintner open <游戏>` 和 `--minimized`。
+- `<游戏>` 可以是 Id、完整标题，也可以是忽略大小写、空格和标点的标题或原名（例如 `hollow-knight`）。找不到时以提示告知。
+
+**单实例**
+
+- 以“用户名 + 数据目录”的哈希命名本地管道（Linux 上为 Unix 套接字，限当前用户）。
+- 再次启动时，把命令转发给已运行的实例并立即退出；已运行的实例会切到前台，再启动游戏或打开详情页。
+- `--minimized` 目前只把窗口最小化，托盘尚未实现。
+
+**快捷方式**
+
+- 游戏右键菜单“创建快捷方式”，可选“添加到应用菜单”或“添加到桌面”。
+- Linux：
+  - 生成 `vintner-<Id>.desktop`，`Exec` 按规范转义，已通过 `desktop-file-validate` 校验；
+  - 图标为从封面中央裁成的 256×256 圆角 PNG（存放在 `<data>/media/icons`），没有封面时使用占位色块加标题首字；
+  - 桌面目录从 `user-dirs.dirs` 读取，支持本地化目录名。
+- Windows：通过 WScript.Shell 在“开始菜单\程序\Vintner”或桌面创建 `.lnk`，图标取游戏主程序。
+- 开发环境（`dotnet Vintner.dll`）下，快捷方式会带上 dll 路径。
+- 移除游戏时同时删除其快捷方式。
+
 ## 6. 从 Steam 非 Steam 游戏迁移（FR-LIB-12）
 
 用户此前在 Steam 中添加的非 Steam 游戏，可迁移到 Vintner：

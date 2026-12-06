@@ -52,6 +52,9 @@ internal sealed class AppFixture : IDisposable
 
             // Fonts: an empty "system" font directory instead of the machine's fonts.
             services.AddSingleton(new Vintner.Core.Fonts.FontDirectories([SystemFontsDirectory]));
+
+            // Shortcuts: temporary menu and desktop folders, never the user's.
+            services.AddSingleton(new Vintner.Core.Platform.ShortcutDirectories(Path.Combine(_root, "applications"), Path.Combine(_root, "Desktop")));
             configure?.Invoke(services);
         });
         Settings = Host.Services.GetRequiredService<ISettingsService>();

@@ -87,6 +87,10 @@
             <MenuItem Header="{Binding FavoriteMenuText}" Command="{Binding ToggleFavoriteCommand}" />
             <MenuItem Header="{Binding HiddenMenuText}" Command="{Binding ToggleHiddenCommand}" />
             <MenuItem Header="{loc:Loc Game.Menu.Collections}" Command="{Binding ManageCollectionsCommand}" />
+            <MenuItem Header="{loc:Loc Game.Menu.Shortcut}">
+                <MenuItem Header="{loc:Loc Game.Menu.Shortcut.Menu}" Command="{Binding CreateMenuShortcutCommand}" />
+                <MenuItem Header="{loc:Loc Game.Menu.Shortcut.Desktop}" Command="{Binding CreateDesktopShortcutCommand}" />
+            </MenuItem>
             <MenuItem Header="{loc:Loc Game.Menu.OpenFolder}" Command="{Binding OpenFolderCommand}" />
             <Separator />
             <MenuItem Header="{loc:Loc Game.Menu.Remove}" Command="{Binding RemoveCommand}" />

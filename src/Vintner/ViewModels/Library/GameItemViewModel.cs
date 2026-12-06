@@ -217,6 +217,12 @@ public sealed partial class GameItemViewModel : ViewModelBase
     [RelayCommand]
     private void ManageCollections() => _actions.ManageCollections(this);
 
+    [RelayCommand]
+    private Task CreateMenuShortcut() => _actions.CreateShortcutAsync(this, Core.Platform.ShortcutLocation.Menu);
+
+    [RelayCommand]
+    private Task CreateDesktopShortcut() => _actions.CreateShortcutAsync(this, Core.Platform.ShortcutLocation.Desktop);
+
     internal static string MakeInitials(string title)
     {
         var words = title.Split([' ', '-', '_', ':', '・'], StringSplitOptions.RemoveEmptyEntries);

@@ -151,6 +151,7 @@ internal static class AppHost
         services.AddSingleton<LibraryPageViewModel>();
         services.AddSingleton<StatsPageViewModel>();
         services.AddSingleton<OnboardingViewModel>();
+        services.AddSingleton<AppCommandHandler>();
         services.AddSingleton<SteamPageViewModel>();
         services.AddSingleton<SettingsPageViewModel>();
         if (OperatingSystem.IsLinux())

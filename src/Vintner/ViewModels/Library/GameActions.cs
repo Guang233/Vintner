@@ -25,6 +25,8 @@ public sealed class GameActions
     private readonly PrefixService? _prefixes;
     private readonly ISettingsService _settings;
     private readonly CollectionService _collections;
+    private readonly Core.Platform.DesktopShortcuts _shortcuts;
+    private readonly Core.Platform.IAppPaths _paths;
 
     public GameActions(
         LibraryService library,
@@ -33,8 +35,12 @@ public sealed class GameActions
         ImageLoader images,
         ISettingsService settings,
         CollectionService collections,
+        Core.Platform.DesktopShortcuts shortcuts,
+        Core.Platform.IAppPaths paths,
         PrefixService? prefixes = null)
     {
+        _shortcuts = shortcuts;
+        _paths = paths;
         _collections = collections;
         _library = library;
         _sessions = sessions;
@@ -63,14 +69,33 @@ public sealed class GameActions
     public void ManageCollections(GameItemViewModel item) =>
         _shell.ShowDialog(dialog => new CollectionMembershipDialogViewModel(dialog, _collections, item.Game));
 
-    /// <summary>Opens the game's detail page in the library (from any page).</summary>
-    public void ShowDetails(Guid gameId) => DetailsRequested?.Invoke(this, gameId);
-
-    public async Task LaunchAsync(GameItemViewModel item, Guid? profileId)
+    /// <summary>A shortcut that launches the game through Vintner (FR-LIB-09).</summary>
+    public async Task CreateShortcutAsync(GameItemViewModel item, Core.Platform.ShortcutLocation location)
     {
         try
         {
-            await _sessions.LaunchAsync(item.Id, profileId);
+            var icon = Core.Platform.DesktopShortcuts.UsesDesktopEntries
+                ? ShortcutIcons.Render(item, _paths)
+                : item.Game.DefaultProfile?.ResolveExecutablePath(item.Game.InstallDirectory);
+            var path = await _shortcuts.CreateAsync(item.Game, location, icon);
+            _shell.Success(Format.Text("Shortcut.Created", ("path", path)));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
+        {
+            _shell.Error(ex);
+        }
+    }
+
+    /// <summary>Opens the game's detail page in the library (from any page).</summary>
+    public void ShowDetails(Guid gameId) => DetailsRequested?.Invoke(this, gameId);
+
+    public Task LaunchAsync(GameItemViewModel item, Guid? profileId) => LaunchAsync(item.Id, profileId);
+
+    public async Task LaunchAsync(Guid gameId, Guid? profileId)
+    {
+        try
+        {
+            await _sessions.LaunchAsync(gameId, profileId);
         }
         catch (LaunchException ex)
         {

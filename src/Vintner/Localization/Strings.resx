@@ -1926,4 +1926,19 @@
   <data name="BatchAdd.NeedsLook.Hint" xml:space="preserve">
     <value>The main executable was hard to tell apart; check it after adding.</value>
   </data>
+  <data name="CommandLine.GameNotFound" xml:space="preserve">
+    <value>No game matches “{game}”.</value>
+  </data>
+  <data name="Game.Menu.Shortcut" xml:space="preserve">
+    <value>Create shortcut</value>
+  </data>
+  <data name="Game.Menu.Shortcut.Menu" xml:space="preserve">
+    <value>In the applications menu</value>
+  </data>
+  <data name="Game.Menu.Shortcut.Desktop" xml:space="preserve">
+    <value>On the desktop</value>
+  </data>
+  <data name="Shortcut.Created" xml:space="preserve">
+    <value>Shortcut created: {path}</value>
+  </data>
 </root>
