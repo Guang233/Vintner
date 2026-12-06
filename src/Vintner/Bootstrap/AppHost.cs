@@ -43,25 +43,47 @@ internal static class AppHost
         throw new PlatformNotSupportedException("Vintner supports Linux and Windows only.");
     }
 
+    /// <summary>Application log level, changed at runtime by the "verbose logging" setting.</summary>
+    public static Serilog.Core.LoggingLevelSwitch LogLevel { get; } = new(LogEventLevel.Information);
+
+    /// <summary><c>VINTNER_LOG_LEVEL=debug</c> forces verbose logging (e.g. for problems at startup).</summary>
+    private static bool VerboseFromEnvironment =>
+        Environment.GetEnvironmentVariable("VINTNER_LOG_LEVEL") is { } level
+        && (level.Equals("debug", StringComparison.OrdinalIgnoreCase) || level.Equals("verbose", StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>
+    /// Daily application log, kept for 14 days, with credentials masked (docs/02-architecture.md §6.2).
+    /// </summary>
     public static void ConfigureLogging(IAppPaths paths)
     {
+        LogLevel.MinimumLevel = DebugBuild || VerboseFromEnvironment ? LogEventLevel.Debug : LogEventLevel.Information;
         Log.Logger = new LoggerConfiguration()
-#if DEBUG
-            .MinimumLevel.Debug()
-#else
-            .MinimumLevel.Information()
-#endif
+            .MinimumLevel.ControlledBy(LogLevel)
             .MinimumLevel.Override("Microsoft", LogEventLevel.Warning)
             .MinimumLevel.Override("Microsoft.Hosting.Lifetime", LogEventLevel.Information)
+            .MinimumLevel.Override("System.Net.Http.HttpClient", LogEventLevel.Warning)
             .Enrich.FromLogContext()
             .WriteTo.File(
+                new RedactingFormatter("{Timestamp:yyyy-MM-dd HH:mm:ss.fff zzz} [{Level:u3}] {SourceContext}: {Message:lj}{NewLine}{Exception}"),
                 Path.Combine(paths.LogsDirectory, "vintner-.log"),
                 rollingInterval: RollingInterval.Day,
-                formatProvider: System.Globalization.CultureInfo.InvariantCulture,
-                retainedFileCountLimit: 14,
-                outputTemplate: "{Timestamp:yyyy-MM-dd HH:mm:ss.fff zzz} [{Level:u3}] {SourceContext}: {Message:lj}{NewLine}{Exception}")
+                retainedFileCountLimit: 14)
             .CreateLogger();
     }
+
+    public static void ApplyLogLevel(AppSettings settings)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+        LogLevel.MinimumLevel = settings.Diagnostics.VerboseLogging || VerboseFromEnvironment || DebugBuild ? LogEventLevel.Debug : LogEventLevel.Information;
+    }
+
+    /// <summary>Development builds always log verbosely.</summary>
+    private static bool DebugBuild =>
+#if DEBUG
+        true;
+#else
+        false;
+#endif
 
     /// <param name="configure">Extra registrations applied last (tests replace services here).</param>
     public static IHost Build(IAppPaths paths, string[] args, Action<IServiceCollection>? configure = null)
@@ -92,6 +114,11 @@ internal static class AppHost
     {
         var credentials = services.GetRequiredService<ICredentialStore>();
         await credentials.LoadAsync().ConfigureAwait(false);
+        foreach (var name in CredentialNames.All)
+        {
+            Vintner.Core.Diagnostics.SecretRedactor.Register(credentials.GetValue(name));
+        }
+
         var settings = services.GetRequiredService<ISettingsService>();
         if (settings.Current.Network.GitHubToken is { Length: > 0 } token)
         {
@@ -142,7 +169,12 @@ internal static class AppHost
         services.AddSingleton<AppearanceService>();
         services.AddSingleton<ISukiToastManager, SukiToastManager>();
         services.AddSingleton<ISukiDialogManager, SukiDialogManager>();
-        services.AddSingleton<UiShell>();
+        services.AddSingleton(sp =>
+        {
+            var shell = ActivatorUtilities.CreateInstance<UiShell>(sp);
+            shell.AttachAsErrorReporter();
+            return shell;
+        });
         services.AddSingleton<ImageLoader>();
         services.AddSingleton<GameActions>();
         services.AddSingleton<InstallFlow>();

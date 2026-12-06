@@ -1941,4 +1941,67 @@
   <data name="Shortcut.Created" xml:space="preserve">
     <value>Shortcut created: {path}</value>
   </data>
+  <data name="Log.View" xml:space="preserve">
+    <value>View log</value>
+  </data>
+  <data name="Log.Title" xml:space="preserve">
+    <value>Application log</value>
+  </data>
+  <data name="Log.Refresh" xml:space="preserve">
+    <value>Refresh</value>
+  </data>
+  <data name="Log.Copy" xml:space="preserve">
+    <value>Copy</value>
+  </data>
+  <data name="Log.OpenFolder" xml:space="preserve">
+    <value>Open the log folder</value>
+  </data>
+  <data name="Log.Search" xml:space="preserve">
+    <value>Search the log</value>
+  </data>
+  <data name="Log.Empty" xml:space="preserve">
+    <value>No log yet.</value>
+  </data>
+  <data name="Log.Level.All" xml:space="preserve">
+    <value>All entries</value>
+  </data>
+  <data name="Log.Level.Warnings" xml:space="preserve">
+    <value>Warnings and errors</value>
+  </data>
+  <data name="Log.Level.Errors" xml:space="preserve">
+    <value>Errors only</value>
+  </data>
+  <data name="Log.Summary" xml:space="preserve">
+    <value>Showing {shown} of {total} entries</value>
+  </data>
+  <data name="Log.Export" xml:space="preserve">
+    <value>Export diagnostics…</value>
+  </data>
+  <data name="Log.Export.Hint" xml:space="preserve">
+    <value>A zip with system information, settings and recent logs, for bug reports. Passwords and keys are masked.</value>
+  </data>
+  <data name="Log.Export.Picker" xml:space="preserve">
+    <value>Save diagnostics</value>
+  </data>
+  <data name="Log.Export.Done" xml:space="preserve">
+    <value>Diagnostics saved: {path}</value>
+  </data>
+  <data name="Log.Crashed.Title" xml:space="preserve">
+    <value>Vintner did not exit normally last time</value>
+  </data>
+  <data name="Log.Crashed.Detail" xml:space="preserve">
+    <value>If this keeps happening, the log may show why.</value>
+  </data>
+  <data name="Settings.Diagnostics" xml:space="preserve">
+    <value>Logs and diagnostics</value>
+  </data>
+  <data name="Settings.Diagnostics.Verbose" xml:space="preserve">
+    <value>Verbose logging</value>
+  </data>
+  <data name="Settings.Diagnostics.Verbose.Hint" xml:space="preserve">
+    <value>Records more detail for troubleshooting; the log grows faster.</value>
+  </data>
+  <data name="Settings.Diagnostics.Hint" xml:space="preserve">
+    <value>Logs are kept for 14 days. Passwords, tokens and API keys are masked.</value>
+  </data>
 </root>

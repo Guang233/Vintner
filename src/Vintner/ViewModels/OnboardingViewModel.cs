@@ -7,6 +7,7 @@ using Vintner.Core.Net;
 using Vintner.Core.Runners;
 using Vintner.Core.Settings;
 using Vintner.Localization;
+using Vintner.Services;
 using Vintner.ViewModels.Pages;
 using Vintner.ViewModels.Tasks;
 
@@ -132,7 +133,7 @@ public sealed partial class OnboardingViewModel : ViewModelBase
         if (Step == OnboardingStep.Runtime && !_runtimeLoaded)
         {
             _runtimeLoaded = true;
-            _ = LoadRuntimeAsync();
+            LoadRuntimeAsync().Forget();
         }
     }
 

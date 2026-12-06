@@ -59,7 +59,7 @@ public sealed partial class InstallDialogViewModel : ViewModelBase
         SelectedTemplate = Templates.First(t => (string)t.Value == suggested);
         PrefixChoices = [OptionItem.Localized(NewPrefix, "Install.Prefix.New")];
         SelectedPrefix = PrefixChoices[0];
-        _ = LoadPrefixesAsync();
+        LoadPrefixesAsync().Forget();
     }
 
     public string InstallerName => System.IO.Path.GetFileName(_installer);
@@ -297,7 +297,7 @@ public sealed partial class ArchiveDialogViewModel : ViewModelBase
         _extracted = extracted;
         BaseDirectory = flow.GamesDirectory;
         DeleteArchive = flow.Settings.Current.Install.DeleteArchiveAfterExtract;
-        _ = InspectAsync();
+        InspectAsync().Forget();
     }
 
     public string ArchiveName => Path.GetFileName(_archive);

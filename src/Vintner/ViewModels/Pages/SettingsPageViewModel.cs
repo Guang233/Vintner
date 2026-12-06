@@ -65,7 +65,7 @@ public sealed partial class SettingsPageViewModel : PageViewModel
         Backgrounds = Enum.GetValues<BackgroundStyle>().Select(v => OptionItem.Localized(v, $"Settings.Background.{v}")).ToList();
 
         SyncFrom(settings.Current);
-        _ = LoadFontsAsync();
+        LoadFontsAsync().Forget();
         settings.Changed += (_, s) => Dispatcher.UIThread.Post(() => SyncFrom(s));
         Localizer.Instance.CultureChanged += (_, _) =>
         {
@@ -110,6 +110,18 @@ public sealed partial class SettingsPageViewModel : PageViewModel
 
     [ObservableProperty]
     public partial string? GlobalExtraArguments { get; set; }
+
+    // ---- Diagnostics (docs/02-architecture.md §6.2) ----
+    [ObservableProperty]
+    public partial bool VerboseLogging { get; set; }
+
+    partial void OnVerboseLoggingChanged(bool value) => Save(s => s with { Diagnostics = s.Diagnostics with { VerboseLogging = value } });
+
+    [RelayCommand]
+    private void ShowLog() => _shell.ShowLog();
+
+    [RelayCommand]
+    private Task<bool> ExportDiagnostics() => _shell.ExportDiagnosticsAsync();
 
     // ---- Fonts & Galgame (Linux, docs/modules/03-prefix.md §6) ----
     public bool HasFonts => _fonts is not null;
@@ -343,6 +355,10 @@ public sealed partial class SettingsPageViewModel : PageViewModel
         await _credentials.SetAsync(CredentialNames.GitHubToken, Clean(GitHubToken));
         await _credentials.SetAsync(CredentialNames.SteamGridDbKey, Clean(SteamGridDbKey));
         await _credentials.SetAsync(CredentialNames.BangumiToken, Clean(BangumiToken));
+        foreach (var secret in new[] { GitHubToken, SteamGridDbKey, BangumiToken })
+        {
+            Core.Diagnostics.SecretRedactor.Register(Clean(secret));
+        }
         OnPropertyChanged(nameof(CredentialBackend));
         _shell.Success(Localizer.Instance["Common.Saved"]);
     }
@@ -504,6 +520,7 @@ public sealed partial class SettingsPageViewModel : PageViewModel
             SelectedPlaytimeMode = PlaytimeModes.FirstOrDefault(o => (PlaytimeMode)o.Value == settings.Steam.PlaytimeMode) ?? PlaytimeModes[^1];
             SteamCustomRoot = settings.Steam.CustomRoot;
             AutoGalgameTemplate = settings.Fonts.AutoGalgameTemplate;
+            VerboseLogging = settings.Diagnostics.VerboseLogging;
             GamesDirectory = settings.Install.GamesDirectory;
             DeleteArchiveAfterExtract = settings.Install.DeleteArchiveAfterExtract;
             LocaleEmulatorPath = settings.LocaleEmulator.Path;
@@ -521,7 +538,7 @@ public sealed partial class SettingsPageViewModel : PageViewModel
             return;
         }
 
-        _ = _settings.UpdateAsync(update);
+        _settings.UpdateAsync(update).Forget();
     }
 }
 

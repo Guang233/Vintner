@@ -1941,4 +1941,67 @@
   <data name="Shortcut.Created" xml:space="preserve">
     <value>ショートカットを作成しました：{path}</value>
   </data>
+  <data name="Log.View" xml:space="preserve">
+    <value>ログを表示</value>
+  </data>
+  <data name="Log.Title" xml:space="preserve">
+    <value>アプリケーションログ</value>
+  </data>
+  <data name="Log.Refresh" xml:space="preserve">
+    <value>更新</value>
+  </data>
+  <data name="Log.Copy" xml:space="preserve">
+    <value>コピー</value>
+  </data>
+  <data name="Log.OpenFolder" xml:space="preserve">
+    <value>ログフォルダーを開く</value>
+  </data>
+  <data name="Log.Search" xml:space="preserve">
+    <value>ログを検索</value>
+  </data>
+  <data name="Log.Empty" xml:space="preserve">
+    <value>ログはまだありません。</value>
+  </data>
+  <data name="Log.Level.All" xml:space="preserve">
+    <value>すべて</value>
+  </data>
+  <data name="Log.Level.Warnings" xml:space="preserve">
+    <value>警告とエラー</value>
+  </data>
+  <data name="Log.Level.Errors" xml:space="preserve">
+    <value>エラーのみ</value>
+  </data>
+  <data name="Log.Summary" xml:space="preserve">
+    <value>{total} 件中 {shown} 件を表示</value>
+  </data>
+  <data name="Log.Export" xml:space="preserve">
+    <value>診断情報をエクスポート…</value>
+  </data>
+  <data name="Log.Export.Hint" xml:space="preserve">
+    <value>システム情報・設定・最近のログを含む zip です。不具合報告に添付できます。パスワードとキーは伏せられます。</value>
+  </data>
+  <data name="Log.Export.Picker" xml:space="preserve">
+    <value>診断情報を保存</value>
+  </data>
+  <data name="Log.Export.Done" xml:space="preserve">
+    <value>診断情報を保存しました：{path}</value>
+  </data>
+  <data name="Log.Crashed.Title" xml:space="preserve">
+    <value>前回 Vintner は正常に終了しませんでした</value>
+  </data>
+  <data name="Log.Crashed.Detail" xml:space="preserve">
+    <value>繰り返し起きる場合は、ログで原因を確認できます。</value>
+  </data>
+  <data name="Settings.Diagnostics" xml:space="preserve">
+    <value>ログと診断</value>
+  </data>
+  <data name="Settings.Diagnostics.Verbose" xml:space="preserve">
+    <value>詳細ログ</value>
+  </data>
+  <data name="Settings.Diagnostics.Verbose.Hint" xml:space="preserve">
+    <value>トラブルシューティング用に詳しく記録します。ログが大きくなりやすくなります。</value>
+  </data>
+  <data name="Settings.Diagnostics.Hint" xml:space="preserve">
+    <value>ログは 14 日間保存されます。パスワード・トークン・API キーは伏せられます。</value>
+  </data>
 </root>

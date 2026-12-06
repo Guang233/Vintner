@@ -219,4 +219,6 @@ public static class CredentialNames
     public const string GitHubToken = "github-token";
     public const string SteamGridDbKey = "steamgriddb-api-key";
     public const string BangumiToken = "bangumi-access-token";
+
+    public static IReadOnlyList<string> All { get; } = [GitHubToken, SteamGridDbKey, BangumiToken];
 }

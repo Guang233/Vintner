@@ -33,7 +33,7 @@ public sealed partial class GameItemViewModel : ViewModelBase
         Game = game;
         _session = session;
         (CoverBrush, HeroBrush) = CreateBrushes(game.Title);
-        _ = LoadCoverAsync();
+        LoadCoverAsync().Forget();
     }
 
     /// <summary>Decoded cover (null until loaded, or when the game has none).</summary>
@@ -167,7 +167,7 @@ public sealed partial class GameItemViewModel : ViewModelBase
         OnPropertyChanged(string.Empty);
         if (coverChanged)
         {
-            _ = LoadCoverAsync();
+            LoadCoverAsync().Forget();
         }
     }
 
@@ -190,7 +190,7 @@ public sealed partial class GameItemViewModel : ViewModelBase
     public void RefreshTexts()
     {
         OnPropertyChanged(string.Empty);
-        _ = LoadCoverAsync();
+        LoadCoverAsync().Forget();
     }
 
     [RelayCommand]

@@ -48,7 +48,7 @@ public sealed class GameActions
         _settings = settings;
         _prefixes = prefixes;
         Images = images;
-        _sessions.SessionEnded += (_, e) => Dispatcher.UIThread.Post(() => _ = OnSessionEndedAsync(e));
+        _sessions.SessionEnded += (_, e) => Dispatcher.UIThread.Post(() => OnSessionEndedAsync(e).Forget());
     }
 
     public ImageLoader Images { get; }

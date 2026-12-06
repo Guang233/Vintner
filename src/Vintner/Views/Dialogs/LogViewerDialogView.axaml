@@ -1,0 +1,51 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Vintner.Localization"
+             xmlns:mi="using:Material.Icons.Avalonia"
+             xmlns:vm="using:Vintner.ViewModels"
+             xmlns:d="using:Vintner.ViewModels.Dialogs"
+             x:Class="Vintner.Views.Dialogs.LogViewerDialogView"
+             x:DataType="d:LogViewerDialogViewModel"
+             Width="900">
+    <UserControl.DataTemplates>
+        <DataTemplate x:DataType="vm:OptionItem">
+            <TextBlock Text="{Binding Label}" />
+        </DataTemplate>
+    </UserControl.DataTemplates>
+    <StackPanel Spacing="12">
+        <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Text="{loc:Loc Log.Title}" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center" />
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4">
+                <Button Classes="Basic" Command="{Binding RefreshCommand}" ToolTip.Tip="{loc:Loc Log.Refresh}">
+                    <mi:MaterialIcon Kind="Refresh" />
+                </Button>
+                <Button Classes="Basic" Command="{Binding CopyCommand}" ToolTip.Tip="{loc:Loc Log.Copy}">
+                    <mi:MaterialIcon Kind="ContentCopy" />
+                </Button>
+                <Button Classes="Basic" Command="{Binding OpenFolderCommand}" ToolTip.Tip="{loc:Loc Log.OpenFolder}">
+                    <mi:MaterialIcon Kind="FolderOpenOutline" />
+                </Button>
+            </StackPanel>
+        </Grid>
+
+        <TextBlock Text="{loc:Loc Log.Empty}" Opacity="0.65" IsVisible="{Binding !HasFiles}" />
+        <Grid ColumnDefinitions="Auto,Auto,*" IsVisible="{Binding HasFiles}">
+            <ComboBox ItemsSource="{Binding Files}" SelectedItem="{Binding SelectedFile}" MinWidth="200" />
+            <ComboBox Grid.Column="1" Margin="8,0,0,0" ItemsSource="{Binding Levels}" SelectedItem="{Binding SelectedLevel}" MinWidth="160" />
+            <TextBox Grid.Column="2" Margin="8,0,0,0" Text="{Binding SearchText}" PlaceholderText="{loc:Loc Log.Search}" />
+        </Grid>
+        <TextBox Text="{Binding Text}" IsReadOnly="True" Height="420" FontFamily="monospace" FontSize="11"
+                 TextWrapping="NoWrap" AcceptsReturn="True" CaretIndex="{Binding Text.Length}" IsVisible="{Binding HasFiles}" />
+        <Grid ColumnDefinitions="*,Auto,Auto">
+            <TextBlock Text="{Binding SummaryText}" Opacity="0.65" FontSize="12" VerticalAlignment="Center" />
+            <Button Grid.Column="1" Margin="0,0,8,0" Command="{Binding ExportDiagnosticsCommand}" IsEnabled="{Binding !IsExporting}"
+                    ToolTip.Tip="{loc:Loc Log.Export.Hint}">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <mi:MaterialIcon Kind="PackageVariantClosed" />
+                    <TextBlock Text="{loc:Loc Log.Export}" />
+                </StackPanel>
+            </Button>
+            <Button Grid.Column="2" Classes="Flat" Content="{loc:Loc Common.Close}" Command="{Binding CloseCommand}" />
+        </Grid>
+    </StackPanel>
+</UserControl>

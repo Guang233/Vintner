@@ -10,6 +10,7 @@ using Vintner.Core.Library;
 using Vintner.Core.Statistics;
 using Vintner.Core.Tracking;
 using Vintner.Localization;
+using Vintner.Services;
 using Vintner.ViewModels.Library;
 
 namespace Vintner.ViewModels.Pages;
@@ -138,12 +139,12 @@ public sealed partial class StatsPageViewModel : PageViewModel
     public override void OnActivated()
     {
         IsShown = true;
-        _ = LoadAsync();
+        LoadAsync().Forget();
     }
 
     public override void OnDeactivated() => IsShown = false;
 
-    partial void OnRangeChanged(int value) => _ = LoadAsync();
+    partial void OnRangeChanged(int value) => LoadAsync().Forget();
 
     [RelayCommand]
     private void OpenGame(RankRow row)
@@ -161,7 +162,7 @@ public sealed partial class StatsPageViewModel : PageViewModel
     {
         if (IsShown && IsLoaded)
         {
-            _ = LoadAsync();
+            LoadAsync().Forget();
         }
     }
 

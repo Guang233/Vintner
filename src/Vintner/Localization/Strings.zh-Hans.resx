@@ -1941,4 +1941,67 @@
   <data name="Shortcut.Created" xml:space="preserve">
     <value>已创建快捷方式：{path}</value>
   </data>
+  <data name="Log.View" xml:space="preserve">
+    <value>查看日志</value>
+  </data>
+  <data name="Log.Title" xml:space="preserve">
+    <value>应用日志</value>
+  </data>
+  <data name="Log.Refresh" xml:space="preserve">
+    <value>刷新</value>
+  </data>
+  <data name="Log.Copy" xml:space="preserve">
+    <value>复制</value>
+  </data>
+  <data name="Log.OpenFolder" xml:space="preserve">
+    <value>打开日志目录</value>
+  </data>
+  <data name="Log.Search" xml:space="preserve">
+    <value>搜索日志</value>
+  </data>
+  <data name="Log.Empty" xml:space="preserve">
+    <value>还没有日志。</value>
+  </data>
+  <data name="Log.Level.All" xml:space="preserve">
+    <value>全部</value>
+  </data>
+  <data name="Log.Level.Warnings" xml:space="preserve">
+    <value>警告和错误</value>
+  </data>
+  <data name="Log.Level.Errors" xml:space="preserve">
+    <value>仅错误</value>
+  </data>
+  <data name="Log.Summary" xml:space="preserve">
+    <value>显示 {shown} / {total} 条</value>
+  </data>
+  <data name="Log.Export" xml:space="preserve">
+    <value>导出诊断信息…</value>
+  </data>
+  <data name="Log.Export.Hint" xml:space="preserve">
+    <value>包含系统信息、设置和最近日志的压缩包，可附在问题反馈中。密码与密钥已隐藏。</value>
+  </data>
+  <data name="Log.Export.Picker" xml:space="preserve">
+    <value>保存诊断信息</value>
+  </data>
+  <data name="Log.Export.Done" xml:space="preserve">
+    <value>诊断信息已保存：{path}</value>
+  </data>
+  <data name="Log.Crashed.Title" xml:space="preserve">
+    <value>Vintner 上次没有正常退出</value>
+  </data>
+  <data name="Log.Crashed.Detail" xml:space="preserve">
+    <value>如果反复出现，可以在日志中查看原因。</value>
+  </data>
+  <data name="Settings.Diagnostics" xml:space="preserve">
+    <value>日志与诊断</value>
+  </data>
+  <data name="Settings.Diagnostics.Verbose" xml:space="preserve">
+    <value>详细日志</value>
+  </data>
+  <data name="Settings.Diagnostics.Verbose.Hint" xml:space="preserve">
+    <value>记录更多细节以便排查问题，日志会增长得更快。</value>
+  </data>
+  <data name="Settings.Diagnostics.Hint" xml:space="preserve">
+    <value>日志保留 14 天，其中的密码、令牌和 API 密钥会被隐藏。</value>
+  </data>
 </root>

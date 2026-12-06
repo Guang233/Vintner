@@ -45,7 +45,7 @@ public sealed partial class BatchAddDialogViewModel : ViewModelBase, IDisposable
         _library = library;
         _shell = shell;
         Folder = folder;
-        _ = ScanAsync();
+        ScanAsync().Forget();
     }
 
     public string Folder { get; }

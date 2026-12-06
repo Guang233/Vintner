@@ -76,9 +76,9 @@ public sealed partial class GameDetailViewModel : ViewModelBase
         Runtime = OperatingSystem.IsLinux() && item.Game.Kind != GameKind.Steam
             ? Microsoft.Extensions.DependencyInjection.ActivatorUtilities.CreateInstance<GameRuntimeViewModel>(services, item.Game)
             : null;
-        _ = LoadSessionsAsync();
+        LoadSessionsAsync().Forget();
         LoadLogs();
-        _ = LoadMetadataAsync();
+        LoadMetadataAsync().Forget();
     }
 
     public GameItemViewModel Item { get; }
@@ -229,7 +229,7 @@ public sealed partial class GameDetailViewModel : ViewModelBase
         {
             if (value != UseLocaleEmulator)
             {
-                _ = SaveAsync(g => g.Settings = g.Settings with { Locale = value ? "ja_JP" : null });
+                SaveAsync(g => g.Settings = g.Settings with { Locale = value ? "ja_JP" : null }).Forget();
                 OnPropertyChanged();
             }
         }
@@ -287,7 +287,7 @@ public sealed partial class GameDetailViewModel : ViewModelBase
     {
         if (value.Value is PlaytimeMode mode && mode != Item.Game.PlaytimeMode)
         {
-            _ = SaveAsync(g => g.PlaytimeMode = mode);
+            SaveAsync(g => g.PlaytimeMode = mode).Forget();
         }
     }
 
@@ -405,8 +405,8 @@ public sealed partial class GameDetailViewModel : ViewModelBase
             OnPropertyChanged(name);
         }
 
-        _ = LoadSessionsAsync();
-        _ = LoadMetadataAsync();
+        LoadSessionsAsync().Forget();
+        LoadMetadataAsync().Forget();
         LoadLogs();
     }
 
@@ -414,7 +414,7 @@ public sealed partial class GameDetailViewModel : ViewModelBase
     {
         if (value?.Value is PlayStatus status && status != Item.Game.Status)
         {
-            _ = SaveAsync(g => g.Status = status);
+            SaveAsync(g => g.Status = status).Forget();
         }
     }
 
@@ -423,7 +423,7 @@ public sealed partial class GameDetailViewModel : ViewModelBase
         var rating = value is null ? (int?)null : (int)Math.Clamp(value.Value, 0, 10);
         if (rating != Item.Game.Rating)
         {
-            _ = SaveAsync(g => g.Rating = rating);
+            SaveAsync(g => g.Rating = rating).Forget();
         }
     }
 

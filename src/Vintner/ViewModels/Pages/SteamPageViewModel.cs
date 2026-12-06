@@ -21,7 +21,7 @@ public sealed partial class SteamAppRow : ViewModelBase
     {
         App = app;
         IsImported = imported;
-        _ = LoadAsync(images);
+        LoadAsync(images).Forget();
     }
 
     public SteamLibraryApp App { get; }
@@ -112,16 +112,16 @@ public sealed partial class SteamPageViewModel : PageViewModel
         Libraries = [OptionItem.Localized(string.Empty, "Steam.AllLibraries")];
         SelectedLibrary = Libraries[0];
 
-        _steam.Scanned += (_, result) => Dispatcher.UIThread.Post(() => _ = ShowAsync(result));
+        _steam.Scanned += (_, result) => Dispatcher.UIThread.Post(() => ShowAsync(result).Forget());
         _library.Changed += (_, change) => Dispatcher.UIThread.Post(() => OnLibraryChanged(change));
         Localizer.Instance.CultureChanged += (_, _) => OnPropertyChanged(nameof(StatusText));
         if (_steam.LastScan is { } last)
         {
-            _ = ShowAsync(last);
+            ShowAsync(last).Forget();
         }
         else
         {
-            _ = RefreshAsync(sync: false);
+            RefreshAsync(sync: false).Forget();
         }
     }
 
@@ -380,7 +380,7 @@ public sealed partial class SteamPageViewModel : PageViewModel
         Scan = scan;
         IsBusy = false;
         ApplyFilter();
-        _ = LoadShortcutsAsync();
+        LoadShortcutsAsync().Forget();
     }
 
     private void OnLibraryChanged(LibraryChange change)
@@ -395,7 +395,7 @@ public sealed partial class SteamPageViewModel : PageViewModel
         }
         else if (change.Kind == LibraryChangeKind.Removed)
         {
-            _ = RefreshImportedAsync();
+            RefreshImportedAsync().Forget();
             return;
         }
 

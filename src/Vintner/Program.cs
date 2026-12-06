@@ -46,12 +46,19 @@ internal static class Program
 
         try
         {
-            Log.Information("Starting Vintner {Version} on {OS}", typeof(Program).Assembly.GetName().Version, Environment.OSVersion);
+            var marker = new CrashMarker(paths);
+            App.PreviousRunCrashed = marker.Begin();
+            Log.Information("Starting Vintner{Crashed}{NewLine}{Environment}",
+                App.PreviousRunCrashed ? " (the previous run did not exit cleanly)" : string.Empty,
+                Environment.NewLine,
+                Vintner.Core.Diagnostics.SystemInfo.Format(paths));
             var host = AppHost.Build(paths, args);
 
             // Blocking waits are intentional: the main thread must stay the STA UI thread.
             var settings = host.Services.GetRequiredService<ISettingsService>();
             settings.LoadAsync().GetAwaiter().GetResult();
+            AppHost.ApplyLogLevel(settings.Current);
+            settings.Changed += (_, s) => AppHost.ApplyLogLevel(s);
             host.Services.GetRequiredService<DatabaseInitializer>().InitializeAsync().GetAwaiter().GetResult();
             host.StartAsync().GetAwaiter().GetResult();
 
@@ -73,6 +80,8 @@ internal static class Program
 
             // Async disposal: GameSessionService persists running sessions for re-attach.
             ((IAsyncDisposable)host).DisposeAsync().AsTask().GetAwaiter().GetResult();
+            marker.End();
+            Log.Information("Vintner exited ({ExitCode})", exitCode);
             return exitCode;
         }
         catch (Exception ex)

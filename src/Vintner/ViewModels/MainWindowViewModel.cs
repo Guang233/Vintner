@@ -5,6 +5,7 @@ using SukiUI.Dialogs;
 using SukiUI.Enums;
 using SukiUI.Toasts;
 using Vintner.Core.Settings;
+using Vintner.Services;
 using Vintner.ViewModels.Library;
 using Vintner.ViewModels.Pages;
 using Vintner.ViewModels.Runtime;
@@ -42,7 +43,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase
             Onboarding = null;
             ActivePage = result.OpenSettings ? settingsPage : library;
         };
-        _ = ShowOnboardingIfNewAsync(settings, libraryService, onboarding);
+        ShowOnboardingIfNewAsync(settings, libraryService, onboarding).Forget();
 
         Tasks = tasks;
         ToastManager = toastManager;

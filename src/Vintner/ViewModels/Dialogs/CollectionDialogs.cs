@@ -6,6 +6,7 @@ using SukiUI.Dialogs;
 using Vintner.Core.Games;
 using Vintner.Core.Library;
 using Vintner.Localization;
+using Vintner.Services;
 
 namespace Vintner.ViewModels.Dialogs;
 
@@ -34,7 +35,7 @@ public sealed partial class CollectionMembershipDialogViewModel : ViewModelBase
         _dialog = dialog;
         _collections = collections;
         _game = game;
-        _ = LoadAsync();
+        LoadAsync().Forget();
     }
 
     public string GameTitle => _game.Title;

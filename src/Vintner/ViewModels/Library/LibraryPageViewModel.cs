@@ -103,8 +103,8 @@ public sealed partial class LibraryPageViewModel : PageViewModel
         _syncing = false;
 
         _library.Changed += (_, change) => Dispatcher.UIThread.Post(() => OnLibraryChanged(change));
-        _collections.Changed += (_, _) => Dispatcher.UIThread.Post(() => _ = LoadCollectionsAsync());
-        _ = LoadCollectionsAsync();
+        _collections.Changed += (_, _) => Dispatcher.UIThread.Post(() => LoadCollectionsAsync().Forget());
+        LoadCollectionsAsync().Forget();
         _sessions.SessionChanged += (_, session) => Dispatcher.UIThread.Post(() => OnSessionChanged(session));
         _actions.DetailsRequested += (_, id) => OpenDetails(id);
         Flow.GameAdded += (_, game) => OpenDetails(game.Id);
@@ -140,7 +140,7 @@ public sealed partial class LibraryPageViewModel : PageViewModel
         });
 
         _clock = new DispatcherTimer(TimeSpan.FromSeconds(1), DispatcherPriority.Background, (_, _) => TickRunning());
-        _ = LoadAsync();
+        LoadAsync().Forget();
     }
 
     /// <summary>Games after filtering, searching and sorting.</summary>
@@ -250,7 +250,7 @@ public sealed partial class LibraryPageViewModel : PageViewModel
         Refilter();
         if (!_syncing)
         {
-            _ = _settings.UpdateAsync(s => s with { Library = s.Library with { SortOrder = (LibrarySortOrder)value.Value } });
+            _settings.UpdateAsync(s => s with { Library = s.Library with { SortOrder = (LibrarySortOrder)value.Value } }).Forget();
         }
     }
 
@@ -258,7 +258,7 @@ public sealed partial class LibraryPageViewModel : PageViewModel
     {
         if (!_syncing)
         {
-            _ = _settings.UpdateAsync(s => s with { Library = s.Library with { ViewMode = value ? LibraryViewMode.List : LibraryViewMode.Grid } });
+            _settings.UpdateAsync(s => s with { Library = s.Library with { ViewMode = value ? LibraryViewMode.List : LibraryViewMode.Grid } }).Forget();
         }
     }
 

@@ -3,11 +3,15 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Controls.Notifications;
+using Avalonia.Input.Platform;
 using Avalonia.Platform.Storage;
+using Microsoft.Extensions.Logging;
 using SukiUI.Dialogs;
 using SukiUI.Toasts;
 using Vintner.Core.Localization;
+using Vintner.Core.Platform;
 using Vintner.Localization;
+using Vintner.ViewModels.Dialogs;
 
 namespace Vintner.Services;
 
@@ -15,8 +19,11 @@ namespace Vintner.Services;
 /// UI plumbing used by view models: file pickers, dialogs, toasts and opening folders.
 /// Keeps view models free of window/TopLevel references.
 /// </summary>
-public sealed class UiShell(ISukiToastManager toasts, ISukiDialogManager dialogs)
+public sealed partial class UiShell(ISukiToastManager toasts, ISukiDialogManager dialogs, ILogger<UiShell> logger, IAppPaths paths)
 {
+    /// <summary>Failed fire-and-forget operations (<see cref="TaskExtensions.Forget"/>) are shown here.</summary>
+    public void AttachAsErrorReporter() => TaskExtensions.Report = Error;
+
     private static TopLevel? MainTopLevel =>
         Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime { MainWindow: { } window } ? window : null;
 
@@ -34,6 +41,56 @@ public sealed class UiShell(ISukiToastManager toasts, ISukiDialogManager dialogs
         });
         return files.Count > 0 ? files[0].TryGetLocalPath() : null;
     }
+
+    /// <returns>The chosen path, or null when cancelled.</returns>
+    public static async Task<string?> SaveFileAsync(string titleKey, string suggestedName)
+    {
+        if (MainTopLevel?.StorageProvider is not { CanSave: true } storage)
+        {
+            return null;
+        }
+
+        var file = await storage.SaveFilePickerAsync(new FilePickerSaveOptions
+        {
+            Title = Localizer.Instance[titleKey],
+            SuggestedFileName = suggestedName,
+        });
+        return file?.TryGetLocalPath();
+    }
+
+    public static async Task CopyAsync(string text)
+    {
+        if (MainTopLevel?.Clipboard is { } clipboard)
+        {
+            await clipboard.SetTextAsync(text);
+        }
+    }
+
+    /// <summary>Saves a zip of system information, settings and recent logs for a bug report.</summary>
+    /// <returns>False when cancelled or failed.</returns>
+    public async Task<bool> ExportDiagnosticsAsync()
+    {
+        var name = string.Create(System.Globalization.CultureInfo.InvariantCulture, $"vintner-diagnostics-{DateTime.Now:yyyyMMdd-HHmm}.zip");
+        if (await SaveFileAsync("Log.Export.Picker", name) is not { } path)
+        {
+            return false;
+        }
+
+        try
+        {
+            await Task.Run(() => Core.Diagnostics.DiagnosticsBundle.CreateAsync(paths, path, DateTimeOffset.Now));
+            Success(Format.Text("Log.Export.Done", ("path", path)));
+            return true;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            Error(ex);
+            return false;
+        }
+    }
+
+    /// <summary>The application log (docs/02-architecture.md §6.6: errors come with a "view log" entry).</summary>
+    public void ShowLog() => ShowDialog(dialog => new LogViewerDialogViewModel(dialog, paths, this));
 
     public static async Task<IReadOnlyList<string>> PickFilesAsync(string titleKey)
     {
@@ -73,14 +130,26 @@ public sealed class UiShell(ISukiToastManager toasts, ISukiDialogManager dialogs
 
     public void Info(string message) => Toast(message, null, NotificationType.Information, 5);
 
-    public void Error(string title, string? detail = null) => Toast(title, detail, NotificationType.Error, 10);
+    /// <summary>A warning with a "view log" button.</summary>
+    public void Warning(string title, string? detail = null) => Toast(title, detail, NotificationType.Warning, 15, withLogButton: true);
+
+    /// <summary>Shows an error with a "view log" button; it is also written to the application log.</summary>
+    public void Error(string title, string? detail = null)
+    {
+        LogShown(title, detail);
+        Toast(title, detail, NotificationType.Error, 10, withLogButton: true);
+    }
 
     public void Error(LocalizableText title, LocalizableText? detail = null) =>
         Error(Localizer.Instance.Format(title), detail is null ? null : Localizer.Instance.Format(detail));
 
     /// <summary>Shows an operation failure; user-facing messages are localized.</summary>
-    public void Error(Exception exception) =>
-        Error(Localizer.Instance["Common.OperationFailed"], Describe(exception));
+    public void Error(Exception exception)
+    {
+        ArgumentNullException.ThrowIfNull(exception);
+        LogException(exception);
+        Toast(Localizer.Instance["Common.OperationFailed"], Describe(exception), NotificationType.Error, 10, withLogButton: true);
+    }
 
     /// <summary>The localized message of an exception, or its technical message.</summary>
     public static string? Describe(Exception? exception) => exception switch
@@ -109,7 +178,7 @@ public sealed class UiShell(ISukiToastManager toasts, ISukiDialogManager dialogs
         }
     }
 
-    private void Toast(string title, string? content, NotificationType type, int seconds)
+    private void Toast(string title, string? content, NotificationType type, int seconds, bool withLogButton = false)
     {
         var builder = toasts.CreateToast().WithTitle(title).OfType(type);
         if (!string.IsNullOrEmpty(content))
@@ -117,6 +186,17 @@ public sealed class UiShell(ISukiToastManager toasts, ISukiDialogManager dialogs
             builder = builder.WithContent(content);
         }
 
+        if (withLogButton)
+        {
+            builder = builder.WithActionButton(Localizer.Instance["Log.View"], _ => ShowLog(), dismissOnClick: true);
+        }
+
         builder.Dismiss().After(TimeSpan.FromSeconds(seconds)).Dismiss().ByClicking().Queue();
     }
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Shown to the user: {Title} {Detail}")]
+    private partial void LogShown(string title, string? detail);
+
+    [LoggerMessage(Level = LogLevel.Error, Message = "Operation failed")]
+    private partial void LogException(Exception exception);
 }

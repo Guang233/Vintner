@@ -157,13 +157,13 @@ public sealed partial class RuntimePageViewModel : PageViewModel
             RebuildTools();
             RefreshInstalledFlags();
         });
-        _prefixes.Changed += (_, _) => Dispatcher.UIThread.Post(() => _ = LoadPrefixesAsync());
+        _prefixes.Changed += (_, _) => Dispatcher.UIThread.Post(() => LoadPrefixesAsync().Forget());
         _settings.Changed += (_, _) => Dispatcher.UIThread.Post(RebuildRunners);
         Localizer.Instance.CultureChanged += (_, _) =>
         {
             RebuildRunners();
             RebuildTools();
-            _ = LoadPrefixesAsync();
+            LoadPrefixesAsync().Forget();
         };
 
         UseUmu = settings.Current.Runners.UseUmu;
@@ -171,7 +171,7 @@ public sealed partial class RuntimePageViewModel : PageViewModel
         _runners.Refresh();
         RebuildRunners();
         RebuildTools();
-        _ = LoadPrefixesAsync();
+        LoadPrefixesAsync().Forget();
         SelectedSource = Sources.Count > 0 ? Sources[0] : null;
     }
 
@@ -388,7 +388,7 @@ public sealed partial class RuntimePageViewModel : PageViewModel
             return;
         }
 
-        _ = _runners.SetDefaultAsync(RunnerRef.Parse(reference));
+        _runners.SetDefaultAsync(RunnerRef.Parse(reference)).Forget();
     }
 
     partial void OnSelectedSourceChanged(OptionItem? value)
@@ -417,7 +417,7 @@ public sealed partial class RuntimePageViewModel : PageViewModel
     {
         if (value != _settings.Current.Runners.UseUmu)
         {
-            _ = _settings.UpdateAsync(s => s with { Runners = s.Runners with { UseUmu = value } });
+            _settings.UpdateAsync(s => s with { Runners = s.Runners with { UseUmu = value } }).Forget();
         }
     }
 

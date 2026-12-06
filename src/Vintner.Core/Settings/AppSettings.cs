@@ -37,6 +37,8 @@ public sealed record AppSettings
 
     public LocaleEmulatorSettings LocaleEmulator { get; init; } = new();
 
+    public DiagnosticsSettings Diagnostics { get; init; } = new();
+
     /// <summary>The first-run wizard was finished or skipped (docs/06-ui-design.md §4.12).</summary>
     public bool OnboardingCompleted { get; init; }
 }
@@ -208,4 +210,11 @@ public enum BackgroundStyle
     GradientDarker,
     Flat,
     Bubble,
+}
+
+/// <summary>Logging (docs/02-architecture.md §6.2).</summary>
+public sealed record DiagnosticsSettings
+{
+    /// <summary>Debug-level application log, for troubleshooting.</summary>
+    public bool VerboseLogging { get; init; }
 }

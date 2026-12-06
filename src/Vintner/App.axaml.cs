@@ -16,6 +16,9 @@ public partial class App : Application
     /// </summary>
     internal static IServiceProvider? Services { get; set; }
 
+    /// <summary>The previous run ended abnormally (see <see cref="Bootstrap.CrashMarker"/>).</summary>
+    internal static bool PreviousRunCrashed { get; set; }
+
     /// <summary>The command line Vintner was started with.</summary>
     internal static Core.Platform.AppCommand StartupCommand { get; set; } = new(Core.Platform.AppCommandKind.Show);
 
@@ -34,6 +37,21 @@ public partial class App : Application
                 DataContext = Services.GetRequiredService<MainWindowViewModel>(),
             };
             desktop.MainWindow = window;
+
+            // Last line of defence on the UI thread: log, tell the user, keep running.
+            Avalonia.Threading.Dispatcher.UIThread.UnhandledException += (_, e) =>
+            {
+                Serilog.Log.Error(e.Exception, "Unhandled exception on the UI thread");
+                Services.GetRequiredService<UiShell>().Error(e.Exception);
+                e.Handled = true;
+            };
+
+            if (PreviousRunCrashed)
+            {
+                var shell = Services.GetRequiredService<UiShell>();
+                window.Opened += (_, _) => shell.Warning(
+                    Localization.Localizer.Instance["Log.Crashed.Title"], Localization.Localizer.Instance["Log.Crashed.Detail"]);
+            }
             var command = StartupCommand;
             if (command.Minimized)
             {

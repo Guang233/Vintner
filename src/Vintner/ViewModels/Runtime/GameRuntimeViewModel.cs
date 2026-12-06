@@ -49,8 +49,8 @@ public sealed partial class GameRuntimeViewModel : ViewModelBase
         _prefixes.Changed += OnPrefixesChanged;
         _runners.Changed += OnPrefixesChanged;
         LoadWrappers(game);
-        _ = LoadAsync();
-        _ = DetectVisualNovelAsync();
+        LoadAsync().Forget();
+        DetectVisualNovelAsync().Forget();
     }
 
     partial void OnLooksLikeVisualNovelChanged(bool value) => OnPropertyChanged(nameof(ShowTemplateSuggestion));
@@ -312,7 +312,7 @@ public sealed partial class GameRuntimeViewModel : ViewModelBase
         }
 
         var id = (Guid)value.Value;
-        _ = AssignAsync(id == Guid.Empty ? null : id);
+        AssignAsync(id == Guid.Empty ? null : id).Forget();
     }
 
     partial void OnSelectedRunnerChanged(OptionItem? value)
@@ -322,10 +322,10 @@ public sealed partial class GameRuntimeViewModel : ViewModelBase
             return;
         }
 
-        _ = SetRunnerAsync(Prefix, reference);
+        SetRunnerAsync(Prefix, reference).Forget();
     }
 
-    partial void OnSelectedLocaleChanged(OptionItem? value) => _ = CheckLocaleAsync((string?)value?.Value);
+    partial void OnSelectedLocaleChanged(OptionItem? value) => CheckLocaleAsync((string?)value?.Value).Forget();
 
     private async Task AssignAsync(Guid? sharedId)
     {
@@ -352,7 +352,7 @@ public sealed partial class GameRuntimeViewModel : ViewModelBase
         }
     }
 
-    private void OnPrefixesChanged(object? sender, EventArgs e) => Dispatcher.UIThread.Post(() => _ = LoadAsync());
+    private void OnPrefixesChanged(object? sender, EventArgs e) => Dispatcher.UIThread.Post(() => LoadAsync().Forget());
 
     private async Task LoadAsync()
     {

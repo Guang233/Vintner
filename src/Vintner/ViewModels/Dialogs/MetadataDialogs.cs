@@ -18,7 +18,7 @@ public sealed partial class CandidateRow : ViewModelBase
     {
         Candidate = candidate;
         IsBlurred = blurNsfw && candidate.IsNsfw;
-        _ = LoadAsync(images);
+        LoadAsync(images).Forget();
     }
 
     public MetadataCandidate Candidate { get; }
@@ -135,7 +135,7 @@ public sealed partial class ArtworkRow : ViewModelBase
     {
         Media = media;
         IsBlurred = blurNsfw && media.IsNsfw;
-        _ = LoadAsync(images);
+        LoadAsync(images).Forget();
     }
 
     public MediaRef Media { get; }
@@ -219,7 +219,7 @@ public sealed partial class ArtworkDialogViewModel : ViewModelBase
     [RelayCommand]
     private void Cancel() => _dialog.Dismiss();
 
-    partial void OnSelectedKindChanged(OptionItem value) => _ = LoadAsync();
+    partial void OnSelectedKindChanged(OptionItem value) => LoadAsync().Forget();
 
     private async Task LoadAsync()
     {

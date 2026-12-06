@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:suki="https://github.com/kikipoulet/SukiUI"
              xmlns:loc="using:Vintner.Localization"
+             xmlns:mi="using:Material.Icons.Avalonia"
              xmlns:vm="using:Vintner.ViewModels"
              xmlns:pages="using:Vintner.ViewModels.Pages"
              x:Class="Vintner.Views.Pages.SettingsPageView"
@@ -282,6 +283,35 @@
 
                     <Button HorizontalAlignment="Right" Margin="0,8,0,0" Classes="Flat"
                             Content="{loc:Loc Common.Save}" Command="{Binding SaveCredentialsCommand}" />
+                </StackPanel>
+            </suki:GlassCard>
+
+            <!-- Diagnostics (docs/02-architecture.md §6.2) -->
+            <suki:GlassCard>
+                <StackPanel>
+                    <TextBlock Classes="SectionTitle" Text="{loc:Loc Settings.Diagnostics}" />
+                    <Grid Classes="SettingRow" ColumnDefinitions="*,Auto">
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="{loc:Loc Settings.Diagnostics.Verbose}" />
+                            <TextBlock Classes="Hint" Text="{loc:Loc Settings.Diagnostics.Verbose.Hint}" />
+                        </StackPanel>
+                        <ToggleSwitch Grid.Column="1" IsChecked="{Binding VerboseLogging}" OnContent="" OffContent="" />
+                    </Grid>
+                    <TextBlock Classes="Hint" Margin="0,4,0,8" Text="{loc:Loc Settings.Diagnostics.Hint}" />
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Button Command="{Binding ShowLogCommand}">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <mi:MaterialIcon Kind="TextBoxSearchOutline" />
+                                <TextBlock Text="{loc:Loc Log.View}" />
+                            </StackPanel>
+                        </Button>
+                        <Button Command="{Binding ExportDiagnosticsCommand}">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <mi:MaterialIcon Kind="PackageVariantClosed" />
+                                <TextBlock Text="{loc:Loc Log.Export}" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
                 </StackPanel>
             </suki:GlassCard>
 
