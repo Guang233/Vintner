@@ -193,6 +193,9 @@ public sealed class CollectionService
 
     public event EventHandler? Changed;
 
+    /// <summary>Tells listeners to reload after collections were written in bulk.</summary>
+    public void NotifyChanged() => Changed?.Invoke(this, EventArgs.Empty);
+
     private async Task RemoveGameAsync(Guid gameId)
     {
         var changed = false;

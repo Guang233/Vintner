@@ -2004,4 +2004,82 @@
   <data name="Settings.Diagnostics.Hint" xml:space="preserve">
     <value>Logs are kept for 14 days. Passwords, tokens and API keys are masked.</value>
   </data>
+  <data name="Settings.Backup" xml:space="preserve">
+    <value>Backup and migration</value>
+  </data>
+  <data name="Settings.Backup.Hint" xml:space="preserve">
+    <value>Export the library (games, play history, collections, covers and settings) to a zip, and import it here or on another computer. Runners and prefixes are not included; passwords and keys stay in the system keyring.</value>
+  </data>
+  <data name="Settings.Backup.Media" xml:space="preserve">
+    <value>Include covers and other images</value>
+  </data>
+  <data name="Settings.Backup.Export" xml:space="preserve">
+    <value>Export library…</value>
+  </data>
+  <data name="Settings.Backup.Import" xml:space="preserve">
+    <value>Import…</value>
+  </data>
+  <data name="Backup.Export.Picker" xml:space="preserve">
+    <value>Save the library export</value>
+  </data>
+  <data name="Backup.Export.Done" xml:space="preserve">
+    <value>Exported {games} games to {path}</value>
+  </data>
+  <data name="Backup.Import.Picker" xml:space="preserve">
+    <value>Choose a Vintner export</value>
+  </data>
+  <data name="Backup.Import.Invalid" xml:space="preserve">
+    <value>This file cannot be imported</value>
+  </data>
+  <data name="Backup.Import.Title" xml:space="preserve">
+    <value>Import library</value>
+  </data>
+  <data name="Backup.Import.Source" xml:space="preserve">
+    <value>Vintner {version} on {platform}, exported {date}</value>
+  </data>
+  <data name="Backup.Import.Contents" xml:space="preserve">
+    <value>Games: {games} · Play sessions: {sessions} · Collections: {collections}</value>
+  </data>
+  <data name="Backup.Import.Conflicts" xml:space="preserve">
+    <value>Games already in this library: {count}</value>
+  </data>
+  <data name="Backup.Conflict.Skip" xml:space="preserve">
+    <value>Keep the current ones (skip)</value>
+  </data>
+  <data name="Backup.Conflict.Overwrite" xml:space="preserve">
+    <value>Replace with the imported ones</value>
+  </data>
+  <data name="Backup.Conflict.KeepBoth" xml:space="preserve">
+    <value>Keep both</value>
+  </data>
+  <data name="Backup.Import.Paths" xml:space="preserve">
+    <value>Game folders</value>
+  </data>
+  <data name="Backup.Import.Missing" xml:space="preserve">
+    <value>Folders of {count} games do not exist on this computer.</value>
+  </data>
+  <data name="Backup.Import.Paths.Hint" xml:space="preserve">
+    <value>Replace the start of paths, e.g. the old games folder with where the games are now. Rows without a new folder are ignored.</value>
+  </data>
+  <data name="Backup.Import.From" xml:space="preserve">
+    <value>Old folder</value>
+  </data>
+  <data name="Backup.Import.To" xml:space="preserve">
+    <value>New folder</value>
+  </data>
+  <data name="Backup.Import.AddPath" xml:space="preserve">
+    <value>Add a folder</value>
+  </data>
+  <data name="Backup.Import.PickFolder" xml:space="preserve">
+    <value>Where the games are now</value>
+  </data>
+  <data name="Backup.Import.Settings" xml:space="preserve">
+    <value>Also restore settings (language, appearance, launch options…)</value>
+  </data>
+  <data name="Backup.Import.Run" xml:space="preserve">
+    <value>Import</value>
+  </data>
+  <data name="Backup.Import.Done" xml:space="preserve">
+    <value>Import finished: {added} added, {replaced} replaced, {skipped} skipped</value>
+  </data>
 </root>

@@ -2004,4 +2004,82 @@
   <data name="Settings.Diagnostics.Hint" xml:space="preserve">
     <value>ログは 14 日間保存されます。パスワード・トークン・API キーは伏せられます。</value>
   </data>
+  <data name="Settings.Backup" xml:space="preserve">
+    <value>バックアップと移行</value>
+  </data>
+  <data name="Settings.Backup.Hint" xml:space="preserve">
+    <value>ライブラリ（ゲーム・プレイ履歴・コレクション・カバー・設定）を zip に書き出し、このパソコンや別のパソコンで取り込めます。ランナーと Prefix は含まれません。パスワードとキーはシステムのキーリングに残ります。</value>
+  </data>
+  <data name="Settings.Backup.Media" xml:space="preserve">
+    <value>カバーなどの画像を含める</value>
+  </data>
+  <data name="Settings.Backup.Export" xml:space="preserve">
+    <value>ライブラリを書き出す…</value>
+  </data>
+  <data name="Settings.Backup.Import" xml:space="preserve">
+    <value>取り込む…</value>
+  </data>
+  <data name="Backup.Export.Picker" xml:space="preserve">
+    <value>ライブラリの書き出し先</value>
+  </data>
+  <data name="Backup.Export.Done" xml:space="preserve">
+    <value>{games} 本のゲームを書き出しました：{path}</value>
+  </data>
+  <data name="Backup.Import.Picker" xml:space="preserve">
+    <value>Vintner の書き出しファイルを選択</value>
+  </data>
+  <data name="Backup.Import.Invalid" xml:space="preserve">
+    <value>このファイルは取り込めません</value>
+  </data>
+  <data name="Backup.Import.Title" xml:space="preserve">
+    <value>ライブラリを取り込む</value>
+  </data>
+  <data name="Backup.Import.Source" xml:space="preserve">
+    <value>{platform} の Vintner {version}、{date} に書き出し</value>
+  </data>
+  <data name="Backup.Import.Contents" xml:space="preserve">
+    <value>ゲーム {games} 本・プレイ記録 {sessions} 件・コレクション {collections} 個</value>
+  </data>
+  <data name="Backup.Import.Conflicts" xml:space="preserve">
+    <value>このライブラリにすでにあるゲーム：{count} 本</value>
+  </data>
+  <data name="Backup.Conflict.Skip" xml:space="preserve">
+    <value>今のものを残す（スキップ）</value>
+  </data>
+  <data name="Backup.Conflict.Overwrite" xml:space="preserve">
+    <value>取り込むもので置き換える</value>
+  </data>
+  <data name="Backup.Conflict.KeepBoth" xml:space="preserve">
+    <value>両方を残す</value>
+  </data>
+  <data name="Backup.Import.Paths" xml:space="preserve">
+    <value>ゲームのフォルダー</value>
+  </data>
+  <data name="Backup.Import.Missing" xml:space="preserve">
+    <value>{count} 本のゲームのフォルダーがこのパソコンにありません。</value>
+  </data>
+  <data name="Backup.Import.Paths.Hint" xml:space="preserve">
+    <value>パスの先頭を置き換えます（例：古いゲームフォルダー → 現在の場所）。新しい場所が空の行は無視されます。</value>
+  </data>
+  <data name="Backup.Import.From" xml:space="preserve">
+    <value>元の場所</value>
+  </data>
+  <data name="Backup.Import.To" xml:space="preserve">
+    <value>新しい場所</value>
+  </data>
+  <data name="Backup.Import.AddPath" xml:space="preserve">
+    <value>フォルダーを追加</value>
+  </data>
+  <data name="Backup.Import.PickFolder" xml:space="preserve">
+    <value>ゲームの現在の場所</value>
+  </data>
+  <data name="Backup.Import.Settings" xml:space="preserve">
+    <value>設定も復元する（言語・外観・起動オプションなど）</value>
+  </data>
+  <data name="Backup.Import.Run" xml:space="preserve">
+    <value>取り込む</value>
+  </data>
+  <data name="Backup.Import.Done" xml:space="preserve">
+    <value>取り込み完了：追加 {added}・置き換え {replaced}・スキップ {skipped}</value>
+  </data>
 </root>

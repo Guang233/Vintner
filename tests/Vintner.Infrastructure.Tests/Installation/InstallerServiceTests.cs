@@ -343,3 +343,130 @@ public sealed class CollectionServiceTests : IAsyncLifetime
         Assert.Single(await collections.GetAllAsync(Ct));
     }
 }
+
+public sealed class LibraryArchiveTests : IAsyncDisposable
+{
+    private readonly TempDirectory _a = new();
+    private readonly TempDirectory _b = new();
+    private readonly List<ServiceProvider> _providers = [];
+
+    private static CancellationToken Ct => TestContext.Current.CancellationToken;
+
+    private async Task<ServiceProvider> MachineAsync(TempDirectory temp)
+    {
+        var services = new ServiceCollection();
+        services.AddSingleton<IAppPaths>(temp.Paths);
+        services.AddSingleton<ILoggerFactory>(NullLoggerFactory.Instance);
+        services.AddSingleton(typeof(ILogger<>), typeof(NullLogger<>));
+        services.AddVintnerCore();
+        services.AddVintnerInfrastructure();
+        services.RemoveAll<IMetadataProvider>();
+        services.RemoveAll<IArtworkProvider>();
+        services.AddSingleton(new SteamEnvironment([Path.Combine(temp.Path, "Steam")], false, _ => null));
+        services.AddSingleton(new Core.Platform.ShortcutDirectories(Path.Combine(temp.Path, "apps"), Path.Combine(temp.Path, "desktop")));
+        var provider = services.BuildServiceProvider();
+        _providers.Add(provider);
+        await provider.GetRequiredService<DatabaseInitializer>().InitializeAsync(Ct);
+        await provider.GetRequiredService<Core.Settings.ISettingsService>().LoadAsync(Ct);
+        return provider;
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        foreach (var provider in _providers)
+        {
+            await provider.DisposeAsync();
+        }
+
+        SqliteConnection.ClearAllPools();
+        _a.Dispose();
+        _b.Dispose();
+    }
+
+    [Fact]
+    public async Task Library_moves_to_another_machine()
+    {
+        // Machine A: two games with a cover, sessions, a collection and settings.
+        var a = await MachineAsync(_a);
+        var library = a.GetRequiredService<LibraryService>();
+        var oldGames = Path.Combine(_a.Path, "Games");
+        var sakura = new Game { Title = "サクラノ詩", Kind = GameKind.Translated, InstallDirectory = Path.Combine(oldGames, "Sakura"), Tags = ["ADV"] };
+        sakura.LaunchProfiles.Add(new LaunchProfile { Name = "Default", IsDefault = true, Executable = "sakura.exe" });
+        var hollow = new Game { Title = "Hollow Knight", Kind = GameKind.Native, InstallDirectory = Path.Combine(oldGames, "Hollow") };
+        await library.AddAsync(sakura, Ct);
+        await library.AddAsync(hollow, Ct);
+        var media = a.GetRequiredService<MetadataService>().MediaDirectory(sakura.Id);
+        Directory.CreateDirectory(media);
+        var cover = Path.Combine(media, "cover-abc.png");
+        await File.WriteAllBytesAsync(cover, [1, 2, 3], Ct);
+        sakura.Cover = new MediaRef { LocalPath = cover, Source = "VNDB" };
+        await library.UpdateAsync(sakura, Ct);
+        var sessions = a.GetRequiredService<IPlaySessionRepository>();
+        var start = DateTimeOffset.UtcNow.AddDays(-1);
+        await sessions.CompleteAsync(new PlaySession { GameId = sakura.Id, StartedAt = start, EndedAt = start.AddHours(2), LastHeartbeatAt = start.AddHours(2), DurationSeconds = 7200, State = SessionState.Completed }, Ct);
+        await a.GetRequiredService<CollectionService>().CreateAsync("Favourites", null, [sakura.Id, hollow.Id], Ct);
+        await a.GetRequiredService<Core.Settings.ISettingsService>().UpdateAsync(s => s with { Language = "ja", Install = s.Install with { GamesDirectory = oldGames } }, Ct);
+        var archive = Path.Combine(_a.Path, "vintner-export.zip");
+        var manifest = await a.GetRequiredService<ILibraryArchive>().ExportAsync(archive, includeMedia: true, Ct);
+        Assert.Equal(2, manifest.Games);
+        Assert.True(manifest.HasMedia);
+
+        // Machine B: games live elsewhere.
+        var b = await MachineAsync(_b);
+        var archives = b.GetRequiredService<ILibraryArchive>();
+        var preview = await archives.PreviewAsync(archive, Ct);
+        Assert.Equal(2, preview.NewGames);
+        Assert.Equal(2, preview.MissingDirectories);
+        Assert.Equal([oldGames], preview.SuggestedPrefixes);
+
+        var newGames = Path.Combine(_b.Path, "Games");
+        var result = await archives.ImportAsync(archive, new ImportOptions { Mappings = [new PathMapping(oldGames, newGames)], ImportSettings = true }, Ct);
+        Assert.Equal(new ImportResult(2, 0, 0, 1, 1), result);
+
+        var imported = (await b.GetRequiredService<LibraryService>().GetAsync(sakura.Id, Ct))!;
+        Assert.Equal(Path.Combine(newGames, "Sakura"), imported.InstallDirectory);
+        Assert.Equal(7200, imported.PlaytimeSeconds);
+        Assert.Equal("sakura.exe", imported.DefaultProfile!.Executable);
+        Assert.StartsWith(_b.Path, imported.Cover!.LocalPath!, StringComparison.Ordinal);
+        Assert.True(File.Exists(imported.Cover.LocalPath));
+        Assert.Single(await b.GetRequiredService<IPlaySessionRepository>().GetForGameAsync(sakura.Id, Ct));
+        var collection = Assert.Single(await b.GetRequiredService<CollectionService>().GetAllAsync(Ct));
+        Assert.Equal(2, collection.GameIds.Count);
+        var settings = b.GetRequiredService<Core.Settings.ISettingsService>().Current;
+        Assert.Equal("ja", settings.Language);
+        Assert.Equal(newGames, settings.Install.GamesDirectory);
+        Assert.True(settings.OnboardingCompleted);
+
+        // Importing again: skip, keep both, overwrite.
+        Assert.Equal(new ImportResult(0, 0, 2, 0, 0), await archives.ImportAsync(archive, new ImportOptions(), Ct));
+        Assert.Single(await b.GetRequiredService<CollectionService>().GetAllAsync(Ct));
+
+        var both = await archives.ImportAsync(archive, new ImportOptions { Conflict = ImportConflict.KeepBoth }, Ct);
+        Assert.Equal(2, both.Added);
+        var all = await b.GetRequiredService<LibraryService>().GetAllAsync(Ct);
+        Assert.Equal(4, all.Count);
+        var copy = all.Single(g => g.Title == "サクラノ詩" && g.Id != sakura.Id);
+        Assert.Contains(copy.Id.ToString("N"), copy.Cover!.LocalPath!, StringComparison.Ordinal);
+        Assert.True(File.Exists(copy.Cover.LocalPath));
+
+        var overwrite = await archives.ImportAsync(archive, new ImportOptions { Conflict = ImportConflict.Overwrite }, Ct);
+        Assert.Equal(2, overwrite.Replaced);
+        Assert.Single(await b.GetRequiredService<IPlaySessionRepository>().GetForGameAsync(sakura.Id, Ct));
+    }
+
+    [Fact]
+    public async Task Other_files_are_rejected()
+    {
+        var b = await MachineAsync(_b);
+        var path = Path.Combine(_b.Path, "not-an-export.zip");
+        await using (var stream = File.Create(path))
+        using (var zip = new System.IO.Compression.ZipArchive(stream, System.IO.Compression.ZipArchiveMode.Create))
+        {
+            zip.CreateEntry("hello.txt");
+        }
+
+        await Assert.ThrowsAsync<InvalidDataException>(() => b.GetRequiredService<ILibraryArchive>().PreviewAsync(path, Ct));
+        await File.WriteAllTextAsync(path, "garbage", Ct);
+        await Assert.ThrowsAsync<InvalidDataException>(() => b.GetRequiredService<ILibraryArchive>().PreviewAsync(path, Ct));
+    }
+}

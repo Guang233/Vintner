@@ -8,6 +8,9 @@ public enum LibraryChangeKind
     Added,
     Updated,
     Removed,
+
+    /// <summary>Many games changed at once (e.g. an import): reload everything.</summary>
+    Reloaded,
 }
 
 public sealed record LibraryChange(LibraryChangeKind Kind, Guid GameId, Game? Game);
@@ -35,6 +38,9 @@ public sealed partial class LibraryService(IGameRepository games, TimeProvider t
 
     /// <summary>Raised after a change was persisted (on the calling thread).</summary>
     public event EventHandler<LibraryChange>? Changed;
+
+    /// <summary>Tells listeners to reload after games were written in bulk.</summary>
+    public void NotifyReloaded() => Changed?.Invoke(this, new LibraryChange(LibraryChangeKind.Reloaded, Guid.Empty, null));
 
     public Task<IReadOnlyList<Game>> GetAllAsync(CancellationToken cancellationToken = default) =>
         games.GetAllAsync(cancellationToken);

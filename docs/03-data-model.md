@@ -177,4 +177,17 @@ Kind=Steam 的游戏只有一个隐式启动项（`steam://rungameid/<AppId>`）
 - SQLite 开启 WAL；启动时执行 EF Core 迁移，迁移前自动备份 `vintner.db` 到 `<data>/backups/`（保留最近 5 份）；
 - JSON 列（Settings 等）带 `schemaVersion`，在读取时做向前兼容升级；
 - 媒体文件以 `<data>/media/<gameId>/<type>-<hash>.<ext>` 存储，数据库只存相对路径；删除游戏时同步删除；
-- 导出格式：`vintner-export.zip`，包含 JSON 化的全部实体与媒体文件（不含 Prefix 与运行器）。
+- 导出格式：`vintner-export.zip`，包含 JSON 化的全部实体与媒体文件（不含 Prefix 与运行器）：
+
+| 条目 | 内容 |
+|---|---|
+| `manifest.json` | `format`（固定为 `vintner-export`）、`version`（当前为 1）、导出时的程序版本、导出时间、源数据目录、平台（`linux`/`windows`）、各类数量、是否含媒体与设置 |
+| `games.json` | 游戏及其启动项 |
+| `sessions.json` | 已结束的游玩记录 |
+| `collections.json` | 收藏夹与智能收藏夹规则 |
+| `metadata-links.json` | 元数据来源链接 |
+| `steam-snapshots.json` | Steam 游戏的离线快照 |
+| `settings.json` | 应用设置（与 `settings.json` 同一格式，不含密钥） |
+| `media/<gameId>/…` | 封面等图片，路径相对于源数据目录（不压缩） |
+
+  导入时版本号大于当前支持版本的文件会被拒绝；导入流程见 [M01 §7](modules/01-library.md)。

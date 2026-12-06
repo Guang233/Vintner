@@ -385,6 +385,12 @@ public sealed partial class SteamPageViewModel : PageViewModel
 
     private void OnLibraryChanged(LibraryChange change)
     {
+        if (change.Kind == LibraryChangeKind.Reloaded)
+        {
+            RefreshAsync(sync: false).Forget();
+            return;
+        }
+
         if (change.Kind == LibraryChangeKind.Added && change.Game?.SteamAppId is { } added)
         {
             foreach (var row in _all.Where(r => r.App.AppId == added))

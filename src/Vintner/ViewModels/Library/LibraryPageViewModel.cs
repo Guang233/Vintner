@@ -400,6 +400,7 @@ public sealed partial class LibraryPageViewModel : PageViewModel
     private async Task LoadAsync()
     {
         var games = await _library.GetAllAsync();
+        _items.Clear();
         foreach (var game in games)
         {
             _items[game.Id] = new GameItemViewModel(game, _actions, _sessions.GetActive(game.Id));
@@ -414,6 +415,10 @@ public sealed partial class LibraryPageViewModel : PageViewModel
     {
         switch (change.Kind)
         {
+            case LibraryChangeKind.Reloaded:
+                Detail = null;
+                LoadAsync().Forget();
+                return;
             case LibraryChangeKind.Added when change.Game is not null:
                 _items[change.GameId] = new GameItemViewModel(change.Game, _actions, _sessions.GetActive(change.GameId));
                 break;

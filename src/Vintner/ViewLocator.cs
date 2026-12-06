@@ -39,6 +39,7 @@ public sealed class ViewLocator : IDataTemplate
         [typeof(CollectionEditorDialogViewModel)] = () => new CollectionEditorDialogView(),
         [typeof(BatchAddDialogViewModel)] = () => new BatchAddDialogView(),
         [typeof(LogViewerDialogViewModel)] = () => new LogViewerDialogView(),
+        [typeof(ImportDialogViewModel)] = () => new ImportDialogView(),
     };
 
     public Control? Build(object? param) =>

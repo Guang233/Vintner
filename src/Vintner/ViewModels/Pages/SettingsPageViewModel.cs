@@ -14,6 +14,7 @@ using Vintner.Core.Settings;
 using Vintner.Core.Tasks;
 using Vintner.Localization;
 using Vintner.Services;
+using Vintner.ViewModels.Dialogs;
 
 namespace Vintner.ViewModels.Pages;
 
@@ -26,6 +27,8 @@ public sealed partial class SettingsPageViewModel : PageViewModel
     private readonly LibraryService _library;
     private readonly UiShell _shell;
     private readonly Core.Fonts.FontService? _fonts;
+    private readonly ILibraryArchive _archives;
+    private readonly CollectionService _collections;
     private bool _syncing;
 
     public SettingsPageViewModel(
@@ -36,9 +39,13 @@ public sealed partial class SettingsPageViewModel : PageViewModel
         MetadataService metadata,
         LibraryService library,
         UiShell shell,
+        ILibraryArchive archives,
+        CollectionService collections,
         Core.Fonts.FontService? fonts = null)
         : base("Nav.Settings", MaterialIconKind.Cog)
     {
+        _archives = archives;
+        _collections = collections;
         _fonts = fonts;
         _settings = settings;
         _tasks = tasks;
@@ -110,6 +117,63 @@ public sealed partial class SettingsPageViewModel : PageViewModel
 
     [ObservableProperty]
     public partial string? GlobalExtraArguments { get; set; }
+
+    // ---- Backup and migration (FR-LIB-11) ----
+    [ObservableProperty]
+    public partial bool ExportMedia { get; set; } = true;
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(ExportLibraryCommand), nameof(ImportLibraryCommand))]
+    public partial bool IsTransferring { get; set; }
+
+    private bool CanTransfer() => !IsTransferring;
+
+    [RelayCommand(CanExecute = nameof(CanTransfer))]
+    private async Task ExportLibrary()
+    {
+        var name = string.Create(System.Globalization.CultureInfo.InvariantCulture, $"vintner-export-{DateTime.Now:yyyyMMdd}.zip");
+        if (await UiShell.SaveFileAsync("Backup.Export.Picker", name) is not { } path)
+        {
+            return;
+        }
+
+        IsTransferring = true;
+        try
+        {
+            var manifest = await Task.Run(() => _archives.ExportAsync(path, ExportMedia));
+            _shell.Success(Format.Text("Backup.Export.Done", ("games", manifest.Games), ("path", path)));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            _shell.Error(ex);
+        }
+        finally
+        {
+            IsTransferring = false;
+        }
+    }
+
+    [RelayCommand(CanExecute = nameof(CanTransfer))]
+    private async Task ImportLibrary()
+    {
+        if (await UiShell.PickFileAsync("Backup.Import.Picker") is { } path)
+        {
+            await ShowImportAsync(path);
+        }
+    }
+
+    public async Task ShowImportAsync(string path)
+    {
+        try
+        {
+            var preview = await _archives.PreviewAsync(path);
+            _shell.ShowDialog(dialog => new ImportDialogViewModel(dialog, path, preview, _archives, _library, _collections, _shell));
+        }
+        catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException)
+        {
+            _shell.Error(Localizer.Instance["Backup.Import.Invalid"], ex.Message);
+        }
+    }
 
     // ---- Diagnostics (docs/02-architecture.md §6.2) ----
     [ObservableProperty]

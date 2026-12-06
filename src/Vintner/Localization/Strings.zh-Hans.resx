@@ -2004,4 +2004,82 @@
   <data name="Settings.Diagnostics.Hint" xml:space="preserve">
     <value>日志保留 14 天，其中的密码、令牌和 API 密钥会被隐藏。</value>
   </data>
+  <data name="Settings.Backup" xml:space="preserve">
+    <value>备份与迁移</value>
+  </data>
+  <data name="Settings.Backup.Hint" xml:space="preserve">
+    <value>把游戏库（游戏、游玩记录、收藏夹、封面与设置）导出为 zip，可在本机或其他电脑上导入。不包含运行器与 Prefix，密码与密钥仍保存在系统密钥环中。</value>
+  </data>
+  <data name="Settings.Backup.Media" xml:space="preserve">
+    <value>包含封面等图片</value>
+  </data>
+  <data name="Settings.Backup.Export" xml:space="preserve">
+    <value>导出游戏库…</value>
+  </data>
+  <data name="Settings.Backup.Import" xml:space="preserve">
+    <value>导入…</value>
+  </data>
+  <data name="Backup.Export.Picker" xml:space="preserve">
+    <value>保存游戏库导出文件</value>
+  </data>
+  <data name="Backup.Export.Done" xml:space="preserve">
+    <value>已导出 {games} 款游戏：{path}</value>
+  </data>
+  <data name="Backup.Import.Picker" xml:space="preserve">
+    <value>选择 Vintner 导出文件</value>
+  </data>
+  <data name="Backup.Import.Invalid" xml:space="preserve">
+    <value>无法导入此文件</value>
+  </data>
+  <data name="Backup.Import.Title" xml:space="preserve">
+    <value>导入游戏库</value>
+  </data>
+  <data name="Backup.Import.Source" xml:space="preserve">
+    <value>来自 {platform} 上的 Vintner {version}，导出于 {date}</value>
+  </data>
+  <data name="Backup.Import.Contents" xml:space="preserve">
+    <value>游戏 {games} 款 · 游玩记录 {sessions} 条 · 收藏夹 {collections} 个</value>
+  </data>
+  <data name="Backup.Import.Conflicts" xml:space="preserve">
+    <value>已在游戏库中的游戏：{count} 款</value>
+  </data>
+  <data name="Backup.Conflict.Skip" xml:space="preserve">
+    <value>保留现有的（跳过）</value>
+  </data>
+  <data name="Backup.Conflict.Overwrite" xml:space="preserve">
+    <value>用导入的替换</value>
+  </data>
+  <data name="Backup.Conflict.KeepBoth" xml:space="preserve">
+    <value>两者都保留</value>
+  </data>
+  <data name="Backup.Import.Paths" xml:space="preserve">
+    <value>游戏目录</value>
+  </data>
+  <data name="Backup.Import.Missing" xml:space="preserve">
+    <value>有 {count} 款游戏的目录在这台电脑上不存在。</value>
+  </data>
+  <data name="Backup.Import.Paths.Hint" xml:space="preserve">
+    <value>替换路径的开头部分，例如把旧的游戏目录换成游戏现在所在的位置。未填写新位置的行会被忽略。</value>
+  </data>
+  <data name="Backup.Import.From" xml:space="preserve">
+    <value>原位置</value>
+  </data>
+  <data name="Backup.Import.To" xml:space="preserve">
+    <value>新位置</value>
+  </data>
+  <data name="Backup.Import.AddPath" xml:space="preserve">
+    <value>添加目录</value>
+  </data>
+  <data name="Backup.Import.PickFolder" xml:space="preserve">
+    <value>选择游戏现在所在的位置</value>
+  </data>
+  <data name="Backup.Import.Settings" xml:space="preserve">
+    <value>同时恢复设置（语言、外观、启动选项等）</value>
+  </data>
+  <data name="Backup.Import.Run" xml:space="preserve">
+    <value>导入</value>
+  </data>
+  <data name="Backup.Import.Done" xml:space="preserve">
+    <value>导入完成：新增 {added}，替换 {replaced}，跳过 {skipped}</value>
+  </data>
 </root>
