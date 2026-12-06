@@ -86,6 +86,7 @@
             <Separator />
             <MenuItem Header="{Binding FavoriteMenuText}" Command="{Binding ToggleFavoriteCommand}" />
             <MenuItem Header="{Binding HiddenMenuText}" Command="{Binding ToggleHiddenCommand}" />
+            <MenuItem Header="{loc:Loc Game.Menu.Collections}" Command="{Binding ManageCollectionsCommand}" />
             <MenuItem Header="{loc:Loc Game.Menu.OpenFolder}" Command="{Binding OpenFolderCommand}" />
             <Separator />
             <MenuItem Header="{loc:Loc Game.Menu.Remove}" Command="{Binding RemoveCommand}" />
@@ -137,15 +138,42 @@
                 </StackPanel>
             </DockPanel>
 
-            <ListBox Grid.Row="1" Classes="Chips" Margin="0,16,0,12"
-                     ItemsSource="{Binding Filters}" SelectedItem="{Binding SelectedFilter}"
-                     IsVisible="{Binding !IsLibraryEmpty}">
-                <ListBox.ItemTemplate>
-                    <DataTemplate x:DataType="vm:OptionItem">
-                        <TextBlock Text="{Binding Label}" />
-                    </DataTemplate>
-                </ListBox.ItemTemplate>
-            </ListBox>
+            <!-- Filters and collections (FR-LIB-07) -->
+            <ScrollViewer Grid.Row="1" Margin="0,16,0,12" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled"
+                          IsVisible="{Binding !IsLibraryEmpty}">
+                <StackPanel Orientation="Horizontal" Spacing="4">
+                    <ListBox Classes="Chips" ItemsSource="{Binding Filters}" SelectedItem="{Binding SelectedFilter}">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="lib:LibraryChip">
+                                <Panel>
+                                    <TextBlock Text="{Binding Label}" IsVisible="{Binding !IsCollection}" />
+                                    <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding IsCollection}" Background="Transparent">
+                                        <StackPanel.ContextMenu>
+                                            <ContextMenu>
+                                                <MenuItem Header="{loc:Loc Common.Edit}"
+                                                          Command="{Binding $parent[ListBox].((lib:LibraryPageViewModel)DataContext).EditCollectionCommand}" CommandParameter="{Binding}" />
+                                                <MenuItem Header="{loc:Loc Common.Delete}"
+                                                          Command="{Binding $parent[ListBox].((lib:LibraryPageViewModel)DataContext).DeleteCollectionCommand}" CommandParameter="{Binding}" />
+                                            </ContextMenu>
+                                        </StackPanel.ContextMenu>
+                                        <mi:MaterialIcon Kind="{Binding IsSmart, Converter={x:Static lib:LibraryChipIcons.Converter}}" Width="14" Height="14" Opacity="0.7" VerticalAlignment="Center" />
+                                        <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Panel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                    <Button Classes="Basic" Padding="10,6" VerticalAlignment="Center" ToolTip.Tip="{loc:Loc Collection.New}">
+                        <mi:MaterialIcon Kind="Plus" />
+                        <Button.Flyout>
+                            <MenuFlyout>
+                                <MenuItem Header="{loc:Loc Collection.New}" Command="{Binding NewCollectionCommand}" />
+                                <MenuItem Header="{loc:Loc Collection.NewSmart}" Command="{Binding NewSmartCollectionCommand}" />
+                            </MenuFlyout>
+                        </Button.Flyout>
+                    </Button>
+                </StackPanel>
+            </ScrollViewer>
 
             <Panel Grid.Row="2">
                 <controls:EmptyState IsVisible="{Binding IsLibraryEmpty}"

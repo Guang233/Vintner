@@ -119,6 +119,8 @@ Kind=Steam 的游戏只有一个隐式启动项（`steam://rungameid/<AppId>`）
 - `MediaAsset`：GameId、Type（`Cover`/`Hero`/`Logo`/`Icon`/`Screenshot`）、Source（Provider 或 `User`）、LocalPath、RemoteUrl、IsNsfw、IsSelected；
 - `Tag`、`Company`、`Collection`（含智能收藏夹的条件 JSON）。
 
+> M6 实现：`Collections` 表包含 `Id`、`Name`、`Order`、`GameIds`（JSON 数组，手动收藏夹的成员）、`Rule`（JSON，智能收藏夹的条件；为空表示手动收藏夹）和 `CreatedAt`。没有使用 Game–Collection 关联表。
+
 > M3 实现：`MetadataLink` 已建表（`GameId + Provider` 唯一）。`MediaAsset`、`Tag`、`Company` 暂未建表：`Game` 上新增 JSON 列 `Cover`/`Hero`/`Logo`（`MediaRef`：本地路径、URL、缩略图、NSFW、来源）、`Screenshots`、`Developers`、`Publishers`、`Tags`、`LockedFields`，以及 `ReleaseDate`、`MetadataStatus`（None/Matched/Pending/NotFound）。
 
 ### 2.8 PlaySession

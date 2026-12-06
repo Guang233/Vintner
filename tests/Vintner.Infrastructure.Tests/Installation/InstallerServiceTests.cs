@@ -280,3 +280,66 @@ public sealed class PrefixMigrationTests : IDisposable
         }
     }
 }
+
+public sealed class CollectionServiceTests : IAsyncLifetime
+{
+    private readonly TempDirectory _temp = new();
+    private ServiceProvider _services = null!;
+
+    private static CancellationToken Ct => TestContext.Current.CancellationToken;
+
+    public async ValueTask InitializeAsync()
+    {
+        var services = new ServiceCollection();
+        services.AddSingleton<IAppPaths>(_temp.Paths);
+        services.AddSingleton<ILoggerFactory>(NullLoggerFactory.Instance);
+        services.AddSingleton(typeof(ILogger<>), typeof(NullLogger<>));
+        services.AddVintnerCore();
+        services.AddVintnerInfrastructure();
+        services.RemoveAll<IMetadataProvider>();
+        services.RemoveAll<IArtworkProvider>();
+        services.AddSingleton(new SteamEnvironment([Path.Combine(_temp.Path, "Steam")], false, _ => null));
+        _services = services.BuildServiceProvider();
+        await _services.GetRequiredService<DatabaseInitializer>().InitializeAsync(Ct);
+        await _services.GetRequiredService<Core.Settings.ISettingsService>().LoadAsync(Ct);
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        await _services.DisposeAsync();
+        SqliteConnection.ClearAllPools();
+        _temp.Dispose();
+    }
+
+    [Fact]
+    public async Task Collections_round_trip_and_lose_removed_games()
+    {
+        var collections = _services.GetRequiredService<CollectionService>();
+        var library = _services.GetRequiredService<LibraryService>();
+        var a = new Game { Title = "A", Kind = GameKind.Native, InstallDirectory = _temp.Path, Tags = ["ADV"] };
+        var b = new Game { Title = "B", Kind = GameKind.Native, InstallDirectory = _temp.Path };
+        await library.AddAsync(a, Ct);
+        await library.AddAsync(b, Ct);
+
+        var manual = await collections.CreateAsync("Favourites 2026", null, [a.Id], Ct);
+        var smart = await collections.CreateAsync("ADV", new CollectionRule { Conditions = [new(RuleField.Tag, RuleOperator.Contains, "adv")] }, cancellationToken: Ct);
+        await collections.SetMembershipAsync(manual.Id, [b.Id], member: true, Ct);
+
+        var all = await collections.GetAllAsync(Ct);
+        Assert.Equal(["Favourites 2026", "ADV"], all.Select(c => c.Name));
+        Assert.Equal([a.Id, b.Id], all[0].GameIds);
+        Assert.True(all[1].IsSmart);
+        Assert.Equal(RuleField.Tag, all[1].Rule!.Conditions[0].Field);
+        Assert.True(collections.Contains(all[1], a));
+        Assert.False(collections.Contains(all[1], b));
+
+        var changed = new TaskCompletionSource();
+        collections.Changed += (_, _) => changed.TrySetResult();
+        await library.DeleteAsync(b.Id, deleteFiles: false, Ct);
+        await changed.Task.WaitAsync(TimeSpan.FromSeconds(10), Ct);
+        Assert.Equal([a.Id], (await collections.GetAllAsync(Ct))[0].GameIds);
+
+        await collections.DeleteAsync(smart.Id, Ct);
+        Assert.Single(await collections.GetAllAsync(Ct));
+    }
+}

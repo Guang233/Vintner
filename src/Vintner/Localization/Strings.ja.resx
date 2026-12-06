@@ -1767,4 +1767,130 @@
   <data name="Onboarding.Done.Body" xml:space="preserve">
     <value>ライブラリの「ゲームを追加」、インストール、アーカイブからの取り込みでゲームを追加できます。選んだ内容はすべて設定で変更できます。</value>
   </data>
+  <data name="Common.Yes" xml:space="preserve">
+    <value>はい</value>
+  </data>
+  <data name="Common.No" xml:space="preserve">
+    <value>いいえ</value>
+  </data>
+  <data name="Common.Close" xml:space="preserve">
+    <value>閉じる</value>
+  </data>
+  <data name="Game.Menu.Collections" xml:space="preserve">
+    <value>コレクション…</value>
+  </data>
+  <data name="Collection.New" xml:space="preserve">
+    <value>新しいコレクション</value>
+  </data>
+  <data name="Collection.NewSmart" xml:space="preserve">
+    <value>新しいスマートコレクション</value>
+  </data>
+  <data name="Collection.Edit" xml:space="preserve">
+    <value>コレクションを編集</value>
+  </data>
+  <data name="Collection.NamePlaceholder" xml:space="preserve">
+    <value>コレクション名</value>
+  </data>
+  <data name="Collection.Create" xml:space="preserve">
+    <value>作成</value>
+  </data>
+  <data name="Collection.Type.Manual" xml:space="preserve">
+    <value>手動</value>
+  </data>
+  <data name="Collection.Type.Smart" xml:space="preserve">
+    <value>スマート</value>
+  </data>
+  <data name="Collection.Type.Manual.Hint" xml:space="preserve">
+    <value>ゲームの右クリックメニュー「コレクション…」から追加できます。</value>
+  </data>
+  <data name="Collection.Match" xml:space="preserve">
+    <value>次の条件に</value>
+  </data>
+  <data name="Collection.MatchAll" xml:space="preserve">
+    <value>すべて一致</value>
+  </data>
+  <data name="Collection.MatchAny" xml:space="preserve">
+    <value>いずれか一致</value>
+  </data>
+  <data name="Collection.AddCondition" xml:space="preserve">
+    <value>条件を追加</value>
+  </data>
+  <data name="Collection.Matches" xml:space="preserve">
+    <value>一致するゲーム：{count} 本</value>
+  </data>
+  <data name="Collection.Delete.Title" xml:space="preserve">
+    <value>「{name}」を削除しますか？</value>
+  </data>
+  <data name="Collection.Delete.Message" xml:space="preserve">
+    <value>コレクションだけが削除され、ゲームはライブラリに残ります。</value>
+  </data>
+  <data name="Collection.Membership.Title" xml:space="preserve">
+    <value>コレクション</value>
+  </data>
+  <data name="Collection.Membership.Empty" xml:space="preserve">
+    <value>コレクションはまだありません。下で作成できます。</value>
+  </data>
+  <data name="Collection.Field.Title" xml:space="preserve">
+    <value>タイトル</value>
+  </data>
+  <data name="Collection.Field.Kind" xml:space="preserve">
+    <value>種類</value>
+  </data>
+  <data name="Collection.Field.Status" xml:space="preserve">
+    <value>ステータス</value>
+  </data>
+  <data name="Collection.Field.Tag" xml:space="preserve">
+    <value>タグ</value>
+  </data>
+  <data name="Collection.Field.Developer" xml:space="preserve">
+    <value>開発元・発売元</value>
+  </data>
+  <data name="Collection.Field.Favorite" xml:space="preserve">
+    <value>お気に入り</value>
+  </data>
+  <data name="Collection.Field.Installed" xml:space="preserve">
+    <value>インストール済み</value>
+  </data>
+  <data name="Collection.Field.PlaytimeHours" xml:space="preserve">
+    <value>プレイ時間</value>
+  </data>
+  <data name="Collection.Field.LastPlayedDays" xml:space="preserve">
+    <value>最終プレイ</value>
+  </data>
+  <data name="Collection.Field.AddedDays" xml:space="preserve">
+    <value>追加日</value>
+  </data>
+  <data name="Collection.Field.Rating" xml:space="preserve">
+    <value>評価</value>
+  </data>
+  <data name="Collection.Operator.Is" xml:space="preserve">
+    <value>が</value>
+  </data>
+  <data name="Collection.Operator.IsNot" xml:space="preserve">
+    <value>ではない</value>
+  </data>
+  <data name="Collection.Operator.Contains" xml:space="preserve">
+    <value>を含む</value>
+  </data>
+  <data name="Collection.Operator.NotContains" xml:space="preserve">
+    <value>を含まない</value>
+  </data>
+  <data name="Collection.Operator.AtLeast" xml:space="preserve">
+    <value>以上</value>
+  </data>
+  <data name="Collection.Operator.LessThan" xml:space="preserve">
+    <value>未満</value>
+  </data>
+  <data name="Collection.Operator.Within" xml:space="preserve">
+    <value>直近</value>
+  </data>
+  <data name="Collection.Operator.NotWithin" xml:space="preserve">
+    <value>直近以外</value>
+  </data>
+  <data name="Collection.Unit.Hours" xml:space="preserve">
+    <value>時間</value>
+  </data>
+  <data name="Collection.Unit.Days" xml:space="preserve">
+    <value>日</value>
+  </data>
 </root>

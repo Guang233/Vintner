@@ -34,6 +34,7 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddSingleton<IGameRepository, GameRepository>();
         services.AddSingleton<IPlaySessionRepository, PlaySessionRepository>();
         services.AddSingleton<IPrefixRepository, PrefixRepository>();
+        services.AddSingleton<ICollectionRepository, Library.CollectionRepository>();
 
         services.AddSingleton<VintnerHttp>();
         services.AddSingleton<IReleaseClient, GitHubReleaseClient>();

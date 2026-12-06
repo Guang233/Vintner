@@ -25,6 +25,44 @@ public enum LibraryFilter
     Hidden,
 }
 
+/// <summary>Icons of collection chips: smart collections show a filter icon.</summary>
+public static class LibraryChipIcons
+{
+    public static readonly Avalonia.Data.Converters.IValueConverter Converter =
+        new Avalonia.Data.Converters.FuncValueConverter<bool, MaterialIconKind>(smart => smart ? MaterialIconKind.FilterVariant : MaterialIconKind.FolderStarOutline);
+}
+
+/// <summary>A filter chip: a built-in filter or a collection.</summary>
+public sealed class LibraryChip : ViewModelBase
+{
+    private readonly string? _labelKey;
+
+    public LibraryChip(LibraryFilter filter)
+    {
+        Value = filter;
+        _labelKey = $"Library.Filter.{filter}";
+    }
+
+    public LibraryChip(GameCollection collection)
+    {
+        Value = collection;
+        Collection = collection;
+    }
+
+    /// <summary>A <see cref="LibraryFilter"/> or a <see cref="GameCollection"/>.</summary>
+    public object Value { get; }
+
+    public GameCollection? Collection { get; }
+
+    public bool IsCollection => Collection is not null;
+
+    public bool IsSmart => Collection?.IsSmart == true;
+
+    public string Label => Collection?.Name ?? Localizer.Instance[_labelKey!];
+
+    public void RefreshLabel() => OnPropertyChanged(nameof(Label));
+}
+
 public sealed partial class LibraryPageViewModel : PageViewModel
 {
     private readonly LibraryService _library;
@@ -33,6 +71,7 @@ public sealed partial class LibraryPageViewModel : PageViewModel
     private readonly GameActions _actions;
     private readonly UiShell _shell;
     private readonly IServiceProvider _services;
+    private readonly CollectionService _collections;
     private readonly Dictionary<Guid, GameItemViewModel> _items = [];
     private readonly DispatcherTimer _clock;
     private bool _syncing;
@@ -43,9 +82,11 @@ public sealed partial class LibraryPageViewModel : PageViewModel
         ISettingsService settings,
         GameActions actions,
         UiShell shell,
-        IServiceProvider services)
+        IServiceProvider services,
+        CollectionService collections)
         : base("Nav.Library", MaterialIconKind.GamepadVariantOutline)
     {
+        _collections = collections;
         _library = library;
         _sessions = sessions;
         _settings = settings;
@@ -53,7 +94,7 @@ public sealed partial class LibraryPageViewModel : PageViewModel
         _shell = shell;
         _services = services;
 
-        Filters = Enum.GetValues<LibraryFilter>().Select(f => OptionItem.Localized(f, $"Library.Filter.{f}")).ToList();
+        Filters = [.. Enum.GetValues<LibraryFilter>().Select(f => new LibraryChip(f))];
         SortOptions = Enum.GetValues<LibrarySortOrder>().Select(s => OptionItem.Localized(s, $"Library.Sort.{s}")).ToList();
         SelectedFilter = Filters[0];
         _syncing = true;
@@ -62,12 +103,19 @@ public sealed partial class LibraryPageViewModel : PageViewModel
         _syncing = false;
 
         _library.Changed += (_, change) => Dispatcher.UIThread.Post(() => OnLibraryChanged(change));
+        _collections.Changed += (_, _) => Dispatcher.UIThread.Post(() => _ = LoadCollectionsAsync());
+        _ = LoadCollectionsAsync();
         _sessions.SessionChanged += (_, session) => Dispatcher.UIThread.Post(() => OnSessionChanged(session));
         _actions.DetailsRequested += (_, id) => OpenDetails(id);
         Flow.GameAdded += (_, game) => OpenDetails(game.Id);
         Localizer.Instance.CultureChanged += (_, _) =>
         {
-            foreach (var option in Filters.Concat(SortOptions))
+            foreach (var chip in Filters)
+            {
+                chip.RefreshLabel();
+            }
+
+            foreach (var option in SortOptions)
             {
                 option.RefreshLabel();
             }
@@ -98,12 +146,13 @@ public sealed partial class LibraryPageViewModel : PageViewModel
     /// <summary>Games after filtering, searching and sorting.</summary>
     public ObservableCollection<GameItemViewModel> Visible { get; } = [];
 
-    public IReadOnlyList<OptionItem> Filters { get; }
+    /// <summary>Built-in filters followed by collections.</summary>
+    public ObservableCollection<LibraryChip> Filters { get; }
 
     public IReadOnlyList<OptionItem> SortOptions { get; }
 
     [ObservableProperty]
-    public partial OptionItem SelectedFilter { get; set; }
+    public partial LibraryChip SelectedFilter { get; set; }
 
     [ObservableProperty]
     public partial OptionItem SelectedSort { get; set; }
@@ -129,7 +178,70 @@ public sealed partial class LibraryPageViewModel : PageViewModel
 
     public bool HasNoResults => IsLoaded && _items.Count > 0 && Visible.Count == 0;
 
-    partial void OnSelectedFilterChanged(OptionItem value) => Refilter();
+    partial void OnSelectedFilterChanged(LibraryChip value) => Refilter();
+
+    /// <summary>Rebuilds the collection chips, keeping the selected one.</summary>
+    private async Task LoadCollectionsAsync()
+    {
+        var collections = await _collections.GetAllAsync();
+        var selected = SelectedFilter.Collection?.Id;
+        for (var i = Filters.Count - 1; i >= 0; i--)
+        {
+            if (Filters[i].IsCollection)
+            {
+                Filters.RemoveAt(i);
+            }
+        }
+
+        LibraryChip? reselect = null;
+        foreach (var collection in collections)
+        {
+            var chip = new LibraryChip(collection);
+            Filters.Add(chip);
+            if (collection.Id == selected)
+            {
+                reselect = chip;
+            }
+        }
+
+        if (selected is not null)
+        {
+            SelectedFilter = reselect ?? Filters[0];
+        }
+
+        Refilter();
+    }
+
+    [RelayCommand]
+    private Task NewCollection() => ShowCollectionEditorAsync(null, smart: false);
+
+    [RelayCommand]
+    private Task NewSmartCollection() => ShowCollectionEditorAsync(null, smart: true);
+
+    [RelayCommand]
+    private Task EditCollection(LibraryChip chip) => chip.Collection is { } collection ? ShowCollectionEditorAsync(collection, collection.IsSmart) : Task.CompletedTask;
+
+    [RelayCommand]
+    private void DeleteCollection(LibraryChip chip)
+    {
+        if (chip.Collection is not { } collection)
+        {
+            return;
+        }
+
+        _shell.ShowDialog(dialog => new ConfirmDialogViewModel(
+            dialog,
+            Format.Text("Collection.Delete.Title", ("name", collection.Name)),
+            Localizer.Instance["Collection.Delete.Message"],
+            Localizer.Instance["Common.Delete"],
+            _ => _collections.DeleteAsync(collection.Id)));
+    }
+
+    private async Task ShowCollectionEditorAsync(GameCollection? collection, bool smart)
+    {
+        var games = await _library.GetAllAsync();
+        _shell.ShowDialog(dialog => new CollectionEditorDialogViewModel(dialog, _collections, games, collection, smart));
+    }
 
     partial void OnSearchTextChanged(string value) => Refilter();
 
@@ -365,7 +477,8 @@ public sealed partial class LibraryPageViewModel : PageViewModel
             return;
         }
 
-        var filter = (LibraryFilter)SelectedFilter.Value;
+        var collection = SelectedFilter.Collection;
+        var filter = collection is null ? (LibraryFilter)SelectedFilter.Value : LibraryFilter.All;
         var query = SearchText.Trim();
         var culture = Localizer.Instance.Culture;
         IEnumerable<GameItemViewModel> items = _items.Values;
@@ -377,6 +490,10 @@ public sealed partial class LibraryPageViewModel : PageViewModel
             LibraryFilter.Hidden => items.Where(i => i.IsHidden),
             _ => items.Where(i => !i.IsHidden),
         };
+        if (collection is not null)
+        {
+            items = items.Where(i => _collections.Contains(collection, i.Game));
+        }
 
         if (query.Length > 0)
         {

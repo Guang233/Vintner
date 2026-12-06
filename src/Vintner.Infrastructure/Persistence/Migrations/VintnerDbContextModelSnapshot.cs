@@ -15,7 +15,7 @@ partial class VintnerDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261205112036_AddPrefixTemplates";
+    public override string LastMigrationId => "20261206033232_AddCollections";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -233,6 +233,35 @@ partial class VintnerDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("GameId", "StartedAt");
 
                 b.ToTable("PlaySessions");
+            });
+
+        modelBuilder.Entity("Vintner.Core.Library.GameCollection", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("TEXT");
+
+                b.Property<long>("CreatedAt")
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("GameIds")
+                    .IsRequired()
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .HasColumnType("TEXT");
+
+                b.Property<int>("Order")
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("Rule")
+                    .HasColumnType("TEXT");
+
+                b.HasKey("Id");
+
+                b.ToTable("Collections");
             });
 
         modelBuilder.Entity("Vintner.Core.Metadata.MetadataLink", b =>

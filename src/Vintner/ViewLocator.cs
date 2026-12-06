@@ -35,6 +35,8 @@ public sealed class ViewLocator : IDataTemplate
         [typeof(GameRuntimeViewModel)] = () => new GameRuntimeView(),
         [typeof(InstallDialogViewModel)] = () => new InstallDialogView(),
         [typeof(ArchiveDialogViewModel)] = () => new ArchiveDialogView(),
+        [typeof(CollectionMembershipDialogViewModel)] = () => new CollectionMembershipDialogView(),
+        [typeof(CollectionEditorDialogViewModel)] = () => new CollectionEditorDialogView(),
     };
 
     public Control? Build(object? param) =>

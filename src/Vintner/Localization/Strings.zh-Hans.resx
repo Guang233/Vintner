@@ -1767,4 +1767,130 @@
   <data name="Onboarding.Done.Body" xml:space="preserve">
     <value>在游戏库中通过“添加游戏”、安装游戏或从压缩包导入来添加游戏。所有选择都可以在设置中修改。</value>
   </data>
+  <data name="Common.Yes" xml:space="preserve">
+    <value>是</value>
+  </data>
+  <data name="Common.No" xml:space="preserve">
+    <value>否</value>
+  </data>
+  <data name="Common.Close" xml:space="preserve">
+    <value>关闭</value>
+  </data>
+  <data name="Game.Menu.Collections" xml:space="preserve">
+    <value>收藏夹…</value>
+  </data>
+  <data name="Collection.New" xml:space="preserve">
+    <value>新建收藏夹</value>
+  </data>
+  <data name="Collection.NewSmart" xml:space="preserve">
+    <value>新建智能收藏夹</value>
+  </data>
+  <data name="Collection.Edit" xml:space="preserve">
+    <value>编辑收藏夹</value>
+  </data>
+  <data name="Collection.NamePlaceholder" xml:space="preserve">
+    <value>收藏夹名称</value>
+  </data>
+  <data name="Collection.Create" xml:space="preserve">
+    <value>新建</value>
+  </data>
+  <data name="Collection.Type.Manual" xml:space="preserve">
+    <value>手动</value>
+  </data>
+  <data name="Collection.Type.Smart" xml:space="preserve">
+    <value>智能</value>
+  </data>
+  <data name="Collection.Type.Manual.Hint" xml:space="preserve">
+    <value>在游戏的右键菜单中选择“收藏夹…”即可加入。</value>
+  </data>
+  <data name="Collection.Match" xml:space="preserve">
+    <value>符合以下</value>
+  </data>
+  <data name="Collection.MatchAll" xml:space="preserve">
+    <value>全部条件</value>
+  </data>
+  <data name="Collection.MatchAny" xml:space="preserve">
+    <value>任一条件</value>
+  </data>
+  <data name="Collection.AddCondition" xml:space="preserve">
+    <value>添加条件</value>
+  </data>
+  <data name="Collection.Matches" xml:space="preserve">
+    <value>符合的游戏：{count} 款</value>
+  </data>
+  <data name="Collection.Delete.Title" xml:space="preserve">
+    <value>删除“{name}”？</value>
+  </data>
+  <data name="Collection.Delete.Message" xml:space="preserve">
+    <value>只删除收藏夹本身，其中的游戏仍保留在游戏库中。</value>
+  </data>
+  <data name="Collection.Membership.Title" xml:space="preserve">
+    <value>收藏夹</value>
+  </data>
+  <data name="Collection.Membership.Empty" xml:space="preserve">
+    <value>还没有收藏夹，可以在下面新建。</value>
+  </data>
+  <data name="Collection.Field.Title" xml:space="preserve">
+    <value>标题</value>
+  </data>
+  <data name="Collection.Field.Kind" xml:space="preserve">
+    <value>类型</value>
+  </data>
+  <data name="Collection.Field.Status" xml:space="preserve">
+    <value>状态</value>
+  </data>
+  <data name="Collection.Field.Tag" xml:space="preserve">
+    <value>标签</value>
+  </data>
+  <data name="Collection.Field.Developer" xml:space="preserve">
+    <value>开发商或发行商</value>
+  </data>
+  <data name="Collection.Field.Favorite" xml:space="preserve">
+    <value>收藏</value>
+  </data>
+  <data name="Collection.Field.Installed" xml:space="preserve">
+    <value>已安装</value>
+  </data>
+  <data name="Collection.Field.PlaytimeHours" xml:space="preserve">
+    <value>游玩时长</value>
+  </data>
+  <data name="Collection.Field.LastPlayedDays" xml:space="preserve">
+    <value>最近游玩</value>
+  </data>
+  <data name="Collection.Field.AddedDays" xml:space="preserve">
+    <value>添加时间</value>
+  </data>
+  <data name="Collection.Field.Rating" xml:space="preserve">
+    <value>评分</value>
+  </data>
+  <data name="Collection.Operator.Is" xml:space="preserve">
+    <value>是</value>
+  </data>
+  <data name="Collection.Operator.IsNot" xml:space="preserve">
+    <value>不是</value>
+  </data>
+  <data name="Collection.Operator.Contains" xml:space="preserve">
+    <value>包含</value>
+  </data>
+  <data name="Collection.Operator.NotContains" xml:space="preserve">
+    <value>不包含</value>
+  </data>
+  <data name="Collection.Operator.AtLeast" xml:space="preserve">
+    <value>至少</value>
+  </data>
+  <data name="Collection.Operator.LessThan" xml:space="preserve">
+    <value>少于</value>
+  </data>
+  <data name="Collection.Operator.Within" xml:space="preserve">
+    <value>最近</value>
+  </data>
+  <data name="Collection.Operator.NotWithin" xml:space="preserve">
+    <value>不在最近</value>
+  </data>
+  <data name="Collection.Unit.Hours" xml:space="preserve">
+    <value>小时</value>
+  </data>
+  <data name="Collection.Unit.Days" xml:space="preserve">
+    <value>天</value>
+  </data>
 </root>

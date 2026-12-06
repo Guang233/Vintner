@@ -109,7 +109,7 @@ Bangumi 已在 M3 完成。留待后续：
 ## M6 1.0 打磨（进行中）
 
 - 数据看板（M08 §4）✅ 见 [M08 §4.3](modules/08-playtime.md)；
-- 收藏夹/智能收藏夹、批量添加、快捷方式、命令行与单实例；
+- 收藏夹/智能收藏夹 ✅（[M01 §3](modules/01-library.md)）、批量添加、快捷方式、命令行与单实例；
 - Wine 运行器与组件管理（DXVK/VKD3D-Proton）；
 - 首次启动向导 ✅ 见 [UI 设计 §4.12](06-ui-design.md)；导入导出；
 - zh-Hans、ja 翻译完成，接入 Weblate；

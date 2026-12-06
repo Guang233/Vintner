@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Vintner.Core.Games;
+using Vintner.Core.Library;
 using Vintner.Core.Metadata;
 using Vintner.Core.Prefixes;
 using Vintner.Core.Steam;
@@ -16,6 +17,8 @@ public sealed class VintnerDbContext(DbContextOptions<VintnerDbContext> options)
     public DbSet<PlaySession> PlaySessions => Set<PlaySession>();
 
     public DbSet<Prefix> Prefixes => Set<Prefix>();
+
+    public DbSet<GameCollection> Collections => Set<GameCollection>();
 
     public DbSet<MetadataLink> MetadataLinks => Set<MetadataLink>();
 

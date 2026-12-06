@@ -214,6 +214,9 @@ public sealed partial class GameItemViewModel : ViewModelBase
     [RelayCommand]
     private void Remove() => _actions.ConfirmRemove(this);
 
+    [RelayCommand]
+    private void ManageCollections() => _actions.ManageCollections(this);
+
     internal static string MakeInitials(string title)
     {
         var words = title.Split([' ', '-', '_', ':', '・'], StringSplitOptions.RemoveEmptyEntries);

@@ -1,0 +1,61 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Vintner.Localization"
+             xmlns:mi="using:Material.Icons.Avalonia"
+             xmlns:vm="using:Vintner.ViewModels"
+             xmlns:d="using:Vintner.ViewModels.Dialogs"
+             x:Class="Vintner.Views.Dialogs.CollectionEditorDialogView"
+             x:DataType="d:CollectionEditorDialogViewModel"
+             Width="640">
+    <UserControl.DataTemplates>
+        <DataTemplate x:DataType="vm:OptionItem">
+            <TextBlock Text="{Binding Label}" />
+        </DataTemplate>
+    </UserControl.DataTemplates>
+    <StackPanel Spacing="12">
+        <TextBlock Text="{Binding Heading}" FontSize="20" FontWeight="SemiBold" />
+        <TextBox Text="{Binding Name}" PlaceholderText="{loc:Loc Collection.NamePlaceholder}" />
+
+        <StackPanel Orientation="Horizontal" Spacing="16" IsVisible="{Binding IsNew}">
+            <RadioButton GroupName="CollectionType" Content="{loc:Loc Collection.Type.Manual}" IsChecked="{Binding IsManual, Mode=OneWay}" />
+            <RadioButton GroupName="CollectionType" Content="{loc:Loc Collection.Type.Smart}" IsChecked="{Binding IsSmart}" />
+        </StackPanel>
+        <TextBlock Text="{loc:Loc Collection.Type.Manual.Hint}" Opacity="0.65" FontSize="12" TextWrapping="Wrap" IsVisible="{Binding IsManual}" />
+
+        <StackPanel Spacing="8" IsVisible="{Binding IsSmart}">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBlock Text="{loc:Loc Collection.Match}" VerticalAlignment="Center" />
+                <ComboBox ItemsSource="{Binding MatchModes}" SelectedItem="{Binding SelectedMatchMode}" MinWidth="140" />
+            </StackPanel>
+            <ItemsControl ItemsSource="{Binding Rules}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="d:RuleRowViewModel">
+                        <Grid ColumnDefinitions="150,150,*,Auto,Auto" Margin="0,4">
+                            <ComboBox ItemsSource="{Binding Fields}" SelectedItem="{Binding SelectedField}" HorizontalAlignment="Stretch" />
+                            <ComboBox Grid.Column="1" Margin="8,0,0,0" ItemsSource="{Binding Operators}" SelectedItem="{Binding SelectedOperator}" HorizontalAlignment="Stretch" />
+                            <ComboBox Grid.Column="2" Margin="8,0,0,0" ItemsSource="{Binding Choices}" SelectedItem="{Binding SelectedChoice}" HorizontalAlignment="Stretch"
+                                      IsVisible="{Binding HasChoices}" />
+                            <TextBox Grid.Column="2" Margin="8,0,0,0" Text="{Binding Value}" IsVisible="{Binding HasText}" />
+                            <TextBlock Grid.Column="3" Margin="6,0,0,0" Text="{Binding Unit}" VerticalAlignment="Center" Opacity="0.65" />
+                            <Button Grid.Column="4" Margin="4,0,0,0" Classes="Basic" Command="{Binding RemoveCommand}" ToolTip.Tip="{loc:Loc Common.Delete}">
+                                <mi:MaterialIcon Kind="Close" />
+                            </Button>
+                        </Grid>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <Button HorizontalAlignment="Left" Classes="Basic" Command="{Binding AddRuleCommand}">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <mi:MaterialIcon Kind="Plus" />
+                    <TextBlock Text="{loc:Loc Collection.AddCondition}" />
+                </StackPanel>
+            </Button>
+            <TextBlock Text="{Binding CountText}" FontWeight="SemiBold" />
+        </StackPanel>
+
+        <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Margin="0,8,0,0">
+            <Button Content="{loc:Loc Common.Cancel}" Command="{Binding CancelCommand}" />
+            <Button Classes="Flat" Content="{loc:Loc Common.Save}" Command="{Binding SaveCommand}" IsDefault="True" />
+        </StackPanel>
+    </StackPanel>
+</UserControl>

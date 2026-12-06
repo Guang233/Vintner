@@ -24,6 +24,7 @@ public sealed class GameActions
     private readonly UiShell _shell;
     private readonly PrefixService? _prefixes;
     private readonly ISettingsService _settings;
+    private readonly CollectionService _collections;
 
     public GameActions(
         LibraryService library,
@@ -31,8 +32,10 @@ public sealed class GameActions
         UiShell shell,
         ImageLoader images,
         ISettingsService settings,
+        CollectionService collections,
         PrefixService? prefixes = null)
     {
+        _collections = collections;
         _library = library;
         _sessions = sessions;
         _shell = shell;
@@ -55,6 +58,10 @@ public sealed class GameActions
     public event EventHandler<Guid>? DetailsRequested;
 
     public void ShowDetails(GameItemViewModel item) => ShowDetails(item.Id);
+
+    /// <summary>Adds the game to manual collections (FR-LIB-07).</summary>
+    public void ManageCollections(GameItemViewModel item) =>
+        _shell.ShowDialog(dialog => new CollectionMembershipDialogViewModel(dialog, _collections, item.Game));
 
     /// <summary>Opens the game's detail page in the library (from any page).</summary>
     public void ShowDetails(Guid gameId) => DetailsRequested?.Invoke(this, gameId);

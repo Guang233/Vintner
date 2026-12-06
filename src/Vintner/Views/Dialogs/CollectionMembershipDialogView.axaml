@@ -1,0 +1,31 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Vintner.Localization"
+             xmlns:d="using:Vintner.ViewModels.Dialogs"
+             x:Class="Vintner.Views.Dialogs.CollectionMembershipDialogView"
+             x:DataType="d:CollectionMembershipDialogViewModel"
+             Width="440">
+    <StackPanel Spacing="12">
+        <StackPanel Spacing="2">
+            <TextBlock Text="{loc:Loc Collection.Membership.Title}" FontSize="20" FontWeight="SemiBold" />
+            <TextBlock Text="{Binding GameTitle}" Opacity="0.65" TextTrimming="CharacterEllipsis" />
+        </StackPanel>
+        <TextBlock Text="{loc:Loc Collection.Membership.Empty}" Opacity="0.65" TextWrapping="Wrap" IsVisible="{Binding !HasRows}" />
+        <ScrollViewer MaxHeight="300" IsVisible="{Binding HasRows}">
+            <ItemsControl ItemsSource="{Binding Rows}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="d:MembershipRow">
+                        <CheckBox IsChecked="{Binding IsMember}" Margin="0,2">
+                            <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                        </CheckBox>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+        <Grid ColumnDefinitions="*,Auto">
+            <TextBox Text="{Binding NewName}" PlaceholderText="{loc:Loc Collection.NamePlaceholder}" />
+            <Button Grid.Column="1" Margin="8,0,0,0" Content="{loc:Loc Collection.Create}" Command="{Binding CreateCommand}" IsDefault="True" />
+        </Grid>
+        <Button HorizontalAlignment="Right" Classes="Flat" Content="{loc:Loc Common.Close}" Command="{Binding CloseCommand}" />
+    </StackPanel>
+</UserControl>

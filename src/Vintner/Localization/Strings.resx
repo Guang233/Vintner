@@ -1767,4 +1767,130 @@
   <data name="Onboarding.Done.Body" xml:space="preserve">
     <value>Add games from the library with “Add game”, by installing them, or by importing an archive. Everything you chose can be changed in Settings.</value>
   </data>
+  <data name="Common.Yes" xml:space="preserve">
+    <value>Yes</value>
+  </data>
+  <data name="Common.No" xml:space="preserve">
+    <value>No</value>
+  </data>
+  <data name="Common.Close" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="Game.Menu.Collections" xml:space="preserve">
+    <value>Collections…</value>
+  </data>
+  <data name="Collection.New" xml:space="preserve">
+    <value>New collection</value>
+  </data>
+  <data name="Collection.NewSmart" xml:space="preserve">
+    <value>New smart collection</value>
+  </data>
+  <data name="Collection.Edit" xml:space="preserve">
+    <value>Edit collection</value>
+  </data>
+  <data name="Collection.NamePlaceholder" xml:space="preserve">
+    <value>Collection name</value>
+  </data>
+  <data name="Collection.Create" xml:space="preserve">
+    <value>Create</value>
+  </data>
+  <data name="Collection.Type.Manual" xml:space="preserve">
+    <value>Manual</value>
+  </data>
+  <data name="Collection.Type.Smart" xml:space="preserve">
+    <value>Smart</value>
+  </data>
+  <data name="Collection.Type.Manual.Hint" xml:space="preserve">
+    <value>Add games from their right-click menu: “Collections…”.</value>
+  </data>
+  <data name="Collection.Match" xml:space="preserve">
+    <value>Games matching</value>
+  </data>
+  <data name="Collection.MatchAll" xml:space="preserve">
+    <value>all conditions</value>
+  </data>
+  <data name="Collection.MatchAny" xml:space="preserve">
+    <value>any condition</value>
+  </data>
+  <data name="Collection.AddCondition" xml:space="preserve">
+    <value>Add condition</value>
+  </data>
+  <data name="Collection.Matches" xml:space="preserve">
+    <value>{count} games match</value>
+  </data>
+  <data name="Collection.Delete.Title" xml:space="preserve">
+    <value>Delete “{name}”?</value>
+  </data>
+  <data name="Collection.Delete.Message" xml:space="preserve">
+    <value>Only the collection is deleted; its games stay in the library.</value>
+  </data>
+  <data name="Collection.Membership.Title" xml:space="preserve">
+    <value>Collections</value>
+  </data>
+  <data name="Collection.Membership.Empty" xml:space="preserve">
+    <value>No collections yet. Create one below.</value>
+  </data>
+  <data name="Collection.Field.Title" xml:space="preserve">
+    <value>Title</value>
+  </data>
+  <data name="Collection.Field.Kind" xml:space="preserve">
+    <value>Type</value>
+  </data>
+  <data name="Collection.Field.Status" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="Collection.Field.Tag" xml:space="preserve">
+    <value>Tag</value>
+  </data>
+  <data name="Collection.Field.Developer" xml:space="preserve">
+    <value>Developer or publisher</value>
+  </data>
+  <data name="Collection.Field.Favorite" xml:space="preserve">
+    <value>Favorite</value>
+  </data>
+  <data name="Collection.Field.Installed" xml:space="preserve">
+    <value>Installed</value>
+  </data>
+  <data name="Collection.Field.PlaytimeHours" xml:space="preserve">
+    <value>Play time</value>
+  </data>
+  <data name="Collection.Field.LastPlayedDays" xml:space="preserve">
+    <value>Last played</value>
+  </data>
+  <data name="Collection.Field.AddedDays" xml:space="preserve">
+    <value>Added</value>
+  </data>
+  <data name="Collection.Field.Rating" xml:space="preserve">
+    <value>Rating</value>
+  </data>
+  <data name="Collection.Operator.Is" xml:space="preserve">
+    <value>is</value>
+  </data>
+  <data name="Collection.Operator.IsNot" xml:space="preserve">
+    <value>is not</value>
+  </data>
+  <data name="Collection.Operator.Contains" xml:space="preserve">
+    <value>contains</value>
+  </data>
+  <data name="Collection.Operator.NotContains" xml:space="preserve">
+    <value>does not contain</value>
+  </data>
+  <data name="Collection.Operator.AtLeast" xml:space="preserve">
+    <value>at least</value>
+  </data>
+  <data name="Collection.Operator.LessThan" xml:space="preserve">
+    <value>less than</value>
+  </data>
+  <data name="Collection.Operator.Within" xml:space="preserve">
+    <value>within the last</value>
+  </data>
+  <data name="Collection.Operator.NotWithin" xml:space="preserve">
+    <value>not within the last</value>
+  </data>
+  <data name="Collection.Unit.Hours" xml:space="preserve">
+    <value>hours</value>
+  </data>
+  <data name="Collection.Unit.Days" xml:space="preserve">
+    <value>days</value>
+  </data>
 </root>
