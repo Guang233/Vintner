@@ -239,6 +239,23 @@ public class RunnerSourcesTests
     }
 
     [Fact]
+    public void Component_sources_match_the_published_archives()
+    {
+        var dxvk = RunnerSources.All.Single(s => s.Component == ComponentKind.Dxvk);
+        var release = Release("v3.1.1", "dxvk-3.1.1.tar.gz", "dxvk-native-3.1.1-steamrt-sniper.tar.gz");
+        Assert.True(dxvk.Matches(release));
+        Assert.Equal("dxvk-3.1.1.tar.gz", dxvk.FindAsset(release, "default")!.Name);
+        Assert.Null(dxvk.FindChecksumAsset(release, release.Assets[0]));
+
+        var vkd3d = RunnerSources.All.Single(s => s.Component == ComponentKind.Vkd3dProton);
+        Assert.Equal("vkd3d-proton-3.2.tar.zst", vkd3d.FindAsset(Release("v3.2", "vkd3d-proton-3.2.tar.zst"), "default")!.Name);
+
+        var nvapi = RunnerSources.All.Single(s => s.Component == ComponentKind.DxvkNvapi);
+        Assert.Equal("dxvk-nvapi-v0.9.3.tar.gz", nvapi.FindAsset(Release("v0.9.3", "dxvk-nvapi-v0.9.3.tar.gz"), "default")!.Name);
+        Assert.All(RunnerSources.All.Where(s => s.Component is not null), s => Assert.Equal(RunnerType.Wine, s.Type));
+    }
+
+    [Fact]
     public void Finds_checksums_in_list_and_sidecar_formats()
     {
         var hash = new string('a', 64);
@@ -324,6 +341,11 @@ public class RunnerCommandTests
         Assert.Equal("/data/prefixes/Game", env["WINEPREFIX"]);
         Assert.Equal(Wine.WineServer, env["WINESERVER"]);
         Assert.Equal("-all", env["WINEDEBUG"]);
+        Assert.False(env.ContainsKey("DXVK_ENABLE_NVAPI"));
+
+        var context = Context(Wine, null);
+        context.Prefix.Components.Add(new PrefixComponent { Kind = ComponentKind.DxvkNvapi, Version = "0.9.3" });
+        Assert.Equal("1", RunnerCommand.Run(context, "/games/g/Game.exe", []).Environment["DXVK_ENABLE_NVAPI"]);
     }
 
     [Fact]
@@ -447,5 +469,61 @@ public class PrefixLayoutTests
     public void Slug_keeps_readable_names(string title, string expected)
     {
         Assert.Equal(expected, PrefixService.Slug(title));
+    }
+}
+
+public sealed class ComponentLayoutTests : IDisposable
+{
+    private readonly string _root = Path.Combine(Path.GetTempPath(), "vintner-components-" + Guid.NewGuid().ToString("N"));
+
+    public void Dispose() => Directory.Delete(_root, recursive: true);
+
+    private string Component(string name, string dir32, params string[] dlls)
+    {
+        var path = Path.Combine(_root, name);
+        foreach (var arch in new[] { "x64", dir32 })
+        {
+            Directory.CreateDirectory(Path.Combine(path, arch));
+            foreach (var dll in dlls)
+            {
+                File.WriteAllText(Path.Combine(path, arch, dll + ".dll"), arch);
+            }
+        }
+
+        File.WriteAllText(Path.Combine(path, "x64", "nvapi64-tests.exe"), "not a dll");
+        return path;
+    }
+
+    [Fact]
+    public void Plans_64_and_32_bit_prefixes()
+    {
+        var vkd3d = Component("vkd3d-proton-3.2", "x86", "d3d12", "d3d12core");
+
+        var wow64 = ComponentLayout.Plan(vkd3d, is64Bit: true);
+        Assert.Equal(
+            ["drive_c/windows/system32/d3d12.dll", "drive_c/windows/system32/d3d12core.dll", "drive_c/windows/syswow64/d3d12.dll", "drive_c/windows/syswow64/d3d12core.dll"],
+            wow64.Select(f => f.Target));
+        Assert.EndsWith(Path.Combine("x86", "d3d12.dll"), wow64[2].Source, StringComparison.Ordinal);
+        Assert.Equal(["d3d12", "d3d12core"], ComponentLayout.Overrides(wow64));
+
+        var win32 = ComponentLayout.Plan(vkd3d, is64Bit: false);
+        Assert.All(win32, f => Assert.Contains(Path.Combine("x86", ""), f.Source, StringComparison.Ordinal));
+        Assert.Equal(["drive_c/windows/system32/d3d12.dll", "drive_c/windows/system32/d3d12core.dll"], win32.Select(f => f.Target));
+    }
+
+    [Fact]
+    public void Discovers_downloads_with_versions_newest_first()
+    {
+        var dxvk = Path.Combine(_root, "dxvk");
+        Component(Path.Combine("dxvk", "dxvk-3.1.1"), "x32", "d3d11");
+        Component(Path.Combine("dxvk", "dxvk-3.2"), "x32", "d3d11");
+        var nvapi = Component(Path.Combine("dxvknvapi", "dxvk-nvapi-v0.9.3"), "x32", "nvapi64");
+        File.WriteAllText(Path.Combine(nvapi, ComponentLayout.InstalledMarker), """{"Tag":"v0.9.3"}""");
+        Directory.CreateDirectory(Path.Combine(dxvk, ".staging-1", "x64"));
+        Directory.CreateDirectory(Path.Combine(dxvk, "empty"));
+
+        var found = ComponentLayout.Discover(_root);
+
+        Assert.Equal(["DXVK 3.2", "DXVK 3.1.1", "DXVK-NVAPI 0.9.3"], found.Select(c => c.DisplayName));
     }
 }

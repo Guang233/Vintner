@@ -37,6 +37,22 @@ public sealed partial class RunnerItemViewModel(Runner runner, RuntimePageViewMo
     private void Delete() => page.ConfirmDeleteRunner(this);
 }
 
+/// <summary>A downloaded DXVK / VKD3D-Proton / DXVK-NVAPI release.</summary>
+public sealed partial class ComponentItemViewModel(InstalledComponent component, RuntimePageViewModel page) : ViewModelBase
+{
+    public InstalledComponent Component { get; } = component;
+
+    public string Name => Component.DisplayName;
+
+    public string Location => Component.Path;
+
+    [RelayCommand]
+    private void OpenFolder() => UiShell.OpenFolder(Component.Path);
+
+    [RelayCommand]
+    private void Delete() => page.ConfirmDeleteComponent(this);
+}
+
 /// <summary>A downloadable release row.</summary>
 public sealed partial class ReleaseItemViewModel(RunnerSource source, ReleaseInfo release, string variant, bool installed, RuntimePageViewModel page)
     : ViewModelBase
@@ -83,6 +99,11 @@ public sealed partial class PrefixItemViewModel(Prefix prefix, int games, string
     public string TypeText => Prefix.RunnerType.ToString();
 
     public string RunnerText { get; } = runnerText;
+
+    /// <summary>"DXVK 3.2 · VKD3D-Proton 3.2", empty without components.</summary>
+    public string ComponentsText => string.Join(" · ", Prefix.Components.Select(c => $"{ComponentLayout.Name(c.Kind)} {c.Version}"));
+
+    public bool HasComponents => Prefix.Components.Count > 0;
 
     public string GamesText { get; } = Format.Text("Prefix.Games", ("count", games));
 
@@ -150,7 +171,9 @@ public sealed partial class RuntimePageViewModel : PageViewModel
         _settings = settings;
         _shell = shell;
 
-        Sources = RunnerSources.All.Where(s => !s.Deprecated).Select(s => OptionItem.Fixed(s, $"{s.Family} ({s.Type})")).ToList();
+        Sources = RunnerSources.All.Where(s => !s.Deprecated)
+            .Select(s => OptionItem.Fixed(s, $"{s.Family} ({(s.Component is null ? s.Type.ToString() : Localizer.Instance["Runtime.Component"])})"))
+            .ToList();
         _runners.Changed += (_, _) => Dispatcher.UIThread.Post(() =>
         {
             RebuildRunners();
@@ -194,6 +217,10 @@ public sealed partial class RuntimePageViewModel : PageViewModel
 
     public bool HasRunners => Installed.Count > 0;
 
+    public ObservableCollection<ComponentItemViewModel> Components { get; } = [];
+
+    public bool HasComponents => Components.Count > 0;
+
     [ObservableProperty]
     public partial List<OptionItem> DefaultChoices { get; set; } = [];
 
@@ -207,7 +234,11 @@ public sealed partial class RuntimePageViewModel : PageViewModel
     public partial OptionItem? SelectedSource { get; set; }
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasVariantChoice))]
     public partial List<OptionItem> Variants { get; set; } = [];
+
+    /// <summary>The variant picker is hidden for sources with a single build.</summary>
+    public bool HasVariantChoice => Variants.Count > 1;
 
     [ObservableProperty]
     public partial OptionItem? SelectedVariant { get; set; }
@@ -359,6 +390,27 @@ public sealed partial class RuntimePageViewModel : PageViewModel
             }));
     }
 
+    internal void ConfirmDeleteComponent(ComponentItemViewModel item)
+    {
+        var component = item.Component;
+        _shell.ShowDialog(dialog => new ConfirmDialogViewModel(
+            dialog,
+            Format.Text("Runtime.DeleteRunner.Title", ("name", component.DisplayName)),
+            Format.Text("Runtime.DeleteComponent.Message", ("path", component.Path)),
+            Localizer.Instance["Common.Delete"],
+            async _ =>
+            {
+                try
+                {
+                    await _runners.DeleteComponentAsync(component);
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
+                {
+                    _shell.Error(ex);
+                }
+            }));
+    }
+
     internal void ConfirmDeletePrefix(PrefixItemViewModel item)
     {
         var prefix = item.Prefix;
@@ -430,6 +482,13 @@ public sealed partial class RuntimePageViewModel : PageViewModel
         }
 
         OnPropertyChanged(nameof(HasRunners));
+        Components.Clear();
+        foreach (var component in _runners.Components)
+        {
+            Components.Add(new ComponentItemViewModel(component, this));
+        }
+
+        OnPropertyChanged(nameof(HasComponents));
         _syncing = true;
         try
         {

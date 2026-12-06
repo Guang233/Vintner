@@ -188,6 +188,25 @@ DXVK / VKD3D-Proton / DXVK-NVAPI 的安装方式：
 
 切换组件版本 = 卸载旧版 + 安装新版，作为一个任务原子执行。
 
+**M6 实现**
+
+- **下载**：
+  - DXVK、VKD3D-Proton、DXVK-NVAPI 作为带 `component` 字段的来源写在 `runner-sources.json` 中，出现在“运行环境 → 下载”里，与运行器共用下载与解压流程；
+  - 这三个项目都不发布校验文件，因此不做校验；
+  - DXVK 只匹配 `dxvk-<版本>.tar.gz`，排除 `dxvk-native-*`（Linux 原生版）。
+- **存放**：`<data>/components/<kind>/<目录>/`，目录名取自压缩包，版本号取自安装标记中的 tag（去掉开头的 `v`）。下载的组件列在“运行环境 → 运行器”页底部，可以删除；删除不影响已经复制到 Prefix 中的文件。
+- **安装到 Prefix**：在游戏“运行环境”页的“图形组件”卡片中，为每种组件选择“不使用（Wine 内置）”或某个已下载的版本，选择后立即作为后台任务执行，持有 `prefix:<id>` 锁：
+  1. Prefix 未创建时先 `wineboot -u`；
+  2. 按是否存在 `windows/syswow64` 判断 64 位：64 位 Prefix 中 `x64/` → `system32`、`x32/` 或 `x86/` → `syswow64`；32 位 Prefix 中 32 位 DLL → `system32`。只复制 `.dll`，例如 DXVK-NVAPI 中的测试程序不会复制；
+  3. 生成 `C:\vintner\components.reg`，用 `regedit /S` 导入，把这些 DLL 在 `DllOverrides` 中设为 `native`；
+  4. 在 Prefix 的 `Components` 列中记录版本、复制的文件和覆盖项。
+- **切换版本**：复制新文件。旧版本有而新版本没有的文件会被删除，对应覆盖项也会删除，然后执行 `wineboot -u`，让 Wine 放回自带的 DLL。
+- **移除**：删除记录的文件和覆盖项，再执行 `wineboot -u`。
+- **DXVK-NVAPI**：Prefix 装有它时，启动时设置 `DXVK_ENABLE_NVAPI=1`。
+- **Proton Prefix**：Proton 自带这些组件，因此卡片只显示说明，不提供选择；对 Proton Prefix 调用会被拒绝。外部 Prefix 也不提供。
+- 组件列表以 JSON 列保存在 `Prefixes` 表中（迁移 `AddPrefixComponents`）。
+- Wine 运行器的下载来源为 Kron4ek 的 Wine 与 Wine-Proton（M2 已实现）；Wine-GE 已停止维护，没有加入下载来源，已有的 Wine-GE 可通过“添加目录”使用。
+
 ## 9. umu-launcher 管理
 
 | 情况 | 处理 |
@@ -198,9 +217,11 @@ DXVK / VKD3D-Proton / DXVK-NVAPI 的安装方式：
 
 ## 10. M2 实现状态
 
+组件管理（§8）已在 M6 实现。
+
 已实现：发现（Steam/Flatpak Steam/系统目录/托管/自定义/系统 Wine）、版本排序与引用解析、GE-Proton / Proton-CachyOS / Kron4ek Wine / Wine-Proton 下载（断点续传、校验、tar.gz 进程内解压、xz/zst 调用系统 tar）、删除托管运行器、umu zipapp 与 winetricks 下载、umu / 直接 Proton / Wine 三种运行方式、ETag 缓存与用户自填 GitHub Token。
 
-未实现（后续里程碑）：组件管理（§8，DXVK 等）、检查更新与自动保留最近 N 个、链接到 Steam `compatibilitytools.d`（FR-RNR-10）、umu-database 查询 GAMEID（目前固定 `umu-default`，可在环境变量中覆盖 `GAMEID`）、运行器层配置的界面、§7.4 的可视化开关（目前通过环境变量设置）、`latest:` 引用在未安装时自动下载。
+未实现（后续里程碑）：检查更新与自动保留最近 N 个、链接到 Steam `compatibilitytools.d`（FR-RNR-10）、umu-database 查询 GAMEID（目前固定 `umu-default`，可在环境变量中覆盖 `GAMEID`）、运行器层配置的界面、§7.4 的可视化开关（目前通过环境变量设置）、`latest:` 引用在未安装时自动下载。
 
 ## 11. 测试要点
 

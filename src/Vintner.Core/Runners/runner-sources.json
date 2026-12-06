@@ -49,5 +49,38 @@
       { "id": "amd64", "assetPattern": "^wine-proton-.*-amd64\\.tar\\.xz$" }
     ],
     "checksum": { "algorithm": "sha256", "listAsset": "sha256sums.txt" }
+  },
+  {
+    "id": "dxvk",
+    "type": "Wine",
+    "component": "Dxvk",
+    "family": "DXVK",
+    "repo": "doitsujin/dxvk",
+    "tagPattern": "^v\\d+(\\.\\d+)+$",
+    "variants": [
+      { "id": "default", "assetPattern": "^dxvk-[\\d.]+\\.tar\\.gz$" }
+    ]
+  },
+  {
+    "id": "vkd3d-proton",
+    "type": "Wine",
+    "component": "Vkd3dProton",
+    "family": "VKD3D-Proton",
+    "repo": "HansKristian-Work/vkd3d-proton",
+    "tagPattern": "^v\\d+(\\.\\d+)+$",
+    "variants": [
+      { "id": "default", "assetPattern": "^vkd3d-proton-[\\d.]+\\.tar\\.zst$" }
+    ]
+  },
+  {
+    "id": "dxvk-nvapi",
+    "type": "Wine",
+    "component": "DxvkNvapi",
+    "family": "DXVK-NVAPI",
+    "repo": "jp7677/dxvk-nvapi",
+    "tagPattern": "^v\\d+(\\.\\d+)+$",
+    "variants": [
+      { "id": "default", "assetPattern": "^dxvk-nvapi-v[\\d.]+\\.tar\\.gz$" }
+    ]
   }
 ]

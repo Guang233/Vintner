@@ -17,6 +17,11 @@ public sealed record RunnerPaths
 
     public required string DownloadsDirectory { get; init; }
 
+    /// <summary>Downloaded DXVK/VKD3D-Proton releases; defaults to <c>components</c> next to <see cref="ManagedRoot"/>.</summary>
+    public string? ComponentsDirectory { get; init; }
+
+    public string ComponentsRoot => ComponentsDirectory ?? Path.Combine(Path.GetDirectoryName(Path.TrimEndingDirectorySeparator(ManagedRoot)) ?? ManagedRoot, "components");
+
     public IReadOnlyList<string> SteamRootCandidates { get; init; } = [];
 
     public IReadOnlyList<string> SystemCompatibilityToolDirectories { get; init; } = [];
@@ -32,6 +37,7 @@ public sealed record RunnerPaths
         {
             ManagedRoot = Path.Combine(paths.DataDirectory, "runners"),
             ToolsRoot = Path.Combine(paths.DataDirectory, "tools"),
+            ComponentsDirectory = Path.Combine(paths.DataDirectory, "components"),
             DownloadsDirectory = Path.Combine(paths.CacheDirectory, "downloads"),
             SteamRootCandidates = [.. SteamLocator.LinuxRootCandidates(home)],
             SystemCompatibilityToolDirectories =
@@ -86,6 +92,9 @@ public sealed partial class RunnerService
 
     public IReadOnlyList<Runner> Runners => _runners;
 
+    /// <summary>Downloaded DXVK / VKD3D-Proton / DXVK-NVAPI releases (docs/modules/02-runners.md §8).</summary>
+    public IReadOnlyList<InstalledComponent> Components { get; private set; } = [];
+
     public IReadOnlyList<string> SteamRoots { get; private set; } = [];
 
     public IReadOnlyList<Runner> Refresh()
@@ -103,6 +112,7 @@ public sealed partial class RunnerService
             .ThenBy(r => r.Family, StringComparer.OrdinalIgnoreCase)
             .ThenByDescending(r => r.Version, RunnerVersion.Comparer)
             .ToList();
+        Components = ComponentLayout.Discover(_paths.ComponentsRoot);
         var count = _runners.Count;
         LogDiscovered(count);
         Changed?.Invoke(this, EventArgs.Empty);
@@ -183,6 +193,13 @@ public sealed partial class RunnerService
         }
 
         var stem = RunnerSource.ArchiveStem(asset.Name);
+        if (source.Component is { } kind)
+        {
+            return Components.Any(c => c.Kind == kind
+                                       && (string.Equals(Path.GetFileName(c.Path), stem, StringComparison.OrdinalIgnoreCase)
+                                           || string.Equals(c.Version, release.Tag.TrimStart('v'), StringComparison.OrdinalIgnoreCase)));
+        }
+
         return _runners.Any(r => r.Type == source.Type
                                  && (string.Equals(Path.GetFileName(r.Path), stem, StringComparison.OrdinalIgnoreCase)
                                      || string.Equals(Path.GetFileName(r.Path), release.Tag, StringComparison.OrdinalIgnoreCase)));
@@ -229,6 +246,22 @@ public sealed partial class RunnerService
 
         var id = runner.Id;
         LogDeleted(id);
+        Refresh();
+    }
+
+    /// <summary>Deletes a downloaded component; prefixes keep the DLLs they already have.</summary>
+    public async Task DeleteComponentAsync(InstalledComponent component)
+    {
+        ArgumentNullException.ThrowIfNull(component);
+        var root = Path.GetFullPath(_paths.ComponentsRoot) + Path.DirectorySeparatorChar;
+        if (!Path.GetFullPath(component.Path).StartsWith(root, StringComparison.Ordinal))
+        {
+            throw new InvalidOperationException($"Refusing to delete {component.Path}: outside {root}.");
+        }
+
+        await Task.Run(() => DeleteTree(component.Path)).ConfigureAwait(false);
+        var name = component.DisplayName;
+        LogComponentDeleted(name);
         Refresh();
     }
 
@@ -339,6 +372,9 @@ public sealed partial class RunnerService
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Removed runner {RunnerId}")]
     private partial void LogDeleted(string runnerId);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Removed component {Component}")]
+    private partial void LogComponentDeleted(string component);
 }
 
 /// <summary>A runner operation failed with a user-facing message.</summary>

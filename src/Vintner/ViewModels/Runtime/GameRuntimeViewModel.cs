@@ -12,6 +12,49 @@ using Vintner.Services;
 
 namespace Vintner.ViewModels.Runtime;
 
+/// <summary>One graphics component of a Wine prefix: not installed, or one of the downloaded versions.</summary>
+public sealed partial class ComponentRowViewModel : ViewModelBase
+{
+    private readonly Action<ComponentRowViewModel>? _changed;
+
+    public ComponentRowViewModel(ComponentKind kind, PrefixComponent? current, IEnumerable<InstalledComponent> downloaded, Action<ComponentRowViewModel> changed)
+    {
+        Kind = kind;
+        var options = new List<OptionItem> { OptionItem.Localized(string.Empty, "Runtime.Component.NotInstalled") };
+        options.AddRange(downloaded.Where(c => c.Kind == kind).Select(c => OptionItem.Fixed(c, c.Version)));
+
+        // A version whose download was deleted stays selectable as the current one.
+        if (current is not null && !options.Any(o => o.Value is InstalledComponent c && c.Version == current.Version))
+        {
+            options.Insert(1, OptionItem.Fixed(current.Version, current.Version));
+        }
+
+        Options = options;
+        SelectedOption = current is null
+            ? options[0]
+            : options.First(o => (o.Value as InstalledComponent)?.Version == current.Version || o.Value as string == current.Version);
+        _changed = changed;
+    }
+
+    public ComponentKind Kind { get; }
+
+    public string Name => ComponentLayout.Name(Kind);
+
+    public string Description => Localizer.Instance[$"Component.{Kind}.Description"];
+
+    public IReadOnlyList<OptionItem> Options { get; }
+
+    [ObservableProperty]
+    public partial OptionItem SelectedOption { get; set; }
+
+    /// <summary>The download to install, null to remove; unchanged when a kept (deleted) version is picked.</summary>
+    public InstalledComponent? Selected => SelectedOption.Value as InstalledComponent;
+
+    public bool IsRemoval => SelectedOption.Value is "";
+
+    partial void OnSelectedOptionChanged(OptionItem value) => _changed?.Invoke(this);
+}
+
 /// <summary>
 /// The "Runtime" tab of the game detail page: prefix, runner, prefix tools, winetricks,
 /// locale and wrappers (docs/06-ui-design.md §4.4). Linux only.
@@ -122,6 +165,26 @@ public sealed partial class GameRuntimeViewModel : ViewModelBase
     }
 
     public bool HasPrefix => Prefix is not null;
+
+    // ---- Graphics components (docs/modules/02-runners.md §8) ----
+    public ObservableCollection<ComponentRowViewModel> Components { get; } = [];
+
+    /// <summary>Components can be installed (the prefix uses Wine); Proton bundles its own.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowProtonComponentsHint))]
+    public partial bool IsWinePrefix { get; set; }
+
+    public bool ShowProtonComponentsHint => !IsWinePrefix;
+
+    private void OnComponentChanged(ComponentRowViewModel row)
+    {
+        if (_syncing || Prefix is null || (row.Selected is null && !row.IsRemoval))
+        {
+            return;
+        }
+
+        _prefixes.SetComponent(Prefix, row.Kind, row.Selected);
+    }
 
     public string PrefixPath => Prefix?.Path ?? string.Empty;
 
@@ -383,6 +446,17 @@ public sealed partial class GameRuntimeViewModel : ViewModelBase
             var selected = RunnerChoices.Select(runners, prefix.RunnerRef);
             RunnerOptions = runners;
             SelectedRunner = selected;
+
+            var runner = _runners.Resolve(prefix.ParsedRunnerRef, PrefixLayout.IsInitialized(prefix.Path) ? prefix.RunnerType : null);
+            IsWinePrefix = !prefix.IsExternal && (runner?.Type ?? prefix.RunnerType) == RunnerType.Wine;
+            Components.Clear();
+            if (IsWinePrefix)
+            {
+                foreach (var kind in Enum.GetValues<ComponentKind>())
+                {
+                    Components.Add(new ComponentRowViewModel(kind, prefix.Components.FirstOrDefault(c => c.Kind == kind), _runners.Components, OnComponentChanged));
+                }
+            }
         }
         finally
         {

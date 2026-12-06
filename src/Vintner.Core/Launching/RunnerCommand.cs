@@ -132,6 +132,12 @@ public static class RunnerCommand
                     env["WINESERVER"] = server;
                 }
 
+                // DXVK only loads nvapi64.dll when asked to (docs/modules/02-runners.md §8).
+                if (context.Prefix.Components.Any(c => c.Kind == ComponentKind.DxvkNvapi))
+                {
+                    env["DXVK_ENABLE_NVAPI"] = "1";
+                }
+
                 break;
         }
 

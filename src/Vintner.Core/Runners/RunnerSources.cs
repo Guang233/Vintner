@@ -24,6 +24,9 @@ public sealed record RunnerSource
 
     public bool Deprecated { get; init; }
 
+    /// <summary>Set for DXVK and similar: installed into prefixes rather than run (docs/modules/02-runners.md §8).</summary>
+    public ComponentKind? Component { get; init; }
+
     public IReadOnlyList<RunnerSourceVariant> Variants { get; init; } = [];
 
     public ChecksumSpec? Checksum { get; init; }

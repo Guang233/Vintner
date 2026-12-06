@@ -275,6 +275,143 @@ public sealed class RunnerAndPrefixServiceTests : IAsyncLifetime
         Assert.Equal("proton:managed:GE-Proton99-1", (await Prefixes.GetAsync(context.Prefix.Id, Ct))!.LastRunnerId);
     }
 
+    /// <summary>A DXVK-like release: <c>dxvk-{version}/x64</c> and <c>x32</c> with the given DLLs.</summary>
+    private async Task<(RunnerSource Source, ReleaseInfo Release)> PublishDxvkAsync(string version, params string[] dlls)
+    {
+        var name = $"dxvk-{version}.tar.gz";
+        var archive = Path.Combine(_temp.Path, name);
+        await using (var file = File.Create(archive))
+        await using (var gzip = new GZipStream(file, CompressionLevel.Fastest))
+        await using (var tar = new TarWriter(gzip))
+        {
+            foreach (var arch in new[] { "x64", "x32" })
+            {
+                foreach (var dll in dlls)
+                {
+                    var content = System.Text.Encoding.UTF8.GetBytes($"{version} {arch} {dll}");
+                    await tar.WriteEntryAsync(new PaxTarEntry(TarEntryType.RegularFile, $"dxvk-{version}/{arch}/{dll}.dll") { DataStream = new MemoryStream(content) }, Ct);
+                }
+            }
+        }
+
+        var asset = new ReleaseAsset(name, new Uri($"https://example.invalid/{name}"), 0);
+        _downloads.Files[asset.DownloadUrl] = archive;
+        return (RunnerSources.All.Single(s => s.Id == "dxvk"), new ReleaseInfo { Tag = "v" + version, Assets = [asset] });
+    }
+
+    private async Task<InstalledComponent> InstallDxvkAsync(string version, params string[] dlls)
+    {
+        var (source, release) = await PublishDxvkAsync(version, dlls);
+        await _services.GetRequiredService<RunnerInstaller>().InstallAsync(source, release, "default", new FakeTaskContext());
+        return Runners.Components.Single(c => c.Version == version);
+    }
+
+    private static async Task SucceedsAsync(BackgroundTask task)
+    {
+        var state = await task.Completion;
+        Assert.True(state == BackgroundTaskState.Succeeded, $"{state}: {task.Error}\n{string.Join('\n', task.GetLogSnapshot())}");
+    }
+
+    /// <summary>A managed Wine runner whose <c>wine</c> only records its arguments.</summary>
+    private void AddFakeWine()
+    {
+        var bin = Path.Combine(_temp.Path, "data", "runners", "wine", "wine-test", "bin");
+        Directory.CreateDirectory(bin);
+        File.WriteAllText(Path.Combine(bin, "wine"), "#!/bin/sh\necho \"$*\" >> \"$WINEPREFIX/calls.log\"\n");
+        File.WriteAllText(Path.Combine(bin, "wineserver"), "#!/bin/sh\nexit 0\n");
+        File.WriteAllText(Path.Combine(bin, "..", RunnerDiscovery.InstalledMarker), "{}");
+        if (OperatingSystem.IsWindows())
+        {
+            return;
+        }
+
+        foreach (var script in Directory.GetFiles(bin))
+        {
+            File.SetUnixFileMode(script, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+        }
+
+        Runners.Refresh();
+    }
+
+    [Fact]
+    public async Task Downloads_components_next_to_runners()
+    {
+        var (source, release) = await PublishDxvkAsync("9.9", "d3d11", "dxgi");
+
+        var path = await _services.GetRequiredService<RunnerInstaller>().InstallAsync(source, release, "default", new FakeTaskContext());
+
+        Assert.Equal(Path.Combine(_temp.Path, "data", "components", "dxvk", "dxvk-9.9"), path);
+        var component = Assert.Single(Runners.Components);
+        Assert.Equal(ComponentKind.Dxvk, component.Kind);
+        Assert.Equal("9.9", component.Version);
+        Assert.Equal("DXVK 9.9", component.DisplayName);
+        Assert.Empty(Runners.Runners);
+        Assert.True(Runners.IsInstalled(source, release, "default"));
+
+        await Runners.DeleteComponentAsync(component);
+        Assert.Empty(Runners.Components);
+        Assert.False(Directory.Exists(path));
+    }
+
+    [Fact]
+    public async Task Installs_switches_and_removes_dxvk_in_a_wine_prefix()
+    {
+        Assert.SkipUnless(OperatingSystem.IsLinux(), "Runners are Linux-only.");
+        AddFakeWine();
+        var newer = await InstallDxvkAsync("9.9", "d3d11", "dxgi", "d3d8");
+        var older = await InstallDxvkAsync("9.8", "d3d11", "dxgi");
+        var prefix = await Prefixes.CreateSharedAsync("Wine games", RunnerRef.Default, Ct);
+        var windows = Path.Combine(prefix.Path, "drive_c", "windows");
+        Directory.CreateDirectory(Path.Combine(windows, "system32"));
+        Directory.CreateDirectory(Path.Combine(windows, "syswow64"));
+        var log = Path.Combine(prefix.Path, "calls.log");
+
+        await SucceedsAsync(Prefixes.SetComponent(prefix, ComponentKind.Dxvk, newer));
+
+        Assert.Equal("9.9 x64 d3d8", await File.ReadAllTextAsync(Path.Combine(windows, "system32", "d3d8.dll"), Ct));
+        Assert.Equal("9.9 x32 d3d11", await File.ReadAllTextAsync(Path.Combine(windows, "syswow64", "d3d11.dll"), Ct));
+        var reg = await File.ReadAllTextAsync(Path.Combine(prefix.Path, "drive_c", "vintner", "components.reg"), Ct);
+        Assert.Contains(@"[HKEY_CURRENT_USER\Software\Wine\DllOverrides]", reg, StringComparison.Ordinal);
+        Assert.Contains("\"d3d8\"=\"native\"", reg, StringComparison.Ordinal);
+        Assert.Contains(@"regedit /S C:\vintner\components.reg", await File.ReadAllTextAsync(log, Ct), StringComparison.Ordinal);
+        var recorded = Assert.Single((await Prefixes.GetAsync(prefix.Id, Ct))!.Components);
+        Assert.Equal("9.9", recorded.Version);
+        Assert.Equal(["d3d11", "d3d8", "dxgi"], recorded.Overrides);
+        Assert.Equal(6, recorded.Files.Count);
+
+        // Downgrading drops d3d8: its files and override go, and Wine restores its own DLL.
+        File.Delete(log);
+        prefix = (await Prefixes.GetAsync(prefix.Id, Ct))!;
+        await SucceedsAsync(Prefixes.SetComponent(prefix, ComponentKind.Dxvk, older));
+        Assert.False(File.Exists(Path.Combine(windows, "system32", "d3d8.dll")));
+        Assert.Equal("9.8 x64 d3d11", await File.ReadAllTextAsync(Path.Combine(windows, "system32", "d3d11.dll"), Ct));
+        reg = await File.ReadAllTextAsync(Path.Combine(prefix.Path, "drive_c", "vintner", "components.reg"), Ct);
+        Assert.Contains("\"d3d8\"=-", reg, StringComparison.Ordinal);
+        Assert.Contains("wineboot -u", await File.ReadAllTextAsync(log, Ct), StringComparison.Ordinal);
+        Assert.Equal("9.8", Assert.Single((await Prefixes.GetAsync(prefix.Id, Ct))!.Components).Version);
+
+        prefix = (await Prefixes.GetAsync(prefix.Id, Ct))!;
+        await SucceedsAsync(Prefixes.SetComponent(prefix, ComponentKind.Dxvk, null));
+        Assert.Empty(Directory.GetFiles(Path.Combine(windows, "system32")));
+        Assert.Contains("\"dxgi\"=-", await File.ReadAllTextAsync(Path.Combine(prefix.Path, "drive_c", "vintner", "components.reg"), Ct), StringComparison.Ordinal);
+        Assert.Empty((await Prefixes.GetAsync(prefix.Id, Ct))!.Components);
+    }
+
+    [Fact]
+    public async Task Proton_prefixes_do_not_take_components()
+    {
+        Assert.SkipUnless(OperatingSystem.IsLinux(), "Runners are Linux-only.");
+        var (source, release) = await PublishGeProtonAsync();
+        await _services.GetRequiredService<RunnerInstaller>().InstallAsync(source, release, "x86_64", new FakeTaskContext());
+        var dxvk = await InstallDxvkAsync("9.9", "d3d11");
+        var prefix = await Prefixes.CreateSharedAsync("Proton games", RunnerRef.Default, Ct);
+
+        var task = Prefixes.SetComponent(prefix, ComponentKind.Dxvk, dxvk);
+
+        Assert.Equal(BackgroundTaskState.Failed, await task.Completion);
+        Assert.Equal("Prefix.Error.ComponentsWineOnly", Assert.IsType<RunnerException>(task.Error).UserMessage!.Key);
+    }
+
     private sealed class FakeReleases : IReleaseClient
     {
         public Task<IReadOnlyList<ReleaseInfo>> GetReleasesAsync(string repository, CancellationToken cancellationToken = default) =>

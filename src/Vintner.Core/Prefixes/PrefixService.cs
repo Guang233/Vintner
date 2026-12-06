@@ -555,6 +555,120 @@ public sealed partial class PrefixService : ILaunchContextProvider
         await RunCheckedAsync(command, env, ctx).ConfigureAwait(false);
     }
 
+    /// <summary>
+    /// Installs, switches or (with a null <paramref name="component"/>) removes a graphics component
+    /// in a Wine prefix (docs/modules/02-runners.md §8).
+    /// </summary>
+    public BackgroundTask SetComponent(Prefix prefix, ComponentKind kind, InstalledComponent? component)
+    {
+        ArgumentNullException.ThrowIfNull(prefix);
+        var name = component?.DisplayName ?? ComponentLayout.Name(kind);
+        return _tasks.Enqueue(new BackgroundTaskRequest
+        {
+            Title = component is null
+                ? LocalizableText.Of("Task.RemoveComponent", ("component", name), ("prefix", prefix.Name))
+                : LocalizableText.Of("Task.InstallComponent", ("component", name), ("prefix", prefix.Name)),
+            Locks = ["prefix:" + prefix.Id],
+            Work = ctx => SetComponentCoreAsync(prefix.Id, kind, component, ctx),
+        });
+    }
+
+    private async Task SetComponentCoreAsync(Guid prefixId, ComponentKind kind, InstalledComponent? component, ITaskContext ctx)
+    {
+        var prefix = await _prefixes.GetAsync(prefixId, ctx.CancellationToken).ConfigureAwait(false)
+                     ?? throw new RunnerException(LocalizableText.Of("Prefix.Error.NotFound"));
+        var context = BuildToolContext(prefix);
+        if (context.Runner.Type != RunnerType.Wine)
+        {
+            throw new RunnerException(LocalizableText.Of("Prefix.Error.ComponentsWineOnly"));
+        }
+
+        if (!PrefixLayout.IsInitialized(prefix.Path))
+        {
+            await InitializeAsync(context, ctx).ConfigureAwait(false);
+        }
+
+        var winePrefix = PrefixLayout.WinePrefix(prefix.Path) ?? throw new RunnerException(LocalizableText.Of("Prefix.Error.NotInitialized"));
+        var previous = prefix.Components.FirstOrDefault(c => c.Kind == kind);
+        IReadOnlyList<ComponentFile> files = [];
+        if (component is not null)
+        {
+            files = ComponentLayout.Plan(component.Path, ComponentLayout.Is64Bit(winePrefix));
+            if (files.Count == 0)
+            {
+                throw new RunnerException(LocalizableText.Of("Runner.Error.InvalidArchive", ("file", component.Path)));
+            }
+
+            ctx.ReportProgress(null, LocalizableText.Of("Task.Step.CopyingFiles"));
+            foreach (var file in files)
+            {
+                var target = Path.Combine(winePrefix, file.Target.Replace('/', Path.DirectorySeparatorChar));
+                Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+                ctx.Log($"{file.Source} → {target}");
+                File.Copy(file.Source, target, overwrite: true);
+            }
+        }
+
+        // Files and overrides of the previous version that the new one does not replace.
+        var targets = files.Select(f => f.Target).ToHashSet(StringComparer.Ordinal);
+        var stale = (previous?.Files ?? []).Where(f => !targets.Contains(f)).ToList();
+        foreach (var file in stale)
+        {
+            var path = Path.Combine(winePrefix, file.Replace('/', Path.DirectorySeparatorChar));
+            ctx.Log($"Removing {path}");
+            File.Delete(path);
+        }
+
+        var overrides = ComponentLayout.Overrides(files);
+        var values = new Dictionary<string, string?>(StringComparer.Ordinal);
+        foreach (var old in previous?.Overrides ?? [])
+        {
+            values[old] = null;
+        }
+
+        foreach (var dll in overrides)
+        {
+            values[dll] = "native";
+        }
+
+        if (values.Count > 0)
+        {
+            var vintnerDirectory = Path.Combine(winePrefix, "drive_c", "vintner");
+            Directory.CreateDirectory(vintnerDirectory);
+            RegFile.Write(Path.Combine(vintnerDirectory, "components.reg"), RegFile.Build([(ComponentLayout.DllOverridesKey, values)]));
+            var (command, env) = RunnerCommand.Run(context, "regedit", ["/S", @"C:\vintner\components.reg"]);
+            await RunCheckedAsync(command, env, ctx).ConfigureAwait(false);
+        }
+
+        // Wine puts its own DLLs back where files were removed.
+        if (stale.Count > 0)
+        {
+            var (command, env) = RunnerCommand.Run(context, "wineboot", ["-u"]);
+            await RunCheckedAsync(command, env, ctx).ConfigureAwait(false);
+        }
+
+        await WaitForWineServerAsync(context, ctx.CancellationToken).ConfigureAwait(false);
+
+        prefix.Components = [.. prefix.Components.Where(c => c.Kind != kind)];
+        if (component is not null)
+        {
+            prefix.Components.Add(new PrefixComponent
+            {
+                Kind = kind,
+                Version = component.Version,
+                Files = [.. files.Select(f => f.Target)],
+                Overrides = overrides,
+            });
+        }
+
+        prefix.Components = [.. prefix.Components.OrderBy(c => c.Kind)];
+        await _prefixes.UpdateAsync(prefix, ctx.CancellationToken).ConfigureAwait(false);
+        var componentName = ComponentLayout.Name(kind);
+        var version = component?.Version ?? "none";
+        LogComponentChanged(componentName, version, prefix.Path);
+        Changed?.Invoke(this, EventArgs.Empty);
+    }
+
     /// <summary>Stops every process of the prefix (<c>wineserver -k</c>).</summary>
     public async Task KillAllAsync(Prefix prefix, CancellationToken cancellationToken = default)
     {
@@ -690,4 +804,7 @@ public sealed partial class PrefixService : ILaunchContextProvider
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Applied template {Template} to {Path}")]
     private partial void LogTemplateApplied(string template, string path);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Set {Component} to {Version} in {Path}")]
+    private partial void LogComponentChanged(string component, string version, string path);
 }

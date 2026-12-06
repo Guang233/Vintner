@@ -42,11 +42,17 @@ public sealed class RuntimeTests
         main.ActivePage = runtime;
         await AppFixture.WaitUntil(() => runtime.Installed.Count == 3 && runtime.Prefixes.Count == 2);
         AppFixture.SaveScreenshot(window, "runtime-runners-dark-zh");
+        Assert.Equal(["DXVK 3.2", "VKD3D-Proton 3.2"], runtime.Components.Select(c => c.Name));
+        Assert.Contains("图形组件", AppFixture.VisibleTexts(window));
 
         Assert.Equal(
             ["proton:managed:GE-Proton11-16", "proton:steam:Proton 9.0 (Beta)", "wine:managed:wine-11.23-staging-amd64"],
             runtime.Installed.Select(r => r.Runner.Id));
         Assert.Contains("自动 · GE-Proton11-16", runtime.DefaultChoices.Select(c => c.Label));
+
+        // Components are offered as download sources, without a variant picker.
+        runtime.SelectedSource = runtime.Sources.Single(s => s.Label == "DXVK (组件)");
+        Assert.False(runtime.HasVariantChoice);
 
         runtime.SelectedTab = 2;
         AppFixture.Pump();
@@ -79,6 +85,9 @@ public sealed class RuntimeTests
 
         Assert.Equal("Dedicated prefix (this game only)", runtime.SelectedPrefixChoice!.Label);
         Assert.StartsWith("Global default · GE-Proton11-16", runtime.SelectedRunner!.Label, StringComparison.Ordinal);
+        Assert.False(runtime.IsWinePrefix);
+        Assert.Empty(runtime.Components);
+        Assert.Contains("This prefix uses Proton, which already includes DXVK and VKD3D-Proton.", AppFixture.VisibleTexts(window));
 
         // Pick Wine and turn on GameMode + Japanese locale.
         runtime.SelectedRunner = runtime.RunnerOptions.Single(o => (string)o.Value == "exact:wine:managed:wine-11.23-staging-amd64");
@@ -92,6 +101,17 @@ public sealed class RuntimeTests
         Assert.True(game.Settings.GameMode);
         var prefix = await app.Services.GetRequiredService<PrefixService>().GetAsync(game.PrefixId!.Value);
         Assert.Equal(RunnerType.Wine, prefix!.RunnerType);
+
+        // A Wine prefix offers the downloaded components.
+        await AppFixture.WaitUntil(() => runtime.IsWinePrefix && runtime.Components.Count == 3);
+        var dxvk = runtime.Components[0];
+        Assert.Equal("DXVK", dxvk.Name);
+        Assert.Equal(["Off (Wine built-in)", "3.2"], dxvk.Options.Select(o => o.Label));
+        Assert.Equal(["Off (Wine built-in)"], runtime.Components[2].Options.Select(o => o.Label));
+        window.GetVisualDescendantsOfType<ScrollViewer>().First(s => s.Extent.Height > s.Viewport.Height).Offset = new Avalonia.Vector(0, 380);
+        AppFixture.Pump();
+        AppFixture.SaveScreenshot(window, "detail-runtime-wine-dark-en");
+        Assert.Contains("Direct3D 8–11 on Vulkan", AppFixture.VisibleTexts(window));
     });
 
     [Fact]

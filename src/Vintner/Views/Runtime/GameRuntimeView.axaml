@@ -87,6 +87,29 @@
                 </StackPanel>
             </suki:GlassCard>
 
+            <!-- Graphics components (Wine prefixes) -->
+            <suki:GlassCard>
+                <StackPanel>
+                    <TextBlock Classes="Section" Text="{loc:Loc Runtime.Components}" />
+                    <TextBlock Classes="Hint" Margin="0,4,0,0" IsVisible="{Binding ShowProtonComponentsHint}" Text="{loc:Loc Runtime.Components.Proton}" TextWrapping="Wrap" />
+                    <TextBlock Classes="Hint" Margin="0,4,0,0" IsVisible="{Binding IsWinePrefix}" Text="{loc:Loc Runtime.Components.PrefixHint}" TextWrapping="Wrap" />
+                    <ItemsControl ItemsSource="{Binding Components}" Margin="0,4,0,0">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="rt:ComponentRowViewModel">
+                                <Grid ColumnDefinitions="*,Auto" Margin="0,6,0,0">
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                                        <TextBlock Classes="Hint" Text="{Binding Description}" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                    <ComboBox Grid.Column="1" MinWidth="160" Margin="12,0,0,0" VerticalAlignment="Center"
+                                              ItemsSource="{Binding Options}" SelectedItem="{Binding SelectedOption}" />
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </suki:GlassCard>
+
             <suki:GlassCard>
                 <StackPanel>
                     <TextBlock Classes="Section" Text="{loc:Loc Runtime.PrefixTools}" Margin="0,0,0,8" />

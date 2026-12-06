@@ -89,12 +89,16 @@ public sealed partial class RunnerInstaller
             ctx.Log("No checksum published for this asset; skipping verification.");
         }
 
-        var typeDir = Path.Combine(Paths.ManagedRoot, source.Type == RunnerType.Proton ? "proton" : "wine");
+        var typeDir = source.Component is { } component
+            ? Path.Combine(Paths.ComponentsRoot, ComponentLayout.DirectoryName(component))
+            : Path.Combine(Paths.ManagedRoot, source.Type == RunnerType.Proton ? "proton" : "wine");
         var target = await ExtractAndPlaceAsync(archive, typeDir, top =>
         {
-            var valid = source.Type == RunnerType.Proton
-                ? RunnerDiscovery.TryProton(top, RunnerOrigin.Managed) is not null
-                : RunnerDiscovery.TryWine(top, RunnerOrigin.Managed) is not null;
+            var valid = source.Component is not null
+                ? ComponentLayout.IsValid(top)
+                : source.Type == RunnerType.Proton
+                    ? RunnerDiscovery.TryProton(top, RunnerOrigin.Managed) is not null
+                    : RunnerDiscovery.TryWine(top, RunnerOrigin.Managed) is not null;
             if (!valid)
             {
                 throw new RunnerException(LocalizableText.Of("Runner.Error.InvalidArchive", ("file", asset.Name)));

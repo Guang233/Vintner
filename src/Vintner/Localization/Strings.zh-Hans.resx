@@ -2082,4 +2082,49 @@
   <data name="Backup.Import.Done" xml:space="preserve">
     <value>导入完成：新增 {added}，替换 {replaced}，跳过 {skipped}</value>
   </data>
+  <data name="Runtime.Component" xml:space="preserve">
+    <value>组件</value>
+  </data>
+  <data name="Runtime.Components" xml:space="preserve">
+    <value>图形组件</value>
+  </data>
+  <data name="Runtime.Components.Hint" xml:space="preserve">
+    <value>供 Wine Prefix 使用的 DXVK、VKD3D-Proton 与 DXVK-NVAPI。在“下载”标签中获取，然后在游戏的“运行环境”页选择版本。Proton 已自带这些组件。</value>
+  </data>
+  <data name="Runtime.Components.None" xml:space="preserve">
+    <value>还没有下载任何组件。</value>
+  </data>
+  <data name="Runtime.Components.Proton" xml:space="preserve">
+    <value>此 Prefix 使用 Proton，已自带 DXVK 与 VKD3D-Proton。</value>
+  </data>
+  <data name="Runtime.Components.PrefixHint" xml:space="preserve">
+    <value>通过 Vulkan 运行 Direct3D，通常性能更好。可选版本来自“运行环境 → 下载”；更改会影响使用此 Prefix 的所有游戏。</value>
+  </data>
+  <data name="Runtime.Component.NotInstalled" xml:space="preserve">
+    <value>不使用（Wine 内置）</value>
+  </data>
+  <data name="Component.Dxvk.Description" xml:space="preserve">
+    <value>以 Vulkan 实现 Direct3D 8–11</value>
+  </data>
+  <data name="Component.Vkd3dProton.Description" xml:space="preserve">
+    <value>以 Vulkan 实现 Direct3D 12</value>
+  </data>
+  <data name="Component.DxvkNvapi.Description" xml:space="preserve">
+    <value>仅限 NVIDIA：DLSS 与 Reflex，需要同时安装 DXVK。</value>
+  </data>
+  <data name="Runtime.DeleteComponent.Message" xml:space="preserve">
+    <value>删除 {path}？已在使用此版本的 Prefix 会保留各自的副本。</value>
+  </data>
+  <data name="Task.InstallComponent" xml:space="preserve">
+    <value>将 {component} 安装到 {prefix}</value>
+  </data>
+  <data name="Task.RemoveComponent" xml:space="preserve">
+    <value>从 {prefix} 移除 {component}</value>
+  </data>
+  <data name="Task.Step.CopyingFiles" xml:space="preserve">
+    <value>正在复制文件</value>
+  </data>
+  <data name="Prefix.Error.ComponentsWineOnly" xml:space="preserve">
+    <value>组件只能安装到 Wine Prefix 中；Proton 已自带。</value>
+  </data>
 </root>

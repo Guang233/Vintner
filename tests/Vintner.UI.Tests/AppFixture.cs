@@ -157,7 +157,7 @@ internal sealed class AppFixture : IDisposable
         return path;
     }
 
-    /// <summary>Creates fake runners: a managed GE-Proton, a Steam Proton and a managed Wine.</summary>
+    /// <summary>Creates fake runners (a managed GE-Proton, a Steam Proton and a managed Wine) and downloaded DXVK / VKD3D-Proton.</summary>
     public void AddFakeRunners()
     {
         static void Touch(string path)
@@ -174,6 +174,16 @@ internal sealed class AppFixture : IDisposable
         Directory.CreateDirectory(Path.Combine(_root, "steam", "steamapps"));
         Touch(Path.Combine(_root, "steam", "steamapps", "common", "Proton 9.0 (Beta)", "proton"));
         Touch(Path.Combine(_root, "bin", "gamemoderun"));
+
+        var components = Path.Combine(_root, "data", "components");
+        foreach (var arch in new[] { "x64", "x32" })
+        {
+            Touch(Path.Combine(components, "dxvk", "dxvk-3.2", arch, "d3d11.dll"));
+            Touch(Path.Combine(components, "dxvk", "dxvk-3.2", arch, "dxgi.dll"));
+        }
+
+        Touch(Path.Combine(components, "vkd3dproton", "vkd3d-proton-3.2", "x64", "d3d12.dll"));
+        Touch(Path.Combine(components, "vkd3dproton", "vkd3d-proton-3.2", "x86", "d3d12.dll"));
     }
 
     public static string SaveScreenshot(TopLevel topLevel, string name)

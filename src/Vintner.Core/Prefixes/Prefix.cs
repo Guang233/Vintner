@@ -42,6 +42,9 @@ public sealed class Prefix
     /// <summary>Windows font name → replacement family written to the prefix registry.</summary>
     public Dictionary<string, string> FontReplacements { get; set; } = [];
 
+    /// <summary>DXVK and similar copied into a Wine prefix (docs/modules/02-runners.md §8).</summary>
+    public List<PrefixComponent> Components { get; set; } = [];
+
     /// <summary>Prefix-level launch settings (between runner and game).</summary>
     public LaunchSettings Settings { get; set; } = new();
 
