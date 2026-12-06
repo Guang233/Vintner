@@ -1893,4 +1893,37 @@
   <data name="Collection.Unit.Days" xml:space="preserve">
     <value>days</value>
   </data>
+  <data name="Library.ScanFolder" xml:space="preserve">
+    <value>Scan a folder for games…</value>
+  </data>
+  <data name="Library.Picker.ScanFolder" xml:space="preserve">
+    <value>Choose a folder containing games</value>
+  </data>
+  <data name="BatchAdd.Title" xml:space="preserve">
+    <value>Add games from a folder</value>
+  </data>
+  <data name="BatchAdd.Found" xml:space="preserve">
+    <value>Found games: {count}</value>
+  </data>
+  <data name="BatchAdd.None" xml:space="preserve">
+    <value>No new games found in this folder. Installers and games already in the library are skipped.</value>
+  </data>
+  <data name="BatchAdd.SelectAll" xml:space="preserve">
+    <value>Select all</value>
+  </data>
+  <data name="BatchAdd.SelectNone" xml:space="preserve">
+    <value>Select none</value>
+  </data>
+  <data name="BatchAdd.Add" xml:space="preserve">
+    <value>Add selected ({count})</value>
+  </data>
+  <data name="BatchAdd.Added" xml:space="preserve">
+    <value>Games added: {count}</value>
+  </data>
+  <data name="BatchAdd.NeedsLook" xml:space="preserve">
+    <value>Check</value>
+  </data>
+  <data name="BatchAdd.NeedsLook.Hint" xml:space="preserve">
+    <value>The main executable was hard to tell apart; check it after adding.</value>
+  </data>
 </root>

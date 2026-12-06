@@ -125,6 +125,7 @@
                             <MenuFlyout Placement="BottomEdgeAlignedRight">
                                 <MenuItem Header="{loc:Loc Library.AddFile}" Command="{Binding AddFileCommand}" />
                                 <MenuItem Header="{loc:Loc Library.AddFolder}" Command="{Binding AddFolderCommand}" />
+                                <MenuItem Header="{loc:Loc Library.ScanFolder}" Command="{Binding ScanFolderCommand}" />
                                 <Separator />
                                 <MenuItem Header="{loc:Loc Library.Install}" Command="{Binding InstallCommand}" />
                                 <MenuItem Header="{loc:Loc Library.ImportArchive}" Command="{Binding ImportArchiveCommand}" />

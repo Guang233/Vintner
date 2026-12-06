@@ -1893,4 +1893,37 @@
   <data name="Collection.Unit.Days" xml:space="preserve">
     <value>日</value>
   </data>
+  <data name="Library.ScanFolder" xml:space="preserve">
+    <value>フォルダー内のゲームをスキャン…</value>
+  </data>
+  <data name="Library.Picker.ScanFolder" xml:space="preserve">
+    <value>ゲームが入ったフォルダーを選択</value>
+  </data>
+  <data name="BatchAdd.Title" xml:space="preserve">
+    <value>フォルダーからゲームを追加</value>
+  </data>
+  <data name="BatchAdd.Found" xml:space="preserve">
+    <value>見つかったゲーム：{count} 本</value>
+  </data>
+  <data name="BatchAdd.None" xml:space="preserve">
+    <value>このフォルダーに新しいゲームは見つかりませんでした。インストーラーとライブラリにあるゲームは除外されます。</value>
+  </data>
+  <data name="BatchAdd.SelectAll" xml:space="preserve">
+    <value>すべて選択</value>
+  </data>
+  <data name="BatchAdd.SelectNone" xml:space="preserve">
+    <value>選択解除</value>
+  </data>
+  <data name="BatchAdd.Add" xml:space="preserve">
+    <value>選択したものを追加（{count}）</value>
+  </data>
+  <data name="BatchAdd.Added" xml:space="preserve">
+    <value>{count} 本のゲームを追加しました。</value>
+  </data>
+  <data name="BatchAdd.NeedsLook" xml:space="preserve">
+    <value>要確認</value>
+  </data>
+  <data name="BatchAdd.NeedsLook.Hint" xml:space="preserve">
+    <value>メインの実行ファイルを判別しにくいため、追加後に確認してください。</value>
+  </data>
 </root>

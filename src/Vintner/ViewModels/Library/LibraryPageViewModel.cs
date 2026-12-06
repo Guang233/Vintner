@@ -282,6 +282,19 @@ public sealed partial class LibraryPageViewModel : PageViewModel
         }
     }
 
+    /// <summary>Batch add (FR-LIB-05).</summary>
+    [RelayCommand]
+    private async Task ScanFolder()
+    {
+        if (await UiShell.PickFolderAsync("Library.Picker.ScanFolder") is { } folder)
+        {
+            ShowBatchAdd(folder);
+        }
+    }
+
+    public void ShowBatchAdd(string folder) =>
+        _shell.ShowDialog(dialog => new BatchAddDialogViewModel(dialog, folder, _library, _shell));
+
     [RelayCommand]
     private async Task Install()
     {
