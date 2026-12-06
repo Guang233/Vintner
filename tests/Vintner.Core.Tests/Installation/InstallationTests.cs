@@ -29,7 +29,7 @@ internal static class LnkBuilder
         w.Write(new byte[76 - 24]);
 
         // LinkInfo with a local base path (ANSI and, optionally, Unicode).
-        var ansi = Encoding.GetEncoding(932).GetBytes(target + "\0");
+        var ansi = FileNameEncoding.Get(FileNameEncoding.ShiftJis).GetBytes(target + "\0");
         var unicode = Encoding.Unicode.GetBytes(target + "\0");
         var headerSize = unicodeInfo ? 0x24 : 0x1C;
         var volumeOffset = headerSize;
