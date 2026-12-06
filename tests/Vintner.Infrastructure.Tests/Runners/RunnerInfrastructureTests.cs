@@ -317,7 +317,7 @@ public sealed class RunnerAndPrefixServiceTests : IAsyncLifetime
     {
         var bin = Path.Combine(_temp.Path, "data", "runners", "wine", "wine-test", "bin");
         Directory.CreateDirectory(bin);
-        File.WriteAllText(Path.Combine(bin, "wine"), "#!/bin/sh\necho \"$*\" >> \"$WINEPREFIX/calls.log\"\n");
+        File.WriteAllText(Path.Combine(bin, "wine"), "#!/bin/sh\nprintf '%s\\n' \"$*\" >> \"$WINEPREFIX/calls.log\"\n");
         File.WriteAllText(Path.Combine(bin, "wineserver"), "#!/bin/sh\nexit 0\n");
         File.WriteAllText(Path.Combine(bin, "..", RunnerDiscovery.InstalledMarker), "{}");
         if (OperatingSystem.IsWindows())
