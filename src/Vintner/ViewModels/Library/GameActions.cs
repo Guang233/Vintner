@@ -54,7 +54,10 @@ public sealed class GameActions
     /// <summary>Raised when the user asks to open a game's detail page.</summary>
     public event EventHandler<Guid>? DetailsRequested;
 
-    public void ShowDetails(GameItemViewModel item) => DetailsRequested?.Invoke(this, item.Id);
+    public void ShowDetails(GameItemViewModel item) => ShowDetails(item.Id);
+
+    /// <summary>Opens the game's detail page in the library (from any page).</summary>
+    public void ShowDetails(Guid gameId) => DetailsRequested?.Invoke(this, gameId);
 
     public async Task LaunchAsync(GameItemViewModel item, Guid? profileId)
     {

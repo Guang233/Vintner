@@ -30,9 +30,6 @@
   <data name="Nav.Settings" xml:space="preserve">
     <value>設定</value>
   </data>
-  <data name="Common.ComingSoon" xml:space="preserve">
-    <value>近日公開</value>
-  </data>
   <data name="Common.Open" xml:space="preserve">
     <value>開く</value>
   </data>
@@ -50,9 +47,6 @@
   </data>
   <data name="Library.Empty.Description" xml:space="preserve">
     <value>最初のゲームを追加するか、Steam からインポートしましょう。</value>
-  </data>
-  <data name="Stats.Placeholder.Description" xml:space="preserve">
-    <value>ゲームをプレイすると、ここにプレイ時間の統計が表示されます。</value>
   </data>
   <data name="Runtime.Placeholder.Description" xml:space="preserve">
     <value>Proton・Wine のバージョン、プレフィックス、依存関係、フォントを管理します。</value>
@@ -1580,5 +1574,107 @@
   </data>
   <data name="Task.Step.RunningInstaller" xml:space="preserve">
     <value>インストーラーの完了を待っています</value>
+  </data>
+  <data name="Stats.Range.Week" xml:space="preserve">
+    <value>今週</value>
+  </data>
+  <data name="Stats.Range.Month" xml:space="preserve">
+    <value>今月</value>
+  </data>
+  <data name="Stats.Range.Year" xml:space="preserve">
+    <value>今年</value>
+  </data>
+  <data name="Stats.Range.All" xml:space="preserve">
+    <value>すべて</value>
+  </data>
+  <data name="Stats.Empty.Title" xml:space="preserve">
+    <value>この期間のプレイ記録はありません</value>
+  </data>
+  <data name="Stats.Empty.Description" xml:space="preserve">
+    <value>Vintner から起動したゲームのプレイ時間が記録されます。Steam のプレイ時間も取り込まれます。</value>
+  </data>
+  <data name="Stats.Total" xml:space="preserve">
+    <value>合計プレイ時間</value>
+  </data>
+  <data name="Stats.Unknown" xml:space="preserve">
+    <value>うち {time} は取り込み前の Steam のプレイ時間で、日付はありません。</value>
+  </data>
+  <data name="Stats.Average" xml:space="preserve">
+    <value>1 日平均</value>
+  </data>
+  <data name="Stats.Games" xml:space="preserve">
+    <value>プレイしたゲーム</value>
+  </data>
+  <data name="Stats.Sessions" xml:space="preserve">
+    <value>プレイ回数</value>
+  </data>
+  <data name="Stats.PlayDays" xml:space="preserve">
+    <value>プレイした日数</value>
+  </data>
+  <data name="Stats.CurrentStreak" xml:space="preserve">
+    <value>現在の連続日数</value>
+  </data>
+  <data name="Stats.LongestStreak" xml:space="preserve">
+    <value>最長連続日数</value>
+  </data>
+  <data name="Stats.LongestSession" xml:space="preserve">
+    <value>最長セッション</value>
+  </data>
+  <data name="Stats.Trend" xml:space="preserve">
+    <value>プレイ時間の推移</value>
+  </data>
+  <data name="Stats.ShowTable" xml:space="preserve">
+    <value>表</value>
+  </data>
+  <data name="Stats.ShowChart" xml:space="preserve">
+    <value>グラフ</value>
+  </data>
+  <data name="Stats.Ranking" xml:space="preserve">
+    <value>よく遊んだゲーム</value>
+  </data>
+  <data name="Stats.ByStatus" xml:space="preserve">
+    <value>ステータス別</value>
+  </data>
+  <data name="Stats.ByTag" xml:space="preserve">
+    <value>タグ別</value>
+  </data>
+  <data name="Stats.Hours" xml:space="preserve">
+    <value>プレイする時間帯</value>
+  </data>
+  <data name="Stats.Less" xml:space="preserve">
+    <value>少</value>
+  </data>
+  <data name="Stats.More" xml:space="preserve">
+    <value>多</value>
+  </data>
+  <data name="Stats.Calendar" xml:space="preserve">
+    <value>この 1 年</value>
+  </data>
+  <data name="Stats.Calendar.Summary" xml:space="preserve">
+    <value>合計 {time}・{days} 日プレイ</value>
+  </data>
+  <data name="Stats.Other" xml:space="preserve">
+    <value>その他</value>
+  </data>
+  <data name="Stats.SessionsCount" xml:space="preserve">
+    <value>{n} 回</value>
+  </data>
+  <data name="Stats.Axis.Hours" xml:space="preserve">
+    <value>{h} 時間</value>
+  </data>
+  <data name="Stats.Axis.Minutes" xml:space="preserve">
+    <value>{m} 分</value>
+  </data>
+  <data name="Detail.Stats.Average" xml:space="preserve">
+    <value>1 回あたりの平均</value>
+  </data>
+  <data name="Detail.Stats.FirstPlayed" xml:space="preserve">
+    <value>初回プレイ</value>
+  </data>
+  <data name="Detail.Stats.Cumulative" xml:space="preserve">
+    <value>累計プレイ時間</value>
+  </data>
+  <data name="Stats.NoPlay" xml:space="preserve">
+    <value>プレイなし</value>
   </data>
 </root>

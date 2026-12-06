@@ -1,6 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:suki="https://github.com/kikipoulet/SukiUI"
+             xmlns:charts="using:Vintner.Controls.Charts"
              xmlns:loc="using:Vintner.Localization"
              xmlns:mi="using:Material.Icons.Avalonia"
              xmlns:vm="using:Vintner.ViewModels"
@@ -337,6 +338,31 @@
 
                 <!-- Sessions -->
                 <TabItem Header="{loc:Loc Detail.Tab.Sessions}">
+                    <StackPanel>
+                    <suki:GlassCard Margin="0,12,0,0" IsVisible="{Binding HasSessions}">
+                        <StackPanel Spacing="16">
+                            <ItemsControl ItemsSource="{Binding PlayFacts}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <WrapPanel />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="lib:StatFact">
+                                        <StackPanel Spacing="2" Margin="0,0,32,8" MinWidth="110">
+                                            <TextBlock Text="{Binding Label}" Opacity="0.65" FontSize="12" />
+                                            <TextBlock Text="{Binding Value}" FontSize="18" FontWeight="SemiBold" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <StackPanel Spacing="8" IsVisible="{Binding HasPlaytimeChart}">
+                                <TextBlock Text="{loc:Loc Detail.Stats.Cumulative}" FontWeight="SemiBold" />
+                                <charts:LineChart Height="180" Points="{Binding PlaytimePoints}" TickUnit="3600"
+                                                  AxisFormatter="{Binding HoursFormatter}" ValueFormatter="{Binding DurationFormatter}" />
+                            </StackPanel>
+                        </StackPanel>
+                    </suki:GlassCard>
                     <suki:GlassCard Margin="0,12,0,0">
                         <Panel>
                             <TextBlock IsVisible="{Binding !HasSessions}" Text="{loc:Loc Detail.Sessions.Empty}" Opacity="0.6" Margin="0,8" />
@@ -353,6 +379,7 @@
                             </ItemsControl>
                         </Panel>
                     </suki:GlassCard>
+                    </StackPanel>
                 </TabItem>
 
                 <!-- Launch settings -->

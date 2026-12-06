@@ -25,6 +25,7 @@ public static class CoreServiceCollectionExtensions
         services.AddSingleton<GameSessionService>();
         services.AddSingleton<Installation.InstallerService>();
         services.AddSingleton<Steam.SteamShortcutImporter>();
+        services.AddSingleton<Statistics.StatisticsService>();
         return services;
     }
 }

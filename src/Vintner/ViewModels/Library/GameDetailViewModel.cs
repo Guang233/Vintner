@@ -19,6 +19,8 @@ namespace Vintner.ViewModels.Library;
 
 public sealed record SessionRow(string Started, string Duration, string Note);
 
+public sealed record StatFact(string Label, string Value);
+
 public sealed record LogRow(LaunchLogInfo Info, string Name);
 
 /// <summary>A linked metadata entry, e.g. "VNDB v562".</summary>
@@ -45,6 +47,7 @@ public sealed partial class GameDetailViewModel : ViewModelBase
     private readonly GameActions _actions;
     private readonly UiShell _shell;
     private readonly MetadataService _metadata;
+    private readonly Core.Statistics.StatisticsService? _statistics;
 
     public GameDetailViewModel(
         GameItemViewModel item,
@@ -59,6 +62,7 @@ public sealed partial class GameDetailViewModel : ViewModelBase
     {
         Item = item;
         _metadata = metadata;
+        _statistics = (Core.Statistics.StatisticsService?)services.GetService(typeof(Core.Statistics.StatisticsService));
         _library = library;
         _sessionRepository = sessionRepository;
         _sessions = sessions;
@@ -332,6 +336,23 @@ public sealed partial class GameDetailViewModel : ViewModelBase
 
     public bool HasSessions => Sessions.Count > 0;
 
+    /// <summary>Totals for this game (docs/modules/08-playtime.md §4.1).</summary>
+    [ObservableProperty]
+    public partial IReadOnlyList<StatFact> PlayFacts { get; set; } = [];
+
+    /// <summary>Cumulative play time per day played.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasPlaytimeChart))]
+    public partial IReadOnlyList<Controls.Charts.LinePoint> PlaytimePoints { get; set; } = [];
+
+    public bool HasPlaytimeChart => PlaytimePoints.Count >= 2;
+
+    public Func<double, string> DurationFormatter { get; } = seconds => Format.Duration((long)seconds);
+
+    public Func<double, string> HoursFormatter { get; } = seconds => seconds <= 0
+        ? "0"
+        : Format.Text("Stats.Axis.Hours", ("h", (seconds / 3600).ToString("0.#", Localizer.Instance.Culture)));
+
     // ---- Launch profiles ----
     public ObservableCollection<ProfileEditorViewModel> Profiles { get; } = [];
 
@@ -588,6 +609,22 @@ public sealed partial class GameDetailViewModel : ViewModelBase
 
         SessionCount = Sessions.Count;
         OnPropertyChanged(nameof(HasSessions));
+
+        if (_statistics is not null && HasSessions)
+        {
+            var report = await _statistics.GetGameReportAsync(Item.Game);
+            var culture = Localizer.Instance.Culture;
+            PlayFacts =
+            [
+                new StatFact(Localizer.Instance["Detail.Stats.Average"], Format.Duration(report.AverageSessionSeconds)),
+                new StatFact(Localizer.Instance["Stats.LongestSession"], Format.Duration(report.LongestSessionSeconds)),
+                new StatFact(Localizer.Instance["Stats.PlayDays"], report.PlayDays.ToString("N0", culture)),
+                new StatFact(Localizer.Instance["Detail.Stats.FirstPlayed"], report.FirstPlayed is { } first ? Format.DateTime(first) : "—"),
+            ];
+            PlaytimePoints = report.Cumulative
+                .Select(p => new Controls.Charts.LinePoint(p.Day.DayNumber, p.Seconds, p.Day.ToString("d", culture)))
+                .ToList();
+        }
     }
 
     private void LoadLogs()

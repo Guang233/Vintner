@@ -23,6 +23,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         ISukiToastManager toastManager,
         ISukiDialogManager dialogManager,
         ISettingsService settings,
+        GameActions actions,
         RuntimePageViewModel? runtime = null)
     {
         Pages = [library, stats, steam];
@@ -33,6 +34,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase
 
         Pages.Add(settingsPage);
         ActivePage = library;
+        actions.DetailsRequested += (_, _) => ActivePage = library;
 
         Tasks = tasks;
         ToastManager = toastManager;
@@ -61,6 +63,12 @@ public sealed partial class MainWindowViewModel : ViewModelBase
 
     [ObservableProperty]
     public partial bool BackgroundTransitionsEnabled { get; set; }
+
+    partial void OnActivePageChanged(PageViewModel oldValue, PageViewModel newValue)
+    {
+        oldValue?.OnDeactivated();
+        newValue.OnActivated();
+    }
 
     private void ApplyWindowSettings(AppearanceSettings appearance)
     {

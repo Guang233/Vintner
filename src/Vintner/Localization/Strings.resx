@@ -30,9 +30,6 @@
   <data name="Nav.Settings" xml:space="preserve">
     <value>Settings</value>
   </data>
-  <data name="Common.ComingSoon" xml:space="preserve">
-    <value>Coming soon</value>
-  </data>
   <data name="Common.Open" xml:space="preserve">
     <value>Open</value>
   </data>
@@ -50,9 +47,6 @@
   </data>
   <data name="Library.Empty.Description" xml:space="preserve">
     <value>Add your first game, or import games from Steam.</value>
-  </data>
-  <data name="Stats.Placeholder.Description" xml:space="preserve">
-    <value>Play time charts will appear here after you play some games.</value>
   </data>
   <data name="Runtime.Placeholder.Description" xml:space="preserve">
     <value>Manage Proton and Wine versions, prefixes, dependencies and fonts.</value>
@@ -1580,5 +1574,107 @@
   </data>
   <data name="Task.Step.RunningInstaller" xml:space="preserve">
     <value>Waiting for the installer</value>
+  </data>
+  <data name="Stats.Range.Week" xml:space="preserve">
+    <value>This week</value>
+  </data>
+  <data name="Stats.Range.Month" xml:space="preserve">
+    <value>This month</value>
+  </data>
+  <data name="Stats.Range.Year" xml:space="preserve">
+    <value>This year</value>
+  </data>
+  <data name="Stats.Range.All" xml:space="preserve">
+    <value>All time</value>
+  </data>
+  <data name="Stats.Empty.Title" xml:space="preserve">
+    <value>No play time in this period</value>
+  </data>
+  <data name="Stats.Empty.Description" xml:space="preserve">
+    <value>Play time is recorded when you launch games from Vintner, and imported from Steam.</value>
+  </data>
+  <data name="Stats.Total" xml:space="preserve">
+    <value>Total play time</value>
+  </data>
+  <data name="Stats.Unknown" xml:space="preserve">
+    <value>Includes {time} of Steam play time from before it was imported, which has no date.</value>
+  </data>
+  <data name="Stats.Average" xml:space="preserve">
+    <value>Daily average</value>
+  </data>
+  <data name="Stats.Games" xml:space="preserve">
+    <value>Games played</value>
+  </data>
+  <data name="Stats.Sessions" xml:space="preserve">
+    <value>Sessions</value>
+  </data>
+  <data name="Stats.PlayDays" xml:space="preserve">
+    <value>Days played</value>
+  </data>
+  <data name="Stats.CurrentStreak" xml:space="preserve">
+    <value>Current streak (days)</value>
+  </data>
+  <data name="Stats.LongestStreak" xml:space="preserve">
+    <value>Longest streak (days)</value>
+  </data>
+  <data name="Stats.LongestSession" xml:space="preserve">
+    <value>Longest session</value>
+  </data>
+  <data name="Stats.Trend" xml:space="preserve">
+    <value>Play time over time</value>
+  </data>
+  <data name="Stats.ShowTable" xml:space="preserve">
+    <value>Table</value>
+  </data>
+  <data name="Stats.ShowChart" xml:space="preserve">
+    <value>Chart</value>
+  </data>
+  <data name="Stats.Ranking" xml:space="preserve">
+    <value>Most played</value>
+  </data>
+  <data name="Stats.ByStatus" xml:space="preserve">
+    <value>By status</value>
+  </data>
+  <data name="Stats.ByTag" xml:space="preserve">
+    <value>By tag</value>
+  </data>
+  <data name="Stats.Hours" xml:space="preserve">
+    <value>When you play</value>
+  </data>
+  <data name="Stats.Less" xml:space="preserve">
+    <value>Less</value>
+  </data>
+  <data name="Stats.More" xml:space="preserve">
+    <value>More</value>
+  </data>
+  <data name="Stats.Calendar" xml:space="preserve">
+    <value>The last year</value>
+  </data>
+  <data name="Stats.Calendar.Summary" xml:space="preserve">
+    <value>{time} · days played: {days}</value>
+  </data>
+  <data name="Stats.Other" xml:space="preserve">
+    <value>Other</value>
+  </data>
+  <data name="Stats.SessionsCount" xml:space="preserve">
+    <value>Sessions: {n}</value>
+  </data>
+  <data name="Stats.Axis.Hours" xml:space="preserve">
+    <value>{h} h</value>
+  </data>
+  <data name="Stats.Axis.Minutes" xml:space="preserve">
+    <value>{m} min</value>
+  </data>
+  <data name="Detail.Stats.Average" xml:space="preserve">
+    <value>Average session</value>
+  </data>
+  <data name="Detail.Stats.FirstPlayed" xml:space="preserve">
+    <value>First played</value>
+  </data>
+  <data name="Detail.Stats.Cumulative" xml:space="preserve">
+    <value>Total play time over time</value>
+  </data>
+  <data name="Stats.NoPlay" xml:space="preserve">
+    <value>No play</value>
   </data>
 </root>

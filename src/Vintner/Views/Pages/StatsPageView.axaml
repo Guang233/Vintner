@@ -1,16 +1,236 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:suki="https://github.com/kikipoulet/SukiUI"
              xmlns:controls="using:Vintner.Controls"
+             xmlns:charts="using:Vintner.Controls.Charts"
              xmlns:loc="using:Vintner.Localization"
              xmlns:mi="using:Material.Icons.Avalonia"
              xmlns:pages="using:Vintner.ViewModels.Pages"
              x:Class="Vintner.Views.Pages.StatsPageView"
              x:DataType="pages:StatsPageViewModel">
-    <Grid RowDefinitions="Auto,*" Margin="32,24,32,24">
-        <TextBlock Text="{Binding Title}" FontSize="28" FontWeight="SemiBold" />
-        <controls:EmptyState Grid.Row="1"
-                             Icon="ChartBar"
-                             Title="{loc:Loc Common.ComingSoon}"
-                             Description="{loc:Loc Stats.Placeholder.Description}" />
-    </Grid>
+
+    <UserControl.Styles>
+        <Style Selector="TextBlock.SectionTitle">
+            <Setter Property="FontSize" Value="16" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style Selector="TextBlock.Hint">
+            <Setter Property="Opacity" Value="0.65" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style Selector="TextBlock.TileLabel">
+            <Setter Property="Opacity" Value="0.65" />
+            <Setter Property="FontSize" Value="12" />
+        </Style>
+        <Style Selector="TextBlock.TileValue">
+            <Setter Property="FontSize" Value="20" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style Selector="Border.RankRow">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Padding" Value="4,6" />
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="Cursor" Value="Hand" />
+        </Style>
+        <Style Selector="Border.RankRow:pointerover">
+            <Setter Property="Background" Value="{DynamicResource SukiLightBorderBrush}" />
+        </Style>
+        <Style Selector="StackPanel.Tile">
+            <Setter Property="Spacing" Value="2" />
+            <Setter Property="Margin" Value="0,0,32,12" />
+            <Setter Property="MinWidth" Value="120" />
+        </Style>
+    </UserControl.Styles>
+
+    <UserControl.DataTemplates>
+        <DataTemplate x:DataType="pages:LegendItem">
+            <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,0,16,4">
+                <Border Width="10" Height="10" CornerRadius="2" Background="{Binding Swatch}" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding Name}" FontSize="12" Opacity="0.8" VerticalAlignment="Center" MaxWidth="220" TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+        </DataTemplate>
+    </UserControl.DataTemplates>
+
+    <ScrollViewer>
+        <StackPanel Margin="32,24,32,32" Spacing="16">
+            <StackPanel Spacing="2">
+                <TextBlock Text="{Binding Title}" FontSize="28" FontWeight="SemiBold" />
+                <TextBlock Classes="Hint" Text="{Binding PeriodText}" />
+            </StackPanel>
+
+            <!-- One filter row above everything it scopes. -->
+            <TabStrip Margin="-8,0,0,0" SelectedIndex="{Binding Range}">
+                <TabStripItem Content="{loc:Loc Stats.Range.Week}" />
+                <TabStripItem Content="{loc:Loc Stats.Range.Month}" />
+                <TabStripItem Content="{loc:Loc Stats.Range.Year}" />
+                <TabStripItem Content="{loc:Loc Stats.Range.All}" />
+            </TabStrip>
+
+            <controls:EmptyState IsVisible="{Binding ShowEmpty}" Icon="ChartBar" MinHeight="220"
+                                 Title="{loc:Loc Stats.Empty.Title}"
+                                 Description="{loc:Loc Stats.Empty.Description}" />
+
+            <StackPanel Spacing="16" IsVisible="{Binding ShowContent}">
+                <!-- Overview: one hero figure, then stat tiles. -->
+                <suki:GlassCard>
+                    <StackPanel Spacing="16">
+                        <StackPanel Spacing="2">
+                            <TextBlock Classes="TileLabel" Text="{loc:Loc Stats.Total}" />
+                            <TextBlock Text="{Binding TotalText}" FontSize="48" FontWeight="SemiBold" />
+                            <TextBlock Classes="Hint" Text="{Binding UnknownText}" IsVisible="{Binding UnknownText, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                        </StackPanel>
+                        <WrapPanel>
+                            <StackPanel Classes="Tile">
+                                <TextBlock Classes="TileLabel" Text="{loc:Loc Stats.Average}" />
+                                <TextBlock Classes="TileValue" Text="{Binding AverageText}" />
+                            </StackPanel>
+                            <StackPanel Classes="Tile">
+                                <TextBlock Classes="TileLabel" Text="{loc:Loc Stats.Games}" />
+                                <TextBlock Classes="TileValue" Text="{Binding GamesText}" />
+                            </StackPanel>
+                            <StackPanel Classes="Tile">
+                                <TextBlock Classes="TileLabel" Text="{loc:Loc Stats.Sessions}" />
+                                <TextBlock Classes="TileValue" Text="{Binding SessionsText}" />
+                            </StackPanel>
+                            <StackPanel Classes="Tile">
+                                <TextBlock Classes="TileLabel" Text="{loc:Loc Stats.PlayDays}" />
+                                <TextBlock Classes="TileValue" Text="{Binding PlayDaysText}" />
+                            </StackPanel>
+                            <StackPanel Classes="Tile">
+                                <TextBlock Classes="TileLabel" Text="{loc:Loc Stats.CurrentStreak}" />
+                                <TextBlock Classes="TileValue" Text="{Binding CurrentStreakText}" />
+                            </StackPanel>
+                            <StackPanel Classes="Tile">
+                                <TextBlock Classes="TileLabel" Text="{loc:Loc Stats.LongestStreak}" />
+                                <TextBlock Classes="TileValue" Text="{Binding LongestStreakText}" />
+                            </StackPanel>
+                            <StackPanel Classes="Tile">
+                                <TextBlock Classes="TileLabel" Text="{loc:Loc Stats.LongestSession}" />
+                                <TextBlock Classes="TileValue" Text="{Binding LongestSessionText}" />
+                                <TextBlock Classes="Hint" Text="{Binding LongestSessionGame}" MaxWidth="220" TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                        </WrapPanel>
+                    </StackPanel>
+                </suki:GlassCard>
+
+                <!-- Trend -->
+                <suki:GlassCard>
+                    <StackPanel Spacing="12">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Classes="SectionTitle" Text="{loc:Loc Stats.Trend}" VerticalAlignment="Center" />
+                            <Button Grid.Column="1" Classes="Basic" Command="{Binding ToggleTrendTableCommand}" Padding="10,4">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <mi:MaterialIcon Kind="TableLarge" IsVisible="{Binding !ShowTrendTable}" />
+                                    <mi:MaterialIcon Kind="ChartBar" IsVisible="{Binding ShowTrendTable}" />
+                                    <TextBlock Text="{loc:Loc Stats.ShowTable}" IsVisible="{Binding !ShowTrendTable}" />
+                                    <TextBlock Text="{loc:Loc Stats.ShowChart}" IsVisible="{Binding ShowTrendTable}" />
+                                </StackPanel>
+                            </Button>
+                        </Grid>
+                        <ItemsControl ItemsSource="{Binding TrendLegend}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                        </ItemsControl>
+                        <charts:ColumnChart Height="240" IsVisible="{Binding !ShowTrendTable}"
+                                            Columns="{Binding TrendColumns}" Series="{Binding TrendSeries}" TickUnit="3600"
+                                            AxisFormatter="{Binding AxisFormatter}" ValueFormatter="{Binding ValueFormatter}" />
+                        <ItemsControl ItemsSource="{Binding TrendRows}" IsVisible="{Binding ShowTrendTable}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="pages:TrendRow">
+                                    <Grid ColumnDefinitions="200,120,*" Margin="0,4">
+                                        <TextBlock Text="{Binding Period}" />
+                                        <TextBlock Grid.Column="1" Text="{Binding Total}" FontWeight="SemiBold" />
+                                        <TextBlock Grid.Column="2" Text="{Binding Breakdown}" Opacity="0.65" TextWrapping="Wrap" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </suki:GlassCard>
+
+                <Grid ColumnDefinitions="3*,16,2*">
+                    <!-- Ranking -->
+                    <suki:GlassCard>
+                        <StackPanel Spacing="8">
+                            <TextBlock Classes="SectionTitle" Text="{loc:Loc Stats.Ranking}" />
+                            <ItemsControl ItemsSource="{Binding Ranking}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="pages:RankRow">
+                                        <Border Classes="RankRow" Tapped="OnRankTapped">
+                                            <Grid ColumnDefinitions="24,*,Auto" RowDefinitions="Auto,Auto">
+                                                <TextBlock Text="{Binding Rank}" Opacity="0.5" VerticalAlignment="Center" />
+                                                <TextBlock Grid.Column="1" Text="{Binding Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" Margin="12,0,0,0">
+                                                    <TextBlock Text="{Binding Detail}" Opacity="0.5" FontSize="12" VerticalAlignment="Center" IsVisible="{Binding HasDetail}" />
+                                                    <TextBlock Text="{Binding Value}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                                </StackPanel>
+                                                <charts:ShareBar Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Height="8" Margin="0,6,0,0" Fraction="{Binding Fraction}" />
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </suki:GlassCard>
+
+                    <!-- Status and tags -->
+                    <suki:GlassCard Grid.Column="2">
+                        <StackPanel Spacing="12">
+                            <TextBlock Classes="SectionTitle" Text="{loc:Loc Stats.ByStatus}" />
+                            <charts:SegmentedBar Parts="{Binding StatusParts}" ValueFormatter="{Binding ValueFormatter}" />
+                            <ItemsControl ItemsSource="{Binding StatusLegend}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <WrapPanel />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                            </ItemsControl>
+
+                            <TextBlock Classes="SectionTitle" Text="{loc:Loc Stats.ByTag}" Margin="0,12,0,0" IsVisible="{Binding HasTags}" />
+                            <ItemsControl ItemsSource="{Binding Tags}" IsVisible="{Binding HasTags}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="pages:RankRow">
+                                        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" Margin="0,4">
+                                            <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Grid.Column="1" Text="{Binding Value}" Opacity="0.8" Margin="12,0,0,0" />
+                                            <charts:ShareBar Grid.Row="1" Grid.ColumnSpan="2" Height="6" Margin="0,4,0,0" Fraction="{Binding Fraction}" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </suki:GlassCard>
+                </Grid>
+
+                <!-- Weekday × hour -->
+                <suki:GlassCard>
+                    <StackPanel Spacing="12">
+                        <TextBlock Classes="SectionTitle" Text="{loc:Loc Stats.Hours}" />
+                        <charts:HeatGrid Rows="7" MaxCellSize="36" Cells="{Binding HourCells}"
+                                         RowLabels="{Binding HourRowLabels}" ColumnLabels="{Binding HourColumnLabels}"
+                                         LessText="{loc:Loc Stats.Less}" MoreText="{loc:Loc Stats.More}"
+                                         ValueFormatter="{Binding ValueFormatter}" />
+                    </StackPanel>
+                </suki:GlassCard>
+            </StackPanel>
+
+            <!-- The last year, whatever the range. -->
+            <suki:GlassCard IsVisible="{Binding HasCalendar}">
+                <StackPanel Spacing="12">
+                    <StackPanel Spacing="2">
+                        <TextBlock Classes="SectionTitle" Text="{loc:Loc Stats.Calendar}" />
+                        <TextBlock Classes="Hint" Text="{Binding CalendarSummary}" />
+                    </StackPanel>
+                    <charts:HeatGrid Rows="7" MaxCellSize="18" Cells="{Binding CalendarCells}"
+                                     RowLabels="{Binding CalendarRowLabels}" ColumnLabels="{Binding CalendarColumnLabels}"
+                                     LessText="{loc:Loc Stats.Less}" MoreText="{loc:Loc Stats.More}"
+                                     ValueFormatter="{Binding ValueFormatter}" />
+                </StackPanel>
+            </suki:GlassCard>
+        </StackPanel>
+    </ScrollViewer>
 </UserControl>

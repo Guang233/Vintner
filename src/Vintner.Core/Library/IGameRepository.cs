@@ -37,4 +37,7 @@ public interface IPlaySessionRepository
     Task<IReadOnlyList<PlaySession>> GetForGameAsync(Guid gameId, CancellationToken cancellationToken = default);
 
     Task<IReadOnlyList<PlaySession>> GetRunningAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>All sessions that are no longer running, for statistics.</summary>
+    Task<IReadOnlyList<PlaySession>> GetFinishedAsync(CancellationToken cancellationToken = default);
 }

@@ -30,9 +30,6 @@
   <data name="Nav.Settings" xml:space="preserve">
     <value>设置</value>
   </data>
-  <data name="Common.ComingSoon" xml:space="preserve">
-    <value>即将推出</value>
-  </data>
   <data name="Common.Open" xml:space="preserve">
     <value>打开</value>
   </data>
@@ -50,9 +47,6 @@
   </data>
   <data name="Library.Empty.Description" xml:space="preserve">
     <value>添加你的第一个游戏，或从 Steam 导入。</value>
-  </data>
-  <data name="Stats.Placeholder.Description" xml:space="preserve">
-    <value>启动游戏后，这里会显示游玩统计。</value>
   </data>
   <data name="Runtime.Placeholder.Description" xml:space="preserve">
     <value>管理 Proton / Wine 版本、Prefix、依赖与字体。</value>
@@ -1580,5 +1574,107 @@
   </data>
   <data name="Task.Step.RunningInstaller" xml:space="preserve">
     <value>等待安装程序完成</value>
+  </data>
+  <data name="Stats.Range.Week" xml:space="preserve">
+    <value>本周</value>
+  </data>
+  <data name="Stats.Range.Month" xml:space="preserve">
+    <value>本月</value>
+  </data>
+  <data name="Stats.Range.Year" xml:space="preserve">
+    <value>今年</value>
+  </data>
+  <data name="Stats.Range.All" xml:space="preserve">
+    <value>全部</value>
+  </data>
+  <data name="Stats.Empty.Title" xml:space="preserve">
+    <value>这段时间没有游玩记录</value>
+  </data>
+  <data name="Stats.Empty.Description" xml:space="preserve">
+    <value>从 Vintner 启动游戏时会记录游玩时长，Steam 游戏的时长也会被导入。</value>
+  </data>
+  <data name="Stats.Total" xml:space="preserve">
+    <value>总时长</value>
+  </data>
+  <data name="Stats.Unknown" xml:space="preserve">
+    <value>其中 {time} 是导入前的 Steam 时长，没有具体日期。</value>
+  </data>
+  <data name="Stats.Average" xml:space="preserve">
+    <value>日均时长</value>
+  </data>
+  <data name="Stats.Games" xml:space="preserve">
+    <value>游玩的游戏</value>
+  </data>
+  <data name="Stats.Sessions" xml:space="preserve">
+    <value>游玩次数</value>
+  </data>
+  <data name="Stats.PlayDays" xml:space="preserve">
+    <value>游玩天数</value>
+  </data>
+  <data name="Stats.CurrentStreak" xml:space="preserve">
+    <value>当前连续天数</value>
+  </data>
+  <data name="Stats.LongestStreak" xml:space="preserve">
+    <value>最长连续天数</value>
+  </data>
+  <data name="Stats.LongestSession" xml:space="preserve">
+    <value>最长单次</value>
+  </data>
+  <data name="Stats.Trend" xml:space="preserve">
+    <value>时长趋势</value>
+  </data>
+  <data name="Stats.ShowTable" xml:space="preserve">
+    <value>表格</value>
+  </data>
+  <data name="Stats.ShowChart" xml:space="preserve">
+    <value>图表</value>
+  </data>
+  <data name="Stats.Ranking" xml:space="preserve">
+    <value>游玩排行</value>
+  </data>
+  <data name="Stats.ByStatus" xml:space="preserve">
+    <value>按状态</value>
+  </data>
+  <data name="Stats.ByTag" xml:space="preserve">
+    <value>按标签</value>
+  </data>
+  <data name="Stats.Hours" xml:space="preserve">
+    <value>游玩时段</value>
+  </data>
+  <data name="Stats.Less" xml:space="preserve">
+    <value>少</value>
+  </data>
+  <data name="Stats.More" xml:space="preserve">
+    <value>多</value>
+  </data>
+  <data name="Stats.Calendar" xml:space="preserve">
+    <value>最近一年</value>
+  </data>
+  <data name="Stats.Calendar.Summary" xml:space="preserve">
+    <value>共 {time}，游玩 {days} 天</value>
+  </data>
+  <data name="Stats.Other" xml:space="preserve">
+    <value>其他</value>
+  </data>
+  <data name="Stats.SessionsCount" xml:space="preserve">
+    <value>{n} 次</value>
+  </data>
+  <data name="Stats.Axis.Hours" xml:space="preserve">
+    <value>{h} 小时</value>
+  </data>
+  <data name="Stats.Axis.Minutes" xml:space="preserve">
+    <value>{m} 分钟</value>
+  </data>
+  <data name="Detail.Stats.Average" xml:space="preserve">
+    <value>平均每次</value>
+  </data>
+  <data name="Detail.Stats.FirstPlayed" xml:space="preserve">
+    <value>首次游玩</value>
+  </data>
+  <data name="Detail.Stats.Cumulative" xml:space="preserve">
+    <value>累计时长</value>
+  </data>
+  <data name="Stats.NoPlay" xml:space="preserve">
+    <value>未游玩</value>
   </data>
 </root>

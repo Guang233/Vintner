@@ -166,4 +166,13 @@ internal sealed class PlaySessionRepository(IDbContextFactory<VintnerDbContext> 
             .ToListAsync(cancellationToken)
             .ConfigureAwait(false);
     }
+
+    public async Task<IReadOnlyList<PlaySession>> GetFinishedAsync(CancellationToken cancellationToken = default)
+    {
+        await using var db = await contextFactory.CreateDbContextAsync(cancellationToken).ConfigureAwait(false);
+        return await db.PlaySessions.AsNoTracking()
+            .Where(s => s.State != SessionState.Running)
+            .ToListAsync(cancellationToken)
+            .ConfigureAwait(false);
+    }
 }

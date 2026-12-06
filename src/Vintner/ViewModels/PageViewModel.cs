@@ -18,4 +18,14 @@ public abstract class PageViewModel : ViewModelBase
     public MaterialIconKind Icon { get; }
 
     public string Title => Localizer.Instance[TitleKey];
+
+    /// <summary>Called each time the page is shown.</summary>
+    public virtual void OnActivated()
+    {
+    }
+
+    /// <summary>Called when another page is shown instead.</summary>
+    public virtual void OnDeactivated()
+    {
+    }
 }

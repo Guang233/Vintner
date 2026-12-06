@@ -399,5 +399,8 @@ public sealed class GameSessionServiceTests : IAsyncDisposable
 
         public Task<IReadOnlyList<PlaySession>> GetRunningAsync(CancellationToken cancellationToken = default) =>
             Task.FromResult<IReadOnlyList<PlaySession>>(Items.Values.Where(s => s.State == SessionState.Running).ToList());
+
+        public Task<IReadOnlyList<PlaySession>> GetFinishedAsync(CancellationToken cancellationToken = default) =>
+            Task.FromResult<IReadOnlyList<PlaySession>>(Items.Values.Where(s => s.State != SessionState.Running).ToList());
     }
 }
