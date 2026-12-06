@@ -6,6 +6,7 @@
                  xmlns:mi="using:Material.Icons.Avalonia"
                  xmlns:vm="using:Vintner.ViewModels"
                  xmlns:tasks="using:Vintner.Views.Tasks"
+                 xmlns:views="using:Vintner.Views"
                  xmlns:loc="using:Vintner.Localization"
                  mc:Ignorable="d" d:DesignWidth="1280" d:DesignHeight="800"
                  x:Class="Vintner.Views.MainWindow"
@@ -55,7 +56,8 @@
         </Button>
     </suki:SukiWindow.RightWindowTitleBarControls>
 
-    <suki:SukiSideMenu ItemsSource="{Binding Pages}"
+    <Panel>
+    <suki:SukiSideMenu ItemsSource="{Binding Pages}" IsVisible="{Binding !HasOnboarding}"
                        SelectedItem="{Binding ActivePage}"
                        IsSearchEnabled="False">
         <suki:SukiSideMenu.ItemTemplate>
@@ -68,4 +70,8 @@
             </DataTemplate>
         </suki:SukiSideMenu.ItemTemplate>
     </suki:SukiSideMenu>
+
+    <!-- First-run wizard over everything (docs/06-ui-design.md §4.12). -->
+    <views:OnboardingView DataContext="{Binding Onboarding}" IsVisible="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).HasOnboarding}" />
+    </Panel>
 </suki:SukiWindow>

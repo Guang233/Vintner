@@ -24,7 +24,8 @@ internal sealed class AppFixture : IDisposable
 {
     private readonly string _root;
 
-    public AppFixture(Action<IServiceCollection>? configure = null)
+    /// <param name="onboarding">Show the first-run wizard (otherwise it is marked as done).</param>
+    public AppFixture(Action<IServiceCollection>? configure = null, bool onboarding = false)
     {
         _root = Path.Combine(Path.GetTempPath(), "vintner-ui-tests-" + Guid.NewGuid().ToString("N"));
         Paths = new AppPaths(
@@ -55,6 +56,11 @@ internal sealed class AppFixture : IDisposable
         });
         Settings = Host.Services.GetRequiredService<ISettingsService>();
         Settings.LoadAsync().GetAwaiter().GetResult();
+        if (!onboarding)
+        {
+            Settings.UpdateAsync(s => s with { OnboardingCompleted = true }).GetAwaiter().GetResult();
+        }
+
         Host.Services.GetRequiredService<DatabaseInitializer>().InitializeAsync().GetAwaiter().GetResult();
     }
 

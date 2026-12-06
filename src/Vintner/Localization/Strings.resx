@@ -1677,4 +1677,94 @@
   <data name="Stats.NoPlay" xml:space="preserve">
     <value>No play</value>
   </data>
+  <data name="Onboarding.Progress" xml:space="preserve">
+    <value>Step {step} of {count}</value>
+  </data>
+  <data name="Onboarding.Skip" xml:space="preserve">
+    <value>Skip setup</value>
+  </data>
+  <data name="Onboarding.Back" xml:space="preserve">
+    <value>Back</value>
+  </data>
+  <data name="Onboarding.Next" xml:space="preserve">
+    <value>Next</value>
+  </data>
+  <data name="Onboarding.Finish" xml:space="preserve">
+    <value>Go to library</value>
+  </data>
+  <data name="Onboarding.Welcome.Title" xml:space="preserve">
+    <value>Welcome to Vintner</value>
+  </data>
+  <data name="Onboarding.Welcome.Body" xml:space="preserve">
+    <value>Vintner keeps your Steam, native and Windows games in one library, runs Windows games with Proton or Wine, and records how long you play. A few choices to get started; everything can be changed later in Settings.</value>
+  </data>
+  <data name="Onboarding.Appearance.Title" xml:space="preserve">
+    <value>Appearance</value>
+  </data>
+  <data name="Onboarding.Appearance.Body" xml:space="preserve">
+    <value>Changes apply right away.</value>
+  </data>
+  <data name="Onboarding.Steam.Title" xml:space="preserve">
+    <value>Steam</value>
+  </data>
+  <data name="Onboarding.Steam.Body" xml:space="preserve">
+    <value>Vintner can add your installed Steam games to the library and read their play time. Nothing in Steam is changed.</value>
+  </data>
+  <data name="Onboarding.Steam.Found" xml:space="preserve">
+    <value>Found {count} installed games not yet in the library.</value>
+  </data>
+  <data name="Onboarding.Steam.NotFound" xml:space="preserve">
+    <value>Steam was not found. You can choose its folder later on the Steam page.</value>
+  </data>
+  <data name="Onboarding.Runtime.Title" xml:space="preserve">
+    <value>Running Windows games</value>
+  </data>
+  <data name="Onboarding.Runtime.Body" xml:space="preserve">
+    <value>Windows games run with Proton or Wine. Each game gets its own prefix, created when it is first started.</value>
+  </data>
+  <data name="Onboarding.Runtime.Installed" xml:space="preserve">
+    <value>Found</value>
+  </data>
+  <data name="Onboarding.Runtime.None" xml:space="preserve">
+    <value>No Proton or Wine found yet.</value>
+  </data>
+  <data name="Onboarding.Runtime.Recommend" xml:space="preserve">
+    <value>No Proton is installed. Downloading the recommended version is suggested; it runs in the background.</value>
+  </data>
+  <data name="Onboarding.Runtime.Download" xml:space="preserve">
+    <value>Download</value>
+  </data>
+  <data name="Onboarding.Runtime.Background" xml:space="preserve">
+    <value>You can continue; the download keeps running in the background.</value>
+  </data>
+  <data name="Onboarding.Runtime.Offline" xml:space="preserve">
+    <value>Could not get the list of versions. You can download one later on the Runtime page.</value>
+  </data>
+  <data name="Onboarding.Fonts" xml:space="preserve">
+    <value>Japanese and Chinese fonts</value>
+  </data>
+  <data name="Onboarding.Fonts.None" xml:space="preserve">
+    <value>No CJK fonts found.</value>
+  </data>
+  <data name="Onboarding.Fonts.Hint" xml:space="preserve">
+    <value>Japanese and Chinese games need CJK fonts. Install Noto Sans CJK from your distribution, or import fonts in Settings → Fonts.</value>
+  </data>
+  <data name="Onboarding.Metadata.Title" xml:space="preserve">
+    <value>Covers and game information</value>
+  </data>
+  <data name="Onboarding.Metadata.Body" xml:space="preserve">
+    <value>Vintner looks up games on VNDB, Bangumi and the Steam store without any setup.</value>
+  </data>
+  <data name="Onboarding.Metadata.Keys" xml:space="preserve">
+    <value>For more covers, add your own SteamGridDB API key. Keys are stored in your system keyring and never shared.</value>
+  </data>
+  <data name="Onboarding.Metadata.FillIn" xml:space="preserve">
+    <value>Add keys now</value>
+  </data>
+  <data name="Onboarding.Done.Title" xml:space="preserve">
+    <value>All set</value>
+  </data>
+  <data name="Onboarding.Done.Body" xml:space="preserve">
+    <value>Add games from the library with “Add game”, by installing them, or by importing an archive. Everything you chose can be changed in Settings.</value>
+  </data>
 </root>

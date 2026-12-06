@@ -24,6 +24,8 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         ISukiDialogManager dialogManager,
         ISettingsService settings,
         GameActions actions,
+        Core.Library.LibraryService libraryService,
+        OnboardingViewModel onboarding,
         RuntimePageViewModel? runtime = null)
     {
         Pages = [library, stats, steam];
@@ -35,6 +37,12 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         Pages.Add(settingsPage);
         ActivePage = library;
         actions.DetailsRequested += (_, _) => ActivePage = library;
+        onboarding.Finished += (_, result) =>
+        {
+            Onboarding = null;
+            ActivePage = result.OpenSettings ? settingsPage : library;
+        };
+        _ = ShowOnboardingIfNewAsync(settings, libraryService, onboarding);
 
         Tasks = tasks;
         ToastManager = toastManager;
@@ -50,6 +58,30 @@ public sealed partial class MainWindowViewModel : ViewModelBase
     public partial PageViewModel ActivePage { get; set; }
 
     public TaskPanelViewModel Tasks { get; }
+
+    /// <summary>The first-run wizard, while it is shown.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasOnboarding))]
+    public partial OnboardingViewModel? Onboarding { get; set; }
+
+    public bool HasOnboarding => Onboarding is not null;
+
+    /// <summary>Only new users see the wizard: existing users (with games) are marked as done.</summary>
+    private async Task ShowOnboardingIfNewAsync(ISettingsService settings, Core.Library.LibraryService library, OnboardingViewModel onboarding)
+    {
+        if (settings.Current.OnboardingCompleted)
+        {
+            return;
+        }
+
+        if ((await library.GetAllAsync()).Count > 0)
+        {
+            await settings.UpdateAsync(s => s with { OnboardingCompleted = true });
+            return;
+        }
+
+        Onboarding = onboarding;
+    }
 
     public ISukiToastManager ToastManager { get; }
 

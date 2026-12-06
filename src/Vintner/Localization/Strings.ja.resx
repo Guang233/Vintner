@@ -1677,4 +1677,94 @@
   <data name="Stats.NoPlay" xml:space="preserve">
     <value>プレイなし</value>
   </data>
+  <data name="Onboarding.Progress" xml:space="preserve">
+    <value>ステップ {step} / {count}</value>
+  </data>
+  <data name="Onboarding.Skip" xml:space="preserve">
+    <value>セットアップをスキップ</value>
+  </data>
+  <data name="Onboarding.Back" xml:space="preserve">
+    <value>戻る</value>
+  </data>
+  <data name="Onboarding.Next" xml:space="preserve">
+    <value>次へ</value>
+  </data>
+  <data name="Onboarding.Finish" xml:space="preserve">
+    <value>ライブラリへ</value>
+  </data>
+  <data name="Onboarding.Welcome.Title" xml:space="preserve">
+    <value>Vintner へようこそ</value>
+  </data>
+  <data name="Onboarding.Welcome.Body" xml:space="preserve">
+    <value>Vintner は Steam・ネイティブ・Windows のゲームを 1 つのライブラリにまとめ、Windows のゲームを Proton や Wine で動かし、プレイ時間を記録します。始める前にいくつか選んでください。あとから設定で変更できます。</value>
+  </data>
+  <data name="Onboarding.Appearance.Title" xml:space="preserve">
+    <value>外観</value>
+  </data>
+  <data name="Onboarding.Appearance.Body" xml:space="preserve">
+    <value>変更はすぐに反映されます。</value>
+  </data>
+  <data name="Onboarding.Steam.Title" xml:space="preserve">
+    <value>Steam</value>
+  </data>
+  <data name="Onboarding.Steam.Body" xml:space="preserve">
+    <value>インストール済みの Steam のゲームをライブラリに追加し、プレイ時間を読み込めます。Steam 側は何も変更しません。</value>
+  </data>
+  <data name="Onboarding.Steam.Found" xml:space="preserve">
+    <value>ライブラリに未追加のインストール済みゲームが {count} 本見つかりました。</value>
+  </data>
+  <data name="Onboarding.Steam.NotFound" xml:space="preserve">
+    <value>Steam が見つかりません。あとで Steam ページからフォルダーを選べます。</value>
+  </data>
+  <data name="Onboarding.Runtime.Title" xml:space="preserve">
+    <value>Windows のゲームを動かす</value>
+  </data>
+  <data name="Onboarding.Runtime.Body" xml:space="preserve">
+    <value>Windows のゲームは Proton または Wine で動きます。ゲームごとに専用の Prefix が初回起動時に作成されます。</value>
+  </data>
+  <data name="Onboarding.Runtime.Installed" xml:space="preserve">
+    <value>見つかったもの</value>
+  </data>
+  <data name="Onboarding.Runtime.None" xml:space="preserve">
+    <value>Proton / Wine はまだ見つかっていません。</value>
+  </data>
+  <data name="Onboarding.Runtime.Recommend" xml:space="preserve">
+    <value>Proton がインストールされていません。推奨バージョンのダウンロードをおすすめします（バックグラウンドで行われます）。</value>
+  </data>
+  <data name="Onboarding.Runtime.Download" xml:space="preserve">
+    <value>ダウンロード</value>
+  </data>
+  <data name="Onboarding.Runtime.Background" xml:space="preserve">
+    <value>次へ進んでもダウンロードはバックグラウンドで続きます。</value>
+  </data>
+  <data name="Onboarding.Runtime.Offline" xml:space="preserve">
+    <value>バージョン一覧を取得できませんでした。あとで「実行環境」ページからダウンロードできます。</value>
+  </data>
+  <data name="Onboarding.Fonts" xml:space="preserve">
+    <value>日本語・中国語フォント</value>
+  </data>
+  <data name="Onboarding.Fonts.None" xml:space="preserve">
+    <value>CJK フォントが見つかりません。</value>
+  </data>
+  <data name="Onboarding.Fonts.Hint" xml:space="preserve">
+    <value>日本語・中国語のゲームには CJK フォントが必要です。ディストリビューションから Noto Sans CJK を入れるか、「設定 → フォント」で取り込んでください。</value>
+  </data>
+  <data name="Onboarding.Metadata.Title" xml:space="preserve">
+    <value>カバーとゲーム情報</value>
+  </data>
+  <data name="Onboarding.Metadata.Body" xml:space="preserve">
+    <value>VNDB・Bangumi・Steam ストアからの情報取得は設定なしで使えます。</value>
+  </data>
+  <data name="Onboarding.Metadata.Keys" xml:space="preserve">
+    <value>カバーを増やすには、ご自身の SteamGridDB API キーを入力してください。キーはシステムのキーリングに保存され、外部に送られることはありません。</value>
+  </data>
+  <data name="Onboarding.Metadata.FillIn" xml:space="preserve">
+    <value>今すぐ入力</value>
+  </data>
+  <data name="Onboarding.Done.Title" xml:space="preserve">
+    <value>準備完了</value>
+  </data>
+  <data name="Onboarding.Done.Body" xml:space="preserve">
+    <value>ライブラリの「ゲームを追加」、インストール、アーカイブからの取り込みでゲームを追加できます。選んだ内容はすべて設定で変更できます。</value>
+  </data>
 </root>

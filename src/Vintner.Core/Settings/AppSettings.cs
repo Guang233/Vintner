@@ -36,6 +36,9 @@ public sealed record AppSettings
     public InstallSettings Install { get; init; } = new();
 
     public LocaleEmulatorSettings LocaleEmulator { get; init; } = new();
+
+    /// <summary>The first-run wizard was finished or skipped (docs/06-ui-design.md §4.12).</summary>
+    public bool OnboardingCompleted { get; init; }
 }
 
 /// <summary>Fonts for Galgame templates; null picks automatically (docs/modules/03-prefix.md §6).</summary>

@@ -1677,4 +1677,94 @@
   <data name="Stats.NoPlay" xml:space="preserve">
     <value>未游玩</value>
   </data>
+  <data name="Onboarding.Progress" xml:space="preserve">
+    <value>第 {step} 步，共 {count} 步</value>
+  </data>
+  <data name="Onboarding.Skip" xml:space="preserve">
+    <value>跳过设置</value>
+  </data>
+  <data name="Onboarding.Back" xml:space="preserve">
+    <value>上一步</value>
+  </data>
+  <data name="Onboarding.Next" xml:space="preserve">
+    <value>下一步</value>
+  </data>
+  <data name="Onboarding.Finish" xml:space="preserve">
+    <value>进入游戏库</value>
+  </data>
+  <data name="Onboarding.Welcome.Title" xml:space="preserve">
+    <value>欢迎使用 Vintner</value>
+  </data>
+  <data name="Onboarding.Welcome.Body" xml:space="preserve">
+    <value>Vintner 把 Steam、原生和 Windows 游戏放进同一个游戏库，用 Proton 或 Wine 运行 Windows 游戏，并记录游玩时长。开始前只需做几个选择，之后都可以在设置中修改。</value>
+  </data>
+  <data name="Onboarding.Appearance.Title" xml:space="preserve">
+    <value>外观</value>
+  </data>
+  <data name="Onboarding.Appearance.Body" xml:space="preserve">
+    <value>修改会立即生效。</value>
+  </data>
+  <data name="Onboarding.Steam.Title" xml:space="preserve">
+    <value>Steam</value>
+  </data>
+  <data name="Onboarding.Steam.Body" xml:space="preserve">
+    <value>Vintner 可以把已安装的 Steam 游戏加入游戏库，并读取游玩时长。不会修改 Steam 中的任何内容。</value>
+  </data>
+  <data name="Onboarding.Steam.Found" xml:space="preserve">
+    <value>找到 {count} 款尚未加入游戏库的已安装游戏。</value>
+  </data>
+  <data name="Onboarding.Steam.NotFound" xml:space="preserve">
+    <value>未找到 Steam。之后可以在 Steam 页面中手动选择目录。</value>
+  </data>
+  <data name="Onboarding.Runtime.Title" xml:space="preserve">
+    <value>运行 Windows 游戏</value>
+  </data>
+  <data name="Onboarding.Runtime.Body" xml:space="preserve">
+    <value>Windows 游戏通过 Proton 或 Wine 运行。每个游戏都有自己的 Prefix，在首次启动时自动创建。</value>
+  </data>
+  <data name="Onboarding.Runtime.Installed" xml:space="preserve">
+    <value>已找到</value>
+  </data>
+  <data name="Onboarding.Runtime.None" xml:space="preserve">
+    <value>还没有找到 Proton 或 Wine。</value>
+  </data>
+  <data name="Onboarding.Runtime.Recommend" xml:space="preserve">
+    <value>尚未安装 Proton，建议下载推荐版本，下载在后台进行。</value>
+  </data>
+  <data name="Onboarding.Runtime.Download" xml:space="preserve">
+    <value>下载</value>
+  </data>
+  <data name="Onboarding.Runtime.Background" xml:space="preserve">
+    <value>可以继续下一步，下载会在后台继续。</value>
+  </data>
+  <data name="Onboarding.Runtime.Offline" xml:space="preserve">
+    <value>无法获取版本列表，可以稍后在“运行环境”页面下载。</value>
+  </data>
+  <data name="Onboarding.Fonts" xml:space="preserve">
+    <value>日文与中文字体</value>
+  </data>
+  <data name="Onboarding.Fonts.None" xml:space="preserve">
+    <value>没有找到 CJK 字体。</value>
+  </data>
+  <data name="Onboarding.Fonts.Hint" xml:space="preserve">
+    <value>日文和中文游戏需要 CJK 字体。可通过发行版安装 Noto Sans CJK，或在“设置 → 字体”中导入。</value>
+  </data>
+  <data name="Onboarding.Metadata.Title" xml:space="preserve">
+    <value>封面与游戏信息</value>
+  </data>
+  <data name="Onboarding.Metadata.Body" xml:space="preserve">
+    <value>Vintner 会自动从 VNDB、Bangumi 和 Steam 商店查找游戏信息，无需任何设置。</value>
+  </data>
+  <data name="Onboarding.Metadata.Keys" xml:space="preserve">
+    <value>如需更多封面，可以填写你自己的 SteamGridDB API 密钥。密钥保存在系统密钥环中，不会外传。</value>
+  </data>
+  <data name="Onboarding.Metadata.FillIn" xml:space="preserve">
+    <value>现在填写</value>
+  </data>
+  <data name="Onboarding.Done.Title" xml:space="preserve">
+    <value>准备就绪</value>
+  </data>
+  <data name="Onboarding.Done.Body" xml:space="preserve">
+    <value>在游戏库中通过“添加游戏”、安装游戏或从压缩包导入来添加游戏。所有选择都可以在设置中修改。</value>
+  </data>
 </root>

@@ -1,0 +1,159 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:suki="https://github.com/kikipoulet/SukiUI"
+             xmlns:loc="using:Vintner.Localization"
+             xmlns:mi="using:Material.Icons.Avalonia"
+             xmlns:vm="using:Vintner.ViewModels"
+             x:Class="Vintner.Views.OnboardingView"
+             x:DataType="vm:OnboardingViewModel">
+
+    <UserControl.Styles>
+        <Style Selector="TextBlock.StepTitle">
+            <Setter Property="FontSize" Value="26" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style Selector="TextBlock.Body">
+            <Setter Property="Opacity" Value="0.75" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="LineHeight" Value="22" />
+        </Style>
+        <Style Selector="TextBlock.Label">
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style Selector="ComboBox">
+            <Setter Property="MinWidth" Value="260" />
+        </Style>
+    </UserControl.Styles>
+
+    <UserControl.DataTemplates>
+        <DataTemplate x:DataType="vm:OptionItem">
+            <TextBlock Text="{Binding Label}" />
+        </DataTemplate>
+    </UserControl.DataTemplates>
+
+    <Grid RowDefinitions="Auto,*,Auto" MaxWidth="680" Margin="32,40,32,32">
+        <!-- Progress and skip -->
+        <Grid ColumnDefinitions="Auto,*,Auto">
+            <mi:MaterialIcon Kind="GlassWine" Width="28" Height="28" Foreground="{DynamicResource SukiPrimaryColor}" />
+            <StackPanel Grid.Column="1" Margin="16,0" VerticalAlignment="Center" Spacing="6">
+                <TextBlock Text="{Binding ProgressText}" FontSize="12" Opacity="0.65" />
+                <ProgressBar Value="{Binding Progress}" Height="4" MinHeight="4" />
+            </StackPanel>
+            <Button Grid.Column="2" Classes="Basic" Content="{loc:Loc Onboarding.Skip}" Command="{Binding SkipCommand}"
+                    IsVisible="{Binding !IsLast}" />
+        </Grid>
+
+        <suki:GlassCard Grid.Row="1" Margin="0,24" VerticalAlignment="Center" Padding="32">
+            <Panel>
+                <!-- 1. Welcome and language -->
+                <StackPanel Spacing="16" IsVisible="{Binding IsWelcome}">
+                    <TextBlock Classes="StepTitle" Text="{loc:Loc Onboarding.Welcome.Title}" />
+                    <TextBlock Classes="Body" Text="{loc:Loc Onboarding.Welcome.Body}" />
+                    <StackPanel Spacing="6" Margin="0,8,0,0">
+                        <TextBlock Classes="Label" Text="{loc:Loc Settings.Language}" />
+                        <ComboBox ItemsSource="{Binding Settings.Languages}" SelectedItem="{Binding Settings.SelectedLanguage}" />
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- 2. Appearance -->
+                <StackPanel Spacing="16" IsVisible="{Binding IsAppearance}">
+                    <TextBlock Classes="StepTitle" Text="{loc:Loc Onboarding.Appearance.Title}" />
+                    <TextBlock Classes="Body" Text="{loc:Loc Onboarding.Appearance.Body}" />
+                    <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto" Margin="0,8,0,0">
+                        <TextBlock Classes="Label" Text="{loc:Loc Settings.Theme}" VerticalAlignment="Center" />
+                        <ComboBox Grid.Column="1" ItemsSource="{Binding Settings.Themes}" SelectedItem="{Binding Settings.SelectedTheme}" />
+                        <TextBlock Grid.Row="1" Classes="Label" Text="{loc:Loc Settings.Accent}" VerticalAlignment="Center" Margin="0,12,0,0" />
+                        <ComboBox Grid.Row="1" Grid.Column="1" Margin="0,12,0,0" ItemsSource="{Binding Settings.Accents}" SelectedItem="{Binding Settings.SelectedAccent}" />
+                        <TextBlock Grid.Row="2" Classes="Label" Text="{loc:Loc Settings.Background}" VerticalAlignment="Center" Margin="0,12,0,0" />
+                        <ComboBox Grid.Row="2" Grid.Column="1" Margin="0,12,0,0" ItemsSource="{Binding Settings.Backgrounds}" SelectedItem="{Binding Settings.SelectedBackground}" />
+                    </Grid>
+                </StackPanel>
+
+                <!-- 3. Steam -->
+                <StackPanel Spacing="16" IsVisible="{Binding IsSteam}">
+                    <TextBlock Classes="StepTitle" Text="{loc:Loc Onboarding.Steam.Title}" />
+                    <TextBlock Classes="Body" Text="{loc:Loc Onboarding.Steam.Body}" />
+                    <ProgressBar IsIndeterminate="True" IsVisible="{Binding Steam.IsBusy}" />
+                    <StackPanel Orientation="Horizontal" Spacing="12" IsVisible="{Binding !Steam.IsBusy}">
+                        <mi:MaterialIcon Kind="Steam" Width="22" Height="22" VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding SteamText}" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding Steam.HasNotImported}">
+                        <Button Classes="Flat" Command="{Binding Steam.ImportAllCommand}">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <mi:MaterialIcon Kind="Import" />
+                                <TextBlock Text="{loc:Loc Steam.ImportAll}" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding Steam.HasImported}">
+                        <mi:MaterialIcon Kind="CheckCircle" Foreground="{DynamicResource SukiPrimaryColor}" />
+                        <TextBlock Text="{Binding Steam.StatusText}" Opacity="0.75" TextWrapping="Wrap" />
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- 4. Runtime (Linux) -->
+                <StackPanel Spacing="16" IsVisible="{Binding IsRuntime}">
+                    <TextBlock Classes="StepTitle" Text="{loc:Loc Onboarding.Runtime.Title}" />
+                    <TextBlock Classes="Body" Text="{loc:Loc Onboarding.Runtime.Body}" />
+                    <StackPanel Spacing="4">
+                        <TextBlock Classes="Label" Text="{loc:Loc Onboarding.Runtime.Installed}" />
+                        <TextBlock Text="{Binding RunnersText}" Opacity="0.75" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <StackPanel Spacing="8" IsVisible="{Binding ShowDownload}">
+                        <TextBlock Text="{loc:Loc Onboarding.Runtime.Recommend}" TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding RuntimeError}" Foreground="{DynamicResource SukiWarningColor}" TextWrapping="Wrap"
+                                   IsVisible="{Binding RuntimeError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                        <Button Classes="Flat" HorizontalAlignment="Left" Command="{Binding DownloadCommand}">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <mi:MaterialIcon Kind="Download" />
+                                <TextBlock>
+                                    <Run Text="{loc:Loc Onboarding.Runtime.Download}" />
+                                    <Run Text="{Binding LatestVersion}" />
+                                </TextBlock>
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                    <StackPanel Spacing="6" IsVisible="{Binding DownloadTask, Converter={x:Static ObjectConverters.IsNotNull}}">
+                        <TextBlock Text="{Binding DownloadTask.Title}" FontWeight="SemiBold" />
+                        <ProgressBar IsIndeterminate="{Binding DownloadTask.IsIndeterminate}" Value="{Binding DownloadTask.ProgressPercent}" />
+                        <TextBlock Text="{loc:Loc Onboarding.Runtime.Background}" FontSize="12" Opacity="0.65" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <StackPanel Spacing="4" Margin="0,8,0,0">
+                        <TextBlock Classes="Label" Text="{loc:Loc Onboarding.Fonts}" />
+                        <TextBlock Text="{Binding FontsText}" Opacity="0.75" TextWrapping="Wrap" />
+                        <TextBlock Text="{loc:Loc Onboarding.Fonts.Hint}" FontSize="12" Opacity="0.65" TextWrapping="Wrap" IsVisible="{Binding !HasCjkFonts}" />
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- 5. Metadata -->
+                <StackPanel Spacing="16" IsVisible="{Binding IsMetadata}">
+                    <TextBlock Classes="StepTitle" Text="{loc:Loc Onboarding.Metadata.Title}" />
+                    <TextBlock Classes="Body" Text="{loc:Loc Onboarding.Metadata.Body}" />
+                    <TextBlock Classes="Body" Text="{loc:Loc Onboarding.Metadata.Keys}" />
+                    <Button HorizontalAlignment="Left" Command="{Binding FillInCredentialsCommand}">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <mi:MaterialIcon Kind="KeyOutline" />
+                            <TextBlock Text="{loc:Loc Onboarding.Metadata.FillIn}" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+
+                <!-- 6. Done -->
+                <StackPanel Spacing="16" IsVisible="{Binding IsDone}">
+                    <mi:MaterialIcon Kind="CheckCircleOutline" Width="48" Height="48" HorizontalAlignment="Left" Foreground="{DynamicResource SukiPrimaryColor}" />
+                    <TextBlock Classes="StepTitle" Text="{loc:Loc Onboarding.Done.Title}" />
+                    <TextBlock Classes="Body" Text="{loc:Loc Onboarding.Done.Body}" />
+                </StackPanel>
+            </Panel>
+        </suki:GlassCard>
+
+        <!-- Navigation -->
+        <Grid Grid.Row="2" ColumnDefinitions="Auto,*,Auto">
+            <Button Content="{loc:Loc Onboarding.Back}" Command="{Binding BackCommand}" IsVisible="{Binding CanGoBack}" />
+            <Button Grid.Column="2" Classes="Flat" Content="{loc:Loc Onboarding.Next}" Command="{Binding NextCommand}" IsVisible="{Binding !IsLast}" />
+            <Button Grid.Column="2" Classes="Flat" Content="{loc:Loc Onboarding.Finish}" Command="{Binding FinishCommand}" IsVisible="{Binding IsLast}" />
+        </Grid>
+    </Grid>
+</UserControl>
