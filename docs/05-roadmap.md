@@ -77,7 +77,7 @@
 
 实现说明（详见 [M07 §8](modules/07-steam.md)）：原生/Flatpak/Snap/Windows 定位与自定义目录；`appinfo.vdf`（v27–v29）类型判断与本地化名称；本地库图片（新旧目录结构、语言后缀）；导入/全部移除/启动时同步（未安装标记、可选自动导入）；`steam://rungameid` 启动，Linux 以 `reaper` 进程、Windows 以注册表 `Running` 追踪，可取消等待；`localconfig.vdf` 时长快照与差分推算会话；单游戏/全局口径。Steam Web API、`userdata/<id>/config/grid` 自定义封面与外部启动检测（§5.3）留待后续。
 
-## M5 安装与 galgame 特化
+## M5 安装与 galgame 特化 ✅（2026-12-06 完成）
 
 - 安装程序流程与快照差分、压缩包（编码检测）（M04）；
 - 字体库与字体替换、Prefix 模板（Galgame）；
@@ -86,6 +86,25 @@
 - 从 Steam 非 Steam 游戏迁移。
 
 **交付**：UC-02 可用。
+
+实现说明（详见 [M03 §12](modules/03-prefix.md)、[M04 §7](modules/04-installation.md)、[M01 §6](modules/01-library.md)）：
+
+- **安装**：安装程序（exe/msi）在新建或已有 Prefix 中运行，结束后用快照差分找出主程序；
+- **压缩包**：支持 zip/7z/rar 与分卷，自动检测 Shift-JIS/GBK/Big5 文件名编码，可预览并手动切换，支持加密包；
+- **字体**：系统字体与 Vintner 字体库（导入）中的 CJK 字体，按地区自动选择或手动指定；
+- **模板**：内置默认、Galgame（日文）、Galgame（中文/汉化版）、老游戏四种；视觉小说添加后自动应用 Galgame 模板，可在设置中关闭；
+- **Windows**：Locale Emulator 包装器；
+- **迁移**：Steam 非 Steam 游戏可迁移，复用 compatdata Prefix 与 grid 封面。
+
+Bangumi 已在 M3 完成。留待后续：
+
+- IGDB（需要用户自行申请 Twitch 凭据）；
+- 光盘镜像（P2）；
+- 安装到 Prefix 外的盘符映射（M04 §3.2）；
+- 安装程序要求重启时的 `wineboot -r`；
+- 将 compatdata 复制为 Vintner 自有 Prefix（目前只支持复用）；
+- 用户自定义模板；
+- 一键下载 Noto CJK 字体。
 
 ## M6 1.0 打磨
 
@@ -105,6 +124,8 @@
 | 外部启动检测 | 对非 Steam 游戏按安装目录匹配 |
 | 前台时长 | 仅统计窗口处于前台的时间（Windows 可行；Linux Wayland 下无通用方案，需调研） |
 | 光盘镜像安装 | M04 §5 |
+| IGDB 元数据 | 需用户自行填写 Twitch 凭据 |
+| 自定义 Prefix 模板 | M03 §4 |
 | Prefix 快照/备份 | M03 §11 |
 | 更多元数据源 | DLsite、ErogameScape、PCGamingWiki |
 | 大屏/手柄模式 | 手柄导航的全屏界面 |

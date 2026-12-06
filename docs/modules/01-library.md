@@ -126,6 +126,13 @@ vintner --minimized             # 启动到托盘
 
 迁移不修改 Steam 中的任何数据。
 
+**M5 实现**：入口为 Steam 页面的“非 Steam 游戏”标签，可勾选后导入。
+
+- 已导入的游戏会标记出来；可执行文件已不存在的游戏无法选择。
+- 若存在 compatdata，则登记为外部 Prefix，运行器按 `CompatToolMapping` 匹配；可取消“复用 Steam 的 Proton Prefix”。复制 compatdata 尚未实现。
+- `LaunchOptions` 中含 `%command%` 时作为命令模板，否则作为参数。
+- 封面从 `grid` 目录导入并锁定。
+
 ## 7. 导出与导入
 
 - 导出：见数据模型 §6；

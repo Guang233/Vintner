@@ -24,7 +24,7 @@ internal sealed class AppFixture : IDisposable
 {
     private readonly string _root;
 
-    public AppFixture()
+    public AppFixture(Action<IServiceCollection>? configure = null)
     {
         _root = Path.Combine(Path.GetTempPath(), "vintner-ui-tests-" + Guid.NewGuid().ToString("N"));
         Paths = new AppPaths(
@@ -48,6 +48,10 @@ internal sealed class AppFixture : IDisposable
             });
             services.AddSingleton<Vintner.Core.Metadata.ICredentialStore>(new Vintner.Core.Security.FileCredentialStore(Paths));
             services.AddSingleton(new Vintner.Core.Steam.SteamEnvironment([Path.Combine(_root, "steam")], IsWindows: false, _ => null));
+
+            // Fonts: an empty "system" font directory instead of the machine's fonts.
+            services.AddSingleton(new Vintner.Core.Fonts.FontDirectories([SystemFontsDirectory]));
+            configure?.Invoke(services);
         });
         Settings = Host.Services.GetRequiredService<ISettingsService>();
         Settings.LoadAsync().GetAwaiter().GetResult();
@@ -83,6 +87,8 @@ internal sealed class AppFixture : IDisposable
     }
 
     public string Root => _root;
+
+    public string SystemFontsDirectory => Path.Combine(_root, "system-fonts");
 
     /// <summary>Creates a fake native game (a shell script) and adds it to the library.</summary>
     public async Task<Vintner.Core.Games.Game> AddScriptGameAsync(string title, string script = "sleep 0.1", bool translated = false)

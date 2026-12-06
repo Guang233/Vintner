@@ -1,0 +1,282 @@
+using System.Text;
+using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
+using Vintner.Core;
+using Vintner.Core.Games;
+using Vintner.Core.Installation;
+using Vintner.Core.Library;
+using Vintner.Core.Metadata;
+using Vintner.Core.Platform;
+using Vintner.Core.Prefixes;
+using Vintner.Core.Steam;
+using Vintner.Core.Tasks;
+using Vintner.Infrastructure.Persistence;
+using Vintner.Tests.Common;
+
+namespace Vintner.Infrastructure.Tests.Installation;
+
+/// <summary>The installation flow with a fake installer that "installs" into a fake prefix.</summary>
+public sealed class InstallerServiceTests : IAsyncLifetime
+{
+    private readonly TempDirectory _temp = new();
+    private FakeHost _host = null!;
+    private ServiceProvider _services = null!;
+
+    private static CancellationToken Ct => TestContext.Current.CancellationToken;
+
+    public async ValueTask InitializeAsync()
+    {
+        _host = new FakeHost(Path.Combine(_temp.Path, "prefix"));
+        var services = new ServiceCollection();
+        services.AddSingleton<IAppPaths>(_temp.Paths);
+        services.AddSingleton<ILoggerFactory>(NullLoggerFactory.Instance);
+        services.AddSingleton(typeof(ILogger<>), typeof(NullLogger<>));
+        services.AddVintnerCore();
+        services.AddVintnerInfrastructure();
+        services.RemoveAll<IMetadataProvider>();
+        services.RemoveAll<IArtworkProvider>();
+        services.AddSingleton<IInstallerHost>(_host);
+        services.AddSingleton(new SteamEnvironment([Path.Combine(_temp.Path, "Steam")], false, _ => null));
+        _services = services.BuildServiceProvider();
+        await _services.GetRequiredService<DatabaseInitializer>().InitializeAsync(Ct);
+        await _services.GetRequiredService<Core.Settings.ISettingsService>().LoadAsync(Ct);
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        await _services.DisposeAsync();
+        SqliteConnection.ClearAllPools();
+        _temp.Dispose();
+    }
+
+    [Fact]
+    public async Task Installed_program_is_found_and_added()
+    {
+        var installer = _services.GetRequiredService<InstallerService>();
+        var setup = Path.Combine(_temp.Path, "downloads", "setup.exe");
+        Directory.CreateDirectory(Path.GetDirectoryName(setup)!);
+        await File.WriteAllTextAsync(setup, "MZ", Ct);
+
+        var session = installer.Start(setup, null);
+        Assert.Equal(BackgroundTaskState.Succeeded, await session.Task.Completion);
+        var candidates = await installer.AnalyzeAsync(session, Ct);
+
+        var best = candidates[0];
+        Assert.EndsWith("game.exe", best.Executable, StringComparison.Ordinal);
+        Assert.Equal("Great Game", best.Title);
+        Assert.Equal("-windowed", best.Arguments);
+
+        var game = await installer.AddGameAsync(session, best, "Great Game", Ct);
+        Assert.Equal(Path.GetDirectoryName(best.Executable), game.InstallDirectory);
+        Assert.Equal("-windowed", game.DefaultProfile!.Arguments);
+        Assert.Equal(setup, _host.Ran);
+    }
+
+    [Fact]
+    public async Task Stopping_the_wait_still_analyzes()
+    {
+        _host.Hang = true;
+        var installer = _services.GetRequiredService<InstallerService>();
+        var session = installer.Start(Path.Combine(_temp.Path, "setup.exe"), null);
+        await AsyncWait(() => _host.Started);
+
+        session.Task.Cancel();
+        Assert.Equal(BackgroundTaskState.Canceled, await session.Task.Completion);
+
+        Assert.NotEmpty(await installer.AnalyzeAsync(session, Ct));
+    }
+
+    private static async Task AsyncWait(Func<bool> condition)
+    {
+        for (var i = 0; i < 200 && !condition(); i++)
+        {
+            await Task.Delay(10, Ct);
+        }
+    }
+
+    /// <summary>Installs "Great Game" with a start-menu shortcut into a fake prefix.</summary>
+    private sealed class FakeHost(string prefix) : IInstallerHost
+    {
+        public string? Ran { get; private set; }
+
+        public bool Hang { get; set; }
+
+        public volatile bool Started;
+
+        public IInstallEnvironment CreateEnvironment(Prefix? p)
+        {
+            Directory.CreateDirectory(Path.Combine(prefix, "drive_c", "Program Files"));
+            return new PrefixInstallEnvironment(prefix);
+        }
+
+        public Task PrepareAsync(Prefix? p, ITaskContext context) => Task.CompletedTask;
+
+        public async Task<int?> RunAsync(Prefix? p, string installer, ITaskContext context)
+        {
+            Ran = installer;
+            var dir = Path.Combine(prefix, "drive_c", "Program Files", "Great Game");
+            Directory.CreateDirectory(dir);
+            await File.WriteAllBytesAsync(Path.Combine(dir, "game.exe"), Pe(), context.CancellationToken);
+            var menu = Path.Combine(prefix, "drive_c", "users", "steamuser", "AppData", "Roaming", "Microsoft", "Windows", "Start Menu", "Programs");
+            Directory.CreateDirectory(menu);
+            await File.WriteAllBytesAsync(Path.Combine(menu, "Great Game.lnk"), Lnk(@"C:\Program Files\Great Game\game.exe", "-windowed"), context.CancellationToken);
+            Started = true;
+            if (Hang)
+            {
+                await Task.Delay(Timeout.Infinite, context.CancellationToken);
+            }
+
+            return 0;
+        }
+    }
+
+    internal static byte[] Pe()
+    {
+        var data = new byte[0x1200];
+        data[0] = (byte)'M';
+        data[1] = (byte)'Z';
+        BitConverter.GetBytes(0x80).CopyTo(data, 0x3C);
+        "PE\0\0"u8.ToArray().CopyTo(data, 0x80);
+        BitConverter.GetBytes((ushort)0x8664).CopyTo(data, 0x84);
+        BitConverter.GetBytes((ushort)0x20B).CopyTo(data, 0x80 + 24);
+        BitConverter.GetBytes((ushort)2).CopyTo(data, 0x80 + 24 + 68);
+        return data;
+    }
+
+    /// <summary>A minimal Unicode shell link with a local base path and arguments.</summary>
+    internal static byte[] Lnk(string target, string arguments)
+    {
+        using var ms = new MemoryStream();
+        using var w = new BinaryWriter(ms);
+        w.Write(0x4C);
+        w.Write(new byte[16]);
+        w.Write(0x2u | 0x20u | 0x80u);
+        w.Write(new byte[52]);
+        var unicode = Encoding.Unicode.GetBytes(target + "\0");
+        const int header = 0x24;
+        var size = header + 2 + 2 + unicode.Length + 2;
+        w.Write(size);
+        w.Write(header);
+        w.Write(1);
+        w.Write(header);          // volume id offset (unused)
+        w.Write(header + 2);      // ANSI base path ("")
+        w.Write(0);
+        w.Write(header + 3);      // ANSI suffix ("")
+        w.Write(header + 4);      // Unicode base path
+        w.Write(header + 4 + unicode.Length); // Unicode suffix
+        w.Write((short)0);
+        w.Write((byte)0);
+        w.Write((byte)0);
+        w.Write(unicode);
+        w.Write((short)0);
+        w.Write((ushort)arguments.Length);
+        w.Write(Encoding.Unicode.GetBytes(arguments));
+        return ms.ToArray();
+    }
+}
+
+public sealed class ShortcutImportTests : IAsyncLifetime
+{
+    private readonly TempDirectory _temp = new();
+    private ServiceProvider _services = null!;
+
+    private static CancellationToken Ct => TestContext.Current.CancellationToken;
+
+    public async ValueTask InitializeAsync()
+    {
+        var services = new ServiceCollection();
+        services.AddSingleton<IAppPaths>(_temp.Paths);
+        services.AddSingleton<ILoggerFactory>(NullLoggerFactory.Instance);
+        services.AddSingleton(typeof(ILogger<>), typeof(NullLogger<>));
+        services.AddVintnerCore();
+        services.AddVintnerInfrastructure();
+        services.RemoveAll<IMetadataProvider>();
+        services.RemoveAll<IArtworkProvider>();
+        services.AddSingleton(new SteamEnvironment([Path.Combine(_temp.Path, "Steam")], false, _ => null));
+        _services = services.BuildServiceProvider();
+        await _services.GetRequiredService<DatabaseInitializer>().InitializeAsync(Ct);
+        await _services.GetRequiredService<Core.Settings.ISettingsService>().LoadAsync(Ct);
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        await _services.DisposeAsync();
+        SqliteConnection.ClearAllPools();
+        _temp.Dispose();
+    }
+
+    [Fact]
+    public async Task Shortcut_becomes_a_game_with_launch_options_and_steam_artwork()
+    {
+        var steam = new FakeSteam(Path.Combine(_temp.Path, "Steam"));
+        steam.AddAccount(42, "me");
+        var gameDir = Path.Combine(_temp.Path, "games", "Tool");
+        Directory.CreateDirectory(gameDir);
+        var exe = Path.Combine(gameDir, OperatingSystem.IsWindows() ? "tool.exe" : "tool.sh");
+        await File.WriteAllTextAsync(exe, OperatingSystem.IsWindows() ? "MZ" : "#!/bin/sh\n", Ct);
+        var grid = Path.Combine(steam.Root, "userdata", "42", "config", "grid");
+        Directory.CreateDirectory(grid);
+        await File.WriteAllBytesAsync(Path.Combine(grid, "3000000000p.png"), [0x89, 0x50, 0x4E, 0x47], Ct);
+        var shortcut = new SteamShortcut
+        {
+            AppId = 3000000000,
+            Name = "My Tool",
+            Executable = exe,
+            StartDirectory = gameDir,
+            LaunchOptions = "gamemoderun %command% --fast",
+            SteamRoot = steam.Root,
+            AccountId = 42,
+        };
+
+        var game = await _services.GetRequiredService<SteamShortcutImporter>().ImportAsync(shortcut, reusePrefix: true, Ct);
+
+        var stored = (await _services.GetRequiredService<LibraryService>().GetAsync(game.Id, Ct))!;
+        Assert.Equal("My Tool", stored.Title);
+        Assert.Equal(gameDir, stored.InstallDirectory);
+        Assert.Equal("gamemoderun %command% --fast", stored.DefaultProfile!.Settings.CommandTemplate);
+        Assert.Null(stored.DefaultProfile.Arguments);
+        Assert.Equal("SteamGrid", stored.Cover!.Source);
+        Assert.True(stored.IsLocked(MetadataFields.Cover));
+    }
+}
+
+public sealed class PrefixMigrationTests : IDisposable
+{
+    private readonly TempDirectory _temp = new();
+
+    public void Dispose()
+    {
+        SqliteConnection.ClearAllPools();
+        _temp.Dispose();
+    }
+
+    [Fact]
+    public async Task Prefixes_from_before_templates_are_readable()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        _temp.Paths.EnsureCreated();
+        var options = new DbContextOptionsBuilder<VintnerDbContext>().UseSqlite($"Data Source={_temp.Paths.DatabasePath}").Options;
+        await using (var db = new VintnerDbContext(options))
+        {
+            var migrator = Microsoft.EntityFrameworkCore.Infrastructure.AccessorExtensions.GetService<Microsoft.EntityFrameworkCore.Migrations.IMigrator>(db);
+            await migrator.MigrateAsync(db.Database.GetMigrations().Last(m => m.EndsWith("_AddSteam", StringComparison.Ordinal)), ct);
+            await db.Database.ExecuteSqlRawAsync(
+                "INSERT INTO Prefixes (Id, Name, Path, RunnerType, RunnerRef, IsShared, IsExternal, CreatedAt, Settings) " +
+                "VALUES ('6f1c1f8e-0000-0000-0000-000000000002', 'Old', '/p/old', 'Proton', 'default', 0, 0, 0, '{{}}')",
+                ct);
+            await db.Database.MigrateAsync(ct);
+        }
+
+        await using (var db = new VintnerDbContext(options))
+        {
+            var prefix = await db.Prefixes.SingleAsync(ct);
+            Assert.Null(prefix.TemplateId);
+            Assert.Empty(prefix.InstalledFonts);
+            Assert.Empty(prefix.FontReplacements);
+        }
+    }
+}

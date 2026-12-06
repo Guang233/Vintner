@@ -358,6 +358,16 @@
                 <!-- Launch settings -->
                 <TabItem Header="{loc:Loc Detail.Tab.Settings}" IsVisible="{Binding HasLaunchSettings}">
                     <StackPanel>
+                    <!-- Windows: Japanese locale through Locale Emulator (docs/modules/03-prefix.md §7.2) -->
+                    <suki:GlassCard Margin="0,12,0,0" IsVisible="{Binding ShowLocaleEmulator}">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="{loc:Loc Detail.LocaleEmulator}" FontWeight="SemiBold" />
+                                <TextBlock Text="{Binding LocaleEmulatorHint}" Opacity="0.65" FontSize="12" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <ToggleSwitch Grid.Column="1" IsChecked="{Binding UseLocaleEmulator}" />
+                        </Grid>
+                    </suki:GlassCard>
                     <Grid ColumnDefinitions="260,24,*" Margin="0,12,0,0">
                         <suki:GlassCard VerticalAlignment="Top">
                             <StackPanel Spacing="8">

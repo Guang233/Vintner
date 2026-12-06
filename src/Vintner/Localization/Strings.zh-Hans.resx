@@ -1305,4 +1305,280 @@
   <data name="Task.SteamSync" xml:space="preserve">
     <value>与 Steam 同步</value>
   </data>
+  <data name="Add.RunInstaller" xml:space="preserve">
+    <value>作为安装程序运行…</value>
+  </data>
+  <data name="Archive.Title" xml:space="preserve">
+    <value>从压缩包导入</value>
+  </data>
+  <data name="Archive.Summary" xml:space="preserve">
+    <value>{files} 个文件 · {size}</value>
+  </data>
+  <data name="Archive.Encoding" xml:space="preserve">
+    <value>文件名编码</value>
+  </data>
+  <data name="Archive.Encoding.Hint" xml:space="preserve">
+    <value>选择文件名显示正常的一项。日文游戏通常为 Shift-JIS，中文游戏通常为 GBK。</value>
+  </data>
+  <data name="Archive.Destination" xml:space="preserve">
+    <value>解压到</value>
+  </data>
+  <data name="Archive.DeleteAfter" xml:space="preserve">
+    <value>解压后删除压缩包</value>
+  </data>
+  <data name="Archive.Extract" xml:space="preserve">
+    <value>解压</value>
+  </data>
+  <data name="Archive.Extracting" xml:space="preserve">
+    <value>正在解压 {name}…完成后会自动添加游戏。</value>
+  </data>
+  <data name="Archive.Invalid" xml:space="preserve">
+    <value>无法打开此压缩包：{detail}</value>
+  </data>
+  <data name="Archive.Password" xml:space="preserve">
+    <value>此压缩包已加密，请输入密码：</value>
+  </data>
+  <data name="Archive.Unlock" xml:space="preserve">
+    <value>解锁</value>
+  </data>
+  <data name="Archive.WrongPassword" xml:space="preserve">
+    <value>密码错误。</value>
+  </data>
+  <data name="Archive.PickDestination" xml:space="preserve">
+    <value>选择解压位置</value>
+  </data>
+  <data name="Encoding.utf-8" xml:space="preserve">
+    <value>UTF-8</value>
+  </data>
+  <data name="Encoding.shift_jis" xml:space="preserve">
+    <value>Shift-JIS（日文）</value>
+  </data>
+  <data name="Encoding.gbk" xml:space="preserve">
+    <value>GBK（简体中文）</value>
+  </data>
+  <data name="Encoding.big5" xml:space="preserve">
+    <value>Big5（繁体中文）</value>
+  </data>
+  <data name="Detail.LocaleEmulator" xml:space="preserve">
+    <value>以日文区域运行</value>
+  </data>
+  <data name="Detail.LocaleEmulator.Hint" xml:space="preserve">
+    <value>通过 Locale Emulator 启动游戏，解决日文游戏的乱码问题。</value>
+  </data>
+  <data name="Detail.LocaleEmulator.NotConfigured" xml:space="preserve">
+    <value>请先在设置中指定 LEProc.exe 的路径。</value>
+  </data>
+  <data name="Install.Title" xml:space="preserve">
+    <value>安装游戏</value>
+  </data>
+  <data name="Install.Prefix" xml:space="preserve">
+    <value>Prefix</value>
+  </data>
+  <data name="Install.Prefix.New" xml:space="preserve">
+    <value>为此游戏新建 Prefix</value>
+  </data>
+  <data name="Install.Template" xml:space="preserve">
+    <value>模板</value>
+  </data>
+  <data name="Install.Template.Hint" xml:space="preserve">
+    <value>日文安装程序需要使用日文模板才能正常显示文字。</value>
+  </data>
+  <data name="Install.Hint" xml:space="preserve">
+    <value>像平常一样安装，保留建议的安装目录即可。安装程序关闭后，Vintner 会自动找到安装好的游戏。</value>
+  </data>
+  <data name="Install.Start" xml:space="preserve">
+    <value>运行安装程序</value>
+  </data>
+  <data name="Install.Running.Hint" xml:space="preserve">
+    <value>如果安装程序没有退出，或在最后启动了游戏，请关闭它，或点击“安装已完成”。</value>
+  </data>
+  <data name="Install.Finished" xml:space="preserve">
+    <value>安装已完成</value>
+  </data>
+  <data name="Install.Results" xml:space="preserve">
+    <value>请选择游戏的主程序：</value>
+  </data>
+  <data name="Install.NoCandidates" xml:space="preserve">
+    <value>没有发现新安装的程序，请手动选择。</value>
+  </data>
+  <data name="Install.Browse" xml:space="preserve">
+    <value>手动选择程序…</value>
+  </data>
+  <data name="Install.PickExecutable" xml:space="preserve">
+    <value>选择游戏主程序</value>
+  </data>
+  <data name="Install.Source.Shortcut" xml:space="preserve">
+    <value>快捷方式</value>
+  </data>
+  <data name="Install.Source.Uninstall" xml:space="preserve">
+    <value>已安装程序</value>
+  </data>
+  <data name="Install.Source.NewDirectory" xml:space="preserve">
+    <value>新文件夹</value>
+  </data>
+  <data name="Library.Install" xml:space="preserve">
+    <value>从安装程序安装…</value>
+  </data>
+  <data name="Library.ImportArchive" xml:space="preserve">
+    <value>从压缩包导入…</value>
+  </data>
+  <data name="Library.Picker.Installer" xml:space="preserve">
+    <value>选择安装程序（setup.exe、.msi）</value>
+  </data>
+  <data name="Library.Picker.Archive" xml:space="preserve">
+    <value>选择压缩包（zip、7z、rar）</value>
+  </data>
+  <data name="Prefix.Error.NotFound" xml:space="preserve">
+    <value>该 Prefix 已不存在。</value>
+  </data>
+  <data name="Prefix.Error.NotInitialized" xml:space="preserve">
+    <value>该 Prefix 尚未创建。</value>
+  </data>
+  <data name="Runtime.Template" xml:space="preserve">
+    <value>模板</value>
+  </data>
+  <data name="Runtime.Template.Apply" xml:space="preserve">
+    <value>应用</value>
+  </data>
+  <data name="Runtime.Template.ApplySuggested" xml:space="preserve">
+    <value>应用</value>
+  </data>
+  <data name="Runtime.Template.Current" xml:space="preserve">
+    <value>已应用：{template}</value>
+  </data>
+  <data name="Runtime.Template.None" xml:space="preserve">
+    <value>尚未应用模板。</value>
+  </data>
+  <data name="Runtime.Template.Hint" xml:space="preserve">
+    <value>模板会设置区域、安装 CJK 字体与字体替换以及依赖，可随时重新应用。</value>
+  </data>
+  <data name="Runtime.Template.Queued" xml:space="preserve">
+    <value>正在应用“{template}”…进度见任务列表。</value>
+  </data>
+  <data name="Runtime.Template.Suggestion" xml:space="preserve">
+    <value>这看起来是一款视觉小说。Galgame 模板会设置区域与字体，避免乱码和方块字。</value>
+  </data>
+  <data name="Template.default" xml:space="preserve">
+    <value>默认</value>
+  </data>
+  <data name="Template.galgame-ja" xml:space="preserve">
+    <value>Galgame（日文）</value>
+  </data>
+  <data name="Template.galgame-zh" xml:space="preserve">
+    <value>Galgame（中文/汉化版）</value>
+  </data>
+  <data name="Template.legacy" xml:space="preserve">
+    <value>老游戏（d3dx9、VC++ 2008）</value>
+  </data>
+  <data name="Settings.Fonts" xml:space="preserve">
+    <value>字体与 Galgame</value>
+  </data>
+  <data name="Settings.Fonts.Hint" xml:space="preserve">
+    <value>日文与中文游戏的 Prefix 需要 CJK 字体。Vintner 使用系统已安装或在此导入的字体，不附带任何字体。</value>
+  </data>
+  <data name="Settings.Fonts.Summary" xml:space="preserve">
+    <value>可用 CJK 字体 {count} 个（导入 {library} 个）</value>
+  </data>
+  <data name="Settings.Fonts.AutoTemplate" xml:space="preserve">
+    <value>自动配置视觉小说</value>
+  </data>
+  <data name="Settings.Fonts.AutoTemplate.Hint" xml:space="preserve">
+    <value>新添加的、看起来是视觉小说的 Windows 游戏会自动应用 Galgame 模板。</value>
+  </data>
+  <data name="Settings.Fonts.JapaneseSans" xml:space="preserve">
+    <value>日文（MS Gothic、Meiryo 等）</value>
+  </data>
+  <data name="Settings.Fonts.JapaneseSerif" xml:space="preserve">
+    <value>日文衬线（MS 明朝等）</value>
+  </data>
+  <data name="Settings.Fonts.Chinese" xml:space="preserve">
+    <value>中文（宋体、微软雅黑等）</value>
+  </data>
+  <data name="Settings.Fonts.Automatic" xml:space="preserve">
+    <value>自动（{font}）</value>
+  </data>
+  <data name="Settings.Fonts.NoneFound" xml:space="preserve">
+    <value>未找到</value>
+  </data>
+  <data name="Settings.Fonts.Import" xml:space="preserve">
+    <value>导入字体…</value>
+  </data>
+  <data name="Settings.Fonts.Imported" xml:space="preserve">
+    <value>已导入 {count} 个字体。</value>
+  </data>
+  <data name="Settings.Fonts.OpenFolder" xml:space="preserve">
+    <value>打开字体目录</value>
+  </data>
+  <data name="Settings.Fonts.Picker" xml:space="preserve">
+    <value>选择字体文件（ttf、ttc、otf）</value>
+  </data>
+  <data name="Settings.Install" xml:space="preserve">
+    <value>安装</value>
+  </data>
+  <data name="Settings.Install.GamesDirectory" xml:space="preserve">
+    <value>游戏目录</value>
+  </data>
+  <data name="Settings.LocaleEmulator.Hint" xml:space="preserve">
+    <value>设置为“以日文区域运行”的游戏会通过 LEProc.exe 启动。Vintner 不附带 Locale Emulator。</value>
+  </data>
+  <data name="Settings.LocaleEmulator.NotSet" xml:space="preserve">
+    <value>未设置 LEProc.exe</value>
+  </data>
+  <data name="Settings.LocaleEmulator.Picker" xml:space="preserve">
+    <value>选择 LEProc.exe</value>
+  </data>
+  <data name="Settings.LocaleEmulator.Download" xml:space="preserve">
+    <value>下载 Locale Emulator</value>
+  </data>
+  <data name="Steam.Section.Games" xml:space="preserve">
+    <value>Steam 游戏</value>
+  </data>
+  <data name="Steam.Section.Shortcuts" xml:space="preserve">
+    <value>非 Steam 游戏</value>
+  </data>
+  <data name="Steam.Shortcuts.Hint" xml:space="preserve">
+    <value>你自己添加到 Steam 的游戏。不会修改 Steam 中的任何设置。</value>
+  </data>
+  <data name="Steam.Shortcuts.ReusePrefix" xml:space="preserve">
+    <value>复用 Steam 的 Proton Prefix</value>
+  </data>
+  <data name="Steam.Shortcuts.Import" xml:space="preserve">
+    <value>导入所选</value>
+  </data>
+  <data name="Steam.Shortcuts.Imported" xml:space="preserve">
+    <value>已导入 {count} 款游戏。</value>
+  </data>
+  <data name="Steam.Shortcuts.HasPrefix" xml:space="preserve">
+    <value>有 Prefix</value>
+  </data>
+  <data name="Steam.Shortcuts.Missing" xml:space="preserve">
+    <value>文件不存在</value>
+  </data>
+  <data name="Steam.Shortcuts.Empty" xml:space="preserve">
+    <value>没有非 Steam 游戏</value>
+  </data>
+  <data name="Steam.Shortcuts.Empty.Description" xml:space="preserve">
+    <value>在 Steam 中通过“添加非 Steam 游戏”添加的游戏会显示在这里。</value>
+  </data>
+  <data name="Task.ApplyTemplate" xml:space="preserve">
+    <value>应用模板 {template} · {prefix}</value>
+  </data>
+  <data name="Task.Extract" xml:space="preserve">
+    <value>解压 {name}</value>
+  </data>
+  <data name="Task.Install" xml:space="preserve">
+    <value>安装 {name}</value>
+  </data>
+  <data name="Task.Step.Fonts" xml:space="preserve">
+    <value>正在安装字体</value>
+  </data>
+  <data name="Task.Step.Verbs" xml:space="preserve">
+    <value>正在安装依赖</value>
+  </data>
+  <data name="Task.Step.Snapshot" xml:space="preserve">
+    <value>正在记录 Prefix 状态</value>
+  </data>
+  <data name="Task.Step.RunningInstaller" xml:space="preserve">
+    <value>等待安装程序完成</value>
+  </data>
 </root>

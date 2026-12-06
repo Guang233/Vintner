@@ -35,6 +35,21 @@ public sealed class UiShell(ISukiToastManager toasts, ISukiDialogManager dialogs
         return files.Count > 0 ? files[0].TryGetLocalPath() : null;
     }
 
+    public static async Task<IReadOnlyList<string>> PickFilesAsync(string titleKey)
+    {
+        if (MainTopLevel?.StorageProvider is not { CanOpen: true } storage)
+        {
+            return [];
+        }
+
+        var files = await storage.OpenFilePickerAsync(new FilePickerOpenOptions
+        {
+            Title = Localizer.Instance[titleKey],
+            AllowMultiple = true,
+        });
+        return files.Select(f => f.TryGetLocalPath()).OfType<string>().ToList();
+    }
+
     public static async Task<string?> PickFolderAsync(string titleKey)
     {
         if (MainTopLevel?.StorageProvider is not { CanPickFolder: true } storage)

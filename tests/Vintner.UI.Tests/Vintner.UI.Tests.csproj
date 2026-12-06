@@ -5,6 +5,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../Vintner.Core.Tests/Steam/FakeSteam.cs" Link="Steam/FakeSteam.cs" />
+    <Compile Include="../Vintner.Core.Tests/Fonts/FontBuilder.cs" Link="Fonts/FontBuilder.cs" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="xunit.v3" />

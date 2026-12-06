@@ -142,7 +142,8 @@ public static class SteamAppInfoReader
         return new SteamAppInfo(appId, common?.GetString("type")?.ToLowerInvariant(), common?.GetString("name"), localized);
     }
 
-    private static void ReadSection(BinaryReader reader, KeyValues section, string[]? strings)
+    /// <summary>Reads binary KeyValues until the end marker; keys are inline strings, or indexes into <paramref name="strings"/>.</summary>
+    internal static void ReadSection(BinaryReader reader, KeyValues section, string[]? strings)
     {
         while (true)
         {

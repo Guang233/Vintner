@@ -15,7 +15,7 @@ partial class VintnerDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261205104609_AddSteam";
+    public override string LastMigrationId => "20261205112036_AddPrefixTemplates";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -282,6 +282,14 @@ partial class VintnerDbContextModelSnapshot : ModelSnapshot
                 b.Property<long>("CreatedAt")
                     .HasColumnType("INTEGER");
 
+                b.Property<string>("FontReplacements")
+                    .IsRequired()
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("InstalledFonts")
+                    .IsRequired()
+                    .HasColumnType("TEXT");
+
                 b.Property<bool>("IsExternal")
                     .HasColumnType("INTEGER");
 
@@ -313,6 +321,10 @@ partial class VintnerDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<string>("Settings")
                     .IsRequired()
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("TemplateId")
+                    .HasMaxLength(32)
                     .HasColumnType("TEXT");
 
                 b.HasKey("Id");

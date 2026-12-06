@@ -26,6 +26,11 @@ public static class Format
 
     public static string Duration(long seconds) => Duration(TimeSpan.FromSeconds(seconds));
 
+    /// <summary>File size in MB/GB.</summary>
+    public static string Size(long bytes) => bytes >= 1L << 30
+        ? string.Format(System.Globalization.CultureInfo.CurrentCulture, "{0:0.0} GB", bytes / (double)(1L << 30))
+        : string.Format(System.Globalization.CultureInfo.CurrentCulture, "{0:0.#} MB", bytes / (double)(1L << 20));
+
     /// <summary>Clock style for running sessions: 1:02:03.</summary>
     public static string Clock(TimeSpan duration) =>
         string.Create(CultureInfo.InvariantCulture, $"{(int)duration.TotalHours}:{duration.Minutes:00}:{duration.Seconds:00}");

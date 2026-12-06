@@ -25,6 +25,7 @@ public sealed partial class SettingsPageViewModel : PageViewModel
     private readonly MetadataService _metadata;
     private readonly LibraryService _library;
     private readonly UiShell _shell;
+    private readonly Core.Fonts.FontService? _fonts;
     private bool _syncing;
 
     public SettingsPageViewModel(
@@ -34,9 +35,11 @@ public sealed partial class SettingsPageViewModel : PageViewModel
         ICredentialStore credentials,
         MetadataService metadata,
         LibraryService library,
-        UiShell shell)
+        UiShell shell,
+        Core.Fonts.FontService? fonts = null)
         : base("Nav.Settings", MaterialIconKind.Cog)
     {
+        _fonts = fonts;
         _settings = settings;
         _tasks = tasks;
         _credentials = credentials;
@@ -62,6 +65,7 @@ public sealed partial class SettingsPageViewModel : PageViewModel
         Backgrounds = Enum.GetValues<BackgroundStyle>().Select(v => OptionItem.Localized(v, $"Settings.Background.{v}")).ToList();
 
         SyncFrom(settings.Current);
+        _ = LoadFontsAsync();
         settings.Changed += (_, s) => Dispatcher.UIThread.Post(() => SyncFrom(s));
         Localizer.Instance.CultureChanged += (_, _) =>
         {
@@ -106,6 +110,164 @@ public sealed partial class SettingsPageViewModel : PageViewModel
 
     [ObservableProperty]
     public partial string? GlobalExtraArguments { get; set; }
+
+    // ---- Fonts & Galgame (Linux, docs/modules/03-prefix.md §6) ----
+    public bool HasFonts => _fonts is not null;
+
+    [ObservableProperty]
+    public partial bool AutoGalgameTemplate { get; set; }
+
+    [ObservableProperty]
+    public partial List<FontOption> JapaneseSansOptions { get; set; } = [];
+
+    [ObservableProperty]
+    public partial List<FontOption> JapaneseSerifOptions { get; set; } = [];
+
+    [ObservableProperty]
+    public partial List<FontOption> ChineseOptions { get; set; } = [];
+
+    [ObservableProperty]
+    public partial FontOption? SelectedJapaneseSans { get; set; }
+
+    [ObservableProperty]
+    public partial FontOption? SelectedJapaneseSerif { get; set; }
+
+    [ObservableProperty]
+    public partial FontOption? SelectedChinese { get; set; }
+
+    [ObservableProperty]
+    public partial string FontSummary { get; set; } = string.Empty;
+
+    partial void OnAutoGalgameTemplateChanged(bool value) => Save(s => s with { Fonts = s.Fonts with { AutoGalgameTemplate = value } });
+
+    partial void OnSelectedJapaneseSansChanged(FontOption? value) =>
+        Save(s => value is null ? s : s with { Fonts = s.Fonts with { JapaneseSans = value.Choice } });
+
+    partial void OnSelectedJapaneseSerifChanged(FontOption? value) =>
+        Save(s => value is null ? s : s with { Fonts = s.Fonts with { JapaneseSerif = value.Choice } });
+
+    partial void OnSelectedChineseChanged(FontOption? value) =>
+        Save(s => value is null ? s : s with { Fonts = s.Fonts with { Chinese = value.Choice } });
+
+    [RelayCommand]
+    private async Task ImportFonts()
+    {
+        if (_fonts is null)
+        {
+            return;
+        }
+
+        var files = await UiShell.PickFilesAsync("Settings.Fonts.Picker");
+        if (files.Count == 0)
+        {
+            return;
+        }
+
+        try
+        {
+            var imported = await _fonts.ImportAsync(files);
+            _shell.Success(Format.Text("Settings.Fonts.Imported", ("count", imported.Count)));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            _shell.Error(ex);
+        }
+
+        await LoadFontsAsync();
+    }
+
+    [RelayCommand]
+    private void OpenFontsFolder()
+    {
+        if (_fonts is not null)
+        {
+            Directory.CreateDirectory(_fonts.LibraryDirectory);
+            UiShell.OpenFolder(_fonts.LibraryDirectory);
+        }
+    }
+
+    public async Task LoadFontsAsync()
+    {
+        if (_fonts is null)
+        {
+            return;
+        }
+
+        var fonts = await _fonts.GetFontsAsync();
+        var auto = Core.Fonts.FontService.Resolve(fonts.Select(f => f.Info).ToList(), new FontSettings());
+        List<FontOption> Options(Func<Core.Fonts.FontFileInfo, bool> filter, string region, Core.Fonts.FontChoice? automatic) =>
+        [
+            new(Format.Text("Settings.Fonts.Automatic", ("font", automatic?.Family ?? Localizer.Instance["Settings.Fonts.NoneFound"])), null),
+            .. fonts.Where(f => filter(f.Info))
+                .Select(f => Core.Fonts.FontService.ChoiceFor(f.Info, region))
+                .DistinctBy(c => (c.Path, c.Family))
+                .OrderBy(c => c.Family, StringComparer.CurrentCultureIgnoreCase)
+                .Select(c => new FontOption($"{c.Family}  ·  {Path.GetFileName(c.Path)}", c)),
+        ];
+
+        _syncing = true;
+        try
+        {
+            JapaneseSansOptions = Options(f => f.SupportsJapanese, "JP", auto.JapaneseSans);
+            JapaneseSerifOptions = Options(f => f.SupportsJapanese, "JP", auto.JapaneseSerif);
+            ChineseOptions = Options(f => f.SupportsChinese, "SC", auto.Chinese);
+            var configured = _settings.Current.Fonts;
+            SelectedJapaneseSans = FontOption.Find(JapaneseSansOptions, configured.JapaneseSans);
+            SelectedJapaneseSerif = FontOption.Find(JapaneseSerifOptions, configured.JapaneseSerif);
+            SelectedChinese = FontOption.Find(ChineseOptions, configured.Chinese);
+            FontSummary = Format.Text("Settings.Fonts.Summary", ("count", fonts.Count), ("library", fonts.Count(f => f.IsInLibrary)));
+        }
+        finally
+        {
+            _syncing = false;
+        }
+    }
+
+    // ---- Installation (docs/modules/04-installation.md) ----
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(GamesDirectoryText))]
+    public partial string? GamesDirectory { get; set; }
+
+    public string GamesDirectoryText => GamesDirectory ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Games");
+
+    [ObservableProperty]
+    public partial bool DeleteArchiveAfterExtract { get; set; }
+
+    partial void OnDeleteArchiveAfterExtractChanged(bool value) => Save(s => s with { Install = s.Install with { DeleteArchiveAfterExtract = value } });
+
+    [RelayCommand]
+    private async Task ChooseGamesDirectory()
+    {
+        if (await UiShell.PickFolderAsync("Settings.Install.GamesDirectory") is { } folder)
+        {
+            Save(s => s with { Install = s.Install with { GamesDirectory = folder } });
+        }
+    }
+
+    [RelayCommand]
+    private void ResetGamesDirectory() => Save(s => s with { Install = s.Install with { GamesDirectory = null } });
+
+    // ---- Locale Emulator (Windows, docs/modules/03-prefix.md §7.2) ----
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1822", Justification = "Bound in XAML.")]
+    public bool IsWindows => OperatingSystem.IsWindows();
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(LocaleEmulatorText))]
+    public partial string? LocaleEmulatorPath { get; set; }
+
+    public string LocaleEmulatorText => LocaleEmulatorPath ?? Localizer.Instance["Settings.LocaleEmulator.NotSet"];
+
+    [RelayCommand]
+    private async Task ChooseLocaleEmulator()
+    {
+        if (await UiShell.PickFileAsync("Settings.LocaleEmulator.Picker") is { } file)
+        {
+            Save(s => s with { LocaleEmulator = s.LocaleEmulator with { Path = file } });
+        }
+    }
+
+    [RelayCommand]
+    private void ClearLocaleEmulator() => Save(s => s with { LocaleEmulator = s.LocaleEmulator with { Path = null } });
 
     // ---- Steam ----
     public IReadOnlyList<OptionItem> PlaytimeModes { get; }
@@ -341,6 +503,10 @@ public sealed partial class SettingsPageViewModel : PageViewModel
             SteamAutoImport = settings.Steam.AutoImportNew;
             SelectedPlaytimeMode = PlaytimeModes.FirstOrDefault(o => (PlaytimeMode)o.Value == settings.Steam.PlaytimeMode) ?? PlaytimeModes[^1];
             SteamCustomRoot = settings.Steam.CustomRoot;
+            AutoGalgameTemplate = settings.Fonts.AutoGalgameTemplate;
+            GamesDirectory = settings.Install.GamesDirectory;
+            DeleteArchiveAfterExtract = settings.Install.DeleteArchiveAfterExtract;
+            LocaleEmulatorPath = settings.LocaleEmulator.Path;
         }
         finally
         {
@@ -357,4 +523,13 @@ public sealed partial class SettingsPageViewModel : PageViewModel
 
         _ = _settings.UpdateAsync(update);
     }
+}
+
+/// <summary>A font choice in the settings; <see cref="Choice"/> null means automatic.</summary>
+public sealed record FontOption(string Label, Core.Fonts.FontChoice? Choice)
+{
+    public override string ToString() => Label;
+
+    public static FontOption Find(IReadOnlyList<FontOption> options, Core.Fonts.FontChoice? choice) =>
+        options.FirstOrDefault(o => o.Choice == choice) ?? options[0];
 }

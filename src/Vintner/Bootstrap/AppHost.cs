@@ -103,6 +103,7 @@ internal static class AppHost
         options.Language = Localizer.Instance.Culture.Name;
         Localizer.Instance.CultureChanged += (_, _) => options.Language = Localizer.Instance.Culture.Name;
         services.GetRequiredService<MetadataService>().AttachToLibrary();
+        services.GetService<Vintner.Core.Prefixes.GalgameAutoSetup>()?.Attach();
     }
 
     /// <summary>
@@ -144,6 +145,7 @@ internal static class AppHost
         services.AddSingleton<UiShell>();
         services.AddSingleton<ImageLoader>();
         services.AddSingleton<GameActions>();
+        services.AddSingleton<InstallFlow>();
 
         services.AddSingleton<TaskPanelViewModel>();
         services.AddSingleton<LibraryPageViewModel>();

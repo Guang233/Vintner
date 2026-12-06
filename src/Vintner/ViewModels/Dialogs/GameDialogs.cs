@@ -15,10 +15,12 @@ public sealed partial class AddGameDialogViewModel : ViewModelBase
     private readonly ISukiDialog _dialog;
     private readonly DetectionResult _detection;
     private readonly Func<AddGameRequest, Task> _confirm;
+    private readonly Action<string>? _runInstaller;
 
-    public AddGameDialogViewModel(ISukiDialog dialog, DetectionResult detection, Func<AddGameRequest, Task> confirm)
+    public AddGameDialogViewModel(ISukiDialog dialog, DetectionResult detection, Func<AddGameRequest, Task> confirm, Action<string>? runInstaller = null)
     {
         _dialog = dialog;
+        _runInstaller = runInstaller;
         _detection = detection;
         _confirm = confirm;
         Title = detection.SuggestedTitle;
@@ -84,6 +86,19 @@ public sealed partial class AddGameDialogViewModel : ViewModelBase
 
     [RelayCommand]
     private void Cancel() => _dialog.Dismiss();
+
+    public bool CanRunInstaller => _runInstaller is not null && ShowInstallerWarning;
+
+    /// <summary>The selected program is an installer: run it instead of adding it.</summary>
+    [RelayCommand]
+    private void RunInstaller()
+    {
+        if (SelectedCandidate is { } candidate && _runInstaller is not null)
+        {
+            _dialog.Dismiss();
+            _runInstaller(candidate.Candidate.Path);
+        }
+    }
 }
 
 public sealed partial class RemoveGameDialogViewModel(ISukiDialog dialog, Game game, bool hasPrefix, Func<bool, bool, Task> confirm) : ViewModelBase

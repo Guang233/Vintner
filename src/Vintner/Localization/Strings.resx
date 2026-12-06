@@ -1305,4 +1305,280 @@
   <data name="Task.SteamSync" xml:space="preserve">
     <value>Syncing with Steam</value>
   </data>
+  <data name="Add.RunInstaller" xml:space="preserve">
+    <value>Run as installer…</value>
+  </data>
+  <data name="Archive.Title" xml:space="preserve">
+    <value>Import from archive</value>
+  </data>
+  <data name="Archive.Summary" xml:space="preserve">
+    <value>{files} files · {size}</value>
+  </data>
+  <data name="Archive.Encoding" xml:space="preserve">
+    <value>File name encoding</value>
+  </data>
+  <data name="Archive.Encoding.Hint" xml:space="preserve">
+    <value>Pick the one whose names look right. Japanese releases usually use Shift-JIS, Chinese ones GBK.</value>
+  </data>
+  <data name="Archive.Destination" xml:space="preserve">
+    <value>Extract to</value>
+  </data>
+  <data name="Archive.DeleteAfter" xml:space="preserve">
+    <value>Delete the archive after extracting</value>
+  </data>
+  <data name="Archive.Extract" xml:space="preserve">
+    <value>Extract</value>
+  </data>
+  <data name="Archive.Extracting" xml:space="preserve">
+    <value>Extracting {name}… The game is added when it finishes.</value>
+  </data>
+  <data name="Archive.Invalid" xml:space="preserve">
+    <value>This archive cannot be opened: {detail}</value>
+  </data>
+  <data name="Archive.Password" xml:space="preserve">
+    <value>This archive is encrypted. Password:</value>
+  </data>
+  <data name="Archive.Unlock" xml:space="preserve">
+    <value>Unlock</value>
+  </data>
+  <data name="Archive.WrongPassword" xml:space="preserve">
+    <value>Wrong password.</value>
+  </data>
+  <data name="Archive.PickDestination" xml:space="preserve">
+    <value>Choose where to extract</value>
+  </data>
+  <data name="Encoding.utf-8" xml:space="preserve">
+    <value>UTF-8</value>
+  </data>
+  <data name="Encoding.shift_jis" xml:space="preserve">
+    <value>Shift-JIS (Japanese)</value>
+  </data>
+  <data name="Encoding.gbk" xml:space="preserve">
+    <value>GBK (Simplified Chinese)</value>
+  </data>
+  <data name="Encoding.big5" xml:space="preserve">
+    <value>Big5 (Traditional Chinese)</value>
+  </data>
+  <data name="Detail.LocaleEmulator" xml:space="preserve">
+    <value>Run in Japanese locale</value>
+  </data>
+  <data name="Detail.LocaleEmulator.Hint" xml:space="preserve">
+    <value>Starts the game through Locale Emulator, fixing garbled text in Japanese games.</value>
+  </data>
+  <data name="Detail.LocaleEmulator.NotConfigured" xml:space="preserve">
+    <value>Set the path to LEProc.exe in Settings first.</value>
+  </data>
+  <data name="Install.Title" xml:space="preserve">
+    <value>Install a game</value>
+  </data>
+  <data name="Install.Prefix" xml:space="preserve">
+    <value>Prefix</value>
+  </data>
+  <data name="Install.Prefix.New" xml:space="preserve">
+    <value>New prefix for this game</value>
+  </data>
+  <data name="Install.Template" xml:space="preserve">
+    <value>Template</value>
+  </data>
+  <data name="Install.Template.Hint" xml:space="preserve">
+    <value>Japanese installers need the Japanese template to show text correctly.</value>
+  </data>
+  <data name="Install.Hint" xml:space="preserve">
+    <value>Install as usual and keep the suggested folder. When the installer closes, Vintner finds the installed game.</value>
+  </data>
+  <data name="Install.Start" xml:space="preserve">
+    <value>Run installer</value>
+  </data>
+  <data name="Install.Running.Hint" xml:space="preserve">
+    <value>If the installer stays open or started the game at the end, close it — or click "Installation finished".</value>
+  </data>
+  <data name="Install.Finished" xml:space="preserve">
+    <value>Installation finished</value>
+  </data>
+  <data name="Install.Results" xml:space="preserve">
+    <value>Choose the game's program:</value>
+  </data>
+  <data name="Install.NoCandidates" xml:space="preserve">
+    <value>Nothing new was found. Choose the program manually.</value>
+  </data>
+  <data name="Install.Browse" xml:space="preserve">
+    <value>Choose a program…</value>
+  </data>
+  <data name="Install.PickExecutable" xml:space="preserve">
+    <value>Choose the game's program</value>
+  </data>
+  <data name="Install.Source.Shortcut" xml:space="preserve">
+    <value>shortcut</value>
+  </data>
+  <data name="Install.Source.Uninstall" xml:space="preserve">
+    <value>installed program</value>
+  </data>
+  <data name="Install.Source.NewDirectory" xml:space="preserve">
+    <value>new folder</value>
+  </data>
+  <data name="Library.Install" xml:space="preserve">
+    <value>Install from installer…</value>
+  </data>
+  <data name="Library.ImportArchive" xml:space="preserve">
+    <value>Import from archive…</value>
+  </data>
+  <data name="Library.Picker.Installer" xml:space="preserve">
+    <value>Choose an installer (setup.exe, .msi)</value>
+  </data>
+  <data name="Library.Picker.Archive" xml:space="preserve">
+    <value>Choose an archive (zip, 7z, rar)</value>
+  </data>
+  <data name="Prefix.Error.NotFound" xml:space="preserve">
+    <value>The prefix no longer exists.</value>
+  </data>
+  <data name="Prefix.Error.NotInitialized" xml:space="preserve">
+    <value>The prefix has not been created yet.</value>
+  </data>
+  <data name="Runtime.Template" xml:space="preserve">
+    <value>Template</value>
+  </data>
+  <data name="Runtime.Template.Apply" xml:space="preserve">
+    <value>Apply</value>
+  </data>
+  <data name="Runtime.Template.ApplySuggested" xml:space="preserve">
+    <value>Apply</value>
+  </data>
+  <data name="Runtime.Template.Current" xml:space="preserve">
+    <value>Applied: {template}</value>
+  </data>
+  <data name="Runtime.Template.None" xml:space="preserve">
+    <value>No template applied.</value>
+  </data>
+  <data name="Runtime.Template.Hint" xml:space="preserve">
+    <value>Templates set the locale, install CJK fonts and font replacements, and dependencies. They can be applied again at any time.</value>
+  </data>
+  <data name="Runtime.Template.Queued" xml:space="preserve">
+    <value>Applying "{template}"… See the task list for progress.</value>
+  </data>
+  <data name="Runtime.Template.Suggestion" xml:space="preserve">
+    <value>This looks like a visual novel. The Galgame template sets the locale and fonts so text displays correctly.</value>
+  </data>
+  <data name="Template.default" xml:space="preserve">
+    <value>Default</value>
+  </data>
+  <data name="Template.galgame-ja" xml:space="preserve">
+    <value>Galgame (Japanese)</value>
+  </data>
+  <data name="Template.galgame-zh" xml:space="preserve">
+    <value>Galgame (Chinese / translated)</value>
+  </data>
+  <data name="Template.legacy" xml:space="preserve">
+    <value>Older games (d3dx9, VC++ 2008)</value>
+  </data>
+  <data name="Settings.Fonts" xml:space="preserve">
+    <value>Fonts &amp; Galgame</value>
+  </data>
+  <data name="Settings.Fonts.Hint" xml:space="preserve">
+    <value>Japanese and Chinese games need CJK fonts in their prefix. Vintner uses the fonts installed on your system or imported here; it ships no fonts.</value>
+  </data>
+  <data name="Settings.Fonts.Summary" xml:space="preserve">
+    <value>{count} CJK fonts available ({library} imported)</value>
+  </data>
+  <data name="Settings.Fonts.AutoTemplate" xml:space="preserve">
+    <value>Set up visual novels automatically</value>
+  </data>
+  <data name="Settings.Fonts.AutoTemplate.Hint" xml:space="preserve">
+    <value>New Windows games that look like visual novels get the Galgame template.</value>
+  </data>
+  <data name="Settings.Fonts.JapaneseSans" xml:space="preserve">
+    <value>Japanese (MS Gothic, Meiryo…)</value>
+  </data>
+  <data name="Settings.Fonts.JapaneseSerif" xml:space="preserve">
+    <value>Japanese serif (MS Mincho…)</value>
+  </data>
+  <data name="Settings.Fonts.Chinese" xml:space="preserve">
+    <value>Chinese (SimSun, Microsoft YaHei…)</value>
+  </data>
+  <data name="Settings.Fonts.Automatic" xml:space="preserve">
+    <value>Automatic ({font})</value>
+  </data>
+  <data name="Settings.Fonts.NoneFound" xml:space="preserve">
+    <value>none found</value>
+  </data>
+  <data name="Settings.Fonts.Import" xml:space="preserve">
+    <value>Import fonts…</value>
+  </data>
+  <data name="Settings.Fonts.Imported" xml:space="preserve">
+    <value>Imported {count} fonts.</value>
+  </data>
+  <data name="Settings.Fonts.OpenFolder" xml:space="preserve">
+    <value>Open fonts folder</value>
+  </data>
+  <data name="Settings.Fonts.Picker" xml:space="preserve">
+    <value>Choose font files (ttf, ttc, otf)</value>
+  </data>
+  <data name="Settings.Install" xml:space="preserve">
+    <value>Installation</value>
+  </data>
+  <data name="Settings.Install.GamesDirectory" xml:space="preserve">
+    <value>Games folder</value>
+  </data>
+  <data name="Settings.LocaleEmulator.Hint" xml:space="preserve">
+    <value>Games set to "Run in Japanese locale" start through LEProc.exe. Vintner does not include Locale Emulator.</value>
+  </data>
+  <data name="Settings.LocaleEmulator.NotSet" xml:space="preserve">
+    <value>LEProc.exe not set</value>
+  </data>
+  <data name="Settings.LocaleEmulator.Picker" xml:space="preserve">
+    <value>Choose LEProc.exe</value>
+  </data>
+  <data name="Settings.LocaleEmulator.Download" xml:space="preserve">
+    <value>Download Locale Emulator</value>
+  </data>
+  <data name="Steam.Section.Games" xml:space="preserve">
+    <value>Steam games</value>
+  </data>
+  <data name="Steam.Section.Shortcuts" xml:space="preserve">
+    <value>Non-Steam games</value>
+  </data>
+  <data name="Steam.Shortcuts.Hint" xml:space="preserve">
+    <value>Games you added to Steam yourself. Steam's settings are not changed.</value>
+  </data>
+  <data name="Steam.Shortcuts.ReusePrefix" xml:space="preserve">
+    <value>Reuse Steam's Proton prefixes</value>
+  </data>
+  <data name="Steam.Shortcuts.Import" xml:space="preserve">
+    <value>Import selected</value>
+  </data>
+  <data name="Steam.Shortcuts.Imported" xml:space="preserve">
+    <value>Imported {count} games.</value>
+  </data>
+  <data name="Steam.Shortcuts.HasPrefix" xml:space="preserve">
+    <value>has prefix</value>
+  </data>
+  <data name="Steam.Shortcuts.Missing" xml:space="preserve">
+    <value>file missing</value>
+  </data>
+  <data name="Steam.Shortcuts.Empty" xml:space="preserve">
+    <value>No non-Steam games</value>
+  </data>
+  <data name="Steam.Shortcuts.Empty.Description" xml:space="preserve">
+    <value>Games added to Steam with "Add a Non-Steam Game" appear here.</value>
+  </data>
+  <data name="Task.ApplyTemplate" xml:space="preserve">
+    <value>Template {template} · {prefix}</value>
+  </data>
+  <data name="Task.Extract" xml:space="preserve">
+    <value>Extracting {name}</value>
+  </data>
+  <data name="Task.Install" xml:space="preserve">
+    <value>Installing {name}</value>
+  </data>
+  <data name="Task.Step.Fonts" xml:space="preserve">
+    <value>Installing fonts</value>
+  </data>
+  <data name="Task.Step.Verbs" xml:space="preserve">
+    <value>Installing dependencies</value>
+  </data>
+  <data name="Task.Step.Snapshot" xml:space="preserve">
+    <value>Recording the prefix state</value>
+  </data>
+  <data name="Task.Step.RunningInstaller" xml:space="preserve">
+    <value>Waiting for the installer</value>
+  </data>
 </root>

@@ -34,6 +34,7 @@ public sealed partial class PrefixService : ILaunchContextProvider
     private readonly IProcessRunner _processes;
     private readonly TimeProvider _time;
     private readonly ILogger<PrefixService> _logger;
+    private readonly Fonts.FontService? _fonts;
 
     public PrefixService(
         IPrefixRepository prefixes,
@@ -43,9 +44,11 @@ public sealed partial class PrefixService : ILaunchContextProvider
         IProcessRunner processes,
         IAppPaths paths,
         TimeProvider time,
-        ILogger<PrefixService> logger)
+        ILogger<PrefixService> logger,
+        Fonts.FontService? fonts = null)
     {
         ArgumentNullException.ThrowIfNull(paths);
+        _fonts = fonts;
         _prefixes = prefixes;
         _library = library;
         _runners = runners;
@@ -104,6 +107,112 @@ public sealed partial class PrefixService : ILaunchContextProvider
         LogCreated(game.Id, path);
         Changed?.Invoke(this, EventArgs.Empty);
         return prefix;
+    }
+
+    /// <summary>A dedicated prefix for a game that is about to be installed (no owner yet).</summary>
+    public async Task<Prefix> CreateForInstallAsync(string name, CancellationToken cancellationToken = default)
+    {
+        var prefix = new Prefix
+        {
+            Name = name,
+            Path = UniquePath(name),
+            RunnerType = _runners.DefaultRunner()?.Type ?? RunnerType.Proton,
+            CreatedAt = _time.GetUtcNow(),
+        };
+        await _prefixes.AddAsync(prefix, cancellationToken).ConfigureAwait(false);
+        Changed?.Invoke(this, EventArgs.Empty);
+        return prefix;
+    }
+
+    /// <summary>
+    /// Registers a prefix created outside Vintner (e.g. a Steam compatdata). Vintner never deletes
+    /// its files. An existing record for the same path is reused.
+    /// </summary>
+    public async Task<Prefix> RegisterExternalAsync(string name, string path, RunnerRef runner, CancellationToken cancellationToken = default)
+    {
+        var full = Path.GetFullPath(path);
+        var existing = (await _prefixes.GetAllAsync(cancellationToken).ConfigureAwait(false)).FirstOrDefault(p => p.Path == full);
+        if (existing is not null)
+        {
+            return existing;
+        }
+
+        var prefix = new Prefix
+        {
+            Name = name,
+            Path = full,
+            IsExternal = true,
+            RunnerType = Directory.Exists(Path.Combine(full, "pfx")) ? RunnerType.Proton : _runners.DefaultRunner()?.Type ?? RunnerType.Wine,
+            RunnerRef = runner.ToString(),
+            CreatedAt = _time.GetUtcNow(),
+        };
+        await _prefixes.AddAsync(prefix, cancellationToken).ConfigureAwait(false);
+        Changed?.Invoke(this, EventArgs.Empty);
+        return prefix;
+    }
+
+    /// <summary>Makes <paramref name="game"/> use <paramref name="prefix"/>; an unowned non-shared prefix becomes its dedicated prefix.</summary>
+    public async Task AttachAsync(Prefix prefix, Game game, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(prefix);
+        ArgumentNullException.ThrowIfNull(game);
+        if (!prefix.IsShared && prefix.OwnerGameId is null)
+        {
+            var stored = await _prefixes.GetAsync(prefix.Id, cancellationToken).ConfigureAwait(false) ?? prefix;
+            stored.OwnerGameId = game.Id;
+            await _prefixes.UpdateAsync(stored, cancellationToken).ConfigureAwait(false);
+        }
+
+        await SetGamePrefixAsync(game.Id, prefix.Id, cancellationToken).ConfigureAwait(false);
+        game.PrefixId = prefix.Id;
+        Changed?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>Creates the prefix (<c>wineboot -u</c>) when it does not exist yet.</summary>
+    public async Task EnsureInitializedAsync(Prefix prefix, ITaskContext ctx)
+    {
+        ArgumentNullException.ThrowIfNull(prefix);
+        ArgumentNullException.ThrowIfNull(ctx);
+        if (!PrefixLayout.IsInitialized(prefix.Path))
+        {
+            var stored = await _prefixes.GetAsync(prefix.Id, ctx.CancellationToken).ConfigureAwait(false) ?? prefix;
+            await InitializeAsync(BuildToolContext(stored), ctx).ConfigureAwait(false);
+        }
+    }
+
+    /// <summary>
+    /// Runs an installer (exe or msi) in the prefix with the prefix's locale; Wine's menu
+    /// integration is disabled so no host menu entries are created. Waits for every process.
+    /// </summary>
+    public async Task<int?> RunInstallerAsync(Prefix prefix, string installer, ITaskContext ctx)
+    {
+        ArgumentNullException.ThrowIfNull(prefix);
+        ArgumentNullException.ThrowIfNull(ctx);
+        var stored = await _prefixes.GetAsync(prefix.Id, ctx.CancellationToken).ConfigureAwait(false) ?? prefix;
+        var context = BuildToolContext(stored);
+        if (!PrefixLayout.IsInitialized(stored.Path))
+        {
+            await InitializeAsync(context, ctx).ConfigureAwait(false);
+        }
+
+        var (command, env) = Path.GetExtension(installer).Equals(".msi", StringComparison.OrdinalIgnoreCase)
+            ? RunnerCommand.Run(context, "msiexec", ["/i", installer])
+            : RunnerCommand.Run(context, installer, []);
+        env["WINEDLLOVERRIDES"] = "winemenubuilder.exe=d";
+        if (stored.Settings.Locale is { } locale)
+        {
+            env["LANG"] = locale;
+            env["LC_ALL"] = locale;
+        }
+
+        ctx.Log("$ " + ShellWords.Join(command));
+        var result = await _processes.RunAsync(
+            new ProcessSpec { Command = command, EnvironmentSet = env, WorkingDirectory = Path.GetDirectoryName(installer) },
+            ctx.Log,
+            ctx.CancellationToken).ConfigureAwait(false);
+        await WaitForWineServerAsync(context, ctx.CancellationToken).ConfigureAwait(false);
+        Changed?.Invoke(this, EventArgs.Empty);
+        return result.ExitCode;
     }
 
     public async Task<Prefix> CreateSharedAsync(string name, RunnerRef runner, CancellationToken cancellationToken = default)
@@ -318,23 +427,132 @@ public sealed partial class PrefixService : ILaunchContextProvider
             Locks = ["prefix:" + prefix.Id],
             Work = async ctx =>
             {
-                var context = BuildToolContext(prefix);
-                var winetricks = _runners.Winetricks().Path;
-                if (!context.UsesUmu && winetricks is null)
-                {
-                    throw new RunnerException(LocalizableText.Of("Prefix.Error.WinetricksMissing"));
-                }
-
-                if (!context.UsesUmu && !PrefixLayout.IsInitialized(prefix.Path))
-                {
-                    await InitializeAsync(context, ctx).ConfigureAwait(false);
-                }
-
-                var (command, env) = RunnerCommand.Winetricks(context, winetricks, verbs);
-                await RunCheckedAsync(command, env, ctx).ConfigureAwait(false);
+                await InstallVerbsCoreAsync(BuildToolContext(prefix), verbs, ctx).ConfigureAwait(false);
                 Changed?.Invoke(this, EventArgs.Empty);
             },
         });
+    }
+
+    /// <summary>
+    /// Applies a template (docs/modules/03-prefix.md §4): creates the prefix if needed, sets the
+    /// locale, installs fonts and replacements, then winetricks verbs.
+    /// </summary>
+    public BackgroundTask ApplyTemplate(Prefix prefix, PrefixTemplate template)
+    {
+        ArgumentNullException.ThrowIfNull(prefix);
+        ArgumentNullException.ThrowIfNull(template);
+        return _tasks.Enqueue(new BackgroundTaskRequest
+        {
+            Title = LocalizableText.Of("Task.ApplyTemplate", ("template", LocalizableText.Of("Template." + template.Id)), ("prefix", prefix.Name)),
+            Locks = ["prefix:" + prefix.Id],
+            Work = ctx => ApplyTemplateCoreAsync(prefix.Id, template, ctx),
+        });
+    }
+
+    private async Task ApplyTemplateCoreAsync(Guid prefixId, PrefixTemplate template, ITaskContext ctx)
+    {
+        var prefix = await _prefixes.GetAsync(prefixId, ctx.CancellationToken).ConfigureAwait(false)
+                     ?? throw new RunnerException(LocalizableText.Of("Prefix.Error.NotFound"));
+        var context = BuildToolContext(prefix);
+        if (!PrefixLayout.IsInitialized(prefix.Path))
+        {
+            await InitializeAsync(context, ctx).ConfigureAwait(false);
+        }
+
+        if (template.Fonts != FontReplacementSet.None)
+        {
+            ctx.ReportProgress(null, LocalizableText.Of("Task.Step.Fonts"));
+            var choices = _fonts is null ? new Fonts.FontChoices(null, null, null) : await _fonts.GetChoicesAsync(ctx.CancellationToken).ConfigureAwait(false);
+            var files = FontReplacements.Files(template.Fonts, choices);
+            if (files.Count == 0)
+            {
+                ctx.Log("No CJK fonts found: import fonts in Settings → Fonts. Font replacement skipped.");
+            }
+            else
+            {
+                await InstallFontsAsync(context, prefix, files, FontReplacements.Build(template.Fonts, choices), ctx).ConfigureAwait(false);
+            }
+        }
+
+        if (template.Verbs.Count > 0)
+        {
+            ctx.ReportProgress(null, LocalizableText.Of("Task.Step.Verbs"));
+            await InstallVerbsCoreAsync(context, template.Verbs, ctx).ConfigureAwait(false);
+        }
+
+        prefix.TemplateId = template.Id;
+        if (template.Locale is { } locale)
+        {
+            prefix.Settings = prefix.Settings with { Locale = locale };
+        }
+
+        await _prefixes.UpdateAsync(prefix, ctx.CancellationToken).ConfigureAwait(false);
+        LogTemplateApplied(template.Id, prefix.Path);
+        Changed?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>Copies fonts into <c>windows/Fonts</c>, registers them and writes the replacements.</summary>
+    private async Task InstallFontsAsync(
+        RunnerLaunchContext context, Prefix prefix, IReadOnlyList<Fonts.FontChoice> files, IReadOnlyDictionary<string, string> replacements, ITaskContext ctx)
+    {
+        var driveC = PrefixLayout.DriveC(prefix.Path) ?? throw new RunnerException(LocalizableText.Of("Prefix.Error.NotInitialized"));
+        var fontsDirectory = Path.Combine(driveC, "windows", "Fonts");
+        Directory.CreateDirectory(fontsDirectory);
+        var registered = new Dictionary<string, string?>(StringComparer.Ordinal);
+        foreach (var font in files)
+        {
+            var name = Path.GetFileName(font.Path);
+            var target = Path.Combine(fontsDirectory, name);
+            if (!File.Exists(target) || new FileInfo(target).Length != new FileInfo(font.Path).Length)
+            {
+                ctx.Log($"Copying {font.Path}");
+                await using var source = File.OpenRead(font.Path);
+                await using var destination = File.Create(target);
+                await source.CopyToAsync(destination, ctx.CancellationToken).ConfigureAwait(false);
+            }
+
+            registered[$"{font.Family} (TrueType)"] = name;
+            if (!prefix.InstalledFonts.Contains(name, StringComparer.Ordinal))
+            {
+                prefix.InstalledFonts.Add(name);
+            }
+        }
+
+        // Replacements from a previous template that no longer apply are removed.
+        var replacementValues = new Dictionary<string, string?>(StringComparer.Ordinal);
+        foreach (var old in prefix.FontReplacements.Keys.Where(k => !replacements.ContainsKey(k)))
+        {
+            replacementValues[old] = null;
+        }
+
+        foreach (var (name, family) in replacements)
+        {
+            replacementValues[name] = family;
+        }
+
+        var vintnerDirectory = Path.Combine(driveC, "vintner");
+        Directory.CreateDirectory(vintnerDirectory);
+        RegFile.Write(Path.Combine(vintnerDirectory, "fonts.reg"), RegFile.Build([(RegFile.FontsKey, registered), (RegFile.ReplacementsKey, replacementValues)]));
+        var (command, env) = RunnerCommand.Run(context, "regedit", ["/S", @"C:\vintner\fonts.reg"]);
+        await RunCheckedAsync(command, env, ctx).ConfigureAwait(false);
+        prefix.FontReplacements = replacements.ToDictionary(StringComparer.Ordinal);
+    }
+
+    private async Task InstallVerbsCoreAsync(RunnerLaunchContext context, IReadOnlyList<string> verbs, ITaskContext ctx)
+    {
+        var winetricks = _runners.Winetricks().Path;
+        if (!context.UsesUmu && winetricks is null)
+        {
+            throw new RunnerException(LocalizableText.Of("Prefix.Error.WinetricksMissing"));
+        }
+
+        if (!context.UsesUmu && !PrefixLayout.IsInitialized(context.Prefix.Path))
+        {
+            await InitializeAsync(context, ctx).ConfigureAwait(false);
+        }
+
+        var (command, env) = RunnerCommand.Winetricks(context, winetricks, verbs);
+        await RunCheckedAsync(command, env, ctx).ConfigureAwait(false);
     }
 
     /// <summary>Stops every process of the prefix (<c>wineserver -k</c>).</summary>
@@ -384,6 +602,19 @@ public sealed partial class PrefixService : ILaunchContextProvider
         Directory.CreateDirectory(context.Prefix.Path);
         var (command, env) = RunnerCommand.Run(context, "wineboot", ["-u"]);
         await RunCheckedAsync(command, env, ctx).ConfigureAwait(false);
+        await WaitForWineServerAsync(context, ctx.CancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary><c>wineserver -w</c>: waits until the prefix is idle and its registry is written.</summary>
+    private async Task WaitForWineServerAsync(RunnerLaunchContext context, CancellationToken cancellationToken)
+    {
+        if (context.Runner.WineServer is { } server && File.Exists(server))
+        {
+            await _processes.RunAsync(
+                new ProcessSpec { Command = [server, "-w"], EnvironmentSet = new Dictionary<string, string> { ["WINEPREFIX"] = RunnerCommand.RealPrefix(context) } },
+                null,
+                cancellationToken).ConfigureAwait(false);
+        }
     }
 
     private async Task RunCheckedAsync(IReadOnlyList<string> command, IReadOnlyDictionary<string, string> env, ITaskContext ctx, string? workingDirectory = null)
@@ -456,4 +687,7 @@ public sealed partial class PrefixService : ILaunchContextProvider
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Deleted prefix {Path} (files: {DeleteFiles})")]
     private partial void LogDeleted(string path, bool deleteFiles);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Applied template {Template} to {Path}")]
+    private partial void LogTemplateApplied(string template, string path);
 }

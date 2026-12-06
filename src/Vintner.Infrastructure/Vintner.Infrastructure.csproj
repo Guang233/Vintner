@@ -3,6 +3,7 @@
     <ProjectReference Include="../Vintner.Core/Vintner.Core.csproj" />
   </ItemGroup>
   <ItemGroup>
+    <PackageReference Include="SharpCompress" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design">
       <PrivateAssets>all</PrivateAssets>

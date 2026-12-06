@@ -183,7 +183,7 @@ public sealed class LibraryTests
         Assert.True(saved.IsLocked(MetadataFields.Tags));
     });
 
-    private static byte[] MinimalPe()
+    internal static byte[] MinimalPe()
     {
         var data = new byte[0x200];
         data[0] = (byte)'M';

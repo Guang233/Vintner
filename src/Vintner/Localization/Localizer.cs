@@ -53,7 +53,16 @@ public sealed class Localizer
     {
         ArgumentNullException.ThrowIfNull(text);
         var template = Get(text.Key);
-        return text.Arguments is null or { Count: 0 } ? template : TextTemplate.Format(template, text.Arguments, Culture);
+        if (text.Arguments is null or { Count: 0 })
+        {
+            return template;
+        }
+
+        // Arguments may themselves be localizable (e.g. a template name inside a task title).
+        var arguments = text.Arguments.Values.Any(v => v is LocalizableText)
+            ? text.Arguments.ToDictionary(kv => kv.Key, kv => kv.Value is LocalizableText nested ? Format(nested) : kv.Value)
+            : text.Arguments;
+        return TextTemplate.Format(template, arguments, Culture);
     }
 
     /// <summary>An observable that emits the current translation and re-emits on culture changes.</summary>

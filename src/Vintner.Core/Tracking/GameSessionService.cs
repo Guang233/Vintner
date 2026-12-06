@@ -113,7 +113,8 @@ public sealed partial class GameSessionService : IAsyncDisposable
             Directory.Exists,
             context,
             _contexts is null ? null : _contexts.FindProgram,
-            game.Kind == GameKind.Steam ? _steam?.GetLaunchCommand(game) : null);
+            game.Kind == GameKind.Steam ? _steam?.GetLaunchCommand(game) : null,
+            _settings.Current.LocaleEmulator.Path);
     }
 
     /// <exception cref="LaunchException">The game cannot be launched; carries a user-facing message.</exception>

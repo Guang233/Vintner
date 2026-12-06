@@ -23,6 +23,8 @@ public static class CoreServiceCollectionExtensions
         services.AddSingleton<Steam.SteamService>();
         services.AddSingleton<ISteamLaunchProvider>(sp => sp.GetRequiredService<Steam.SteamService>());
         services.AddSingleton<GameSessionService>();
+        services.AddSingleton<Installation.InstallerService>();
+        services.AddSingleton<Steam.SteamShortcutImporter>();
         return services;
     }
 }

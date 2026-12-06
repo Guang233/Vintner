@@ -215,6 +215,26 @@ public sealed partial class GameDetailViewModel : ViewModelBase
 
     public IReadOnlyList<OptionItem> Statuses { get; }
 
+    // ---- Locale Emulator (Windows) ----
+    public bool ShowLocaleEmulator => OperatingSystem.IsWindows() && Item.Game.Kind == GameKind.Native;
+
+    public bool UseLocaleEmulator
+    {
+        get => Item.Game.Settings.Locale is not null;
+        set
+        {
+            if (value != UseLocaleEmulator)
+            {
+                _ = SaveAsync(g => g.Settings = g.Settings with { Locale = value ? "ja_JP" : null });
+                OnPropertyChanged();
+            }
+        }
+    }
+
+    public string LocaleEmulatorHint => _actions.LocaleEmulatorConfigured
+        ? Localizer.Instance["Detail.LocaleEmulator.Hint"]
+        : Localizer.Instance["Detail.LocaleEmulator.NotConfigured"];
+
     // ---- Steam (docs/modules/07-steam.md §4, §5) ----
     public bool IsSteam => Item.IsSteam;
 

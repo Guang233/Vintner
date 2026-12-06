@@ -18,7 +18,8 @@ public static class LaunchPlanBuilder
         Func<string, bool> directoryExists,
         RunnerLaunchContext? runner = null,
         Func<string, string?>? findProgram = null,
-        IReadOnlyList<string>? steamCommand = null)
+        IReadOnlyList<string>? steamCommand = null,
+        string? localeEmulator = null)
     {
         ArgumentNullException.ThrowIfNull(game);
         ArgumentNullException.ThrowIfNull(profile);
@@ -74,6 +75,7 @@ public static class LaunchPlanBuilder
         }
 
         List<string> command;
+        var notes = new List<string>(runner?.Notes ?? []);
         var environment = new Dictionary<string, string>(StringComparer.Ordinal);
         var sources = new Dictionary<string, LaunchLayer>(effective.Sources, StringComparer.Ordinal);
         if (game.Kind == GameKind.Translated && runner is not null)
@@ -88,6 +90,21 @@ public static class LaunchPlanBuilder
         else
         {
             command = [.. BaseCommand(executable, isWindows), .. profileArguments, .. extraArguments];
+
+            // Windows has no per-process locale: Locale Emulator starts the game with one
+            // (docs/modules/03-prefix.md §7.2).
+            if (isWindows && effective.Locale is not null)
+            {
+                if (localeEmulator is not null && fileExists(localeEmulator))
+                {
+                    command = [localeEmulator, "-run", .. command];
+                    notes.Add($"Locale:    Locale Emulator ({localeEmulator}), requested {effective.Locale}");
+                }
+                else
+                {
+                    notes.Add($"Locale:    {effective.Locale} requested, but Locale Emulator is not configured");
+                }
+            }
         }
 
         if (!isWindows)
@@ -145,7 +162,7 @@ public static class LaunchPlanBuilder
             EnvironmentSet = environment,
             EnvironmentRemove = remove,
             Sources = sources,
-            Notes = runner?.Notes ?? [],
+            Notes = notes,
             UsesRunner = runner is not null && game.Kind == GameKind.Translated,
             PrefixId = game.Kind == GameKind.Translated ? runner?.Prefix.Id : null,
             RunnerId = game.Kind == GameKind.Translated ? runner?.Runner.Id : null,

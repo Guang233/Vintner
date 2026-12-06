@@ -64,6 +64,7 @@ public sealed partial class LibraryPageViewModel : PageViewModel
         _library.Changed += (_, change) => Dispatcher.UIThread.Post(() => OnLibraryChanged(change));
         _sessions.SessionChanged += (_, session) => Dispatcher.UIThread.Post(() => OnSessionChanged(session));
         _actions.DetailsRequested += (_, id) => OpenDetails(id);
+        Flow.GameAdded += (_, game) => OpenDetails(game.Id);
         Localizer.Instance.CultureChanged += (_, _) =>
         {
             foreach (var option in Filters.Concat(SortOptions))
@@ -170,6 +171,41 @@ public sealed partial class LibraryPageViewModel : PageViewModel
     }
 
     [RelayCommand]
+    private async Task Install()
+    {
+        if (await UiShell.PickFileAsync("Library.Picker.Installer") is { } path)
+        {
+            Flow.ShowInstaller(path);
+        }
+    }
+
+    [RelayCommand]
+    private async Task ImportArchive()
+    {
+        if (await UiShell.PickFileAsync("Library.Picker.Archive") is { } path)
+        {
+            Flow.ShowArchive(path, AddExtractedAsync);
+        }
+    }
+
+    private InstallFlow Flow => _services.GetRequiredService<InstallFlow>();
+
+    /// <summary>After extraction: run the installer if that is all the archive contained, otherwise add the game.</summary>
+    private async Task AddExtractedAsync(string directory)
+    {
+        var detection = await Task.Run(() => GameDetector.Detect(directory, OperatingSystem.IsWindows()));
+        var installer = detection.Candidates.FirstOrDefault(c => c.Path.EndsWith(".msi", StringComparison.OrdinalIgnoreCase))?.Path
+                        ?? (detection.LooksLikeInstaller ? detection.MainExecutable : null);
+        if (installer is not null && detection.Candidates.Count(c => c.Role == CandidateRole.Main) <= 1)
+        {
+            Flow.ShowInstaller(installer);
+            return;
+        }
+
+        await AddFromPathAsync(directory);
+    }
+
+    [RelayCommand]
     private void CloseDetail() => Detail = null;
 
     [RelayCommand]
@@ -182,7 +218,23 @@ public sealed partial class LibraryPageViewModel : PageViewModel
     public async Task AddFromPathAsync(string path)
     {
         var isWindows = OperatingSystem.IsWindows();
+        if (Flow.IsArchive(path))
+        {
+            Flow.ShowArchive(path, AddExtractedAsync);
+            return;
+        }
+
         var detection = await Task.Run(() => GameDetector.Detect(path, isWindows));
+        switch (detection.Problem)
+        {
+            case DetectionProblem.IsInstaller:
+                Flow.ShowInstaller(path);
+                return;
+            case DetectionProblem.IsShortcut when isWindows && Vintner.Core.Installation.ShellLinkReader.TryRead(path)?.TargetPath is { } target && File.Exists(target):
+                await AddFromPathAsync(target);
+                return;
+        }
+
         if (!detection.IsSuccess)
         {
             _shell.Error(LocalizableText.Of("Library.Detect.Failed"), LocalizableText.Of($"Library.Detect.{detection.Problem}"));
@@ -200,7 +252,7 @@ public sealed partial class LibraryPageViewModel : PageViewModel
         var needsDialog = detection.NeedsConfirmation || detection.LooksLikeInstaller || detection.Kind == GameKind.Translated;
         if (needsDialog)
         {
-            _shell.ShowDialog(dialog => new AddGameDialogViewModel(dialog, detection, AddAsync));
+            _shell.ShowDialog(dialog => new AddGameDialogViewModel(dialog, detection, AddAsync, Flow.ShowInstaller));
             return;
         }
 

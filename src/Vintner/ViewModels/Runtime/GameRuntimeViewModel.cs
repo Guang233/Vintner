@@ -50,6 +50,17 @@ public sealed partial class GameRuntimeViewModel : ViewModelBase
         _runners.Changed += OnPrefixesChanged;
         LoadWrappers(game);
         _ = LoadAsync();
+        _ = DetectVisualNovelAsync();
+    }
+
+    partial void OnLooksLikeVisualNovelChanged(bool value) => OnPropertyChanged(nameof(ShowTemplateSuggestion));
+
+    private async Task DetectVisualNovelAsync()
+    {
+        if (IsTranslated)
+        {
+            LooksLikeVisualNovel = await Task.Run(() => Vintner.Core.Metadata.VisualNovelHints.Detect(_game.InstallDirectory, _game.Title));
+        }
     }
 
     public bool IsTranslated => _game.Kind == GameKind.Translated;
@@ -62,8 +73,53 @@ public sealed partial class GameRuntimeViewModel : ViewModelBase
     public partial OptionItem? SelectedPrefixChoice { get; set; }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(PrefixPath), nameof(PrefixStateText), nameof(IsSharedPrefix), nameof(InstalledVerbsText), nameof(HasPrefix))]
+    [NotifyPropertyChangedFor(nameof(PrefixPath), nameof(PrefixStateText), nameof(IsSharedPrefix), nameof(InstalledVerbsText), nameof(HasPrefix),
+        nameof(TemplateText), nameof(FontReplacementsText), nameof(ShowTemplateSuggestion), nameof(CanApplyTemplate))]
     public partial Prefix? Prefix { get; set; }
+
+    // ---- Templates (docs/modules/03-prefix.md §4) ----
+    public IReadOnlyList<OptionItem> Templates { get; } =
+        PrefixTemplate.BuiltIn.Select(t => OptionItem.Localized(t.Id, "Template." + t.Id)).ToList();
+
+    [ObservableProperty]
+    public partial OptionItem? SelectedTemplate { get; set; }
+
+    public string TemplateText => Prefix?.TemplateId is { } id
+        ? Format.Text("Runtime.Template.Current", ("template", Localizer.Instance["Template." + id]))
+        : Localizer.Instance["Runtime.Template.None"];
+
+    public string FontReplacementsText => Prefix is { FontReplacements.Count: > 0 } prefix
+        ? string.Join(", ", prefix.FontReplacements.Values.Distinct(StringComparer.Ordinal))
+        : string.Empty;
+
+    /// <summary>The game looks like a visual novel but its prefix has no template yet.</summary>
+    [ObservableProperty]
+    public partial bool LooksLikeVisualNovel { get; set; }
+
+    public bool ShowTemplateSuggestion => LooksLikeVisualNovel && Prefix is { TemplateId: null, IsExternal: false };
+
+    public bool CanApplyTemplate => Prefix is { IsExternal: false };
+
+    [RelayCommand]
+    private void ApplyTemplate()
+    {
+        if (Prefix is not null && PrefixTemplate.Find(SelectedTemplate?.Value as string) is { } template)
+        {
+            _prefixes.ApplyTemplate(Prefix, template);
+            _shell.Info(Format.Text("Runtime.Template.Queued", ("template", Localizer.Instance["Template." + template.Id])));
+        }
+    }
+
+    [RelayCommand]
+    private void ApplySuggestedTemplate()
+    {
+        if (Prefix is not null)
+        {
+            var template = PrefixTemplate.SuggestGalgame(_game.Title, _game.InstallDirectory);
+            SelectedTemplate = Templates.First(t => (string)t.Value == template.Id);
+            ApplyTemplate();
+        }
+    }
 
     public bool HasPrefix => Prefix is not null;
 
@@ -313,6 +369,10 @@ public sealed partial class GameRuntimeViewModel : ViewModelBase
         try
         {
             Prefix = prefix;
+            SelectedTemplate = Templates.FirstOrDefault(t => (string)t.Value == prefix.TemplateId)
+                               ?? Templates.First(t => (string)t.Value == (LooksLikeVisualNovel
+                                   ? PrefixTemplate.SuggestGalgame(_game.Title, _game.InstallDirectory).Id
+                                   : PrefixTemplate.DefaultId));
             var choices = new List<OptionItem> { OptionItem.Localized(Guid.Empty, "Runtime.Prefix.Dedicated") };
             choices.AddRange(shared.Select(p => OptionItem.Fixed(p.Id, Format.Text("Runtime.Prefix.Shared", ("name", p.Name)))));
             PrefixChoices = choices;

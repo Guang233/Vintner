@@ -30,7 +30,7 @@ public sealed partial class SteamAppRow : ViewModelBase
 
     public string Details => string.Join(
         " · ",
-        new[] { App.Manifest.LibraryFolder, App.Manifest.SizeOnDisk > 0 ? FormatSize(App.Manifest.SizeOnDisk) : null, App.AppId.ToString(CultureInfo.InvariantCulture) }
+        new[] { App.Manifest.LibraryFolder, App.Manifest.SizeOnDisk > 0 ? Format.Size(App.Manifest.SizeOnDisk) : null, App.AppId.ToString(CultureInfo.InvariantCulture) }
             .Where(s => !string.IsNullOrEmpty(s)));
 
     public bool IsOther => App.Category == SteamAppCategory.Other;
@@ -53,15 +53,38 @@ public sealed partial class SteamAppRow : ViewModelBase
     [ObservableProperty]
     public partial Bitmap? Thumbnail { get; set; }
 
-    public static string FormatSize(long bytes) => bytes >= 1L << 30
-        ? string.Format(CultureInfo.CurrentCulture, "{0:0.0} GB", bytes / (double)(1L << 30))
-        : string.Format(CultureInfo.CurrentCulture, "{0:0} MB", bytes / (double)(1L << 20));
-
     private async Task LoadAsync(ImageLoader images)
     {
         var art = await Task.Run(() => SteamFiles.FindLocalArtwork(App.Install.Root, App.AppId, SteamLanguage.FromCulture(Localizer.Instance.Culture.Name)));
         Thumbnail = await images.LoadAsync(art.Cover, 96);
     }
+}
+
+/// <summary>A non-Steam game found in Steam's shortcuts (docs/modules/01-library.md §6).</summary>
+public sealed partial class ShortcutRow(SteamShortcut shortcut, bool imported) : ViewModelBase
+{
+    public SteamShortcut Shortcut { get; } = shortcut;
+
+    public string Name => Shortcut.Name;
+
+    public string Executable => Shortcut.Executable;
+
+    public string ToolText => Shortcut.CompatTool ?? string.Empty;
+
+    public bool HasTool => Shortcut.CompatTool is not null;
+
+    public bool HasPrefix => Shortcut.CompatDataPath is not null;
+
+    public bool IsMissing => !Shortcut.ExecutableExists;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanSelect))]
+    public partial bool IsImported { get; set; } = imported;
+
+    [ObservableProperty]
+    public partial bool IsSelected { get; set; }
+
+    public bool CanSelect => !IsImported && !IsMissing;
 }
 
 /// <summary>Steam library import and sync (docs/modules/07-steam.md §3).</summary>
@@ -74,9 +97,13 @@ public sealed partial class SteamPageViewModel : PageViewModel
     private readonly UiShell _shell;
     private readonly List<SteamAppRow> _all = [];
 
-    public SteamPageViewModel(SteamService steam, LibraryService library, ISettingsService settings, ImageLoader images, UiShell shell)
+    private readonly SteamShortcutImporter _shortcuts;
+
+    public SteamPageViewModel(
+        SteamService steam, LibraryService library, ISettingsService settings, ImageLoader images, UiShell shell, SteamShortcutImporter shortcuts)
         : base("Nav.Steam", MaterialIconKind.Steam)
     {
+        _shortcuts = shortcuts;
         _steam = steam;
         _library = library;
         _settings = settings;
@@ -100,6 +127,62 @@ public sealed partial class SteamPageViewModel : PageViewModel
 
     public ObservableCollection<SteamAppRow> Apps { get; } = [];
 
+    // ---- Non-Steam games ----
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsGamesSection), nameof(IsShortcutsSection), nameof(ShowEmpty))]
+    public partial int Section { get; set; }
+
+    public bool IsGamesSection => IsFound && Section == 0;
+
+    public bool IsShortcutsSection => IsFound && Section == 1;
+
+    public ObservableCollection<ShortcutRow> Shortcuts { get; } = [];
+
+    public bool HasNoShortcuts => Shortcuts.Count == 0;
+
+    [ObservableProperty]
+    public partial bool ReusePrefixes { get; set; } = true;
+
+    [RelayCommand]
+    private async Task ImportShortcuts()
+    {
+        var rows = Shortcuts.Where(r => r.IsSelected && r.CanSelect).ToList();
+        var imported = 0;
+        foreach (var row in rows)
+        {
+            try
+            {
+                await _shortcuts.ImportAsync(row.Shortcut, ReusePrefixes);
+                row.IsImported = true;
+                row.IsSelected = false;
+                imported++;
+            }
+            catch (Exception ex) when (ex is IOException or InvalidOperationException or UnauthorizedAccessException)
+            {
+                _shell.Error(ex);
+            }
+        }
+
+        if (imported > 0)
+        {
+            _shell.Success(Format.Text("Steam.Shortcuts.Imported", ("count", imported)));
+        }
+    }
+
+    private async Task LoadShortcutsAsync()
+    {
+        var shortcuts = await _shortcuts.GetShortcutsAsync();
+        var games = await _library.GetAllAsync();
+        var known = games.SelectMany(g => g.LaunchProfiles.Select(p => p.ResolveExecutablePath(g.InstallDirectory))).ToHashSet(StringComparer.Ordinal);
+        Shortcuts.Clear();
+        foreach (var shortcut in shortcuts.OrderBy(s => s.Name, StringComparer.CurrentCultureIgnoreCase))
+        {
+            Shortcuts.Add(new ShortcutRow(shortcut, known.Contains(shortcut.Executable)));
+        }
+
+        OnPropertyChanged(nameof(HasNoShortcuts));
+    }
+
     [ObservableProperty]
     public partial IReadOnlyList<OptionItem> Libraries { get; private set; }
 
@@ -117,7 +200,7 @@ public sealed partial class SteamPageViewModel : PageViewModel
     public partial bool IsBusy { get; set; } = true;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ShowNotFound), nameof(ShowEmpty), nameof(StatusText), nameof(IsFound))]
+    [NotifyPropertyChangedFor(nameof(ShowNotFound), nameof(ShowEmpty), nameof(StatusText), nameof(IsFound), nameof(IsGamesSection), nameof(IsShortcutsSection))]
     public partial SteamScanResult? Scan { get; private set; }
 
     [ObservableProperty]
@@ -140,7 +223,7 @@ public sealed partial class SteamPageViewModel : PageViewModel
 
     public bool ShowNotFound => !IsBusy && Scan is { Installs.Count: 0 };
 
-    public bool ShowEmpty => !IsBusy && IsFound && Apps.Count == 0;
+    public bool ShowEmpty => !IsBusy && IsGamesSection && Apps.Count == 0;
 
     public bool HasSelection => SelectedCount > 0;
 
@@ -297,6 +380,7 @@ public sealed partial class SteamPageViewModel : PageViewModel
         Scan = scan;
         IsBusy = false;
         ApplyFilter();
+        _ = LoadShortcutsAsync();
     }
 
     private void OnLibraryChanged(LibraryChange change)

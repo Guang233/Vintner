@@ -25,6 +25,14 @@ public static class LinuxServiceCollectionExtensions
         services.AddSingleton<ILaunchContextProvider>(sp => sp.GetRequiredService<PrefixService>());
 
         var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        var dataHome = Environment.GetEnvironmentVariable("XDG_DATA_HOME") is { Length: > 0 } xdg && Path.IsPathRooted(xdg)
+            ? xdg
+            : Path.Combine(home, ".local", "share");
+        services.AddSingleton(new Core.Fonts.FontDirectories(
+            ["/usr/share/fonts", "/usr/local/share/fonts", Path.Combine(dataHome, "fonts"), Path.Combine(home, ".fonts")]));
+        services.AddSingleton<Core.Fonts.FontService>();
+        services.AddSingleton<Core.Installation.IInstallerHost, PrefixInstallerHost>();
+        services.AddSingleton<GalgameAutoSetup>();
         services.AddSingleton(new Core.Steam.SteamEnvironment(
             [.. Core.Steam.SteamLocator.LinuxRootCandidates(home)],
             IsWindows: false,

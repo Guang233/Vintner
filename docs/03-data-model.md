@@ -97,11 +97,15 @@ Kind=Steam 的游戏只有一个隐式启动项（`steam://rungameid/<AppId>`）
 | Arch | `win64`（默认）/ `win32`（仅 Wine） |
 | State | `Uninitialized` / `Ready` / `Broken` |
 | Settings | Prefix 层配置（区域、DLL 覆盖、环境变量等） |
-| TemplateId | 创建时应用的模板 |
+| TemplateId | 最近应用的模板（M5） |
 | OwnerGameId | 独立 Prefix 所属的游戏（M2） |
 | IsExternal | 外部登记的 Prefix，Vintner 不删除其文件（M2） |
+| InstalledFonts | 已复制到 Prefix 的字体文件名（JSON 数组，M5） |
+| FontReplacements | 已写入的字体替换（Windows 字体名 → 字体族名，JSON 对象，M5） |
 
-> M2 实现：`State` 不入库，以 `drive_c` 是否存在计算；`Arch`、`TemplateId` 尚未实现。`Game.PrefixId` 删除 Prefix 时置空。
+> M2 实现：`State` 不入库，以 `drive_c` 是否存在计算；`Arch` 尚未实现。`Game.PrefixId` 删除 Prefix 时置空。
+>
+> M5 实现：字体不建独立的 `Font` 表，而是由字体服务实时扫描系统字体目录与 `<data>/fonts`；Prefix 中的字体记录在 `InstalledFonts`/`FontReplacements`（§2.6 的 `Font`/`PrefixFont` 未采用）。
 
 ### 2.6 PrefixDependency / PrefixComponent / Font
 

@@ -64,6 +64,29 @@
                 </StackPanel>
             </suki:GlassCard>
 
+            <!-- Template: locale, fonts, dependencies -->
+            <suki:GlassCard>
+                <StackPanel>
+                    <TextBlock Classes="Section" Text="{loc:Loc Runtime.Template}" />
+                    <Border IsVisible="{Binding ShowTemplateSuggestion}" CornerRadius="10" Padding="12,8" Margin="0,8,0,0"
+                            Background="{DynamicResource SukiPrimaryColor10}">
+                        <Grid ColumnDefinitions="Auto,*,Auto">
+                            <mi:MaterialIcon Kind="AutoFix" Foreground="{DynamicResource SukiPrimaryColor}" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="1" Margin="10,0" Text="{loc:Loc Runtime.Template.Suggestion}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                            <Button Grid.Column="2" Classes="Flat" Content="{loc:Loc Runtime.Template.ApplySuggested}" Command="{Binding ApplySuggestedTemplateCommand}" />
+                        </Grid>
+                    </Border>
+                    <TextBlock Classes="Hint" Margin="0,8,0,0" Text="{Binding TemplateText}" />
+                    <TextBlock Classes="Hint" Text="{Binding FontReplacementsText}" IsVisible="{Binding FontReplacementsText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                    <Grid ColumnDefinitions="*,Auto" Margin="0,8,0,0">
+                        <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding Templates}" SelectedItem="{Binding SelectedTemplate}" />
+                        <Button Grid.Column="1" Margin="8,0,0,0" Content="{loc:Loc Runtime.Template.Apply}" Command="{Binding ApplyTemplateCommand}"
+                                IsEnabled="{Binding CanApplyTemplate}" />
+                    </Grid>
+                    <TextBlock Classes="Hint" Margin="0,4,0,0" Text="{loc:Loc Runtime.Template.Hint}" TextWrapping="Wrap" />
+                </StackPanel>
+            </suki:GlassCard>
+
             <suki:GlassCard>
                 <StackPanel>
                     <TextBlock Classes="Section" Text="{loc:Loc Runtime.PrefixTools}" Margin="0,0,0,8" />

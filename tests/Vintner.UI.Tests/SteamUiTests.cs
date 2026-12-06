@@ -103,6 +103,7 @@ public sealed class SteamUiTests
     {
         using var app = new AppFixture();
         await app.ApplySettingsAsync(s => s with { Language = "zh-Hans" });
+        app.InitializeAppearance();
         var main = app.Services.GetRequiredService<MainWindowViewModel>();
         var window = new MainWindow { DataContext = main };
         window.Show();

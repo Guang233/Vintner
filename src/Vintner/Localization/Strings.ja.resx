@@ -1305,4 +1305,280 @@
   <data name="Task.SteamSync" xml:space="preserve">
     <value>Steam と同期中</value>
   </data>
+  <data name="Add.RunInstaller" xml:space="preserve">
+    <value>インストーラーとして実行…</value>
+  </data>
+  <data name="Archive.Title" xml:space="preserve">
+    <value>アーカイブからインポート</value>
+  </data>
+  <data name="Archive.Summary" xml:space="preserve">
+    <value>{files} 個のファイル · {size}</value>
+  </data>
+  <data name="Archive.Encoding" xml:space="preserve">
+    <value>ファイル名のエンコーディング</value>
+  </data>
+  <data name="Archive.Encoding.Hint" xml:space="preserve">
+    <value>ファイル名が正しく表示されるものを選んでください。日本語のゲームは通常 Shift-JIS、中国語は GBK です。</value>
+  </data>
+  <data name="Archive.Destination" xml:space="preserve">
+    <value>展開先</value>
+  </data>
+  <data name="Archive.DeleteAfter" xml:space="preserve">
+    <value>展開後にアーカイブを削除</value>
+  </data>
+  <data name="Archive.Extract" xml:space="preserve">
+    <value>展開</value>
+  </data>
+  <data name="Archive.Extracting" xml:space="preserve">
+    <value>{name} を展開しています…完了するとゲームが追加されます。</value>
+  </data>
+  <data name="Archive.Invalid" xml:space="preserve">
+    <value>このアーカイブを開けません：{detail}</value>
+  </data>
+  <data name="Archive.Password" xml:space="preserve">
+    <value>このアーカイブは暗号化されています。パスワード：</value>
+  </data>
+  <data name="Archive.Unlock" xml:space="preserve">
+    <value>解除</value>
+  </data>
+  <data name="Archive.WrongPassword" xml:space="preserve">
+    <value>パスワードが違います。</value>
+  </data>
+  <data name="Archive.PickDestination" xml:space="preserve">
+    <value>展開先を選択</value>
+  </data>
+  <data name="Encoding.utf-8" xml:space="preserve">
+    <value>UTF-8</value>
+  </data>
+  <data name="Encoding.shift_jis" xml:space="preserve">
+    <value>Shift-JIS（日本語）</value>
+  </data>
+  <data name="Encoding.gbk" xml:space="preserve">
+    <value>GBK（簡体字中国語）</value>
+  </data>
+  <data name="Encoding.big5" xml:space="preserve">
+    <value>Big5（繁体字中国語）</value>
+  </data>
+  <data name="Detail.LocaleEmulator" xml:space="preserve">
+    <value>日本語ロケールで実行</value>
+  </data>
+  <data name="Detail.LocaleEmulator.Hint" xml:space="preserve">
+    <value>Locale Emulator を通して起動し、日本語ゲームの文字化けを防ぎます。</value>
+  </data>
+  <data name="Detail.LocaleEmulator.NotConfigured" xml:space="preserve">
+    <value>先に設定で LEProc.exe の場所を指定してください。</value>
+  </data>
+  <data name="Install.Title" xml:space="preserve">
+    <value>ゲームをインストール</value>
+  </data>
+  <data name="Install.Prefix" xml:space="preserve">
+    <value>Prefix</value>
+  </data>
+  <data name="Install.Prefix.New" xml:space="preserve">
+    <value>このゲーム用に新しい Prefix を作成</value>
+  </data>
+  <data name="Install.Template" xml:space="preserve">
+    <value>テンプレート</value>
+  </data>
+  <data name="Install.Template.Hint" xml:space="preserve">
+    <value>日本語のインストーラーには日本語テンプレートが必要です。</value>
+  </data>
+  <data name="Install.Hint" xml:space="preserve">
+    <value>通常どおりインストールしてください（フォルダーは既定のままで大丈夫です）。インストーラーが終了すると、Vintner がゲームを見つけます。</value>
+  </data>
+  <data name="Install.Start" xml:space="preserve">
+    <value>インストーラーを実行</value>
+  </data>
+  <data name="Install.Running.Hint" xml:space="preserve">
+    <value>インストーラーが終了しない場合や最後にゲームが起動した場合は、閉じるか「インストール完了」を押してください。</value>
+  </data>
+  <data name="Install.Finished" xml:space="preserve">
+    <value>インストール完了</value>
+  </data>
+  <data name="Install.Results" xml:space="preserve">
+    <value>ゲームのプログラムを選択：</value>
+  </data>
+  <data name="Install.NoCandidates" xml:space="preserve">
+    <value>新しいプログラムが見つかりません。手動で選択してください。</value>
+  </data>
+  <data name="Install.Browse" xml:space="preserve">
+    <value>プログラムを選択…</value>
+  </data>
+  <data name="Install.PickExecutable" xml:space="preserve">
+    <value>ゲームのプログラムを選択</value>
+  </data>
+  <data name="Install.Source.Shortcut" xml:space="preserve">
+    <value>ショートカット</value>
+  </data>
+  <data name="Install.Source.Uninstall" xml:space="preserve">
+    <value>インストール済みプログラム</value>
+  </data>
+  <data name="Install.Source.NewDirectory" xml:space="preserve">
+    <value>新しいフォルダー</value>
+  </data>
+  <data name="Library.Install" xml:space="preserve">
+    <value>インストーラーからインストール…</value>
+  </data>
+  <data name="Library.ImportArchive" xml:space="preserve">
+    <value>アーカイブからインポート…</value>
+  </data>
+  <data name="Library.Picker.Installer" xml:space="preserve">
+    <value>インストーラーを選択（setup.exe、.msi）</value>
+  </data>
+  <data name="Library.Picker.Archive" xml:space="preserve">
+    <value>アーカイブを選択（zip、7z、rar）</value>
+  </data>
+  <data name="Prefix.Error.NotFound" xml:space="preserve">
+    <value>この Prefix は存在しません。</value>
+  </data>
+  <data name="Prefix.Error.NotInitialized" xml:space="preserve">
+    <value>この Prefix はまだ作成されていません。</value>
+  </data>
+  <data name="Runtime.Template" xml:space="preserve">
+    <value>テンプレート</value>
+  </data>
+  <data name="Runtime.Template.Apply" xml:space="preserve">
+    <value>適用</value>
+  </data>
+  <data name="Runtime.Template.ApplySuggested" xml:space="preserve">
+    <value>適用</value>
+  </data>
+  <data name="Runtime.Template.Current" xml:space="preserve">
+    <value>適用済み：{template}</value>
+  </data>
+  <data name="Runtime.Template.None" xml:space="preserve">
+    <value>テンプレートは未適用です。</value>
+  </data>
+  <data name="Runtime.Template.Hint" xml:space="preserve">
+    <value>テンプレートはロケール、CJK フォントとフォント置換、依存関係を設定します。いつでも再適用できます。</value>
+  </data>
+  <data name="Runtime.Template.Queued" xml:space="preserve">
+    <value>「{template}」を適用しています…進行状況はタスク一覧で確認できます。</value>
+  </data>
+  <data name="Runtime.Template.Suggestion" xml:space="preserve">
+    <value>ビジュアルノベルのようです。Galgame テンプレートでロケールとフォントを設定すると文字化けを防げます。</value>
+  </data>
+  <data name="Template.default" xml:space="preserve">
+    <value>デフォルト</value>
+  </data>
+  <data name="Template.galgame-ja" xml:space="preserve">
+    <value>ギャルゲー（日本語）</value>
+  </data>
+  <data name="Template.galgame-zh" xml:space="preserve">
+    <value>ギャルゲー（中国語・翻訳版）</value>
+  </data>
+  <data name="Template.legacy" xml:space="preserve">
+    <value>古いゲーム（d3dx9、VC++ 2008）</value>
+  </data>
+  <data name="Settings.Fonts" xml:space="preserve">
+    <value>フォントとギャルゲー</value>
+  </data>
+  <data name="Settings.Fonts.Hint" xml:space="preserve">
+    <value>日本語・中国語のゲームには Prefix に CJK フォントが必要です。システムのフォントか、ここでインポートしたフォントを使います（Vintner はフォントを同梱しません）。</value>
+  </data>
+  <data name="Settings.Fonts.Summary" xml:space="preserve">
+    <value>利用可能な CJK フォント {count} 個（インポート {library} 個）</value>
+  </data>
+  <data name="Settings.Fonts.AutoTemplate" xml:space="preserve">
+    <value>ビジュアルノベルを自動設定</value>
+  </data>
+  <data name="Settings.Fonts.AutoTemplate.Hint" xml:space="preserve">
+    <value>ビジュアルノベルと思われる新しい Windows ゲームにギャルゲーテンプレートを適用します。</value>
+  </data>
+  <data name="Settings.Fonts.JapaneseSans" xml:space="preserve">
+    <value>日本語（MS ゴシック、メイリオなど）</value>
+  </data>
+  <data name="Settings.Fonts.JapaneseSerif" xml:space="preserve">
+    <value>日本語明朝（MS 明朝など）</value>
+  </data>
+  <data name="Settings.Fonts.Chinese" xml:space="preserve">
+    <value>中国語（SimSun、Microsoft YaHei など）</value>
+  </data>
+  <data name="Settings.Fonts.Automatic" xml:space="preserve">
+    <value>自動（{font}）</value>
+  </data>
+  <data name="Settings.Fonts.NoneFound" xml:space="preserve">
+    <value>見つかりません</value>
+  </data>
+  <data name="Settings.Fonts.Import" xml:space="preserve">
+    <value>フォントをインポート…</value>
+  </data>
+  <data name="Settings.Fonts.Imported" xml:space="preserve">
+    <value>{count} 個のフォントをインポートしました。</value>
+  </data>
+  <data name="Settings.Fonts.OpenFolder" xml:space="preserve">
+    <value>フォントフォルダーを開く</value>
+  </data>
+  <data name="Settings.Fonts.Picker" xml:space="preserve">
+    <value>フォントファイルを選択（ttf、ttc、otf）</value>
+  </data>
+  <data name="Settings.Install" xml:space="preserve">
+    <value>インストール</value>
+  </data>
+  <data name="Settings.Install.GamesDirectory" xml:space="preserve">
+    <value>ゲームフォルダー</value>
+  </data>
+  <data name="Settings.LocaleEmulator.Hint" xml:space="preserve">
+    <value>「日本語ロケールで実行」に設定したゲームは LEProc.exe を通して起動します。Locale Emulator は同梱されていません。</value>
+  </data>
+  <data name="Settings.LocaleEmulator.NotSet" xml:space="preserve">
+    <value>LEProc.exe が未設定</value>
+  </data>
+  <data name="Settings.LocaleEmulator.Picker" xml:space="preserve">
+    <value>LEProc.exe を選択</value>
+  </data>
+  <data name="Settings.LocaleEmulator.Download" xml:space="preserve">
+    <value>Locale Emulator をダウンロード</value>
+  </data>
+  <data name="Steam.Section.Games" xml:space="preserve">
+    <value>Steam ゲーム</value>
+  </data>
+  <data name="Steam.Section.Shortcuts" xml:space="preserve">
+    <value>Steam 以外のゲーム</value>
+  </data>
+  <data name="Steam.Shortcuts.Hint" xml:space="preserve">
+    <value>自分で Steam に追加したゲームです。Steam の設定は変更しません。</value>
+  </data>
+  <data name="Steam.Shortcuts.ReusePrefix" xml:space="preserve">
+    <value>Steam の Proton Prefix を再利用</value>
+  </data>
+  <data name="Steam.Shortcuts.Import" xml:space="preserve">
+    <value>選択したものをインポート</value>
+  </data>
+  <data name="Steam.Shortcuts.Imported" xml:space="preserve">
+    <value>{count} 本のゲームをインポートしました。</value>
+  </data>
+  <data name="Steam.Shortcuts.HasPrefix" xml:space="preserve">
+    <value>Prefix あり</value>
+  </data>
+  <data name="Steam.Shortcuts.Missing" xml:space="preserve">
+    <value>ファイルがありません</value>
+  </data>
+  <data name="Steam.Shortcuts.Empty" xml:space="preserve">
+    <value>Steam 以外のゲームはありません</value>
+  </data>
+  <data name="Steam.Shortcuts.Empty.Description" xml:space="preserve">
+    <value>Steam の「Steam 以外のゲームを追加」で追加したゲームがここに表示されます。</value>
+  </data>
+  <data name="Task.ApplyTemplate" xml:space="preserve">
+    <value>テンプレート {template} · {prefix}</value>
+  </data>
+  <data name="Task.Extract" xml:space="preserve">
+    <value>{name} を展開</value>
+  </data>
+  <data name="Task.Install" xml:space="preserve">
+    <value>{name} をインストール</value>
+  </data>
+  <data name="Task.Step.Fonts" xml:space="preserve">
+    <value>フォントをインストール中</value>
+  </data>
+  <data name="Task.Step.Verbs" xml:space="preserve">
+    <value>依存関係をインストール中</value>
+  </data>
+  <data name="Task.Step.Snapshot" xml:space="preserve">
+    <value>Prefix の状態を記録中</value>
+  </data>
+  <data name="Task.Step.RunningInstaller" xml:space="preserve">
+    <value>インストーラーの完了を待っています</value>
+  </data>
 </root>

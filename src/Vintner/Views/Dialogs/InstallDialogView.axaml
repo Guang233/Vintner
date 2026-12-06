@@ -1,0 +1,83 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Vintner.Localization"
+             xmlns:mi="using:Material.Icons.Avalonia"
+             xmlns:vm="using:Vintner.ViewModels"
+             xmlns:d="using:Vintner.ViewModels.Dialogs"
+             x:Class="Vintner.Views.Dialogs.InstallDialogView"
+             x:DataType="d:InstallDialogViewModel"
+             Width="600">
+    <UserControl.DataTemplates>
+        <DataTemplate x:DataType="vm:OptionItem">
+            <TextBlock Text="{Binding Label}" />
+        </DataTemplate>
+    </UserControl.DataTemplates>
+    <StackPanel Spacing="6">
+        <TextBlock Text="{loc:Loc Install.Title}" FontSize="20" FontWeight="SemiBold" />
+        <TextBlock Text="{Binding InstallerName}" Opacity="0.6" FontSize="12" Margin="0,0,0,8" FontFamily="monospace" />
+
+        <!-- Setup -->
+        <StackPanel Spacing="6" IsVisible="{Binding IsSetup}">
+            <TextBlock Text="{loc:Loc Add.Name}" Opacity="0.7" FontSize="12" />
+            <TextBox Text="{Binding Title}" />
+            <StackPanel Spacing="6" IsVisible="{Binding HasPrefixes}">
+                <TextBlock Text="{loc:Loc Install.Prefix}" Opacity="0.7" FontSize="12" Margin="0,8,0,0" />
+                <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding PrefixChoices}" SelectedItem="{Binding SelectedPrefix}" />
+                <TextBlock Text="{loc:Loc Install.Template}" Opacity="0.7" FontSize="12" Margin="0,8,0,0" IsVisible="{Binding IsNewPrefix}" />
+                <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding Templates}" SelectedItem="{Binding SelectedTemplate}" IsVisible="{Binding IsNewPrefix}" />
+                <TextBlock Text="{loc:Loc Install.Template.Hint}" Opacity="0.6" FontSize="12" TextWrapping="Wrap" IsVisible="{Binding IsNewPrefix}" />
+            </StackPanel>
+            <Border CornerRadius="8" Padding="10,8" Margin="0,8,0,0" Background="{DynamicResource SukiPrimaryColor10}">
+                <DockPanel>
+                    <mi:MaterialIcon DockPanel.Dock="Left" Kind="InformationOutline" Margin="0,0,8,0" VerticalAlignment="Top"
+                                     Foreground="{DynamicResource SukiPrimaryColor}" />
+                    <TextBlock Text="{loc:Loc Install.Hint}" TextWrapping="Wrap" />
+                </DockPanel>
+            </Border>
+            <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Margin="0,16,0,0">
+                <Button Content="{loc:Loc Common.Cancel}" Command="{Binding CancelCommand}" />
+                <Button Classes="Flat" Content="{loc:Loc Install.Start}" Command="{Binding StartCommand}" IsDefault="True" />
+            </StackPanel>
+        </StackPanel>
+
+        <!-- Running -->
+        <StackPanel Spacing="8" IsVisible="{Binding IsRunning}">
+            <TextBlock Text="{Binding CurrentTask.Title}" FontWeight="SemiBold" />
+            <TextBlock Text="{Binding CurrentTask.StatusText}" Opacity="0.7" />
+            <ProgressBar IsIndeterminate="{Binding CurrentTask.IsIndeterminate}" Value="{Binding CurrentTask.ProgressPercent}" />
+            <TextBox Text="{Binding CurrentTask.LogText}" IsReadOnly="True" Height="160" FontFamily="monospace" FontSize="11"
+                     TextWrapping="NoWrap" AcceptsReturn="True" />
+            <TextBlock Text="{loc:Loc Install.Running.Hint}" Opacity="0.65" FontSize="12" TextWrapping="Wrap" />
+            <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Margin="0,8,0,0">
+                <Button Content="{loc:Loc Common.Cancel}" Command="{Binding CancelCommand}" />
+                <Button Classes="Flat" Content="{loc:Loc Install.Finished}" Command="{Binding FinishedCommand}" />
+            </StackPanel>
+        </StackPanel>
+
+        <!-- Results -->
+        <StackPanel Spacing="6" IsVisible="{Binding IsResults}">
+            <TextBlock Text="{loc:Loc Install.Results}" Opacity="0.7" FontSize="12" />
+            <TextBlock Text="{loc:Loc Install.NoCandidates}" IsVisible="{Binding HasNoCandidates}" TextWrapping="Wrap" />
+            <ListBox ItemsSource="{Binding Candidates}" SelectedItem="{Binding SelectedCandidate}" MaxHeight="220">
+                <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="d:InstallCandidateRow">
+                        <StackPanel Spacing="2">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <TextBlock Text="{Binding Title}" FontWeight="SemiBold" />
+                                <TextBlock Text="{Binding SourceText}" Opacity="0.55" FontSize="11" VerticalAlignment="Center" />
+                            </StackPanel>
+                            <TextBlock Text="{Binding Path}" Opacity="0.6" FontSize="11" FontFamily="monospace" TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+            <Button HorizontalAlignment="Left" Content="{loc:Loc Install.Browse}" Command="{Binding BrowseCommand}" />
+            <TextBlock Text="{loc:Loc Add.Name}" Opacity="0.7" FontSize="12" Margin="0,8,0,0" />
+            <TextBox Text="{Binding Title}" />
+            <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Margin="0,16,0,0">
+                <Button Content="{loc:Loc Common.Cancel}" Command="{Binding CancelCommand}" />
+                <Button Classes="Flat" Content="{loc:Loc Add.Confirm}" Command="{Binding AddCommand}" IsDefault="True" />
+            </StackPanel>
+        </StackPanel>
+    </StackPanel>
+</UserControl>

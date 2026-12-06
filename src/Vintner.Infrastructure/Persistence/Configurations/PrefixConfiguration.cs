@@ -19,6 +19,11 @@ internal sealed class PrefixConfiguration : IEntityTypeConfiguration<Prefix>
             .HasConversion(new LaunchSettingsJsonConverter(), new LaunchSettingsComparer())
             .IsRequired();
         builder.Ignore(p => p.ParsedRunnerRef);
+        builder.Property(p => p.TemplateId).HasMaxLength(32);
+        builder.Property(p => p.InstalledFonts).HasConversion(new JsonColumnConverter<List<string>>(), new JsonColumnComparer<List<string>>()).IsRequired();
+        builder.Property(p => p.FontReplacements)
+            .HasConversion(new JsonColumnConverter<Dictionary<string, string>>(), new JsonColumnComparer<Dictionary<string, string>>())
+            .IsRequired();
         builder.HasIndex(p => p.OwnerGameId);
 
         // Games keep working (a new dedicated prefix is created) if their prefix record is removed.

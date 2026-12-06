@@ -100,6 +100,48 @@ internal sealed class FakeSteam
         return path;
     }
 
+    /// <summary>Writes the binary <c>userdata/&lt;account&gt;/config/shortcuts.vdf</c> (non-Steam games).</summary>
+    public void WriteShortcuts(long accountId, params (int AppId, string Name, string Exe, string StartDir, string Options)[] entries)
+    {
+        using var ms = new MemoryStream();
+        using var w = new BinaryWriter(ms);
+        void Key(byte type, string key)
+        {
+            w.Write(type);
+            w.Write(Encoding.UTF8.GetBytes(key));
+            w.Write((byte)0);
+        }
+
+        void Text(string key, string value)
+        {
+            Key(1, key);
+            w.Write(Encoding.UTF8.GetBytes(value));
+            w.Write((byte)0);
+        }
+
+        Key(0, "shortcuts");
+        for (var i = 0; i < entries.Length; i++)
+        {
+            var (appId, name, exe, start, options) = entries[i];
+            Key(0, i.ToString(CultureInfo.InvariantCulture));
+            Key(2, "appid");
+            w.Write(appId);
+            Text("AppName", name);
+            Text("Exe", exe);
+            Text("StartDir", start);
+            Text("LaunchOptions", options);
+            Key(0, "tags");
+            w.Write((byte)8);
+            w.Write((byte)8);
+        }
+
+        w.Write((byte)8);
+        w.Write((byte)8);
+        var dir = Path.Combine(Root, "userdata", accountId.ToString(CultureInfo.InvariantCulture), "config");
+        Directory.CreateDirectory(dir);
+        File.WriteAllBytes(Path.Combine(dir, "shortcuts.vdf"), ms.ToArray());
+    }
+
     /// <summary>Writes <c>appcache/appinfo.vdf</c> in format 28 or 29.</summary>
     public void WriteAppInfo(IEnumerable<(int AppId, string Type, string Name, IReadOnlyDictionary<string, string>? Localized)> apps, int version = 29)
     {

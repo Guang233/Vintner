@@ -33,6 +33,15 @@ public sealed class Prefix
 
     public DateTimeOffset CreatedAt { get; set; }
 
+    /// <summary>Id of the last template applied (docs/modules/03-prefix.md §4), or null.</summary>
+    public string? TemplateId { get; set; }
+
+    /// <summary>Font files Vintner copied into <c>windows/Fonts</c>.</summary>
+    public List<string> InstalledFonts { get; set; } = [];
+
+    /// <summary>Windows font name → replacement family written to the prefix registry.</summary>
+    public Dictionary<string, string> FontReplacements { get; set; } = [];
+
     /// <summary>Prefix-level launch settings (between runner and game).</summary>
     public LaunchSettings Settings { get; set; } = new();
 

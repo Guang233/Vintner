@@ -166,8 +166,49 @@ galgame 在 Wine 下最常见的问题是缺少日文字体导致方块字或排
 与设计的差异与遗留：
 
 - Prefix 状态不入库，以 `drive_c` 是否存在判断（Uninitialized / Ready），`Broken` 尚未实现；
-- `.vintner/prefix.json`、注册表改动记录与备份（§8）、模板（§4）、字体（§6）、32 位 Prefix、Prefix 根目录迁移尚未实现（模板与字体随 M5 galgame 特化一起做）；
-- Windows 端转区（§7.2）在 M5 实现。
+- `.vintner/prefix.json`、注册表改动记录与备份（§8）、32 位 Prefix、Prefix 根目录迁移尚未实现；
+- 模板（§4）、字体（§6）与 Windows 端转区（§7.2）在 M5 实现，见 §12.1。
+
+### 12.1 M5 实现状态
+
+**模板**
+
+- 内置四种模板，暂不支持用户自定义：
+  - 默认；
+  - Galgame（日文）：`ja_JP.UTF-8` + 日文字体替换；
+  - Galgame（中文/汉化版）：`zh_CN.UTF-8` + 中文字体替换；
+  - 老游戏：winetricks `d3dx9`、`vcrun2008`。
+- 应用模板是一个后台任务，依次执行：
+  1. 初始化 Prefix，并等待 `wineserver -w`；
+  2. 复制字体并导入注册表；
+  3. 安装 winetricks 依赖；
+  4. 写入区域设置与 `TemplateId`。
+- 共享 Prefix 不会自动应用模板，可手动应用；外部 Prefix（如 Steam compatdata）不能应用模板。
+- **自动应用**：新添加的 Windows 游戏若被判定为视觉小说（与元数据线索相同的规则），且其 Prefix 尚未应用过模板，就自动应用 Galgame 模板。标题含“汉化/漢化/中文/简体”，或只含汉字不含假名时，选中文模板，否则选日文模板。设置中可关闭自动应用；游戏的“运行环境”页也会提示建议的模板。
+
+**字体**
+
+- **来源**：
+  - 系统字体目录：`/usr/share/fonts`、`/usr/local/share/fonts`、`$XDG_DATA_HOME/fonts`、`~/.fonts`；
+  - Vintner 字体库 `<data>/fonts`，用户可在设置中导入。
+- **解析**：只读取 OpenType `name`（nameID 1/16，Windows 平台，含本地化名称）与 `cmap` 表，支持 TTC。
+- **判定**：同时含“あ、ア、漢”的字体算日文字体，同时含“汉、这、们”的算中文字体。
+- **自动选择**：
+  - 优先带地区标记（JP / SC）的字体；
+  - 排除名称含字重词或 Mono 的字体；
+  - 其余按名称最短、文件最小排序。
+  用户也可在设置中分别指定日文无衬线、日文衬线与中文字体。
+- **安装到 Prefix**：
+  1. 把字体文件复制到 `drive_c/windows/Fonts`（不使用符号链接）；
+  2. 生成 `.reg` 文件（UTF-16LE 带 BOM），用 `regedit /S` 导入：`HKLM\…\Fonts` 登记字体，`HKCU\Software\Wine\Fonts\Replacements` 写入替换规则；
+  3. Prefix 记录 `InstalledFonts` 与 `FontReplacements`。
+- 一键下载 Noto CJK 尚未实现。Vintner 不附带任何字体。
+
+**Windows 转区**
+
+- 设置中填写 `LEProc.exe` 路径后，游戏详情的“设置”页可开启 Locale Emulator。
+- 开启后，启动命令包装为 `LEProc.exe -run <exe> <args>`，以日文区域运行，启动预览中有说明。
+- Locale Emulator 启动游戏后自身会退出，这种情况由 M05 的进程追踪处理。
 
 ## 13. 测试要点
 

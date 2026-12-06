@@ -33,6 +33,8 @@ public sealed class ViewLocator : IDataTemplate
         [typeof(ArtworkDialogViewModel)] = () => new ArtworkDialogView(),
         [typeof(CreatePrefixDialogViewModel)] = () => new CreatePrefixDialogView(),
         [typeof(GameRuntimeViewModel)] = () => new GameRuntimeView(),
+        [typeof(InstallDialogViewModel)] = () => new InstallDialogView(),
+        [typeof(ArchiveDialogViewModel)] = () => new ArchiveDialogView(),
     };
 
     public Control? Build(object? param) =>

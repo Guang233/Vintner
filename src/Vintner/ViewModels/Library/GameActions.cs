@@ -46,6 +46,8 @@ public sealed class GameActions
 
     public NsfwMode NsfwMode => _settings.Current.Metadata.Nsfw;
 
+    public bool LocaleEmulatorConfigured => _settings.Current.LocaleEmulator.Path is { } path && File.Exists(path);
+
     /// <summary>Global play time source for Steam games.</summary>
     public PlaytimeMode PlaytimeMode => _settings.Current.Steam.PlaytimeMode;
 

@@ -30,6 +30,9 @@
         <DataTemplate x:DataType="vm:OptionItem">
             <TextBlock Text="{Binding Label}" />
         </DataTemplate>
+        <DataTemplate x:DataType="pages:FontOption">
+            <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
+        </DataTemplate>
     </UserControl.DataTemplates>
 
     <ScrollViewer>
@@ -132,6 +135,78 @@
                     </Grid>
                     <Button HorizontalAlignment="Left" Margin="0,8,0,0" Content="{loc:Loc Settings.Metadata.FetchMissing}"
                             Command="{Binding FetchMissingMetadataCommand}" />
+                </StackPanel>
+            </suki:GlassCard>
+
+            <!-- Fonts & Galgame (Linux) -->
+            <suki:GlassCard IsVisible="{Binding HasFonts}">
+                <StackPanel>
+                    <TextBlock Classes="SectionTitle" Text="{loc:Loc Settings.Fonts}" />
+                    <TextBlock Classes="Hint" Text="{loc:Loc Settings.Fonts.Hint}" Margin="0,0,0,4" />
+                    <TextBlock Classes="Hint" Text="{Binding FontSummary}" />
+                    <Grid Classes="SettingRow" ColumnDefinitions="*,Auto">
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="{loc:Loc Settings.Fonts.AutoTemplate}" />
+                            <TextBlock Classes="Hint" Text="{loc:Loc Settings.Fonts.AutoTemplate.Hint}" />
+                        </StackPanel>
+                        <ToggleSwitch Grid.Column="1" IsChecked="{Binding AutoGalgameTemplate}" />
+                    </Grid>
+                    <Grid Classes="SettingRow" ColumnDefinitions="*,Auto">
+                        <TextBlock VerticalAlignment="Center" Text="{loc:Loc Settings.Fonts.JapaneseSans}" />
+                        <ComboBox Grid.Column="1" MinWidth="320" MaxWidth="420" ItemsSource="{Binding JapaneseSansOptions}" SelectedItem="{Binding SelectedJapaneseSans}" />
+                    </Grid>
+                    <Grid Classes="SettingRow" ColumnDefinitions="*,Auto">
+                        <TextBlock VerticalAlignment="Center" Text="{loc:Loc Settings.Fonts.JapaneseSerif}" />
+                        <ComboBox Grid.Column="1" MinWidth="320" MaxWidth="420" ItemsSource="{Binding JapaneseSerifOptions}" SelectedItem="{Binding SelectedJapaneseSerif}" />
+                    </Grid>
+                    <Grid Classes="SettingRow" ColumnDefinitions="*,Auto">
+                        <TextBlock VerticalAlignment="Center" Text="{loc:Loc Settings.Fonts.Chinese}" />
+                        <ComboBox Grid.Column="1" MinWidth="320" MaxWidth="420" ItemsSource="{Binding ChineseOptions}" SelectedItem="{Binding SelectedChinese}" />
+                    </Grid>
+                    <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,8,0,0">
+                        <Button Content="{loc:Loc Settings.Fonts.Import}" Command="{Binding ImportFontsCommand}" />
+                        <Button Content="{loc:Loc Settings.Fonts.OpenFolder}" Command="{Binding OpenFontsFolderCommand}" />
+                    </StackPanel>
+                </StackPanel>
+            </suki:GlassCard>
+
+            <!-- Installation -->
+            <suki:GlassCard>
+                <StackPanel>
+                    <TextBlock Classes="SectionTitle" Text="{loc:Loc Settings.Install}" />
+                    <Grid Classes="SettingRow" ColumnDefinitions="*,Auto">
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="{loc:Loc Settings.Install.GamesDirectory}" />
+                            <TextBlock Classes="Hint" Text="{Binding GamesDirectoryText}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                            <Button Content="{loc:Loc Common.Browse}" Command="{Binding ChooseGamesDirectoryCommand}" />
+                            <Button Content="{loc:Loc Common.Reset}" Command="{Binding ResetGamesDirectoryCommand}"
+                                    IsVisible="{Binding GamesDirectory, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                        </StackPanel>
+                    </Grid>
+                    <Grid Classes="SettingRow" ColumnDefinitions="*,Auto">
+                        <TextBlock VerticalAlignment="Center" Text="{loc:Loc Archive.DeleteAfter}" />
+                        <ToggleSwitch Grid.Column="1" IsChecked="{Binding DeleteArchiveAfterExtract}" />
+                    </Grid>
+                </StackPanel>
+            </suki:GlassCard>
+
+            <!-- Locale Emulator (Windows) -->
+            <suki:GlassCard IsVisible="{Binding IsWindows}">
+                <StackPanel>
+                    <TextBlock Classes="SectionTitle" Text="Locale Emulator" />
+                    <TextBlock Classes="Hint" Text="{loc:Loc Settings.LocaleEmulator.Hint}" />
+                    <Grid Classes="SettingRow" ColumnDefinitions="*,Auto">
+                        <TextBlock VerticalAlignment="Center" Text="{Binding LocaleEmulatorText}" TextWrapping="Wrap" />
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                            <Button Content="{loc:Loc Common.Browse}" Command="{Binding ChooseLocaleEmulatorCommand}" />
+                            <Button Content="{loc:Loc Common.Reset}" Command="{Binding ClearLocaleEmulatorCommand}"
+                                    IsVisible="{Binding LocaleEmulatorPath, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                        </StackPanel>
+                    </Grid>
+                    <Button Classes="Basic" HorizontalAlignment="Left" Padding="0" Content="{loc:Loc Settings.LocaleEmulator.Download}"
+                            Command="{Binding OpenUrlCommand}" CommandParameter="https://github.com/xupefei/Locale-Emulator/releases" />
                 </StackPanel>
             </suki:GlassCard>
 

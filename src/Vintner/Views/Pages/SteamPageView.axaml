@@ -47,7 +47,7 @@
         </DataTemplate>
     </UserControl.DataTemplates>
 
-    <Grid RowDefinitions="Auto,Auto,Auto,*" Margin="32,24,32,16">
+    <Grid RowDefinitions="Auto,Auto,Auto,Auto,*" Margin="32,24,32,16">
         <Grid ColumnDefinitions="*,Auto">
             <StackPanel>
                 <TextBlock Text="{Binding Title}" FontSize="28" FontWeight="SemiBold" />
@@ -70,8 +70,13 @@
             </StackPanel>
         </Grid>
 
+        <TabStrip Grid.Row="1" Margin="-8,12,0,0" SelectedIndex="{Binding Section}" IsVisible="{Binding IsFound}">
+            <TabStripItem Content="{loc:Loc Steam.Section.Games}" />
+            <TabStripItem Content="{loc:Loc Steam.Section.Shortcuts}" />
+        </TabStrip>
+
         <!-- Toolbar -->
-        <Grid Grid.Row="1" ColumnDefinitions="*,Auto,Auto,Auto" Margin="0,16,0,8" IsVisible="{Binding IsFound}">
+        <Grid Grid.Row="2" ColumnDefinitions="*,Auto,Auto,Auto" Margin="0,8,0,8" IsVisible="{Binding IsGamesSection}">
             <TextBox Text="{Binding SearchText}" PlaceholderText="{loc:Loc Steam.Search}" MaxWidth="360" HorizontalAlignment="Left">
                 <TextBox.InnerLeftContent>
                     <mi:MaterialIcon Kind="Magnify" Margin="10,0,0,0" Opacity="0.6" />
@@ -93,24 +98,24 @@
             </StackPanel>
         </Grid>
 
-        <ProgressBar Grid.Row="2" IsIndeterminate="True" IsVisible="{Binding IsBusy}" Margin="0,0,0,8" />
+        <ProgressBar Grid.Row="3" IsIndeterminate="True" IsVisible="{Binding IsBusy}" Margin="0,0,0,8" />
 
-        <controls:EmptyState Grid.Row="3" IsVisible="{Binding ShowNotFound}" Icon="Steam"
+        <controls:EmptyState Grid.Row="4" IsVisible="{Binding ShowNotFound}" Icon="Steam"
                              Title="{loc:Loc Steam.NotFound.Title}"
                              Description="{loc:Loc Steam.NotFound.Description}">
         </controls:EmptyState>
-        <Button Grid.Row="3" IsVisible="{Binding ShowNotFound}" Command="{Binding ChooseRootCommand}"
+        <Button Grid.Row="4" IsVisible="{Binding ShowNotFound}" Command="{Binding ChooseRootCommand}"
                 HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,48">
             <StackPanel Orientation="Horizontal" Spacing="6">
                 <mi:MaterialIcon Kind="FolderSearchOutline" />
                 <TextBlock Text="{loc:Loc Steam.ChooseRoot}" />
             </StackPanel>
         </Button>
-        <controls:EmptyState Grid.Row="3" IsVisible="{Binding ShowEmpty}" Icon="Steam"
+        <controls:EmptyState Grid.Row="4" IsVisible="{Binding ShowEmpty}" Icon="Steam"
                              Title="{loc:Loc Steam.Empty.Title}"
                              Description="{loc:Loc Steam.Empty.Description}" />
 
-        <ScrollViewer Grid.Row="3" IsVisible="{Binding IsFound}">
+        <ScrollViewer Grid.Row="4" IsVisible="{Binding IsGamesSection}">
             <ItemsControl ItemsSource="{Binding Apps}" Margin="0,0,8,0">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="pages:SteamAppRow">
@@ -138,6 +143,59 @@
                                 <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
                                     <mi:MaterialIcon Kind="CheckCircle" Foreground="{DynamicResource SukiPrimaryColor}" IsVisible="{Binding IsImported}" />
                                     <TextBlock Text="{loc:Loc Steam.Row.Imported}" IsVisible="{Binding IsImported}" Opacity="0.8" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+
+        <!-- Non-Steam games -->
+        <Grid Grid.Row="2" ColumnDefinitions="*,Auto,Auto" Margin="0,8,0,8" IsVisible="{Binding IsShortcutsSection}">
+            <TextBlock Classes="Hint" Text="{loc:Loc Steam.Shortcuts.Hint}" TextWrapping="Wrap" VerticalAlignment="Center" />
+            <CheckBox Grid.Column="1" Margin="12,0,0,0" Content="{loc:Loc Steam.Shortcuts.ReusePrefix}" IsChecked="{Binding ReusePrefixes}" />
+            <Button Grid.Column="2" Margin="12,0,0,0" Classes="Flat" Command="{Binding ImportShortcutsCommand}">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <mi:MaterialIcon Kind="Import" />
+                    <TextBlock Text="{loc:Loc Steam.Shortcuts.Import}" />
+                </StackPanel>
+            </Button>
+        </Grid>
+        <controls:EmptyState Grid.Row="4" Icon="Steam" Title="{loc:Loc Steam.Shortcuts.Empty}"
+                             Description="{loc:Loc Steam.Shortcuts.Empty.Description}">
+            <controls:EmptyState.IsVisible>
+                <MultiBinding Converter="{x:Static BoolConverters.And}">
+                    <Binding Path="IsShortcutsSection" />
+                    <Binding Path="HasNoShortcuts" />
+                </MultiBinding>
+            </controls:EmptyState.IsVisible>
+        </controls:EmptyState>
+        <ScrollViewer Grid.Row="4" IsVisible="{Binding IsShortcutsSection}">
+            <ItemsControl ItemsSource="{Binding Shortcuts}" Margin="0,0,8,0">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="pages:ShortcutRow">
+                        <Border Classes="Row">
+                            <Grid ColumnDefinitions="Auto,*,Auto">
+                                <CheckBox IsChecked="{Binding IsSelected}" IsEnabled="{Binding CanSelect}" VerticalAlignment="Center" />
+                                <StackPanel Grid.Column="1" Margin="10,0" VerticalAlignment="Center" Spacing="2">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                        <Border Classes="Badge" IsVisible="{Binding HasTool}">
+                                            <TextBlock Text="{Binding ToolText}" />
+                                        </Border>
+                                        <Border Classes="Badge" IsVisible="{Binding HasPrefix}">
+                                            <TextBlock Text="{loc:Loc Steam.Shortcuts.HasPrefix}" />
+                                        </Border>
+                                        <Border Classes="Badge" IsVisible="{Binding IsMissing}">
+                                            <TextBlock Text="{loc:Loc Steam.Shortcuts.Missing}" />
+                                        </Border>
+                                    </StackPanel>
+                                    <TextBlock Classes="Hint" Text="{Binding Executable}" TextTrimming="CharacterEllipsis" FontFamily="monospace" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" IsVisible="{Binding IsImported}">
+                                    <mi:MaterialIcon Kind="CheckCircle" Foreground="{DynamicResource SukiPrimaryColor}" />
+                                    <TextBlock Text="{loc:Loc Steam.Row.Imported}" Opacity="0.8" VerticalAlignment="Center" />
                                 </StackPanel>
                             </Grid>
                         </Border>

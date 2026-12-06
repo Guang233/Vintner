@@ -39,6 +39,7 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddSingleton<IReleaseClient, GitHubReleaseClient>();
         services.AddSingleton<IFileDownloader, HttpFileDownloader>();
         services.AddSingleton<IArchiveExtractor, ArchiveExtractor>();
+        services.AddSingleton<Core.Installation.IGameArchiveService, Installation.GameArchiveService>();
         services.AddSingleton<IProcessRunner, ProcessRunner>();
 
         // Metadata (docs/modules/06-metadata.md). Platforms may replace the credential store.

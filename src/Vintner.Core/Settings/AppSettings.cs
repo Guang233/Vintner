@@ -30,6 +30,41 @@ public sealed record AppSettings
     public MetadataSettings Metadata { get; init; } = new();
 
     public SteamSettings Steam { get; init; } = new();
+
+    public FontSettings Fonts { get; init; } = new();
+
+    public InstallSettings Install { get; init; } = new();
+
+    public LocaleEmulatorSettings LocaleEmulator { get; init; } = new();
+}
+
+/// <summary>Fonts for Galgame templates; null picks automatically (docs/modules/03-prefix.md §6).</summary>
+public sealed record FontSettings
+{
+    public Fonts.FontChoice? JapaneseSans { get; init; }
+
+    public Fonts.FontChoice? JapaneseSerif { get; init; }
+
+    public Fonts.FontChoice? Chinese { get; init; }
+
+    /// <summary>Apply the Galgame template automatically to new Windows games that look like visual novels.</summary>
+    public bool AutoGalgameTemplate { get; init; } = true;
+}
+
+/// <summary>Installation and archive import (docs/modules/04-installation.md).</summary>
+public sealed record InstallSettings
+{
+    /// <summary>Where archives are extracted and games installed by default; null uses <c>~/Games</c>.</summary>
+    public string? GamesDirectory { get; init; }
+
+    public bool DeleteArchiveAfterExtract { get; init; }
+}
+
+/// <summary>Locale Emulator on Windows (docs/modules/03-prefix.md §7.2).</summary>
+public sealed record LocaleEmulatorSettings
+{
+    /// <summary>Path to <c>LEProc.exe</c>.</summary>
+    public string? Path { get; init; }
 }
 
 /// <summary>Steam integration (docs/modules/07-steam.md).</summary>
