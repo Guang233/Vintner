@@ -188,6 +188,8 @@ public sealed partial class SettingsPageViewModel : PageViewModel
 
     public bool LogTagsValid => Core.Diagnostics.LogFilter.IsValid(LogTags);
 
+    private bool _logTagsLoaded;
+
     partial void OnLogTagsChanged(string value)
     {
         if (LogTagsValid)
@@ -601,8 +603,10 @@ public sealed partial class SettingsPageViewModel : PageViewModel
             SteamCustomRoot = settings.Steam.CustomRoot;
             AutoGalgameTemplate = settings.Fonts.AutoGalgameTemplate;
             VerboseLogging = settings.Diagnostics.VerboseLogging;
-            if (LogTags.Trim() != (settings.Diagnostics.LogTags ?? string.Empty))
+            // Loaded once: change notifications of earlier saves must not overwrite what is being typed.
+            if (!_logTagsLoaded)
             {
+                _logTagsLoaded = true;
                 LogTags = settings.Diagnostics.LogTags ?? string.Empty;
             }
             GamesDirectory = settings.Install.GamesDirectory;
