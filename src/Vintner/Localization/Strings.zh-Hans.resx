@@ -754,7 +754,7 @@
     <value>移除 {name}？</value>
   </data>
   <data name="Runtime.Downloads.Hint" xml:space="preserve">
-    <value>从各项目的 GitHub Releases 下载，并用其发布的校验和进行验证。</value>
+    <value>从各项目的 GitHub Releases 下载，并用项目发布的校验和或 GitHub 记录的 SHA-256 进行验证。</value>
   </data>
   <data name="Runtime.Environment" xml:space="preserve">
     <value>运行选项</value>
@@ -2126,5 +2126,38 @@
   </data>
   <data name="Prefix.Error.ComponentsWineOnly" xml:space="preserve">
     <value>组件只能安装到 Wine Prefix 中；Proton 已自带。</value>
+  </data>
+  <data name="Source.ge-proton.Description" xml:space="preserve">
+    <value>社区维护的 Proton，附带额外的游戏修复和媒体解码，推荐首选。</value>
+  </data>
+  <data name="Source.proton-cachyos.Description" xml:space="preserve">
+    <value>CachyOS 的 Proton，带性能补丁，并为较新的 CPU 提供 x86-64-v3 版本。</value>
+  </data>
+  <data name="Source.dw-proton.Description" xml:space="preserve">
+    <value>Dawn Winery 的 Proton，附带额外的游戏修复和兼容性补丁。</value>
+  </data>
+  <data name="Source.proton-wineland.Description" xml:space="preserve">
+    <value>默认启用原生 Wayland 的 Proton，并修复了窗口和图形问题。</value>
+  </data>
+  <data name="Source.proton-em.Description" xml:space="preserve">
+    <value>实验性的 Proton 分支，支持 FSR 4 和 HDR，并改进了 Wine Wayland。</value>
+  </data>
+  <data name="Source.proton-rtsp.Description" xml:space="preserve">
+    <value>基于 Proton Experimental，附带 RTSP 和媒体播放补丁，为 VRChat 制作。</value>
+  </data>
+  <data name="Source.proton-anime.Description" xml:space="preserve">
+    <value>GE-Proton 分支，修复了二次元抽卡游戏及其启动器的问题。</value>
+  </data>
+  <data name="Source.we-proton.Description" xml:space="preserve">
+    <value>修复了腾讯 WeGame 下载、窗口和黑屏问题的 Proton。</value>
+  </data>
+  <data name="Source.proton-hevc.Description" xml:space="preserve">
+    <value>实验性：为部分云游戏客户端提供 Direct3D 11 硬件 HEVC 解码。</value>
+  </data>
+  <data name="Source.kron4ek-wine.Description" xml:space="preserve">
+    <value>Kron4ek 构建的 Wine：原版、Staging 和 Staging-tkg。</value>
+  </data>
+  <data name="Source.kron4ek-wine-proton.Description" xml:space="preserve">
+    <value>Kron4ek 构建的 Proton 内置 Wine，可脱离 Steam 使用。</value>
   </data>
 </root>

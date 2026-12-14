@@ -27,6 +27,15 @@ public class RunnerVersionTests
     [InlineData(RunnerType.Proton, "Proton 9.0", "Valve-Proton")]
     [InlineData(RunnerType.Proton, "Proton - Experimental", "Valve-Proton")]
     [InlineData(RunnerType.Proton, "dwproton-10.0-24", "DW-Proton")]
+    [InlineData(RunnerType.Proton, "dwproton-11.0-18-x86_64", "DW-Proton")]
+    [InlineData(RunnerType.Proton, "proton-wineland-11.0-20261211-hf1-x86_64_v3", "Proton-Wineland")]
+    [InlineData(RunnerType.Proton, "proton-cachyos-wineland-11.0-20260713.5-slr-x86_64", "Proton-Wineland")]
+    [InlineData(RunnerType.Proton, "proton-EM-10.0-37-HDR", "Proton-EM")]
+    [InlineData(RunnerType.Proton, "proton-rtsp-11.0-20260609-4", "Proton-RTSP")]
+    [InlineData(RunnerType.Proton, "GE-Proton10-33-rtsp24-1", "Proton-RTSP")]
+    [InlineData(RunnerType.Proton, "Anime-Proton11-8", "Proton-Anime")]
+    [InlineData(RunnerType.Proton, "we-proton-ge11-14-34", "WE-Proton")]
+    [InlineData(RunnerType.Proton, "Proton-HEVC-11.0-2-r1", "Proton-HEVC")]
     [InlineData(RunnerType.Wine, "wine-proton-11.0-3-amd64", "Wine-Proton")]
     [InlineData(RunnerType.Wine, "wine-11.23-staging-tkg-amd64", "Wine-tkg")]
     [InlineData(RunnerType.Wine, "wine-11.23-amd64", "Wine")]
@@ -236,6 +245,53 @@ public class RunnerSourcesTests
         Assert.Equal("wine-11.23-amd64.tar.xz", wine.FindAsset(release, "amd64")!.Name);
         Assert.Equal("wine-11.23-amd64-wow64.tar.xz", wine.FindAsset(release, "amd64-wow64")!.Name);
         Assert.Equal("sha256sums.txt", wine.FindChecksumAsset(release, wine.FindAsset(release, "amd64")!)!.Name);
+    }
+
+    /// <summary>Asset names copied from each project's latest release (December 2026) and, where they changed, an older one.</summary>
+    [Theory]
+    [InlineData("dw-proton", "x86_64", "dwproton-11.0-18", "dwproton-11.0-18-x86_64.tar.xz", "dwproton-11.0-18-x86_64.sha512sum",
+        "dwproton-11.0-18-x86_64.sha512sum|dwproton-11.0-18-x86_64.tar.xz|dwproton-11.0-18-x86_64.tar.xz.torrent")]
+    [InlineData("proton-wineland", "x86_64_v3", "wineland-11.0-20261211-hf1", "proton-wineland-11.0-20261211-hf1-x86_64_v3.tar.xz",
+        "proton-wineland-11.0-20261211-hf1-x86_64_v3.sha512sum",
+        "proton-wineland-11.0-20261211-hf1-x86_64.sha512sum|proton-wineland-11.0-20261211-hf1-x86_64.tar.xz|proton-wineland-11.0-20261211-hf1-x86_64_v3.sha512sum|proton-wineland-11.0-20261211-hf1-x86_64_v3.tar.xz|proton-wineland-11.0-20261211-hf1-x86_64_wow64.sha512sum|proton-wineland-11.0-20261211-hf1-x86_64_wow64.tar.xz")]
+    [InlineData("proton-wineland", "x86_64", "wineland-11.0-20261211-hf1", "proton-wineland-11.0-20261211-hf1-x86_64.tar.xz",
+        "proton-wineland-11.0-20261211-hf1-x86_64.sha512sum",
+        "proton-wineland-11.0-20261211-hf1-x86_64.sha512sum|proton-wineland-11.0-20261211-hf1-x86_64.tar.xz|proton-wineland-11.0-20261211-hf1-x86_64_v3.tar.xz|proton-wineland-11.0-20261211-hf1-x86_64_wow64.tar.xz")]
+    [InlineData("proton-wineland", "x86_64_wow64", "cachyos-wineland-11.0-20260713.5-slr", "proton-cachyos-wineland-11.0-20260713.5-slr-x86_64-wow64.tar.xz",
+        "proton-cachyos-wineland-11.0-20260713.5-slr-x86_64-wow64.sha512sum",
+        "proton-cachyos-wineland-11.0-20260713.5-slr-x86_64-wow64.sha512sum|proton-cachyos-wineland-11.0-20260713.5-slr-x86_64-wow64.tar.xz|proton-cachyos-wineland-11.0-20260713.5-slr-x86_64.tar.xz|proton-cachyos-wineland-11.0-20260713.5-slr-x86_64_v3.tar.xz")]
+    [InlineData("proton-em", "x86_64", "EM-10.0-37-HDR", "proton-EM-10.0-37-HDR.tar.xz", "proton-EM-10.0-37-HDR.sha256sum",
+        "proton-EM-10.0-37-HDR.sha256sum|proton-EM-10.0-37-HDR.tar.xz")]
+    [InlineData("proton-rtsp", "x86_64", "proton-rtsp-11.0-20260609-4", "proton-rtsp-11.0-20260609-4.tar.gz", "proton-rtsp-11.0-20260609-4.tar.gz.sha512sum",
+        "proton-rtsp-11.0-20260609-4.tar.gz|proton-rtsp-11.0-20260609-4.tar.gz.sha512sum")]
+    [InlineData("proton-rtsp", "x86_64", "GE-Proton10-33-rtsp24-1", "GE-Proton10-33-rtsp24-1.tar.gz", "GE-Proton10-33-rtsp24-1.sha512sum",
+        "GE-Proton10-33-rtsp24-1.sha512sum|GE-Proton10-33-rtsp24-1.tar.gz|SHA256SUMS")]
+    [InlineData("proton-anime", "x86_64", "Anime-Proton11-8", "Anime-Proton11-8.tar.gz", "Anime-Proton11-8.sha512sum",
+        "Anime-Proton11-8-arm64.sha512sum|Anime-Proton11-8-arm64.tar.gz|Anime-Proton11-8.sha512sum|Anime-Proton11-8.tar.gz")]
+    [InlineData("we-proton", "x86_64", "we-proton-ge11-14-34", "we-proton-ge11-14-34.tar.xz", "we-proton-ge11-14-34.sha512sum",
+        "we-proton-ge11-14-34-source.tar.xz|we-proton-ge11-14-34.sha512sum|we-proton-ge11-14-34.tar.xz")]
+    [InlineData("proton-hevc", "x86_64", "Proton-HEVC-11.0-2-r1", "Proton-HEVC-11.0-2-r1.tar.gz", "SHA256SUMS",
+        "build-manifest.json|packaging-source.tar.gz|piper-source-and-notices.tar.gz|Proton-HEVC-11.0-2-r1.tar.gz|SHA256SUMS|source-snapshot.tar.gz|wine-mono-11.2.0-src.tar.xz")]
+    public void Proton_forks_match_the_published_archives(string id, string variant, string tag, string archive, string checksum, string assets)
+    {
+        var source = RunnerSources.All.Single(s => s.Id == id);
+        var release = Release(tag, assets.Split('|'));
+
+        Assert.Equal(RunnerType.Proton, source.Type);
+        Assert.True(source.Matches(release));
+        var asset = source.FindAsset(release, variant);
+        Assert.Equal(archive, asset?.Name);
+        Assert.Equal(checksum, source.FindChecksumAsset(release, asset!)?.Name);
+        Assert.Equal(source.Family, RunnerVersion.DetectFamily(RunnerType.Proton, RunnerSource.ArchiveStem(archive)));
+    }
+
+    [Fact]
+    public void Wineland_recommends_v3_and_source_ids_are_unique()
+    {
+        var wineland = RunnerSources.All.Single(s => s.Id == "proton-wineland");
+        Assert.Equal("x86_64_v3", wineland.RecommendedVariant(supportsX86V3: true)!.Id);
+        Assert.Equal("x86_64", wineland.RecommendedVariant(supportsX86V3: false)!.Id);
+        Assert.All(RunnerSources.All, s => Assert.Single(RunnerSources.All, o => o.Id == s.Id));
     }
 
     [Fact]

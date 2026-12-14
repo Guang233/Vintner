@@ -754,7 +754,7 @@
     <value>{name} を削除しますか？</value>
   </data>
   <data name="Runtime.Downloads.Hint" xml:space="preserve">
-    <value>各プロジェクトの GitHub Releases からダウンロードし、公開されているチェックサムで検証します。</value>
+    <value>各プロジェクトの GitHub Releases からダウンロードし、公開されているチェックサムまたは GitHub が記録した SHA-256 で検証します。</value>
   </data>
   <data name="Runtime.Environment" xml:space="preserve">
     <value>実行オプション</value>
@@ -2126,5 +2126,38 @@
   </data>
   <data name="Prefix.Error.ComponentsWineOnly" xml:space="preserve">
     <value>コンポーネントは Wine Prefix にのみインストールできます（Proton には同梱）。</value>
+  </data>
+  <data name="Source.ge-proton.Description" xml:space="preserve">
+    <value>追加のゲーム修正とメディアコーデックを含むコミュニティ版 Proton。最初の選択におすすめです。</value>
+  </data>
+  <data name="Source.proton-cachyos.Description" xml:space="preserve">
+    <value>パフォーマンスパッチ入りの CachyOS 版 Proton。新しい CPU 向けの x86-64-v3 ビルドもあります。</value>
+  </data>
+  <data name="Source.dw-proton.Description" xml:space="preserve">
+    <value>追加のゲーム修正と互換性パッチを含む Dawn Winery 版 Proton。</value>
+  </data>
+  <data name="Source.proton-wineland.Description" xml:space="preserve">
+    <value>ネイティブ Wayland を既定で有効にし、ウィンドウやグラフィックの問題を修正した Proton。</value>
+  </data>
+  <data name="Source.proton-em.Description" xml:space="preserve">
+    <value>FSR 4・HDR 対応と Wine Wayland の改善を含む実験的な Proton フォーク。</value>
+  </data>
+  <data name="Source.proton-rtsp.Description" xml:space="preserve">
+    <value>RTSP とメディア再生のパッチを加えた Proton Experimental（VRChat 向け）。</value>
+  </data>
+  <data name="Source.proton-anime.Description" xml:space="preserve">
+    <value>アニメ調ガチャゲームとそのランチャー向けの修正を含む GE-Proton フォーク。</value>
+  </data>
+  <data name="Source.we-proton.Description" xml:space="preserve">
+    <value>Tencent WeGame のダウンロード・ウィンドウ・黒画面の問題を修正した Proton。</value>
+  </data>
+  <data name="Source.proton-hevc.Description" xml:space="preserve">
+    <value>実験的：一部のクラウドゲームクライアント向けに Direct3D 11 のハードウェア HEVC デコードを提供します。</value>
+  </data>
+  <data name="Source.kron4ek-wine.Description" xml:space="preserve">
+    <value>Kron4ek による Wine ビルド（バニラ、Staging、Staging-tkg）。</value>
+  </data>
+  <data name="Source.kron4ek-wine-proton.Description" xml:space="preserve">
+    <value>Proton に含まれる Wine の Kron4ek ビルド。Steam なしで使えます。</value>
   </data>
 </root>

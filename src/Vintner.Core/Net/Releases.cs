@@ -1,7 +1,8 @@
 namespace Vintner.Core.Net;
 
 /// <summary>A downloadable file of a release.</summary>
-public sealed record ReleaseAsset(string Name, Uri DownloadUrl, long Size);
+/// <param name="Sha256">Lowercase hex SHA-256 the host publishes for the file (GitHub's <c>digest</c>), if any.</param>
+public sealed record ReleaseAsset(string Name, Uri DownloadUrl, long Size, string? Sha256 = null);
 
 /// <summary>A release of a GitHub repository (or compatible source).</summary>
 public sealed record ReleaseInfo

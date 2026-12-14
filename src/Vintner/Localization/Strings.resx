@@ -754,7 +754,7 @@
     <value>Remove {name}?</value>
   </data>
   <data name="Runtime.Downloads.Hint" xml:space="preserve">
-    <value>Builds are downloaded from the projects' GitHub releases and verified with their published checksums.</value>
+    <value>Builds are downloaded from the projects' GitHub releases and verified with their published checksums, or with the SHA-256 GitHub records.</value>
   </data>
   <data name="Runtime.Environment" xml:space="preserve">
     <value>Environment</value>
@@ -2126,5 +2126,38 @@
   </data>
   <data name="Prefix.Error.ComponentsWineOnly" xml:space="preserve">
     <value>Components can only be installed into Wine prefixes; Proton includes its own.</value>
+  </data>
+  <data name="Source.ge-proton.Description" xml:space="preserve">
+    <value>Community Proton with extra game fixes and media codecs. A good first choice.</value>
+  </data>
+  <data name="Source.proton-cachyos.Description" xml:space="preserve">
+    <value>CachyOS's Proton with performance patches, with an x86-64-v3 build for newer CPUs.</value>
+  </data>
+  <data name="Source.dw-proton.Description" xml:space="preserve">
+    <value>Dawn Winery's Proton with additional game fixes and compatibility patches.</value>
+  </data>
+  <data name="Source.proton-wineland.Description" xml:space="preserve">
+    <value>Proton with native Wayland on by default, plus windowing and graphics fixes.</value>
+  </data>
+  <data name="Source.proton-em.Description" xml:space="preserve">
+    <value>Experimental Proton fork with FSR 4, HDR and Wine Wayland improvements.</value>
+  </data>
+  <data name="Source.proton-rtsp.Description" xml:space="preserve">
+    <value>Proton Experimental with RTSP and media playback patches, made for VRChat.</value>
+  </data>
+  <data name="Source.proton-anime.Description" xml:space="preserve">
+    <value>GE-Proton fork with fixes for anime gacha games and their launchers.</value>
+  </data>
+  <data name="Source.we-proton.Description" xml:space="preserve">
+    <value>Proton with download, window and black screen fixes for Tencent WeGame.</value>
+  </data>
+  <data name="Source.proton-hevc.Description" xml:space="preserve">
+    <value>Experimental: hardware HEVC decoding in Direct3D 11 for some cloud gaming clients.</value>
+  </data>
+  <data name="Source.kron4ek-wine.Description" xml:space="preserve">
+    <value>Kron4ek's Wine builds: vanilla, Staging and Staging-tkg.</value>
+  </data>
+  <data name="Source.kron4ek-wine-proton.Description" xml:space="preserve">
+    <value>Kron4ek's builds of the Wine inside Proton, for use without Steam.</value>
   </data>
 </root>

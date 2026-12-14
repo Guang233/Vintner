@@ -114,6 +114,21 @@ public class GitHubParseTests
         Assert.Equal("GE-Proton11-16", release.Tag);
         Assert.Equal(new DateTimeOffset(2026, 11, 30, 10, 0, 0, TimeSpan.Zero), release.PublishedAt);
         Assert.Equal(512, Assert.Single(release.Assets).Size);
+        Assert.Null(release.Assets[0].Sha256);
+    }
+
+    [Fact]
+    public void Reads_the_sha256_digest_of_assets()
+    {
+        var releases = GitHubReleaseClient.Parse("""
+            [ { "tag_name": "v3.2", "draft": false, "prerelease": false,
+                "assets": [ { "name": "dxvk-3.2.tar.gz", "size": 1, "browser_download_url": "https://example.invalid/a",
+                              "digest": "sha256:5BFD81CEB423B365B547803D434FD5157DEFEAE51160BBF6657265BC4340586D" },
+                            { "name": "other", "size": 1, "browser_download_url": "https://example.invalid/b", "digest": "md5:abc" } ] } ]
+            """);
+
+        Assert.Equal("5bfd81ceb423b365b547803d434fd5157defeae51160bbf6657265bc4340586d", releases[0].Assets[0].Sha256);
+        Assert.Null(releases[0].Assets[1].Sha256);
     }
 }
 
@@ -276,6 +291,34 @@ public sealed class RunnerAndPrefixServiceTests : IAsyncLifetime
     }
 
     /// <summary>A DXVK-like release: <c>dxvk-{version}/x64</c> and <c>x32</c> with the given DLLs.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Sources_without_checksum_files_are_verified_with_the_github_digest(bool corrupt)
+    {
+        var (source, release) = await PublishDxvkAsync("3.2", "d3d11");
+        var archive = _downloads.Files[release.Assets[0].DownloadUrl];
+        var digest = corrupt ? new string('0', 64) : Convert.ToHexStringLower(SHA256.HashData(await File.ReadAllBytesAsync(archive, Ct)));
+        release = release with { Assets = [release.Assets[0] with { Sha256 = digest }] };
+        var context = new FakeTaskContext();
+
+        var install = _services.GetRequiredService<RunnerInstaller>().InstallAsync(source, release, "default", context);
+
+        if (corrupt)
+        {
+            var ex = await Assert.ThrowsAsync<RunnerException>(() => install);
+            Assert.Equal("Runner.Error.ChecksumMismatch", ex.UserMessage!.Key);
+            Runners.Refresh();
+            Assert.Empty(Runners.Components);
+        }
+        else
+        {
+            await install;
+            Assert.Contains(context.Lines, l => l.Contains("sha256 from the release host", StringComparison.Ordinal));
+            Assert.Single(Runners.Components);
+        }
+    }
+
     private async Task<(RunnerSource Source, ReleaseInfo Release)> PublishDxvkAsync(string version, params string[] dlls)
     {
         var name = $"dxvk-{version}.tar.gz";

@@ -110,11 +110,17 @@ internal sealed class GitHubReleaseClient : IReleaseClient
                 PublishedAt = r.PublishedAt,
                 Assets = (r.Assets ?? [])
                     .Where(a => a.Name is not null && a.BrowserDownloadUrl is not null)
-                    .Select(a => new ReleaseAsset(a.Name!, a.BrowserDownloadUrl!, a.Size))
+                    .Select(a => new ReleaseAsset(a.Name!, a.BrowserDownloadUrl!, a.Size, Sha256Of(a.Digest)))
                     .ToList(),
             })
             .ToList();
     }
+
+    /// <summary>GitHub publishes <c>"digest": "sha256:&lt;hex&gt;"</c> for assets uploaded since mid-2025.</summary>
+    private static string? Sha256Of(string? digest) =>
+        digest is { Length: 71 } && digest.StartsWith("sha256:", StringComparison.OrdinalIgnoreCase) && digest[7..].All(Uri.IsHexDigit)
+            ? digest[7..].ToLowerInvariant()
+            : null;
 
     private static async Task<CacheEntry?> ReadCacheAsync(string path, CancellationToken cancellationToken)
     {
@@ -147,7 +153,8 @@ internal sealed class GitHubReleaseClient : IReleaseClient
     private sealed record GitHubAsset(
         string? Name,
         long Size,
-        [property: JsonPropertyName("browser_download_url")] Uri? BrowserDownloadUrl);
+        [property: JsonPropertyName("browser_download_url")] Uri? BrowserDownloadUrl,
+        string? Digest = null);
 }
 
 /// <summary>The application's shared <see cref="HttpClient"/>.</summary>

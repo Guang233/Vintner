@@ -2,6 +2,7 @@ using Avalonia.Controls;
 using Microsoft.Extensions.DependencyInjection;
 using Vintner.Core.Games;
 using Vintner.Core.Library;
+using Vintner.Core.Net;
 using Vintner.Core.Prefixes;
 using Vintner.Core.Runners;
 using Vintner.Core.Settings;
@@ -15,9 +16,33 @@ namespace Vintner.UI.Tests;
 /// <summary>Runtime page, the game runtime tab and launching through a runner (Linux only).</summary>
 public sealed class RuntimeTests
 {
+    /// <summary>Proton-Anime has two releases; every other repository none (no network in tests).</summary>
+    private sealed class FakeReleases : IReleaseClient
+    {
+        public Task<IReadOnlyList<ReleaseInfo>> GetReleasesAsync(string repository, CancellationToken cancellationToken = default) =>
+            Task.FromResult<IReadOnlyList<ReleaseInfo>>(repository != "MrLGamer/proton-anime"
+                ? []
+                :
+                [
+                    Release("Anime-Proton11-8", DateTimeOffset.UtcNow.AddDays(-8)),
+                    Release("Anime-Proton11-7", DateTimeOffset.UtcNow.AddDays(-29)),
+                ]);
+
+        private static ReleaseInfo Release(string tag, DateTimeOffset published) => new()
+        {
+            Tag = tag,
+            PublishedAt = published,
+            Assets =
+            [
+                new ReleaseAsset($"{tag}.tar.gz", new Uri($"https://example.invalid/{tag}.tar.gz"), 570L << 20),
+                new ReleaseAsset($"{tag}.sha512sum", new Uri($"https://example.invalid/{tag}.sha512sum"), 1),
+            ],
+        };
+    }
+
     private static async Task<(AppFixture App, MainWindow Window, MainWindowViewModel Main)> StartAsync(string language = "zh-Hans")
     {
-        var app = new AppFixture();
+        var app = new AppFixture(services => services.AddSingleton<IReleaseClient>(new FakeReleases()));
         app.AddFakeRunners();
         await app.ApplySettingsAsync(s => s with { Language = language, Appearance = s.Appearance with { Theme = ThemeMode.Dark, Accent = AccentMode.Brand } });
         app.InitializeAppearance();
@@ -53,6 +78,18 @@ public sealed class RuntimeTests
         // Components are offered as download sources, without a variant picker.
         runtime.SelectedSource = runtime.Sources.Single(s => s.Label == "DXVK (组件)");
         Assert.False(runtime.HasVariantChoice);
+
+        // Proton forks from ProtonPlus' list, each with a description and its repository.
+        Assert.Equal(
+            ["GE-Proton", "Proton-CachyOS", "DW-Proton", "Proton-Wineland", "Proton-EM", "Proton-RTSP", "Proton-Anime", "WE-Proton", "Proton-HEVC"],
+            runtime.Sources.Select(s => (RunnerSource)s.Value!).Where(s => s.Type == RunnerType.Proton).Select(s => s.Family));
+        runtime.SelectedSource = runtime.Sources.Single(s => s.Label == "Proton-Anime (Proton)");
+        runtime.SelectedTab = RuntimePageViewModel.DownloadsTab;
+        await AppFixture.WaitUntil(() => runtime.Releases.Count == 2);
+        AppFixture.SaveScreenshot(window, "runtime-downloads-dark-zh");
+        Assert.Equal("github.com/MrLGamer/proton-anime", runtime.SourceRepository);
+        Assert.Contains("GE-Proton 分支，修复了二次元抽卡游戏及其启动器的问题。", AppFixture.VisibleTexts(window));
+        Assert.Equal(["Anime-Proton11-8", "Anime-Proton11-7"], runtime.Releases.Select(r => r.Release.Tag));
 
         runtime.SelectedTab = 2;
         AppFixture.Pump();

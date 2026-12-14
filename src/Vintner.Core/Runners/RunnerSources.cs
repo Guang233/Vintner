@@ -60,8 +60,10 @@ public sealed record RunnerSource
 
         if (Checksum.SidecarSuffix is { } suffix)
         {
+            // Most projects name it after the stem (GE-Proton11-16-x86_64.sha512sum), some after the file (….tar.gz.sha512sum).
             var stem = ArchiveStem(asset.Name);
-            return release.Assets.FirstOrDefault(a => a.Name == stem + suffix);
+            return release.Assets.FirstOrDefault(a => a.Name == stem + suffix)
+                   ?? release.Assets.FirstOrDefault(a => a.Name == asset.Name + suffix);
         }
 
         return null;
@@ -102,7 +104,7 @@ public sealed record ChecksumSpec
     /// <summary><c>sha256</c> or <c>sha512</c>.</summary>
     public required string Algorithm { get; init; }
 
-    /// <summary>Per-asset checksum file: archive name without extension + suffix.</summary>
+    /// <summary>Per-asset checksum file: archive name without extension (or the full name) + suffix.</summary>
     public string? SidecarSuffix { get; init; }
 
     /// <summary>One checksum file listing all assets of the release.</summary>

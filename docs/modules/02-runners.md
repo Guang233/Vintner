@@ -49,7 +49,7 @@ Prefix 与运行器**类型**绑定（Proton Prefix 与 Wine Prefix 结构不同
 }
 ```
 
-预发布（如 CachyOS 的 nightly）不列出。最初设计稿如下（保留供参考）：
+`sidecarSuffix` 先按“去掉扩展名的文件名 + 后缀”查找（`GE-Proton11-16-x86_64.sha512sum`），找不到再按“完整文件名 + 后缀”（`proton-rtsp-….tar.gz.sha512sum`）。预发布（如 CachyOS 的 nightly）不列出。最初设计稿如下（保留供参考）：
 
 ```jsonc
 {
@@ -73,12 +73,21 @@ Prefix 与运行器**类型**绑定（Proton Prefix 与 Wine Prefix 结构不同
 |---|---|---|---|
 | GE-Proton | Proton | `GloriousEggroll/proton-ge-custom` | 默认推荐 |
 | Proton-CachyOS | Proton | `CachyOS/proton-cachyos` | 有 x86-64-v3 变体，按 CPU 能力推荐 |
+| DW-Proton | Proton | `dawn-winery/dwproton-mirror` | Dawn Winery 的分支，附带额外游戏修复 |
+| Proton-Wineland | Proton | `nanomatters/proton-cachyos` | 默认启用原生 Wayland；x86-64-v3 / x86-64 / wow64 变体；旧版 tag 为 `cachyos-wineland-*` |
+| Proton-EM | Proton | `BananaWorks07/Proton` | FSR 4、HDR、Wine Wayland 改进 |
+| Proton-RTSP | Proton | `SpookySkeletons/proton-rtsp` | VRChat 用的 RTSP / 媒体播放补丁；旧版 tag 为 `GE-Proton*-rtsp*` |
+| Proton-Anime | Proton | `MrLGamer/proton-anime` | GE-Proton 分支，修复二次元抽卡游戏及其启动器 |
+| WE-Proton | Proton | `SHORiN-KiWATA/we-proton` | 修复腾讯 WeGame 的下载、窗口、黑屏问题 |
+| Proton-HEVC | Proton | `changeforan/zzz-cloud-hevc` | 实验性：Direct3D 11 硬件 HEVC 解码（云游戏客户端） |
 | Kron4ek Wine | Wine | `Kron4ek/Wine-Builds` | vanilla / staging / staging-tkg / wow64 多种变体 |
 | Wine-GE（已停止维护） | Wine | `GloriousEggroll/wine-ge-custom` | 仅供旧配置兼容，标记 deprecated |
 | DXVK | 组件 | `doitsujin/dxvk` | Wine Prefix 用 |
 | VKD3D-Proton | 组件 | `HansKristian-Work/vkd3d-proton` | Wine Prefix 用 |
 | DXVK-NVAPI | 组件 | `jp7677/dxvk-nvapi` | NVIDIA DLSS 等 |
 | umu-launcher | 工具 | `Open-Wine-Components/umu-launcher` | zipapp 版本 |
+
+Proton 分支列表参考 ProtonPlus（2026-12）。未收录的：Proton-Tkg 只发布在 GitHub Actions 的构建产物里，需要经过第三方 nightly.link 下载，不是正式 Release；Luxtorpeda、Boxtron、Roberta、Rosemary 是用原生引擎 / DOSBox / ScummVM / macOS 兼容层运行游戏的 Steam 兼容工具，不能运行 Windows 游戏；aarch64 / arm64 变体不收录。每个来源在下载页显示一句说明（`Source.<id>.Description`）和仓库链接。安装后的家族名（用于“最新的 X”）按目录名识别，旧命名（如 `GE-Proton10-33-rtsp24-1`）也能归到正确的家族。
 
 变体推荐：x86-64-v3 判断依据为 CPU 同时支持 AVX2、BMI1/2、FMA、MOVBE 等（.NET 硬件内在函数检测）。
 
@@ -92,7 +101,7 @@ Prefix 与运行器**类型**绑定（Proton Prefix 与 Wine Prefix 结构不同
 
 ```
 选择版本 → 下载到 <cache>/downloads/<file>.part（支持 Range 断点续传）
-        → 校验（有 checksum 文件时必须通过）
+        → 校验（有 checksum 文件时必须通过；没有时用 GitHub 为资源记录的 SHA-256 digest）
         → 解压到 <data>/runners/<type>/.staging-<name>/
         → 结构校验（Proton：proton 脚本；Wine：bin/wine）
         → 原子重命名为 <data>/runners/<type>/<name>/
@@ -192,7 +201,7 @@ DXVK / VKD3D-Proton / DXVK-NVAPI 的安装方式：
 
 - **下载**：
   - DXVK、VKD3D-Proton、DXVK-NVAPI 作为带 `component` 字段的来源写在 `runner-sources.json` 中，出现在“运行环境 → 下载”里，与运行器共用下载与解压流程；
-  - 这三个项目都不发布校验文件，因此不做校验；
+  - 这三个项目都不发布校验文件，改用 GitHub API 返回的资源 `digest`（`sha256:…`，2025 年中以后上传的文件都有）校验；更早的版本没有 digest，不做校验；
   - DXVK 只匹配 `dxvk-<版本>.tar.gz`，排除 `dxvk-native-*`（Linux 原生版）。
 - **存放**：`<data>/components/<kind>/<目录>/`，目录名取自压缩包，版本号取自安装标记中的 tag（去掉开头的 `v`）。下载的组件列在“运行环境 → 运行器”页底部，可以删除；删除不影响已经复制到 Prefix 中的文件。
 - **安装到 Prefix**：在游戏“运行环境”页的“图形组件”卡片中，为每种组件选择“不使用（Wine 内置）”或某个已下载的版本，选择后立即作为后台任务执行，持有 `prefix:<id>` 锁：

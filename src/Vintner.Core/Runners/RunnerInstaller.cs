@@ -84,6 +84,12 @@ public sealed partial class RunnerInstaller
             await VerifyAsync(archive, spec.Algorithm, expected, ctx).ConfigureAwait(false);
             ctx.Log($"Checksum OK ({spec.Algorithm})");
         }
+        else if (asset.Sha256 is { } digest)
+        {
+            ctx.ReportProgress(null, LocalizableText.Of("Task.Step.Verifying"));
+            await VerifyAsync(archive, "sha256", digest, ctx).ConfigureAwait(false);
+            ctx.Log("Checksum OK (sha256 from the release host)");
+        }
         else
         {
             ctx.Log("No checksum published for this asset; skipping verification.");

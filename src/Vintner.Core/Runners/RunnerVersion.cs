@@ -39,8 +39,15 @@ public static partial class RunnerVersion
         return type == RunnerType.Proton ? "Proton" : "Wine";
     }
 
+    // Forks first: Proton-RTSP was published as GE-Proton…-rtsp…, Proton-Wineland as proton-cachyos-wineland-….
     private static readonly (Regex Pattern, string Family)[] ProtonFamilies =
     [
+        (Wineland(), "Proton-Wineland"),
+        (Rtsp(), "Proton-RTSP"),
+        (Anime(), "Proton-Anime"),
+        (WeProton(), "WE-Proton"),
+        (Hevc(), "Proton-HEVC"),
+        (ProtonEm(), "Proton-EM"),
         (GeProton(), "GE-Proton"),
         (CachyOs(), "Proton-CachyOS"),
         (DwProton(), "DW-Proton"),
@@ -69,6 +76,24 @@ public static partial class RunnerVersion
 
     [GeneratedRegex(@"\d+")]
     private static partial Regex Digits();
+
+    [GeneratedRegex(@"wineland", RegexOptions.IgnoreCase)]
+    private static partial Regex Wineland();
+
+    [GeneratedRegex(@"rtsp", RegexOptions.IgnoreCase)]
+    private static partial Regex Rtsp();
+
+    [GeneratedRegex(@"anime-proton|proton-anime", RegexOptions.IgnoreCase)]
+    private static partial Regex Anime();
+
+    [GeneratedRegex(@"^we-proton", RegexOptions.IgnoreCase)]
+    private static partial Regex WeProton();
+
+    [GeneratedRegex(@"proton-hevc", RegexOptions.IgnoreCase)]
+    private static partial Regex Hevc();
+
+    [GeneratedRegex(@"^proton-EM-", RegexOptions.IgnoreCase)]
+    private static partial Regex ProtonEm();
 
     [GeneratedRegex(@"^GE-Proton|^Proton-\d+\.\d+-GE|^Proton-GE", RegexOptions.IgnoreCase)]
     private static partial Regex GeProton();

@@ -23,6 +23,85 @@
     "checksum": { "algorithm": "sha512", "sidecarSuffix": ".sha512sum" }
   },
   {
+    "id": "dw-proton",
+    "type": "Proton",
+    "family": "DW-Proton",
+    "repo": "dawn-winery/dwproton-mirror",
+    "tagPattern": "^dwproton-",
+    "variants": [
+      { "id": "x86_64", "assetPattern": "^dwproton-.*-x86_64\\.tar\\.xz$" }
+    ],
+    "checksum": { "algorithm": "sha512", "sidecarSuffix": ".sha512sum" }
+  },
+  {
+    "id": "proton-wineland",
+    "type": "Proton",
+    "family": "Proton-Wineland",
+    "repo": "nanomatters/proton-cachyos",
+    "tagPattern": "wineland-",
+    "variants": [
+      { "id": "x86_64_v3", "assetPattern": "^proton-(cachyos-)?wineland-(?!.*beta).*-x86_64_v3\\.tar\\.xz$", "requires": "x86-64-v3" },
+      { "id": "x86_64", "assetPattern": "^proton-(cachyos-)?wineland-(?!.*beta).*-x86_64\\.tar\\.xz$" },
+      { "id": "x86_64_wow64", "assetPattern": "^proton-(cachyos-)?wineland-(?!.*beta).*-x86_64[_-]wow64\\.tar\\.xz$" }
+    ],
+    "checksum": { "algorithm": "sha512", "sidecarSuffix": ".sha512sum" }
+  },
+  {
+    "id": "proton-em",
+    "type": "Proton",
+    "family": "Proton-EM",
+    "repo": "BananaWorks07/Proton",
+    "tagPattern": "^EM-",
+    "variants": [
+      { "id": "x86_64", "assetPattern": "^proton-EM-.*\\.tar\\.xz$" }
+    ],
+    "checksum": { "algorithm": "sha256", "sidecarSuffix": ".sha256sum" }
+  },
+  {
+    "id": "proton-rtsp",
+    "type": "Proton",
+    "family": "Proton-RTSP",
+    "repo": "SpookySkeletons/proton-rtsp",
+    "tagPattern": "rtsp",
+    "variants": [
+      { "id": "x86_64", "assetPattern": "^(proton-rtsp-|GE-Proton).*\\.tar\\.gz$" }
+    ],
+    "checksum": { "algorithm": "sha512", "sidecarSuffix": ".sha512sum" }
+  },
+  {
+    "id": "proton-anime",
+    "type": "Proton",
+    "family": "Proton-Anime",
+    "repo": "MrLGamer/proton-anime",
+    "tagPattern": "^Anime-Proton",
+    "variants": [
+      { "id": "x86_64", "assetPattern": "^Anime-Proton[\\d.-]+\\.tar\\.gz$" }
+    ],
+    "checksum": { "algorithm": "sha512", "sidecarSuffix": ".sha512sum" }
+  },
+  {
+    "id": "we-proton",
+    "type": "Proton",
+    "family": "WE-Proton",
+    "repo": "SHORiN-KiWATA/we-proton",
+    "tagPattern": "^we-proton-",
+    "variants": [
+      { "id": "x86_64", "assetPattern": "^we-proton-(?!.*-source).*\\.tar\\.xz$" }
+    ],
+    "checksum": { "algorithm": "sha512", "sidecarSuffix": ".sha512sum" }
+  },
+  {
+    "id": "proton-hevc",
+    "type": "Proton",
+    "family": "Proton-HEVC",
+    "repo": "changeforan/zzz-cloud-hevc",
+    "tagPattern": "^Proton-HEVC-",
+    "variants": [
+      { "id": "x86_64", "assetPattern": "^Proton-HEVC-.*\\.tar\\.gz$" }
+    ],
+    "checksum": { "algorithm": "sha256", "listAsset": "SHA256SUMS" }
+  },
+  {
     "id": "kron4ek-wine",
     "type": "Wine",
     "family": "Kron4ek-Wine",

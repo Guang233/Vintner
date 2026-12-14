@@ -157,7 +157,11 @@
                             <mi:MaterialIcon Kind="Refresh" />
                         </Button>
                     </StackPanel>
-                    <TextBlock Grid.Row="1" Classes="Hint" Margin="0,8" Text="{loc:Loc Runtime.Downloads.Hint}" />
+                    <StackPanel Grid.Row="1" Margin="0,8" Spacing="2">
+                        <TextBlock Text="{Binding SourceDescription}" TextWrapping="Wrap" />
+                        <Button Classes="Basic" HorizontalAlignment="Left" Padding="0" Content="{Binding SourceRepository}" Command="{Binding OpenSourceRepositoryCommand}" />
+                        <TextBlock Classes="Hint" Margin="0,4,0,0" Text="{loc:Loc Runtime.Downloads.Hint}" TextWrapping="Wrap" />
+                    </StackPanel>
                     <Panel Grid.Row="2">
                         <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsLoadingReleases}" VerticalAlignment="Top" />
                         <TextBlock IsVisible="{Binding ReleasesError, Converter={x:Static ObjectConverters.IsNotNull}}"

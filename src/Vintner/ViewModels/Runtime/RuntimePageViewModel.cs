@@ -231,7 +231,15 @@ public sealed partial class RuntimePageViewModel : PageViewModel
     public IReadOnlyList<OptionItem> Sources { get; }
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(SourceDescription), nameof(SourceRepository))]
     public partial OptionItem? SelectedSource { get; set; }
+
+    /// <summary>What the selected build is for (ProtonPlus-style one-liner).</summary>
+    public string SourceDescription => SelectedSource?.Value is RunnerSource source
+        ? Localizer.Instance[source.Component is { } kind ? $"Component.{kind}.Description" : $"Source.{source.Id}.Description"]
+        : string.Empty;
+
+    public string SourceRepository => SelectedSource?.Value is RunnerSource source ? $"github.com/{source.Repo}" : string.Empty;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasVariantChoice))]
@@ -441,6 +449,15 @@ public sealed partial class RuntimePageViewModel : PageViewModel
         }
 
         _runners.SetDefaultAsync(RunnerRef.Parse(reference)).Forget();
+    }
+
+    [RelayCommand]
+    private void OpenSourceRepository()
+    {
+        if (SelectedSource?.Value is RunnerSource source)
+        {
+            UiShell.OpenUrl($"https://github.com/{source.Repo}");
+        }
     }
 
     partial void OnSelectedSourceChanged(OptionItem? value)
