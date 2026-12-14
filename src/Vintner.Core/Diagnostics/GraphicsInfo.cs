@@ -47,6 +47,35 @@ public static partial class GraphicsInfo
         return lines;
     }
 
+    private static readonly Lazy<IReadOnlyList<string>> CachedVendors = new(() => GpuVendors("/"));
+
+    /// <summary>PCI vendor ids of the GPUs (<c>10de</c> NVIDIA, <c>8086</c> Intel, <c>1002</c> AMD); cached per run.</summary>
+    public static IReadOnlyList<string> Vendors => OperatingSystem.IsLinux() ? CachedVendors.Value : [];
+
+    /// <param name="root">File system root (tests pass a fake tree).</param>
+    public static IReadOnlyList<string> GpuVendors(string root)
+    {
+        var drm = Path.Combine(root, "sys/class/drm");
+        if (!Directory.Exists(drm))
+        {
+            return [];
+        }
+
+        try
+        {
+            return
+            [
+                .. Directory.EnumerateDirectories(drm, "card*").Where(d => CardName().IsMatch(Path.GetFileName(d))).Order(StringComparer.Ordinal)
+                    .Select(card => Read(Path.Combine(card, "device", "vendor"))?.Replace("0x", string.Empty, StringComparison.Ordinal))
+                    .OfType<string>(),
+            ];
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return [];
+        }
+    }
+
     private static IEnumerable<string> Gpus(string root)
     {
         var drm = Path.Combine(root, "sys/class/drm");

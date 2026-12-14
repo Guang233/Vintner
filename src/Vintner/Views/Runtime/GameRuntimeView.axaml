@@ -159,10 +159,14 @@
             </suki:GlassCard>
         </StackPanel>
 
-        <!-- Locale and wrappers (all games on Linux) -->
+        <!-- Locale and launch options (all games on Linux, docs/modules/05-launch-and-tracking.md §2.3.1) -->
         <suki:GlassCard Grid.Column="2" VerticalAlignment="Top">
             <StackPanel>
-                <TextBlock Classes="Section" Text="{loc:Loc Runtime.Environment}" />
+                <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Classes="Section" Text="{loc:Loc Runtime.Environment}" VerticalAlignment="Center" />
+                    <Button Grid.Column="1" Classes="Flat" IsEnabled="{Binding CanSave}"
+                            Content="{loc:Loc Common.Save}" Command="{Binding SaveWrappersCommand}" />
+                </Grid>
 
                 <TextBlock Classes="Label" Text="{loc:Loc Runtime.Locale}" />
                 <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding LocaleOptions}" SelectedItem="{Binding SelectedLocale}" />
@@ -170,32 +174,8 @@
                 <TextBlock Classes="Warning" Margin="0,4,0,0" Text="{Binding LocaleWarning}"
                            IsVisible="{Binding LocaleWarning, Converter={x:Static ObjectConverters.IsNotNull}}" />
 
-                <Grid ColumnDefinitions="*,Auto" Margin="0,12,0,0">
-                    <StackPanel>
-                        <TextBlock Text="GameMode" />
-                        <TextBlock Classes="Hint" Text="{Binding GameModeHint}" />
-                    </StackPanel>
-                    <ToggleSwitch Grid.Column="1" IsChecked="{Binding GameMode}" />
-                </Grid>
-                <Grid ColumnDefinitions="*,Auto" Margin="0,8,0,0">
-                    <StackPanel>
-                        <TextBlock Text="MangoHud" />
-                        <TextBlock Classes="Hint" Text="{Binding MangoHudHint}" />
-                    </StackPanel>
-                    <ToggleSwitch Grid.Column="1" IsChecked="{Binding MangoHud}" />
-                </Grid>
-                <Grid ColumnDefinitions="*,Auto" Margin="0,8,0,0">
-                    <StackPanel>
-                        <TextBlock Text="Gamescope" />
-                        <TextBlock Classes="Hint" Text="{Binding GamescopeHint}" />
-                    </StackPanel>
-                    <ToggleSwitch Grid.Column="1" IsChecked="{Binding Gamescope}" />
-                </Grid>
-                <TextBox Margin="0,6,0,0" IsVisible="{Binding Gamescope}" Text="{Binding GamescopeArguments}"
-                         FontFamily="monospace" PlaceholderText="-W 1920 -H 1080 -f" />
-
-                <Button HorizontalAlignment="Right" Margin="0,12,0,0" Classes="Flat" IsEnabled="{Binding IsDirty}"
-                        Content="{loc:Loc Common.Save}" Command="{Binding SaveWrappersCommand}" />
+                <TextBlock Classes="Label" Margin="0,16,0,2" Text="{loc:Loc Runtime.LaunchOptions}" />
+                <ContentControl Content="{Binding LaunchOptions}" />
             </StackPanel>
         </suki:GlassCard>
     </Grid>

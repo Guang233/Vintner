@@ -129,13 +129,14 @@ public sealed class RuntimeTests
         // Pick Wine and turn on GameMode + Japanese locale.
         runtime.SelectedRunner = runtime.RunnerOptions.Single(o => (string)o.Value == "exact:wine:managed:wine-11.23-staging-amd64");
         runtime.SelectedLocale = runtime.LocaleOptions.Single(o => (string)o.Value == "ja_JP.UTF-8");
-        runtime.GameMode = true;
+        runtime.LaunchOptions.Item("gamemode").IsOn = true;
+        Assert.Equal("gamemoderun %command%", runtime.LaunchOptions.Text);
         await runtime.SaveWrappersCommand.ExecuteAsync(null);
         await AppFixture.WaitUntil(() => runtime.Prefix?.RunnerRef == "exact:wine:managed:wine-11.23-staging-amd64");
 
         var game = await app.Services.GetRequiredService<LibraryService>().GetAsync(library.Visible[0].Id);
         Assert.Equal("ja_JP.UTF-8", game!.Settings.Locale);
-        Assert.True(game.Settings.GameMode);
+        Assert.Equal("gamemoderun %command%", game.Settings.CommandTemplate);
         var prefix = await app.Services.GetRequiredService<PrefixService>().GetAsync(game.PrefixId!.Value);
         Assert.Equal(RunnerType.Wine, prefix!.RunnerType);
 
@@ -145,10 +146,75 @@ public sealed class RuntimeTests
         Assert.Equal("DXVK", dxvk.Name);
         Assert.Equal(["Off (Wine built-in)", "3.2"], dxvk.Options.Select(o => o.Label));
         Assert.Equal(["Off (Wine built-in)"], runtime.Components[2].Options.Select(o => o.Label));
+
+        // Wine: no Proton options, DXVK's still apply.
+        Assert.False(runtime.LaunchOptions.Item("proton-wayland").IsVisible);
+        Assert.True(runtime.LaunchOptions.Item("dxvk-hud").IsVisible);
         window.GetVisualDescendantsOfType<ScrollViewer>().First(s => s.Extent.Height > s.Viewport.Height).Offset = new Avalonia.Vector(0, 380);
         AppFixture.Pump();
         AppFixture.SaveScreenshot(window, "detail-runtime-wine-dark-en");
         Assert.Contains("Direct3D 8–11 on Vulkan", AppFixture.VisibleTexts(window));
+    });
+
+    [Fact]
+    public Task Launch_options_editor_fills_in_the_launch_options() => Ui.Run(async () =>
+    {
+        Assert.SkipUnless(OperatingSystem.IsLinux(), "Launch options are Linux-only.");
+        var (app, window, _) = await StartAsync();
+        using var _ = app;
+        var library = app.Services.GetRequiredService<LibraryPageViewModel>();
+        var games = app.Services.GetRequiredService<LibraryService>();
+
+        // Saved before the editor existed: gamescope and MangoHud as separate settings.
+        var game = await app.AddScriptGameAsync("素晴らしき日々", translated: true);
+        game.Settings = game.Settings with { Gamescope = true, GamescopeArguments = "-W 1920 -H 1080", MangoHud = true };
+        await games.UpdateAsync(game);
+        await AppFixture.WaitUntil(() => library.Visible.Count == 1);
+
+        library.Visible[0].ShowDetailsCommand.Execute(null);
+        await AppFixture.WaitUntil(() => library.Detail?.Runtime?.LaunchOptions.Item("proton-wayland").IsVisible == true);
+        var runtime = library.Detail!.Runtime!;
+        var options = runtime.LaunchOptions;
+        Assert.Equal("gamescope -W 1920 -H 1080 -- mangohud %command%", options.Text);
+        Assert.True(options.Item("gamescope").IsOn);
+        Assert.Equal("1920", options.Item("gamescope-output").WidthText);
+        Assert.False(runtime.IsDirty);
+
+        // Switches and fields write the line.
+        options.Item("gamescope-game").WidthText = "1280";
+        options.Item("gamescope-game").HeightText = "720";
+        options.Item("gamescope-fullscreen").IsOn = true;
+        options.Item("gamescope-scaler").SelectedChoice = options.Item("gamescope-scaler").ChoiceOptions.Single(c => (string)c.Value == "fit");
+        options.Item("proton-wayland").IsOn = true;
+        options.Item("gamemode").IsOn = true;
+        Assert.Equal("PROTON_ENABLE_WAYLAND=1 gamescope -W 1920 -H 1080 -w 1280 -h 720 -f -S fit -- gamemoderun mangohud %command%", options.Text);
+        Assert.True(runtime.CanSave);
+
+        AppFixture.Pump();
+        window.GetVisualDescendantsOfType<TabControl>().First().SelectedIndex = 3;
+        AppFixture.Pump();
+        window.GetVisualDescendantsOfType<Vintner.Views.Runtime.LaunchOptionsEditorView>().Single().BringIntoView();
+        AppFixture.Pump();
+        AppFixture.SaveScreenshot(window, "detail-launch-options-dark-zh");
+        Assert.Contains("在 gamescope 中运行", AppFixture.VisibleTexts(window));
+
+        await runtime.SaveWrappersCommand.ExecuteAsync(null);
+        var saved = (await games.GetAsync(game.Id))!.Settings;
+        Assert.Equal(options.Text, saved.CommandTemplate);
+        Assert.Null(saved.Gamescope);
+        Assert.Null(saved.MangoHud);
+        Assert.False(runtime.IsDirty);
+
+        // Typing into the line updates the switches; gamescope's settings hide with it.
+        options.Text = "DXVK_HUD=fps %command% -windowed";
+        Assert.False(options.Item("gamescope").IsOn);
+        Assert.False(options.Item("gamescope-fullscreen").IsVisible);
+        Assert.Equal("fps", options.Item("dxvk-hud").SelectedChoice!.Value);
+        Assert.Equal("DXVK_HUD=fps %command% -windowed", options.Text);
+
+        options.Text = "FOO='unterminated %command%";
+        Assert.False(options.IsValid);
+        Assert.False(runtime.CanSave);
     });
 
     [Fact]

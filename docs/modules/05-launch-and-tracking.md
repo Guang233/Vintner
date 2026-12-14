@@ -67,6 +67,26 @@ gamemoderun  gamescope -W 2560 -H 1440 -f --  mangohud  umu-run Game.exe
 
 高级选项“通过 shell 执行”（NFR-SEC-03 例外）：用 `/bin/sh -c` 执行，用户需显式开启。
 
+#### 2.3.1 图形化启动选项
+
+游戏详情「运行环境」页的「启动选项」把常用设置做成开关、下拉框和数字框，打开即自动写进游戏层的启动参数（`CommandTemplate`）；也可以直接编辑这一行，开关随之更新。参考 ProtonPlus 的启动选项目录，但只保留常用项：
+
+| 分组 | 选项 | 写入 | 适用 |
+|------|------|------|------|
+| 显示（gamescope） | 在 gamescope 中运行；输出/游戏分辨率（`-W -H` / `-w -h`）、全屏 `-f`、无边框 `-b`、缩放方式 `-S`、缩放滤镜 `-F`、帧率上限 `-r`、锁定鼠标 `--force-grab-cursor`、HDR `--hdr-enabled` | `gamescope … --` | 所有 Linux 游戏；子项仅在开启 gamescope 时显示 |
+| Proton | 原生 Wayland、WineD3D、禁用 NTSync/fsync/esync、HDR | `PROTON_*=1` | 仅 Proton |
+| 图形（DXVK） | 叠加信息 `DXVK_HUD`、帧率上限 `DXVK_FRAME_RATE` | 环境变量 | Wine 与 Proton |
+| 性能与显卡 | GameMode、MangoHud、NVIDIA 独显（PRIME 三个变量）/ `DRI_PRIME=1` | 包装器 / 环境变量 | 所有 Linux 游戏；独显项仅在检测到两块 GPU 时显示 |
+
+规则：
+
+- 行的结构为 `环境变量… [外层包装器] [gamescope 参数 --] [包装器] %command% 游戏参数`（`LaunchOptionsLine`）。编辑器不认识的变量、包装器、gamescope 参数和游戏参数都原样保留；
+- 同一选项的其他写法也能识别（`--output-width=1920`、`/usr/bin/gamescope`），改动时就地替换为短写法；
+- 不适用的选项（如 Wine 运行器下的 Proton 选项）隐藏，但已经写在行里的仍显示，便于关闭；
+- 旧版单独保存的 GameMode/MangoHud/gamescope 设置载入时并入这一行，保存后清除旧字段；
+- 启动时检查行中的 gamescope/gamemoderun/mangohud 是否已安装，缺失时报 `WrapperNotFound`，而不是进程启动失败；
+- 启动配置（profile）里单独填写的命令模板按层级覆盖游戏层的这一行。
+
 ### 2.4 启动预览（FR-CFG-06）
 
 不启动，仅展示：最终参数数组（可复制为 shell 命令）、与当前环境不同的环境变量、每一项的来源层级、将要执行的前置任务。

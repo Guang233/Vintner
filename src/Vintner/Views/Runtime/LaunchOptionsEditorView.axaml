@@ -1,0 +1,88 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Vintner.Localization"
+             xmlns:vm="using:Vintner.ViewModels"
+             xmlns:rt="using:Vintner.ViewModels.Runtime"
+             x:Class="Vintner.Views.Runtime.LaunchOptionsEditorView"
+             x:DataType="rt:LaunchOptionsEditorViewModel">
+
+    <UserControl.Styles>
+        <Style Selector="TextBlock.Hint">
+            <Setter Property="Opacity" Value="0.65" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style Selector="TextBlock.Warning">
+            <Setter Property="Foreground" Value="{DynamicResource SukiWarningColor}" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style Selector="TextBlock.Syntax">
+            <Setter Property="FontFamily" Value="monospace" />
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="Opacity" Value="0.5" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="TextBlock.Group">
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{DynamicResource SukiPrimaryColor}" />
+            <Setter Property="Margin" Value="0,16,0,0" />
+        </Style>
+        <!-- gamescope's own settings sit under the gamescope switch -->
+        <Style Selector="Grid.Option.Nested">
+            <Setter Property="Margin" Value="20,10,0,0" />
+        </Style>
+    </UserControl.Styles>
+
+    <UserControl.DataTemplates>
+        <DataTemplate x:DataType="vm:OptionItem">
+            <TextBlock Text="{Binding Label}" />
+        </DataTemplate>
+    </UserControl.DataTemplates>
+
+    <StackPanel>
+        <TextBlock Classes="Hint" Margin="0,0,0,6" Text="{loc:Loc Runtime.LaunchOptions.Hint}" />
+        <TextBox Text="{Binding Text}" FontFamily="monospace" TextWrapping="Wrap" PlaceholderText="%command%" />
+        <TextBlock Classes="Warning" Margin="0,4,0,0" Text="{Binding Error}"
+                   IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
+
+        <ItemsControl ItemsSource="{Binding Groups}" IsEnabled="{Binding IsValid}">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="rt:LaunchOptionGroupViewModel">
+                    <StackPanel IsVisible="{Binding IsVisible}">
+                        <TextBlock Classes="Group" Text="{Binding Title}" />
+                        <ItemsControl ItemsSource="{Binding Items}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="rt:LaunchOptionItemViewModel">
+                                    <Grid Classes="Option" Classes.Nested="{Binding IsNested}" ColumnDefinitions="*,Auto" Margin="0,10,0,0"
+                                          IsVisible="{Binding IsVisible}">
+                                        <StackPanel>
+                                            <WrapPanel>
+                                                <TextBlock Text="{Binding Title}" Margin="0,0,8,0" />
+                                                <TextBlock Classes="Syntax" Text="{Binding Syntax}" />
+                                            </WrapPanel>
+                                            <TextBlock Classes="Hint" Text="{Binding Hint}" />
+                                            <TextBlock Classes="Warning" Text="{Binding MissingProgram}"
+                                                       IsVisible="{Binding MissingProgram, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                                        </StackPanel>
+                                        <Panel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
+                                            <ToggleSwitch IsVisible="{Binding IsSwitch}" IsChecked="{Binding IsOn}" />
+                                            <ComboBox IsVisible="{Binding IsChoice}" MinWidth="150"
+                                                      ItemsSource="{Binding ChoiceOptions}" SelectedItem="{Binding SelectedChoice}" />
+                                            <TextBox IsVisible="{Binding IsNumber}" Width="90" Text="{Binding NumberText}" PlaceholderText="60" />
+                                            <StackPanel IsVisible="{Binding IsSize}" Orientation="Horizontal" Spacing="6">
+                                                <TextBox Width="84" Text="{Binding WidthText}" PlaceholderText="{loc:Loc LaunchOption.Width}" />
+                                                <TextBlock Text="×" VerticalAlignment="Center" />
+                                                <TextBox Width="84" Text="{Binding HeightText}" PlaceholderText="{loc:Loc LaunchOption.Height}" />
+                                            </StackPanel>
+                                        </Panel>
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+    </StackPanel>
+</UserControl>

@@ -2286,4 +2286,166 @@
   <data name="Launch.Umu.Failed" xml:space="preserve">
     <value>Steam 运行环境未能准备好，将不使用 umu 启动</value>
   </data>
+  <data name="Runtime.LaunchOptions" xml:space="preserve">
+    <value>启动选项</value>
+  </data>
+  <data name="Runtime.LaunchOptions.Hint" xml:space="preserve">
+    <value>打开的选项会自动写进下面的启动参数，也可以直接编辑，%command% 代表游戏本身。启动配置里单独填写的命令模板会覆盖这里。</value>
+  </data>
+  <data name="Runtime.LaunchOptions.Invalid" xml:space="preserve">
+    <value>无法解析启动参数：{detail}</value>
+  </data>
+  <data name="LaunchOption.Group.Display" xml:space="preserve">
+    <value>显示（gamescope）</value>
+  </data>
+  <data name="LaunchOption.Group.Proton" xml:space="preserve">
+    <value>Proton</value>
+  </data>
+  <data name="LaunchOption.Group.Graphics" xml:space="preserve">
+    <value>图形（DXVK）</value>
+  </data>
+  <data name="LaunchOption.Group.Performance" xml:space="preserve">
+    <value>性能与显卡</value>
+  </data>
+  <data name="LaunchOption.Default" xml:space="preserve">
+    <value>默认</value>
+  </data>
+  <data name="LaunchOption.Width" xml:space="preserve">
+    <value>宽</value>
+  </data>
+  <data name="LaunchOption.Height" xml:space="preserve">
+    <value>高</value>
+  </data>
+  <data name="LaunchOption.gamescope" xml:space="preserve">
+    <value>在 gamescope 中运行</value>
+  </data>
+  <data name="LaunchOption.gamescope.Hint" xml:space="preserve">
+    <value>游戏在单独的 gamescope 窗口中运行，可以保持比例缩放到任意大小，平铺式窗口管理器也能正常平铺。</value>
+  </data>
+  <data name="LaunchOption.gamescope-output" xml:space="preserve">
+    <value>输出分辨率</value>
+  </data>
+  <data name="LaunchOption.gamescope-output.Hint" xml:space="preserve">
+    <value>gamescope 窗口或全屏画面的大小。</value>
+  </data>
+  <data name="LaunchOption.gamescope-game" xml:space="preserve">
+    <value>游戏分辨率</value>
+  </data>
+  <data name="LaunchOption.gamescope-game.Hint" xml:space="preserve">
+    <value>游戏看到的屏幕大小。设为游戏本身的分辨率（如 1280×720），gamescope 会把画面缩放到输出分辨率。</value>
+  </data>
+  <data name="LaunchOption.gamescope-fullscreen" xml:space="preserve">
+    <value>全屏</value>
+  </data>
+  <data name="LaunchOption.gamescope-fullscreen.Hint" xml:space="preserve">
+    <value>gamescope 窗口全屏显示。</value>
+  </data>
+  <data name="LaunchOption.gamescope-borderless" xml:space="preserve">
+    <value>无边框窗口</value>
+  </data>
+  <data name="LaunchOption.gamescope-borderless.Hint" xml:space="preserve">
+    <value>去掉 gamescope 窗口的标题栏和边框。</value>
+  </data>
+  <data name="LaunchOption.gamescope-scaler" xml:space="preserve">
+    <value>缩放方式</value>
+  </data>
+  <data name="LaunchOption.gamescope-scaler.Hint" xml:space="preserve">
+    <value>fit 保持比例完整显示，integer 只按整数倍放大（像素画最清晰），stretch 忽略比例拉伸铺满，fill 保持比例并裁掉多余部分。</value>
+  </data>
+  <data name="LaunchOption.gamescope-filter" xml:space="preserve">
+    <value>缩放滤镜</value>
+  </data>
+  <data name="LaunchOption.gamescope-filter.Hint" xml:space="preserve">
+    <value>linear 平滑，nearest 保持像素锐利，fsr 和 nis 分别是 AMD FSR 1 和 NVIDIA 图像缩放的锐化放大。</value>
+  </data>
+  <data name="LaunchOption.gamescope-fps" xml:space="preserve">
+    <value>帧率上限</value>
+  </data>
+  <data name="LaunchOption.gamescope-fps.Hint" xml:space="preserve">
+    <value>由 gamescope 限制游戏的帧率。</value>
+  </data>
+  <data name="LaunchOption.gamescope-grab-cursor" xml:space="preserve">
+    <value>锁定鼠标</value>
+  </data>
+  <data name="LaunchOption.gamescope-grab-cursor.Hint" xml:space="preserve">
+    <value>鼠标不会移出游戏窗口，适合用鼠标转动视角的游戏。</value>
+  </data>
+  <data name="LaunchOption.gamescope-hdr" xml:space="preserve">
+    <value>HDR</value>
+  </data>
+  <data name="LaunchOption.gamescope-hdr.Hint" xml:space="preserve">
+    <value>由 gamescope 输出 HDR，需要支持 HDR 的显示器和合成器。</value>
+  </data>
+  <data name="LaunchOption.proton-wayland" xml:space="preserve">
+    <value>原生 Wayland</value>
+  </data>
+  <data name="LaunchOption.proton-wayland.Hint" xml:space="preserve">
+    <value>使用 Wine 的 Wayland 驱动代替 XWayland（Proton 10 及以上、GE-Proton）。窗口能正常平铺，缩放也更清晰。不建议与 gamescope 同时使用。</value>
+  </data>
+  <data name="LaunchOption.proton-wined3d" xml:space="preserve">
+    <value>使用 WineD3D（OpenGL）</value>
+  </data>
+  <data name="LaunchOption.proton-wined3d.Hint" xml:space="preserve">
+    <value>用 OpenGL 代替 DXVK 实现 Direct3D 9–11。老游戏黑屏、花屏或无法播放视频时值得一试。</value>
+  </data>
+  <data name="LaunchOption.proton-no-ntsync" xml:space="preserve">
+    <value>禁用 NTSync</value>
+  </data>
+  <data name="LaunchOption.proton-no-ntsync.Hint" xml:space="preserve">
+    <value>改用 fsync 或 esync。游戏卡死或随机崩溃时可以尝试。</value>
+  </data>
+  <data name="LaunchOption.proton-no-fsync" xml:space="preserve">
+    <value>禁用 fsync</value>
+  </data>
+  <data name="LaunchOption.proton-no-fsync.Hint" xml:space="preserve">
+    <value>改用 esync。</value>
+  </data>
+  <data name="LaunchOption.proton-no-esync" xml:space="preserve">
+    <value>禁用 esync</value>
+  </data>
+  <data name="LaunchOption.proton-no-esync.Hint" xml:space="preserve">
+    <value>与禁用 fsync 一起使用时改用 Wine 自身的同步方式：最慢，但兼容性最好。</value>
+  </data>
+  <data name="LaunchOption.proton-hdr" xml:space="preserve">
+    <value>HDR（Proton）</value>
+  </data>
+  <data name="LaunchOption.proton-hdr.Hint" xml:space="preserve">
+    <value>让游戏输出 HDR（GE-Proton 等构建），需要同时开启原生 Wayland 并使用支持 HDR 的显示器。</value>
+  </data>
+  <data name="LaunchOption.dxvk-hud" xml:space="preserve">
+    <value>DXVK 叠加信息</value>
+  </data>
+  <data name="LaunchOption.dxvk-hud.Hint" xml:space="preserve">
+    <value>在游戏画面上显示帧率、帧时间等信息，仅对通过 DXVK 渲染的游戏有效。</value>
+  </data>
+  <data name="LaunchOption.dxvk-fps" xml:space="preserve">
+    <value>DXVK 帧率上限</value>
+  </data>
+  <data name="LaunchOption.dxvk-fps.Hint" xml:space="preserve">
+    <value>由 DXVK 限制帧率，适合不使用 gamescope 时。</value>
+  </data>
+  <data name="LaunchOption.gamemode" xml:space="preserve">
+    <value>GameMode</value>
+  </data>
+  <data name="LaunchOption.gamemode.Hint" xml:space="preserve">
+    <value>游戏运行期间由 Feral GameMode 把 CPU 和 GPU 切换到性能模式。</value>
+  </data>
+  <data name="LaunchOption.mangohud" xml:space="preserve">
+    <value>MangoHud</value>
+  </data>
+  <data name="LaunchOption.mangohud.Hint" xml:space="preserve">
+    <value>显示帧率、CPU/GPU 占用和温度的叠加层。</value>
+  </data>
+  <data name="LaunchOption.nvidia-prime" xml:space="preserve">
+    <value>使用 NVIDIA 独显</value>
+  </data>
+  <data name="LaunchOption.nvidia-prime.Hint" xml:space="preserve">
+    <value>双显卡笔记本上让游戏在 NVIDIA 独显上渲染（PRIME render offload）。通过 DXVK 渲染的游戏通常已经自动使用独显。</value>
+  </data>
+  <data name="LaunchOption.dri-prime" xml:space="preserve">
+    <value>使用独立显卡</value>
+  </data>
+  <data name="LaunchOption.dri-prime.Hint" xml:space="preserve">
+    <value>双显卡电脑上让游戏在独立显卡上渲染（DRI_PRIME）。</value>
+  </data>
 </root>

@@ -2286,4 +2286,166 @@
   <data name="Launch.Umu.Failed" xml:space="preserve">
     <value>The Steam Linux Runtime could not be prepared; starting without umu</value>
   </data>
+  <data name="Runtime.LaunchOptions" xml:space="preserve">
+    <value>Launch options</value>
+  </data>
+  <data name="Runtime.LaunchOptions.Hint" xml:space="preserve">
+    <value>Options you turn on are written into the launch options below. You can also edit them directly; %command% stands for the game. A command template set in a launch profile replaces these.</value>
+  </data>
+  <data name="Runtime.LaunchOptions.Invalid" xml:space="preserve">
+    <value>The launch options cannot be read: {detail}</value>
+  </data>
+  <data name="LaunchOption.Group.Display" xml:space="preserve">
+    <value>Display (gamescope)</value>
+  </data>
+  <data name="LaunchOption.Group.Proton" xml:space="preserve">
+    <value>Proton</value>
+  </data>
+  <data name="LaunchOption.Group.Graphics" xml:space="preserve">
+    <value>Graphics (DXVK)</value>
+  </data>
+  <data name="LaunchOption.Group.Performance" xml:space="preserve">
+    <value>Performance and GPU</value>
+  </data>
+  <data name="LaunchOption.Default" xml:space="preserve">
+    <value>Default</value>
+  </data>
+  <data name="LaunchOption.Width" xml:space="preserve">
+    <value>Width</value>
+  </data>
+  <data name="LaunchOption.Height" xml:space="preserve">
+    <value>Height</value>
+  </data>
+  <data name="LaunchOption.gamescope" xml:space="preserve">
+    <value>Run in gamescope</value>
+  </data>
+  <data name="LaunchOption.gamescope.Hint" xml:space="preserve">
+    <value>The game runs in its own gamescope window, which can be scaled to any size while keeping the aspect ratio and is tiled normally by tiling window managers.</value>
+  </data>
+  <data name="LaunchOption.gamescope-output" xml:space="preserve">
+    <value>Output resolution</value>
+  </data>
+  <data name="LaunchOption.gamescope-output.Hint" xml:space="preserve">
+    <value>Size of the gamescope window or of the full-screen picture.</value>
+  </data>
+  <data name="LaunchOption.gamescope-game" xml:space="preserve">
+    <value>Game resolution</value>
+  </data>
+  <data name="LaunchOption.gamescope-game.Hint" xml:space="preserve">
+    <value>The screen size the game sees. Set it to the game's own resolution (e.g. 1280×720) and gamescope scales the picture to the output resolution.</value>
+  </data>
+  <data name="LaunchOption.gamescope-fullscreen" xml:space="preserve">
+    <value>Fullscreen</value>
+  </data>
+  <data name="LaunchOption.gamescope-fullscreen.Hint" xml:space="preserve">
+    <value>Shows the gamescope window full screen.</value>
+  </data>
+  <data name="LaunchOption.gamescope-borderless" xml:space="preserve">
+    <value>Borderless window</value>
+  </data>
+  <data name="LaunchOption.gamescope-borderless.Hint" xml:space="preserve">
+    <value>Removes the title bar and border of the gamescope window.</value>
+  </data>
+  <data name="LaunchOption.gamescope-scaler" xml:space="preserve">
+    <value>Scaling</value>
+  </data>
+  <data name="LaunchOption.gamescope-scaler.Hint" xml:space="preserve">
+    <value>fit keeps the aspect ratio and shows everything, integer scales by whole multiples (sharpest for pixel art), stretch fills the screen ignoring the ratio, fill keeps the ratio and crops.</value>
+  </data>
+  <data name="LaunchOption.gamescope-filter" xml:space="preserve">
+    <value>Upscaling filter</value>
+  </data>
+  <data name="LaunchOption.gamescope-filter.Hint" xml:space="preserve">
+    <value>linear is smooth, nearest keeps pixels sharp, fsr and nis are the sharpening upscalers AMD FSR 1 and NVIDIA Image Scaling.</value>
+  </data>
+  <data name="LaunchOption.gamescope-fps" xml:space="preserve">
+    <value>Frame rate limit</value>
+  </data>
+  <data name="LaunchOption.gamescope-fps.Hint" xml:space="preserve">
+    <value>gamescope limits the game's frame rate.</value>
+  </data>
+  <data name="LaunchOption.gamescope-grab-cursor" xml:space="preserve">
+    <value>Confine the cursor</value>
+  </data>
+  <data name="LaunchOption.gamescope-grab-cursor.Hint" xml:space="preserve">
+    <value>Keeps the mouse inside the game; for games that turn the camera with the mouse.</value>
+  </data>
+  <data name="LaunchOption.gamescope-hdr" xml:space="preserve">
+    <value>HDR</value>
+  </data>
+  <data name="LaunchOption.gamescope-hdr.Hint" xml:space="preserve">
+    <value>HDR output from gamescope; needs an HDR display and a compositor that supports it.</value>
+  </data>
+  <data name="LaunchOption.proton-wayland" xml:space="preserve">
+    <value>Native Wayland</value>
+  </data>
+  <data name="LaunchOption.proton-wayland.Hint" xml:space="preserve">
+    <value>Uses Wine's Wayland driver instead of XWayland (Proton 10 or later, GE-Proton). Windows tile normally and scale sharply. Not recommended together with gamescope.</value>
+  </data>
+  <data name="LaunchOption.proton-wined3d" xml:space="preserve">
+    <value>Use WineD3D (OpenGL)</value>
+  </data>
+  <data name="LaunchOption.proton-wined3d.Hint" xml:space="preserve">
+    <value>Implements Direct3D 9–11 with OpenGL instead of DXVK. Worth trying when an old game shows a black or garbled screen or cannot play its videos.</value>
+  </data>
+  <data name="LaunchOption.proton-no-ntsync" xml:space="preserve">
+    <value>Disable NTSync</value>
+  </data>
+  <data name="LaunchOption.proton-no-ntsync.Hint" xml:space="preserve">
+    <value>Falls back to fsync or esync. Try it when a game hangs or crashes at random.</value>
+  </data>
+  <data name="LaunchOption.proton-no-fsync" xml:space="preserve">
+    <value>Disable fsync</value>
+  </data>
+  <data name="LaunchOption.proton-no-fsync.Hint" xml:space="preserve">
+    <value>Falls back to esync.</value>
+  </data>
+  <data name="LaunchOption.proton-no-esync" xml:space="preserve">
+    <value>Disable esync</value>
+  </data>
+  <data name="LaunchOption.proton-no-esync.Hint" xml:space="preserve">
+    <value>Together with disabling fsync, Wine's own synchronization is used: slowest, but the most compatible.</value>
+  </data>
+  <data name="LaunchOption.proton-hdr" xml:space="preserve">
+    <value>HDR (Proton)</value>
+  </data>
+  <data name="LaunchOption.proton-hdr.Hint" xml:space="preserve">
+    <value>Lets the game output HDR (GE-Proton and similar builds); needs native Wayland and an HDR display.</value>
+  </data>
+  <data name="LaunchOption.dxvk-hud" xml:space="preserve">
+    <value>DXVK overlay</value>
+  </data>
+  <data name="LaunchOption.dxvk-hud.Hint" xml:space="preserve">
+    <value>Shows the frame rate, frame times and more over the game. Only for games rendered through DXVK.</value>
+  </data>
+  <data name="LaunchOption.dxvk-fps" xml:space="preserve">
+    <value>DXVK frame rate limit</value>
+  </data>
+  <data name="LaunchOption.dxvk-fps.Hint" xml:space="preserve">
+    <value>DXVK limits the frame rate; for use without gamescope.</value>
+  </data>
+  <data name="LaunchOption.gamemode" xml:space="preserve">
+    <value>GameMode</value>
+  </data>
+  <data name="LaunchOption.gamemode.Hint" xml:space="preserve">
+    <value>Feral GameMode switches the CPU and GPU to their performance modes while the game runs.</value>
+  </data>
+  <data name="LaunchOption.mangohud" xml:space="preserve">
+    <value>MangoHud</value>
+  </data>
+  <data name="LaunchOption.mangohud.Hint" xml:space="preserve">
+    <value>Overlay with the frame rate, CPU and GPU load and temperatures.</value>
+  </data>
+  <data name="LaunchOption.nvidia-prime" xml:space="preserve">
+    <value>Use the NVIDIA GPU</value>
+  </data>
+  <data name="LaunchOption.nvidia-prime.Hint" xml:space="preserve">
+    <value>On laptops with two GPUs the game renders on the NVIDIA GPU (PRIME render offload). Games rendered through DXVK usually pick it already.</value>
+  </data>
+  <data name="LaunchOption.dri-prime" xml:space="preserve">
+    <value>Use the discrete GPU</value>
+  </data>
+  <data name="LaunchOption.dri-prime.Hint" xml:space="preserve">
+    <value>On computers with two GPUs the game renders on the discrete one (DRI_PRIME).</value>
+  </data>
 </root>

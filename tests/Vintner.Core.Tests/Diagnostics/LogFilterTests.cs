@@ -89,6 +89,11 @@ public sealed class GraphicsInfoTests : IDisposable
             "NVIDIA:    driver 620.85.02",
             "Vulkan:    lvp (software rendering), nvidia",
         ], GraphicsInfo.Collect(_root));
+        Assert.Equal(["10de"], GraphicsInfo.GpuVendors(_root));
+
+        // A laptop with two GPUs (shown the NVIDIA PRIME option).
+        Write("sys/class/drm/card1/device/vendor", "0x8086\n");
+        Assert.Equal(["10de", "8086"], GraphicsInfo.GpuVendors(_root));
     }
 
     [Fact]

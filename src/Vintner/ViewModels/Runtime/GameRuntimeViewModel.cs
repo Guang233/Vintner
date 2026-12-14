@@ -3,6 +3,7 @@ using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Vintner.Core.Games;
+using Vintner.Core.Launching;
 using Vintner.Core.Library;
 using Vintner.Core.Prefixes;
 using Vintner.Core.Processes;
@@ -84,6 +85,16 @@ public sealed partial class GameRuntimeViewModel : ViewModelBase
         _runners = runners;
         _processes = processes;
         _shell = shell;
+        LaunchOptions = new LaunchOptionsEditorViewModel(program => runners.FindProgram(program) is not null);
+        LaunchOptions.SetTarget(new LaunchOptionTarget(IsTranslated, false));
+        LaunchOptions.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName is nameof(LaunchOptionsEditorViewModel.Text) or nameof(LaunchOptionsEditorViewModel.IsValid))
+            {
+                OnPropertyChanged(nameof(IsDirty));
+                OnPropertyChanged(nameof(CanSave));
+            }
+        };
         LocaleOptions =
         [
             OptionItem.Localized(string.Empty, "Runtime.Locale.None"),
@@ -218,40 +229,23 @@ public sealed partial class GameRuntimeViewModel : ViewModelBase
     public IReadOnlyList<OptionItem> LocaleOptions { get; }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsDirty))]
+    [NotifyPropertyChangedFor(nameof(IsDirty), nameof(CanSave))]
     public partial OptionItem? SelectedLocale { get; set; }
 
     [ObservableProperty]
     public partial string? LocaleWarning { get; set; }
 
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsDirty))]
-    public partial bool GameMode { get; set; }
+    /// <summary>Proton, DXVK, gamescope and wrapper options written into the game's launch options line.</summary>
+    public LaunchOptionsEditorViewModel LaunchOptions { get; }
 
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsDirty))]
-    public partial bool MangoHud { get; set; }
-
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsDirty))]
-    public partial bool Gamescope { get; set; }
-
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsDirty))]
-    public partial string? GamescopeArguments { get; set; }
-
-    public string GameModeHint => ToolHint("gamemoderun");
-
-    public string MangoHudHint => ToolHint("mangohud");
-
-    public string GamescopeHint => ToolHint("gamescope");
+    /// <summary>The line as shown when the page was loaded (older separate wrapper settings folded in).</summary>
+    private string? _loadedLaunchOptions;
 
     public bool IsDirty =>
         Normalize((string?)SelectedLocale?.Value) != _game.Settings.Locale
-        || GameMode != (_game.Settings.GameMode ?? false)
-        || MangoHud != (_game.Settings.MangoHud ?? false)
-        || Gamescope != (_game.Settings.Gamescope ?? false)
-        || Normalize(GamescopeArguments) != _game.Settings.GamescopeArguments;
+        || Normalize(LaunchOptions.Text) != _loadedLaunchOptions;
+
+    public bool CanSave => IsDirty && LaunchOptions.IsValid;
 
     public void Detach()
     {
@@ -263,6 +257,7 @@ public sealed partial class GameRuntimeViewModel : ViewModelBase
     {
         _game = game;
         OnPropertyChanged(nameof(IsDirty));
+        OnPropertyChanged(nameof(CanSave));
     }
 
     [RelayCommand]
@@ -274,17 +269,22 @@ public sealed partial class GameRuntimeViewModel : ViewModelBase
             return;
         }
 
+        // The wrappers are part of the launch options line now; the separate settings are cleared.
+        var line = Normalize(LaunchOptions.Text);
         copy.Settings = copy.Settings with
         {
             Locale = Normalize((string?)SelectedLocale?.Value),
-            GameMode = GameMode ? true : null,
-            MangoHud = MangoHud ? true : null,
-            Gamescope = Gamescope ? true : null,
-            GamescopeArguments = Normalize(GamescopeArguments),
+            CommandTemplate = line,
+            GameMode = null,
+            MangoHud = null,
+            Gamescope = null,
+            GamescopeArguments = null,
         };
         await _library.UpdateAsync(copy);
         _game = copy;
+        _loadedLaunchOptions = line;
         OnPropertyChanged(nameof(IsDirty));
+        OnPropertyChanged(nameof(CanSave));
         _shell.Success(Localizer.Instance["Common.Saved"]);
     }
 
@@ -449,6 +449,7 @@ public sealed partial class GameRuntimeViewModel : ViewModelBase
 
             var runner = _runners.Resolve(prefix.ParsedRunnerRef, PrefixLayout.IsInitialized(prefix.Path) ? prefix.RunnerType : null);
             IsWinePrefix = !prefix.IsExternal && (runner?.Type ?? prefix.RunnerType) == RunnerType.Wine;
+            LaunchOptions.SetTarget(new LaunchOptionTarget(true, (runner?.Type ?? prefix.RunnerType) == RunnerType.Proton));
             Components.Clear();
             if (IsWinePrefix)
             {
@@ -471,10 +472,44 @@ public sealed partial class GameRuntimeViewModel : ViewModelBase
     {
         var locale = game.Settings.Locale ?? string.Empty;
         SelectedLocale = LocaleOptions.FirstOrDefault(o => (string)o.Value == locale) ?? OptionItem.Fixed(locale, locale);
-        GameMode = game.Settings.GameMode ?? false;
-        MangoHud = game.Settings.MangoHud ?? false;
-        Gamescope = game.Settings.Gamescope ?? false;
-        GamescopeArguments = game.Settings.GamescopeArguments;
+        LoadLaunchOptions(game.Settings);
+        _loadedLaunchOptions = Normalize(LaunchOptions.Text);
+    }
+
+    private static bool HasSeparateWrappers(LaunchSettings settings) =>
+        settings.GameMode == true || settings.MangoHud == true || settings.Gamescope == true;
+
+    /// <summary>
+    /// Shows the game's launch options line. Games saved before the editor existed have GameMode,
+    /// MangoHud and gamescope as separate settings: they are shown in the line and moved there on save.
+    /// </summary>
+    private void LoadLaunchOptions(LaunchSettings settings)
+    {
+        if (!HasSeparateWrappers(settings))
+        {
+            LaunchOptions.Load(settings.CommandTemplate);
+            return;
+        }
+
+        LaunchOptionsLine line;
+        try
+        {
+            line = LaunchOptionsLine.Parse(settings.CommandTemplate);
+            if (settings.Gamescope == true)
+            {
+                line.Gamescope = true;
+                line.GamescopeArguments.AddRange(ShellWords.Split(settings.GamescopeArguments));
+            }
+        }
+        catch (FormatException)
+        {
+            LaunchOptions.Load(settings.CommandTemplate);
+            return;
+        }
+
+        line.SetWrapper("gamemoderun", settings.GameMode == true);
+        line.SetWrapper("mangohud", settings.MangoHud == true, "gamemoderun");
+        LaunchOptions.Load(line);
     }
 
     private async Task CheckLocaleAsync(string? locale)
@@ -509,9 +544,6 @@ public sealed partial class GameRuntimeViewModel : ViewModelBase
     /// <summary><c>ja_JP.UTF-8</c> and <c>ja_JP.utf8</c> name the same locale.</summary>
     internal static string NormalizeLocale(string locale) =>
         locale.Replace("-", string.Empty, StringComparison.Ordinal).ToLowerInvariant();
-
-    private string ToolHint(string program) =>
-        _runners.FindProgram(program) is null ? Format.Text("Runtime.Wrapper.Missing", ("program", program)) : string.Empty;
 
     private static string? Normalize(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 }

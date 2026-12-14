@@ -24,6 +24,7 @@ public static class LaunchPlanBuilder
     {
         ArgumentNullException.ThrowIfNull(game);
         ArgumentNullException.ThrowIfNull(profile);
+        var checkPrograms = findProgram is not null;
         findProgram ??= _ => null;
 
         switch (game.Kind)
@@ -135,6 +136,11 @@ public static class LaunchPlanBuilder
                     sources.TryAdd(LaunchSettingsResolver.EnvironmentKey(name), layer);
                 }
             }
+        }
+
+        if (checkPrograms && !isWindows)
+        {
+            RequireTemplatePrograms(template, findProgram);
         }
 
         var fullCommand = template.Apply(command);
@@ -256,6 +262,24 @@ public static class LaunchPlanBuilder
         }
 
         return command;
+    }
+
+    /// <summary>
+    /// Wrappers the launch options editor writes (gamescope, gamemoderun, mangohud) are checked
+    /// before the start, so a missing one is reported by name instead of as a failed process start.
+    /// </summary>
+    private static void RequireTemplatePrograms(CommandTemplate template, Func<string, string?> findProgram)
+    {
+        var known = LaunchOptionCatalog.All.Select(o => o.Program).OfType<string>().ToHashSet(StringComparer.Ordinal);
+        foreach (var word in template.Prefix)
+        {
+            if (known.Contains(word) && findProgram(word) is null)
+            {
+                throw new LaunchException(
+                    LaunchError.WrapperNotFound,
+                    LocalizableText.Of("Launch.Error.WrapperNotFound", ("program", word)));
+            }
+        }
     }
 
     private static IEnumerable<string> BaseCommand(string executable, bool isWindows)
