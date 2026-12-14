@@ -112,9 +112,11 @@ galgame 在 Wine 下最常见的问题是缺少日文字体导致方块字或排
 ### 7.1 Linux
 
 - 通过环境变量设置：`LANG=<locale>`、`LC_ALL=<locale>`；Wine 据此确定 ANSI 代码页（`ja_JP` → CP932），解决 Shift-JIS 乱码；
+- **Proton 还要设置 `HOST_LC_ALL`**：Steam 会把 `LC_ALL` 设为 `C`，Proton 脚本因此丢弃 `LC_ALL`，只在 `HOST_LC_ALL` 存在时用它恢复。只设 `LC_ALL` 等于没设（实测：路径中的中文变成 `?`，游戏找不到数据文件）；
 - 可选时区 `TZ`（个别游戏校验时区）；
 - **前置检查**：执行 `locale -a` 检查目标 locale 是否已生成；未生成时给出按发行版区分的修复说明（如 Arch 系编辑 `/etc/locale.gen` 后执行 `locale-gen`；Debian 系 `dpkg-reconfigure locales`；Fedora 安装对应 `glibc-langpack-*`）。Vintner 不自动执行需 root 的操作；
-- umu 模式下游戏运行在 Steam Linux Runtime 容器中，容器会尝试处理缺失的 locale；仍以实际测试结果为准，并在启动日志中记录容器内生效的 locale。
+- **启动时再检查一次**（M6）：无论区域设置来自游戏、Prefix 模板还是全局，启动前都用 `locale -a` 检查；缺失时在启动日志中写明、启动时提示用户（附各发行版的生成方法），日志页的诊断中也会列出。实测：系统没有 `ja_JP.UTF-8` 时，Wine 回退到英文代码页，日文对话框变成乱码。
+- umu 模式下游戏运行在 Steam Linux Runtime 容器中，容器会尝试处理缺失的 locale；尚未实测，目前缺失时一律提示。
 
 ### 7.2 Windows
 

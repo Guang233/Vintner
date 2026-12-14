@@ -4,7 +4,7 @@ namespace Vintner.Core.Tracking;
 /// Separates "the game is running" processes from infrastructure that may linger
 /// without the game (docs/modules/05-launch-and-tracking.md §3.3).
 /// </summary>
-public static class ProcessClassifier
+public static partial class ProcessClassifier
 {
     private static readonly HashSet<string> InfrastructureNames = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -42,12 +42,16 @@ public static class ProcessClassifier
             return true;
         }
 
-        // umu-launcher runs as "python3 …/umu-run …".
+        // umu-launcher runs as "python3 …/umu-run …", the Proton script as "python3 …/proton waitforexitandrun …":
+        // neither is the game (a failed Proton start must not count as play time).
         return process.CommandLine is { } cmd
                && name.StartsWith("python", StringComparison.OrdinalIgnoreCase)
-               && cmd.Contains("umu", StringComparison.OrdinalIgnoreCase);
+               && (cmd.Contains("umu", StringComparison.OrdinalIgnoreCase) || ProtonScript().IsMatch(cmd));
     }
 
     public static IEnumerable<ProcessEntry> GameProcesses(IEnumerable<ProcessEntry> processes) =>
         processes.Where(p => !IsInfrastructure(p));
+
+    [System.Text.RegularExpressions.GeneratedRegex(@"/proton\s+(waitforexitandrun|waitforexit|run|runinprefix|getcompatpath|getnativepath)\b")]
+    private static partial System.Text.RegularExpressions.Regex ProtonScript();
 }

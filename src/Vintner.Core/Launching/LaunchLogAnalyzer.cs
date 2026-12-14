@@ -32,6 +32,9 @@ public enum LaunchFindingKind
 
     /// <summary>A non-zero exit soon after the start without a recognised cause.</summary>
     EarlyExit,
+
+    /// <summary>The locale the game runs in is not installed: text turns into mojibake.</summary>
+    LocaleMissing,
 }
 
 /// <param name="Evidence">The log lines the finding is based on (a backtrace or traceback for crashes).</param>
@@ -134,6 +137,16 @@ public static partial class LaunchLogAnalyzer
             {
                 // Written by an earlier analysis of the same file.
                 break;
+            }
+
+            if (LocaleMissing().Match(line) is { Success: true } locale)
+            {
+                findings.Add(new LaunchFinding(
+                    LaunchFindingKind.LocaleMissing,
+                    LocalizableText.Of("Launch.Warning.LocaleMissing", ("locale", locale.Groups[1].Value)),
+                    $"locale {locale.Groups[1].Value} is not installed",
+                    line.Trim()));
+                continue;
             }
 
             if (MissingDll().Match(line) is { Success: true } dll)
@@ -382,6 +395,9 @@ public static partial class LaunchLogAnalyzer
             }
         }
     }
+
+    [GeneratedRegex(@"^Warning:\s+locale (\S+) is not installed on this system")]
+    private static partial Regex LocaleMissing();
 
     [GeneratedRegex(@"err:module:import_dll (?:Library|Loading library) (?<dll>[^\s()]+?\.(?:dll|drv|ocx|ax|exe)) \(which is needed by (?<by>.+?)\) not found", RegexOptions.IgnoreCase)]
     private static partial Regex MissingDll();

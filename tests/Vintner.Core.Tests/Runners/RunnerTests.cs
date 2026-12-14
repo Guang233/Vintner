@@ -443,6 +443,7 @@ public class RunnerCommandTests
             plan.Command);
         Assert.Equal("ja_JP.UTF-8", plan.EnvironmentSet["LANG"]);
         Assert.Equal("ja_JP.UTF-8", plan.EnvironmentSet["LC_ALL"]);
+        Assert.Equal("ja_JP.UTF-8", plan.EnvironmentSet["HOST_LC_ALL"]); // Proton drops LC_ALL without it
         Assert.Equal("umu-1234", plan.EnvironmentSet["GAMEID"]); // the prefix layer overrides the generated value
         Assert.Equal("fps", plan.EnvironmentSet["DXVK_HUD"]);
         Assert.Equal(LaunchLayer.Runner, plan.Sources["env:PROTONPATH"]);

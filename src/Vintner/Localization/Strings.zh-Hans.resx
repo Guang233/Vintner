@@ -2259,4 +2259,13 @@
   <data name="Launch.Finding.EarlyExit" xml:space="preserve">
     <value>游戏在 {seconds} 秒后以代码 {code} 退出，日志中看不出原因。调试启动可以记录更多细节。</value>
   </data>
+  <data name="Launch.Warning.Title" xml:space="preserve">
+    <value>启动前请注意</value>
+  </data>
+  <data name="Launch.Warning.LocaleMissing" xml:space="preserve">
+    <value>系统没有 {locale} 区域设置，游戏中的日文或中文可能显示为乱码。请在系统中生成它：Arch 在 /etc/locale.gen 中取消该行的注释并运行“sudo locale-gen”；Debian/Ubuntu 运行“sudo dpkg-reconfigure locales”；Fedora 安装对应语言的 glibc-langpack 软件包。</value>
+  </data>
+  <data name="Launch.Warning.PackedExecutable" xml:space="preserve">
+    <value>{path} 用 Enigma Virtual Box 打包，被 Wine 放到其他地址时会崩溃。Vintner 无法在它旁边写入修正后的副本，请确认游戏目录可写。</value>
+  </data>
 </root>

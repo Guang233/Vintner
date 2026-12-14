@@ -101,7 +101,12 @@ public sealed class GameActions
     {
         try
         {
-            await _sessions.LaunchAsync(gameId, profileId, debug);
+            var session = await _sessions.LaunchAsync(gameId, profileId, debug);
+            foreach (var warning in session.Warnings)
+            {
+                _shell.Warning(Localizer.Instance["Launch.Warning.Title"], Localizer.Instance.Format(warning), Localizer.Instance["Launch.ViewLog"], () => ShowLogs(gameId));
+            }
+
             if (debug)
             {
                 _shell.Info(Localizer.Instance["Launch.Debug.Started"]);
@@ -170,7 +175,7 @@ public sealed class GameActions
         var game = await _library.GetAsync(e.GameId);
         var title = game?.Title ?? string.Empty;
         var problem = e.Findings.FirstOrDefault(f => f.IsCrash)
-                      ?? e.Findings.FirstOrDefault(f => f.Kind is LaunchFindingKind.MissingDll or LaunchFindingKind.VulkanUnavailable);
+                      ?? e.Findings.FirstOrDefault(f => f.Kind is LaunchFindingKind.MissingDll or LaunchFindingKind.VulkanUnavailable or LaunchFindingKind.LocaleMissing);
         if (problem is not null && e.Reason != MonitorEndReason.NeverStarted)
         {
             // The launch log explains it; the toast leads there (docs/modules/05-launch-and-tracking.md §7).

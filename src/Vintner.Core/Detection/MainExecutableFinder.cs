@@ -293,7 +293,8 @@ public static partial class MainExecutableFinder
         dotnet.*|ndp\d+.*|directx.*|.*crash.*|unitycrashhandler.*|crashpad.*|.*errorreport.*|bugreport.*|
         .*updater.*|update|patch(er)?|notification_helper|cefsharp.*|qtwebengineprocess|.*helper|
         python\w*|pythonw|java|javaw|ue4prereqsetup.*|ueprereqsetup.*|easyanticheat.*|be(service|launcher)?_?.*setup.*|
-        zsync.*|7z.*|unrar|rar|winrar
+        zsync.*|7z.*|unrar|rar|winrar|
+        .*\.vintner
     )$")]
     private static partial Regex ExcludedName();
 

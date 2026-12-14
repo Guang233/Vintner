@@ -3,6 +3,7 @@ using Vintner.Core.Games;
 using Vintner.Core.Launching;
 using Vintner.Core.Library;
 using Vintner.Core.Localization;
+using Vintner.Core.Platform;
 using Vintner.Core.Settings;
 
 namespace Vintner.Core.Tracking;
@@ -18,6 +19,9 @@ public sealed record ActiveSession(
     TimeSpan PausedDuration,
     string LogPath)
 {
+    /// <summary>Problems found before the start, e.g. a missing locale (<see cref="LaunchPreparation"/>).</summary>
+    public IReadOnlyList<LocalizableText> Warnings { get; init; } = [];
+
     public TimeSpan PlayedDuration(DateTimeOffset now) =>
         StartedAt is null ? TimeSpan.Zero : Max(now - StartedAt.Value - PausedDuration, TimeSpan.Zero);
 
@@ -46,6 +50,7 @@ public sealed partial class GameSessionService : IAsyncDisposable
     private readonly TimeProvider _time;
     private readonly ILogger<GameSessionService> _logger;
     private readonly ILaunchContextProvider? _contexts;
+    private readonly ISystemLocales? _locales;
     private readonly ISteamLaunchProvider? _steam;
     private readonly Lock _gate = new();
     private readonly Dictionary<Guid, Tracked> _active = [];
@@ -61,8 +66,10 @@ public sealed partial class GameSessionService : IAsyncDisposable
         TimeProvider time,
         ILogger<GameSessionService> logger,
         ILaunchContextProvider? contexts = null,
-        ISteamLaunchProvider? steam = null)
+        ISteamLaunchProvider? steam = null,
+        ISystemLocales? locales = null)
     {
+        _locales = locales;
         _contexts = contexts;
         _steam = steam;
         _games = games;
@@ -132,7 +139,18 @@ public sealed partial class GameSessionService : IAsyncDisposable
         var profile = (profileId is { } id ? game.LaunchProfiles.FirstOrDefault(p => p.Id == id) : null) ?? game.DefaultProfile
                       ?? throw new LaunchException(LaunchError.ExecutableNotFound, LocalizableText.Of("Launch.Error.NoProfile"));
 
-        var plan = await BuildPlanAsync(game, profile, debug, cancellationToken).ConfigureAwait(false);
+        var built = await BuildPlanAsync(game, profile, debug, cancellationToken).ConfigureAwait(false);
+        LaunchPlan plan;
+        IReadOnlyList<LocalizableText> warnings;
+        try
+        {
+            (plan, warnings) = LaunchPreparation.Prepare(built, _locales);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            throw new LaunchException(LaunchError.StartFailed, LocalizableText.Of("Launch.Error.StartFailed", ("detail", ex.Message)), ex.Message, ex);
+        }
+
         var sessionId = Guid.NewGuid();
         var now = _time.GetUtcNow();
 
@@ -149,6 +167,7 @@ public sealed partial class GameSessionService : IAsyncDisposable
             {
                 Title = game.Title,
                 Plan = plan,
+                Warnings = warnings,
             };
             _active[gameId] = tracked;
         }
@@ -480,6 +499,9 @@ public sealed partial class GameSessionService : IAsyncDisposable
 
         public LaunchPlan? Plan { get; init; }
 
+        /// <summary>Problems found before the start (<see cref="LaunchPreparation"/>), shown to the user.</summary>
+        public IReadOnlyList<LocalizableText> Warnings { get; init; } = [];
+
         public Guid SessionId { get; } = sessionId;
 
         public Guid ProfileId { get; } = profileId;
@@ -497,7 +519,10 @@ public sealed partial class GameSessionService : IAsyncDisposable
         public Task? Loop { get; set; }
 
         public ActiveSession Snapshot() =>
-            new(GameId, SessionId, ProfileId, Monitor.Phase, LaunchedAt, Monitor.StartedAt, Monitor.PausedDuration, LogPath);
+            new(GameId, SessionId, ProfileId, Monitor.Phase, LaunchedAt, Monitor.StartedAt, Monitor.PausedDuration, LogPath)
+            {
+                Warnings = Warnings,
+            };
     }
 
     [LoggerMessage(Level = LogLevel.Information, Message = "「{Title}」 started ({Kind}, tracking: {Method}); launch log {LogPath}")]

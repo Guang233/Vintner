@@ -71,6 +71,22 @@ gamemoderun  gamescope -W 2560 -H 1440 -f --  mangohud  umu-run Game.exe
 
 不启动，仅展示：最终参数数组（可复制为 shell 命令）、与当前环境不同的环境变量、每一项的来源层级、将要执行的前置任务。
 
+### 2.5 启动前准备（M6）
+
+在真实游戏上发现的问题，启动 Wine/Proton 游戏前统一处理（`LaunchPreparation`）：
+
+- **创建 Prefix 目录**：不用 umu 直接运行 Proton 时，Proton 要在 `STEAM_COMPAT_DATA_PATH` 里创建 `pfx.lock`，目录不存在就直接报 `FileNotFoundError` 退出。之前每个新游戏的第一次启动都会因此失败。
+- **Enigma Virtual Box 打包的可执行文件**：
+  - 汉化补丁常用 Enigma Virtual Box 把补丁文件打包进 exe。打包后的 exe 保留了原程序的“动态基址”（ASLR）标志，但重定位表换成了 Enigma 自己的。
+  - Wine 会把这类 exe 放到别的地址（Proton 10 在 `0x7BE10000`，Wine 11 在 `0x410000`），游戏一访问绝对地址就崩溃。实测《素晴日》汉化版 `BGI-CHS.exe`：`page fault on read access to 00503734`。
+  - 处理方式：在原文件旁边写一份去掉该标志的副本 `<名称>.vintner.exe`（游戏要在 exe 所在目录找数据，副本不能放别处），启动时改用副本，原文件不动。
+  - 原文件大小或修改时间变了就重新生成。副本不会被识别为游戏的可执行文件。写不进去时提示用户检查目录权限。
+  - 判断条件：有 `.enigma*` 节，且设置了动态基址标志。
+- **区域设置**：Proton 需要 `HOST_LC_ALL`（modules/03 §7）；系统缺少所需 locale 时在启动时提示。
+- 这些处理都写在启动日志开头（`Executable:`、`Warning:` 行）。
+
+另外，Proton 脚本本身（`python3 …/proton waitforexitandrun …`）不算游戏进程，Proton 启动失败时不会记下几秒的游玩时间。
+
 ## 3. Linux 进程启动与追踪
 
 ### 3.1 启动方式

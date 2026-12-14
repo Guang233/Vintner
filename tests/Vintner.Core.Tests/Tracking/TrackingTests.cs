@@ -18,6 +18,8 @@ public class ProcessClassifierTests
     [InlineData("Z:\\games\\Game.exe", null, false)]
     [InlineData("python3", "/usr/bin/python3 /usr/bin/umu-run game.exe", true)]
     [InlineData("python3", "/opt/renpy/lib/python3 game.py", false)]
+    [InlineData("python3", "python3 /home/u/.steam/root/compatibilitytools.d/GE-Proton10-34/proton waitforexitandrun /games/vn/game.exe", true)]
+    [InlineData("python3", "python3 /games/proton/run.py", false)]
     [InlineData("gamescope", null, true)]
     [InlineData("LEProc.exe", null, true)]
     public void Classifies_infrastructure(string name, string? commandLine, bool expected)

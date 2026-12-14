@@ -119,7 +119,11 @@ public static class LaunchPlanBuilder
             if (effective.Locale is { } locale)
             {
                 var layer = effective.Sources.GetValueOrDefault(LaunchSettingsResolver.LocaleKey, LaunchLayer.Game);
-                foreach (var name in new[] { "LANG", "LC_ALL" })
+                // Proton drops LC_ALL (Steam sets it to C) and restores it from HOST_LC_ALL.
+                string[] names = runner?.Runner.Type == Runners.RunnerType.Proton && game.Kind == GameKind.Translated
+                    ? ["LANG", "LC_ALL", "HOST_LC_ALL"]
+                    : ["LANG", "LC_ALL"];
+                foreach (var name in names)
                 {
                     environment[name] = locale;
                     sources.TryAdd(LaunchSettingsResolver.EnvironmentKey(name), layer);
