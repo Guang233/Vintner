@@ -51,7 +51,13 @@ public static class LaunchPreparation
             }
         }
 
-        if (locales is not null && plan.EnvironmentSet.TryGetValue("LC_ALL", out var locale) && !locales.IsAvailable(locale))
+        if (locales is not null && plan.EnvironmentSet.TryGetValue("LC_ALL", out var locale) && !locales.IsAvailable(locale)
+            && plan.EnvironmentSet.ContainsKey("PROTONPATH"))
+        {
+            // umu: pressure-vessel generates missing locales inside the Steam Linux Runtime.
+            notes.Add($"Locale:    {locale} is not installed on this system; the Steam Linux Runtime (umu) generates it");
+        }
+        else if (locales is not null && plan.EnvironmentSet.TryGetValue("LC_ALL", out locale) && !locales.IsAvailable(locale))
         {
             notes.Add($"Warning:   locale {locale} is not installed on this system; Wine falls back to English and the game's text may be garbled");
             warnings.Add(LocalizableText.Of("Launch.Warning.LocaleMissing", ("locale", locale)));

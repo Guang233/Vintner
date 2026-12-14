@@ -1,3 +1,4 @@
+using Vintner.Core.Tasks;
 using Avalonia.Threading;
 using Vintner.Core.Games;
 using Vintner.Core.Launching;
@@ -23,6 +24,7 @@ public sealed class GameActions
     private readonly GameSessionService _sessions;
     private readonly UiShell _shell;
     private readonly PrefixService? _prefixes;
+    private readonly UmuSetup? _umu;
     private readonly ISettingsService _settings;
     private readonly CollectionService _collections;
     private readonly Core.Platform.DesktopShortcuts _shortcuts;
@@ -37,8 +39,10 @@ public sealed class GameActions
         CollectionService collections,
         Core.Platform.DesktopShortcuts shortcuts,
         Core.Platform.IAppPaths paths,
-        PrefixService? prefixes = null)
+        PrefixService? prefixes = null,
+        UmuSetup? umu = null)
     {
+        _umu = umu;
         _shortcuts = shortcuts;
         _paths = paths;
         _collections = collections;
@@ -99,6 +103,7 @@ public sealed class GameActions
     /// <param name="debug">Debug launch: detailed Wine/DXVK/VKD3D logging in the launch log.</param>
     public async Task LaunchAsync(Guid gameId, Guid? profileId, bool debug = false)
     {
+        await PrepareUmuAsync(gameId);
         try
         {
             var session = await _sessions.LaunchAsync(gameId, profileId, debug);
@@ -115,6 +120,40 @@ public sealed class GameActions
         catch (LaunchException ex)
         {
             _shell.Error(LocalizableText.Of("Launch.Error.Title"), ex.UserMessage ?? LocalizableText.Of("Launch.Error.StartFailed", ("detail", ex.Message)));
+        }
+    }
+
+    /// <summary>
+    /// Before the first Proton launch: install umu and its runtime as a visible task, then start the
+    /// game (docs/modules/02-runners.md §7.1). If that fails the game still starts, without umu.
+    /// </summary>
+    private async Task PrepareUmuAsync(Guid gameId)
+    {
+        if (_umu is null || _prefixes is null || await _library.GetAsync(gameId) is not { Kind: GameKind.Translated } game)
+        {
+            return;
+        }
+
+        RunnerLaunchContext? context;
+        try
+        {
+            context = await _prefixes.GetContextAsync(game);
+        }
+        catch (LaunchException)
+        {
+            return; // reported by the launch itself
+        }
+
+        if (context is null || !_umu.IsNeeded(context.Runner))
+        {
+            return;
+        }
+
+        _shell.Info(Localizer.Instance["Launch.Umu.Preparing"]);
+        var task = _umu.Enqueue(context.Runner);
+        if (await task.Completion != BackgroundTaskState.Succeeded)
+        {
+            _shell.Warning(Localizer.Instance["Launch.Umu.Failed"], UiShell.Describe(task.Error));
         }
     }
 

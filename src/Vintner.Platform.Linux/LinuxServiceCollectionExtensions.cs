@@ -22,6 +22,7 @@ public static class LinuxServiceCollectionExtensions
         services.AddSingleton(sp => RunnerPaths.ForLinux(sp.GetRequiredService<IAppPaths>()));
         services.AddSingleton<RunnerService>();
         services.AddSingleton<RunnerInstaller>();
+        services.AddSingleton<UmuSetup>();
         services.AddSingleton<PrefixService>();
         services.AddSingleton<ILaunchContextProvider>(sp => sp.GetRequiredService<PrefixService>());
 

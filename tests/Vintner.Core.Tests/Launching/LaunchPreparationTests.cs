@@ -115,5 +115,24 @@ public sealed class LaunchPreparationTests : IDisposable
         Assert.Equal(LaunchFindingKind.LocaleMissing, finding.Kind);
         Assert.False(finding.IsCrash);
         Assert.Empty(LaunchPreparation.Prepare(Plan(exe, environment), new Locales("ja_JP.UTF-8")).Warnings);
+
+        // umu: the Steam Linux Runtime generates the locale, so there is nothing to warn about.
+        environment["PROTONPATH"] = "/opt/ge-proton";
+        var (umuPlan, umuWarnings) = LaunchPreparation.Prepare(Plan(exe, environment), new Locales("zh_CN.UTF-8"));
+        Assert.Empty(umuWarnings);
+        Assert.Contains(umuPlan.Notes, n => n.Contains("Steam Linux Runtime (umu) generates it", StringComparison.Ordinal));
     }
+}
+
+public class LocaleGuessTests
+{
+    [Theory]
+    [InlineData("东方非想天则 ～ 追寻特大型人偶之谜", "/games/[th123] 东方非想天则 (汉化版)", "zh_CN.UTF-8")]
+    [InlineData("サクラノ詩", "/games/sakura", "ja_JP.UTF-8")]
+    [InlineData("Some Game", "/games/Some Game 繁體中文版", "zh_TW.UTF-8")]
+    [InlineData("Some Game", "/games/somegame_CHS", "zh_CN.UTF-8")]
+    [InlineData("東方紅魔郷", "/games/th06", null)]
+    [InlineData("Celeste", "/games/Celeste", null)]
+    public void Guesses_only_from_clear_markers(string title, string directory, string? locale) =>
+        Assert.Equal(locale, LocaleGuess.For(title, directory));
 }

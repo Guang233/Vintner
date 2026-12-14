@@ -166,6 +166,7 @@ public sealed class RunnerAndPrefixServiceTests : IAsyncLifetime
         });
         services.AddSingleton<RunnerService>();
         services.AddSingleton<RunnerInstaller>();
+        services.AddSingleton<UmuSetup>();
         services.AddSingleton<PrefixService>();
         _services = services.BuildServiceProvider();
         await _services.GetRequiredService<DatabaseInitializer>().InitializeAsync(Ct);
@@ -347,6 +348,41 @@ public sealed class RunnerAndPrefixServiceTests : IAsyncLifetime
         var (source, release) = await PublishDxvkAsync(version, dlls);
         await _services.GetRequiredService<RunnerInstaller>().InstallAsync(source, release, "default", new FakeTaskContext());
         return Runners.Components.Single(c => c.Version == version);
+    }
+
+    [Fact]
+    public async Task Umu_runtime_is_prepared_once_before_the_first_proton_launch()
+    {
+        if (OperatingSystem.IsWindows())
+        {
+            return;
+        }
+
+        var (source, release) = await PublishGeProtonAsync();
+        await _services.GetRequiredService<RunnerInstaller>().InstallAsync(source, release, "x86_64", new FakeTaskContext());
+        var proton = Assert.Single(Runners.Runners);
+        await File.WriteAllTextAsync(Path.Combine(proton.Path, "toolmanifest.vdf"), "\"manifest\"\n{\n  \"require_tool_appid\" \"4183110\"\n}\n", Ct);
+
+        // umu already installed (a recording stand-in): only the runtime is missing.
+        var umuDir = Path.Combine(_temp.Path, "data", "tools", "umu");
+        Directory.CreateDirectory(umuDir);
+        var calls = Path.Combine(_temp.Path, "umu-calls.log");
+        await File.WriteAllTextAsync(Path.Combine(umuDir, "umu-run"),
+            $"#!/bin/sh\nprintf '%s %s %s\\n' \"$UMU_NO_PROTON\" \"$PROTONPATH\" \"$*\" >> '{calls}'\necho 'INFO: Using steamrt4'\n", Ct);
+        File.SetUnixFileMode(Path.Combine(umuDir, "umu-run"), UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+        Runners.Refresh();
+        var umu = _services.GetRequiredService<UmuSetup>();
+        Assert.Equal("4183110", UmuSetup.RequiredRuntime(proton.Path));
+        Assert.True(umu.IsNeeded(proton));
+
+        var task = umu.Enqueue(proton);
+        Assert.Same(task, umu.Enqueue(proton)); // a second click joins the running preparation
+        await SucceedsAsync(task);
+
+        Assert.Equal($"1 {proton.Path} true", (await File.ReadAllTextAsync(calls, Ct)).Trim());
+        Assert.Contains("INFO: Using steamrt4", task.GetLogSnapshot());
+        Assert.False(umu.IsNeeded(proton));
+        Assert.True(File.Exists(Path.Combine(_temp.Path, "data", "tools", "umu-runtime", "4183110.ready")));
     }
 
     private static async Task SucceedsAsync(BackgroundTask task)

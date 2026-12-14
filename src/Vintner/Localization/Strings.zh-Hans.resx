@@ -2268,4 +2268,22 @@
   <data name="Launch.Warning.PackedExecutable" xml:space="preserve">
     <value>{path} 用 Enigma Virtual Box 打包，被 Wine 放到其他地址时会崩溃。Vintner 无法在它旁边写入修正后的副本，请确认游戏目录可写。</value>
   </data>
+  <data name="Task.PrepareUmu" xml:space="preserve">
+    <value>准备 Steam 运行环境（umu）</value>
+  </data>
+  <data name="Task.Step.DownloadingRuntime" xml:space="preserve">
+    <value>正在下载 Steam 运行环境（首次约 800 MB）…</value>
+  </data>
+  <data name="Runner.Error.UmuMissing" xml:space="preserve">
+    <value>找不到 umu-launcher。</value>
+  </data>
+  <data name="Runner.Error.UmuRuntime" xml:space="preserve">
+    <value>umu 未能准备好 Steam 运行环境（退出码 {code}），详情见任务日志。</value>
+  </data>
+  <data name="Launch.Umu.Preparing" xml:space="preserve">
+    <value>首次通过 Proton 启动：Vintner 正在下载 umu 及其运行游戏所用的 Steam 运行环境（约 800 MB，只需一次）。准备好后游戏会自动启动，进度见任务面板。</value>
+  </data>
+  <data name="Launch.Umu.Failed" xml:space="preserve">
+    <value>Steam 运行环境未能准备好，将不使用 umu 启动</value>
+  </data>
 </root>

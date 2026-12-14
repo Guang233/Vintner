@@ -149,6 +149,16 @@ Proton 分支列表参考 ProtonPlus（2026-12）。未收录的：Proton-Tkg �
 
 **首次运行**：umu 会下载 Steam Linux Runtime（数百 MB）。Vintner 将其作为“准备运行环境”任务展示，转发 umu 输出到任务日志。
 
+**M6 实现（开箱即用）**：
+- 之前只有在引导中下载运行器时才会顺带安装 umu。用户已经有 Proton（比如 Steam 里装的 GE-Proton）时，umu 从来不会被装上，所有游戏都走 §7.2 的直接调用。
+- 现在每次通过 Proton 启动游戏前，`UmuSetup` 都会检查（“使用 umu”设置开启时）：umu 没装，或者该运行器所需运行时的就绪标记 `<data>/tools/umu-runtime/<appid>.ready` 不存在，就先运行一个可见的后台任务“准备 Steam 运行环境（umu）”：
+  1. umu 没装时，下载 umu 的 zipapp；
+  2. 运行 `UMU_NO_PROTON=1 PROTONPATH=<运行器> umu-run true`。这会下载或更新运行器所需的 Steam Linux Runtime（由 `toolmanifest.vdf` 的 `require_tool_appid` 决定，如 1628350 = sniper），并启动一次容器，不碰任何 Prefix；
+  3. 成功后写入就绪标记。
+- 首次约 800 MB。启动时提示用户正在准备，准备完成后游戏自动启动。准备失败时提示原因，游戏照常不经 umu 启动。同一运行时的准备进行中时，再次点击启动会等待同一个任务。
+- **为什么要默认用 umu**（实测）：系统没有生成 `ja_JP.UTF-8` 时，直接调用 Proton 的日文游戏对话框是乱码；经 umu 运行时，容器内的 pressure-vessel 会生成缺失的 locale（日志中有 `pv-locale-gen: Missing locale ja_JP.UTF-8`），同一游戏显示正常的日文。因此使用 umu 时不再提示缺少 locale（modules/05 §2.5）。
+- 由直接调用 Proton 创建的 Prefix（含真实的 `pfx/` 目录）可以直接改用 umu：umu 只在 `pfx` 不是目录时才创建指向自身的链接。
+
 ### 7.2 Proton 直接调用（回退）
 
 umu 不可用且用户拒绝下载时使用：

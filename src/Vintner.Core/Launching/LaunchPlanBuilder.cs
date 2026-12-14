@@ -116,9 +116,15 @@ public static class LaunchPlanBuilder
         if (!isWindows)
         {
             command = ApplyWrappers(command, effective, findProgram);
-            if (effective.Locale is { } locale)
+            var guessed = effective.Locale is null && game.Kind == GameKind.Translated ? LocaleGuess.For(game.Title, game.InstallDirectory) : null;
+            if (guessed is not null)
             {
-                var layer = effective.Sources.GetValueOrDefault(LaunchSettingsResolver.LocaleKey, LaunchLayer.Game);
+                notes.Add($"Locale:    {guessed} guessed from the name of the game or its folder; set a locale in the game's settings to change it");
+            }
+
+            if ((effective.Locale ?? guessed) is { } locale)
+            {
+                var layer = effective.Sources.GetValueOrDefault(LaunchSettingsResolver.LocaleKey, guessed is null ? LaunchLayer.Game : LaunchLayer.Runner);
                 // Proton drops LC_ALL (Steam sets it to C) and restores it from HOST_LC_ALL.
                 string[] names = runner?.Runner.Type == Runners.RunnerType.Proton && game.Kind == GameKind.Translated
                     ? ["LANG", "LC_ALL", "HOST_LC_ALL"]

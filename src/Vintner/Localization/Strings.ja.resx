@@ -2268,4 +2268,22 @@
   <data name="Launch.Warning.PackedExecutable" xml:space="preserve">
     <value>{path} は Enigma Virtual Box でパックされており、Wine が別のアドレスに配置するとクラッシュします。修正したコピーを隣に書き込めませんでした。ゲームフォルダーが書き込み可能か確認してください。</value>
   </data>
+  <data name="Task.PrepareUmu" xml:space="preserve">
+    <value>Steam Linux Runtime（umu）を準備</value>
+  </data>
+  <data name="Task.Step.DownloadingRuntime" xml:space="preserve">
+    <value>Steam Linux Runtime をダウンロード中（初回は約 800 MB）…</value>
+  </data>
+  <data name="Runner.Error.UmuMissing" xml:space="preserve">
+    <value>umu-launcher が見つかりません。</value>
+  </data>
+  <data name="Runner.Error.UmuRuntime" xml:space="preserve">
+    <value>umu が Steam Linux Runtime を準備できませんでした（終了コード {code}）。詳細はタスクのログを参照してください。</value>
+  </data>
+  <data name="Launch.Umu.Preparing" xml:space="preserve">
+    <value>初めての Proton 起動：umu と、ゲームを実行する Steam Linux Runtime（約 800 MB、初回のみ）をダウンロードしています。準備ができるとゲームが起動します。進行状況はタスクパネルで確認できます。</value>
+  </data>
+  <data name="Launch.Umu.Failed" xml:space="preserve">
+    <value>Steam Linux Runtime を準備できませんでした。umu を使わずに起動します</value>
+  </data>
 </root>

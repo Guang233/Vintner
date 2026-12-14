@@ -2268,4 +2268,22 @@
   <data name="Launch.Warning.PackedExecutable" xml:space="preserve">
     <value>{path} is packed with Enigma Virtual Box and crashes when Wine moves it to another address. Vintner could not write a fixed copy next to it; check that the game folder is writable.</value>
   </data>
+  <data name="Task.PrepareUmu" xml:space="preserve">
+    <value>Preparing the Steam Linux Runtime (umu)</value>
+  </data>
+  <data name="Task.Step.DownloadingRuntime" xml:space="preserve">
+    <value>Downloading the Steam Linux Runtime (about 800 MB the first time)…</value>
+  </data>
+  <data name="Runner.Error.UmuMissing" xml:space="preserve">
+    <value>umu-launcher is not available.</value>
+  </data>
+  <data name="Runner.Error.UmuRuntime" xml:space="preserve">
+    <value>umu could not prepare the Steam Linux Runtime (exit code {code}). See the task log for details.</value>
+  </data>
+  <data name="Launch.Umu.Preparing" xml:space="preserve">
+    <value>First Proton launch: Vintner is downloading umu and the Steam Linux Runtime it runs games in (about 800 MB, once). The game starts when it is ready; progress is in the task panel.</value>
+  </data>
+  <data name="Launch.Umu.Failed" xml:space="preserve">
+    <value>The Steam Linux Runtime could not be prepared; starting without umu</value>
+  </data>
 </root>
