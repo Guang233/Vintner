@@ -1,4 +1,3 @@
-using Vintner.Core.Tasks;
 using Avalonia.Threading;
 using Vintner.Core.Games;
 using Vintner.Core.Launching;
@@ -7,6 +6,7 @@ using Vintner.Core.Localization;
 using Vintner.Core.Prefixes;
 using Vintner.Core.Runners;
 using Vintner.Core.Settings;
+using Vintner.Core.Tasks;
 using Vintner.Core.Tracking;
 using Vintner.Localization;
 using Vintner.Services;
