@@ -24,7 +24,11 @@ public sealed record ActiveSession(
     private static TimeSpan Max(TimeSpan a, TimeSpan b) => a > b ? a : b;
 }
 
-public sealed record SessionEndedEventArgs(Guid GameId, PlaySession? Session, MonitorEndReason Reason, int? ExitCode, string LogPath);
+public sealed record SessionEndedEventArgs(Guid GameId, PlaySession? Session, MonitorEndReason Reason, int? ExitCode, string LogPath)
+{
+    /// <summary>What the launch log shows went wrong (<see cref="LaunchLogAnalyzer"/>).</summary>
+    public IReadOnlyList<LaunchFinding> Findings { get; init; } = [];
+}
 
 /// <summary>
 /// Launches games, tracks their processes and records play sessions
@@ -98,7 +102,8 @@ public sealed partial class GameSessionService : IAsyncDisposable
 
     /// <summary>Builds the launch plan without starting anything (launch preview, FR-CFG-06).</summary>
     /// <exception cref="LaunchException">The game cannot be launched.</exception>
-    public async Task<LaunchPlan> BuildPlanAsync(Game game, LaunchProfile profile, CancellationToken cancellationToken = default)
+    /// <param name="debug">Debug launch: Wine/DXVK/VKD3D log in detail (<see cref="LaunchDiagnostics"/>).</param>
+    public async Task<LaunchPlan> BuildPlanAsync(Game game, LaunchProfile profile, bool debug = false, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(game);
         var context = _contexts is null || game.Kind == GameKind.Steam
@@ -114,18 +119,20 @@ public sealed partial class GameSessionService : IAsyncDisposable
             context,
             _contexts is null ? null : _contexts.FindProgram,
             game.Kind == GameKind.Steam ? _steam?.GetLaunchCommand(game) : null,
-            _settings.Current.LocaleEmulator.Path);
+            _settings.Current.LocaleEmulator.Path,
+            debug);
     }
 
     /// <exception cref="LaunchException">The game cannot be launched; carries a user-facing message.</exception>
-    public async Task<ActiveSession> LaunchAsync(Guid gameId, Guid? profileId = null, CancellationToken cancellationToken = default)
+    /// <param name="debug">Debug launch (<see cref="LaunchDiagnostics"/>).</param>
+    public async Task<ActiveSession> LaunchAsync(Guid gameId, Guid? profileId = null, bool debug = false, CancellationToken cancellationToken = default)
     {
         var game = await _games.GetAsync(gameId, cancellationToken).ConfigureAwait(false)
                    ?? throw new LaunchException(LaunchError.ExecutableNotFound, LocalizableText.Of("Launch.Error.GameNotFound"));
         var profile = (profileId is { } id ? game.LaunchProfiles.FirstOrDefault(p => p.Id == id) : null) ?? game.DefaultProfile
                       ?? throw new LaunchException(LaunchError.ExecutableNotFound, LocalizableText.Of("Launch.Error.NoProfile"));
 
-        var plan = await BuildPlanAsync(game, profile, cancellationToken).ConfigureAwait(false);
+        var plan = await BuildPlanAsync(game, profile, debug, cancellationToken).ConfigureAwait(false);
         var sessionId = Guid.NewGuid();
         var now = _time.GetUtcNow();
 
@@ -138,7 +145,11 @@ public sealed partial class GameSessionService : IAsyncDisposable
             }
 
             var logPath = _logs.Create(plan, sessionId);
-            tracked = new Tracked(gameId, sessionId, profile.Id, now, logPath, new SessionMonitor(_options, now, LaunchTimeout(plan)));
+            tracked = new Tracked(gameId, sessionId, profile.Id, now, logPath, new SessionMonitor(_options, now, LaunchTimeout(plan)))
+            {
+                Title = game.Title,
+                Plan = plan,
+            };
             _active[gameId] = tracked;
         }
 
@@ -151,8 +162,8 @@ public sealed partial class GameSessionService : IAsyncDisposable
         }
         catch (Exception ex)
         {
-            LaunchLogStore.Append(tracked.LogPath, $"=== Failed to start: {ex.Message} ===");
-            LogStartFailed(ex, gameId);
+            LaunchLogStore.Append(tracked.LogPath, $"=== Failed to start: {ex} ===");
+            LogStartFailed(ex, game.Title, tracked.LogPath);
             lock (_gate)
             {
                 _active.Remove(gameId);
@@ -166,7 +177,7 @@ public sealed partial class GameSessionService : IAsyncDisposable
         }
 
         LaunchLogStore.Append(tracked.LogPath, $"[vintner] tracking: {tracked.Process.TrackingMethod}");
-        LogLaunched(gameId, sessionId, tracked.Process.TrackingMethod);
+        LogLaunched(game.Title, plan.Debug ? "debug launch" : "launch", tracked.Process.TrackingMethod, tracked.LogPath);
         tracked.Loop = Task.Run(() => MonitorAsync(tracked, _shutdown.Token), CancellationToken.None);
         return tracked.Snapshot();
     }
@@ -198,15 +209,16 @@ public sealed partial class GameSessionService : IAsyncDisposable
         foreach (var session in running)
         {
             IGameProcess? process = null;
+            Game? game = null;
             try
             {
-                var game = await _games.GetAsync(session.GameId, cancellationToken).ConfigureAwait(false);
+                game = await _games.GetAsync(session.GameId, cancellationToken).ConfigureAwait(false);
                 process = await _host.TryReattachAsync(session.Id, session.TrackingMethod, game?.InstallDirectory, cancellationToken)
                     .ConfigureAwait(false);
             }
             catch (Exception ex)
             {
-                LogReattachFailed(ex, session.Id);
+                LogReattachFailed(ex, game?.Title ?? session.GameId.ToString("N"));
             }
 
             var now = _time.GetUtcNow();
@@ -218,6 +230,7 @@ public sealed partial class GameSessionService : IAsyncDisposable
                 var logPath = logs.Count > 0 ? logs[0].Path : Path.Combine(_logs.DirectoryFor(session.GameId), "recovered.log");
                 var tracked = new Tracked(session.GameId, session.Id, session.LaunchProfileId ?? Guid.Empty, session.StartedAt, logPath, monitor)
                 {
+                    Title = game?.Title,
                     Process = process,
                     Session = session,
                 };
@@ -233,7 +246,8 @@ public sealed partial class GameSessionService : IAsyncDisposable
                 }
 
                 LaunchLogStore.Append(logPath, "[vintner] re-attached after restart");
-                LogReattached(session.Id, session.GameId);
+                var reattached = game?.Title ?? session.GameId.ToString("N");
+                LogReattached(reattached, logPath);
                 RaiseChanged(tracked);
                 tracked.Loop = Task.Run(() => MonitorAsync(tracked, _shutdown.Token), CancellationToken.None);
                 continue;
@@ -247,7 +261,8 @@ public sealed partial class GameSessionService : IAsyncDisposable
             session.EndedAt = session.LastHeartbeatAt;
             session.State = SessionState.Recovered;
             await _sessions.CompleteAsync(session, cancellationToken).ConfigureAwait(false);
-            LogRecovered(session.Id, session.DurationSeconds);
+            var recovered = game?.Title ?? session.GameId.ToString("N");
+            LogRecovered(recovered, session.DurationSeconds);
             SessionEnded?.Invoke(this, new SessionEndedEventArgs(session.GameId, session, MonitorEndReason.Exited, null, string.Empty));
         }
     }
@@ -293,7 +308,7 @@ public sealed partial class GameSessionService : IAsyncDisposable
                 }
                 catch (Exception ex) when (ex is not OperationCanceledException)
                 {
-                    LogSnapshotFailed(ex, tracked.SessionId);
+                    LogSnapshotFailed(ex, tracked.Title ?? tracked.GameId.ToString("N"));
                     await Task.Delay(_options.PollInterval, _time, cancellationToken).ConfigureAwait(false);
                     continue;
                 }
@@ -355,7 +370,7 @@ public sealed partial class GameSessionService : IAsyncDisposable
         }
         catch (Exception ex)
         {
-            LogMonitorFailed(ex, tracked.SessionId);
+            LogMonitorFailed(ex, tracked.Title ?? tracked.GameId.ToString("N"));
         }
 
         await FinishAsync(tracked).ConfigureAwait(false);
@@ -383,8 +398,19 @@ public sealed partial class GameSessionService : IAsyncDisposable
 
         LaunchLogStore.Append(
             tracked.LogPath,
-            $"=== Ended: reason={tracked.Monitor.EndReason}, exit code={exitCode?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "unknown"}, played={tracked.Monitor.PlayedDuration(now):hh\\:mm\\:ss} ===");
-        LogEnded(tracked.GameId, tracked.SessionId, tracked.Monitor.EndReason, tracked.Session?.DurationSeconds ?? 0);
+            $"=== Ended: reason={tracked.Monitor.EndReason}, exit code={DescribeExit(exitCode)}, ran for {now - tracked.LaunchedAt:hh\\:mm\\:ss}, played={tracked.Monitor.PlayedDuration(now):hh\\:mm\\:ss} ===");
+        var findings = await Task.Run(() => Diagnose(tracked, exitCode, now - tracked.LaunchedAt)).ConfigureAwait(false);
+        var title = tracked.Title ?? tracked.GameId.ToString("N");
+        var played = TimeSpan.FromSeconds(tracked.Session?.DurationSeconds ?? 0).ToString(@"hh\:mm\:ss", System.Globalization.CultureInfo.InvariantCulture);
+        if (findings.Any(f => f.IsCrash) || findings.Any(f => f.Kind is LaunchFindingKind.MissingDll or LaunchFindingKind.VulkanUnavailable))
+        {
+            var summary = string.Join("; ", findings.Select(f => f.Summary));
+            LogEndedWithProblems(title, tracked.Monitor.EndReason, summary, tracked.LogPath);
+        }
+        else
+        {
+            LogEnded(title, tracked.Monitor.EndReason, played);
+        }
 
         lock (_gate)
         {
@@ -394,7 +420,45 @@ public sealed partial class GameSessionService : IAsyncDisposable
         await process.DisposeAsync().ConfigureAwait(false);
         _logs.Prune(tracked.GameId);
         RaiseChanged(tracked);
-        SessionEnded?.Invoke(this, new SessionEndedEventArgs(tracked.GameId, tracked.Session, tracked.Monitor.EndReason, exitCode, tracked.LogPath));
+        SessionEnded?.Invoke(this, new SessionEndedEventArgs(tracked.GameId, tracked.Session, tracked.Monitor.EndReason, exitCode, tracked.LogPath)
+        {
+            Findings = findings,
+        });
+    }
+
+    private static string DescribeExit(int? exitCode) => exitCode switch
+    {
+        null => "unknown",
+        > 128 and <= 128 + 31 => $"{exitCode} (killed by {LaunchLogAnalyzer.SignalName(exitCode.Value - 128)})",
+        _ => exitCode.Value.ToString(System.Globalization.CultureInfo.InvariantCulture),
+    };
+
+    /// <summary>
+    /// Appends the game's own log files and the diagnosis to the launch log
+    /// (docs/modules/05-launch-and-tracking.md §7). Never throws: logging must not break a session.
+    /// </summary>
+    private IReadOnlyList<LaunchFinding> Diagnose(Tracked tracked, int? exitCode, TimeSpan ranFor)
+    {
+        try
+        {
+            if (tracked.Plan is { SteamAppId: null } plan)
+            {
+                var files = GameLogFiles.Find(GameLogFiles.Roots(plan), tracked.LaunchedAt.UtcDateTime.AddSeconds(-2), tracked.LogPath);
+                if (files.Count > 0)
+                {
+                    LaunchLogStore.Append(tracked.LogPath, GameLogFiles.Format(files));
+                }
+            }
+
+            var findings = LaunchLogAnalyzer.Analyze(LaunchLogStore.ReadForAnalysis(tracked.LogPath), exitCode, ranFor);
+            LaunchLogStore.Append(tracked.LogPath, LaunchLogAnalyzer.Format(findings));
+            return findings;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            LogDiagnoseFailed(ex, tracked.LogPath);
+            return [];
+        }
     }
 
     private TimeSpan? LaunchTimeout(LaunchPlan plan) =>
@@ -410,6 +474,11 @@ public sealed partial class GameSessionService : IAsyncDisposable
     private sealed class Tracked(Guid gameId, Guid sessionId, Guid profileId, DateTimeOffset launchedAt, string logPath, SessionMonitor monitor)
     {
         public Guid GameId { get; } = gameId;
+
+        /// <summary>Null for sessions re-attached after a restart.</summary>
+        public string? Title { get; init; }
+
+        public LaunchPlan? Plan { get; init; }
 
         public Guid SessionId { get; } = sessionId;
 
@@ -431,27 +500,33 @@ public sealed partial class GameSessionService : IAsyncDisposable
             new(GameId, SessionId, ProfileId, Monitor.Phase, LaunchedAt, Monitor.StartedAt, Monitor.PausedDuration, LogPath);
     }
 
-    [LoggerMessage(Level = LogLevel.Information, Message = "Launched game {GameId} (session {SessionId}, tracking {Method})")]
-    private partial void LogLaunched(Guid gameId, Guid sessionId, string method);
+    [LoggerMessage(Level = LogLevel.Information, Message = "「{Title}」 started ({Kind}, tracking: {Method}); launch log {LogPath}")]
+    private partial void LogLaunched(string title, string kind, string method, string logPath);
 
-    [LoggerMessage(Level = LogLevel.Warning, Message = "Failed to start game {GameId}")]
-    private partial void LogStartFailed(Exception exception, Guid gameId);
+    [LoggerMessage(Level = LogLevel.Error, Message = "「{Title}」 could not be started; launch log {LogPath}")]
+    private partial void LogStartFailed(Exception exception, string title, string logPath);
 
-    [LoggerMessage(Level = LogLevel.Information, Message = "Game {GameId} session {SessionId} ended ({Reason}), {Seconds}s played")]
-    private partial void LogEnded(Guid gameId, Guid sessionId, MonitorEndReason reason, long seconds);
+    [LoggerMessage(Level = LogLevel.Information, Message = "「{Title}」 ended ({Reason}), played {Played}")]
+    private partial void LogEnded(string title, MonitorEndReason reason, string played);
 
-    [LoggerMessage(Level = LogLevel.Warning, Message = "Process snapshot failed for session {SessionId}")]
-    private partial void LogSnapshotFailed(Exception exception, Guid sessionId);
+    [LoggerMessage(Level = LogLevel.Warning, Message = "「{Title}」 ended ({Reason}) with problems: {Findings}; launch log {LogPath}")]
+    private partial void LogEndedWithProblems(string title, MonitorEndReason reason, string findings, string logPath);
 
-    [LoggerMessage(Level = LogLevel.Error, Message = "Monitoring failed for session {SessionId}")]
-    private partial void LogMonitorFailed(Exception exception, Guid sessionId);
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Could not analyse the launch log {LogPath}")]
+    private partial void LogDiagnoseFailed(Exception exception, string logPath);
 
-    [LoggerMessage(Level = LogLevel.Information, Message = "Re-attached to session {SessionId} of game {GameId}")]
-    private partial void LogReattached(Guid sessionId, Guid gameId);
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Reading the processes of 「{Title}」 failed")]
+    private partial void LogSnapshotFailed(Exception exception, string title);
 
-    [LoggerMessage(Level = LogLevel.Warning, Message = "Re-attaching to session {SessionId} failed")]
-    private partial void LogReattachFailed(Exception exception, Guid sessionId);
+    [LoggerMessage(Level = LogLevel.Error, Message = "Tracking 「{Title}」 failed")]
+    private partial void LogMonitorFailed(Exception exception, string title);
 
-    [LoggerMessage(Level = LogLevel.Information, Message = "Recovered session {SessionId} from last heartbeat ({Seconds}s)")]
-    private partial void LogRecovered(Guid sessionId, long seconds);
+    [LoggerMessage(Level = LogLevel.Information, Message = "「{Title}」 is still running from the previous run of Vintner; tracking it again (launch log {LogPath})")]
+    private partial void LogReattached(string title, string logPath);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Re-attaching to 「{Title}」 failed")]
+    private partial void LogReattachFailed(Exception exception, string title);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "「{Title}」 was running when Vintner last exited; its session was closed at the last heartbeat ({Seconds}s played)")]
+    private partial void LogRecovered(string title, long seconds);
 }

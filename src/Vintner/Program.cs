@@ -10,6 +10,7 @@ using Vintner.Core.Settings;
 using Vintner.Core.Tracking;
 using Vintner.Infrastructure.Persistence;
 using Vintner.Localization;
+using Vintner.Logging;
 using Vintner.Services;
 
 namespace Vintner;
@@ -40,18 +41,30 @@ internal static class Program
         }
 
         AppDomain.CurrentDomain.UnhandledException += (_, e) =>
-            Log.Fatal(e.ExceptionObject as Exception, "Unhandled exception");
+        {
+            var exception = e.ExceptionObject as Exception ?? new InvalidOperationException(e.ExceptionObject?.ToString());
+            Log.Fatal(exception, "Unhandled exception (terminating: {Terminating})", e.IsTerminating);
+            Crash(paths, exception, e.IsTerminating ? "unhandled exception, process terminating" : "unhandled exception");
+            Log.CloseAndFlush();
+        };
         TaskScheduler.UnobservedTaskException += (_, e) =>
-            Log.Error(e.Exception, "Unobserved task exception");
+            Log.Error(e.Exception, "Unobserved exception of a background task");
 
         try
         {
             var marker = new CrashMarker(paths);
-            App.PreviousRunCrashed = marker.Begin();
-            Log.Information("Starting Vintner{Crashed}{NewLine}{Environment}",
-                App.PreviousRunCrashed ? " (the previous run did not exit cleanly)" : string.Empty,
-                Environment.NewLine,
-                Vintner.Core.Diagnostics.SystemInfo.Format(paths));
+            var previousStart = marker.Begin();
+            App.PreviousRunCrashed = previousStart is not null;
+            App.PreviousCrashReport = previousStart is { } since ? CrashReports.Since(paths, since)?.FullName : null;
+            Log.Information("Starting {Summary}", Vintner.Core.Diagnostics.SystemInfo.Summary());
+            if (previousStart is not null)
+            {
+                Log.Warning("The previous run (started {Start:yyyy-MM-dd HH:mm:ss} UTC) did not exit cleanly; crash report: {Report}",
+                    previousStart, App.PreviousCrashReport ?? "none (killed or power loss)");
+            }
+
+            Log.Debug("Paths: data {Data}, config {Config}, cache {Cache}, logs {Logs}",
+                paths.DataDirectory, paths.ConfigDirectory, paths.CacheDirectory, paths.LogsDirectory);
             var host = AppHost.Build(paths, args);
 
             // Blocking waits are intentional: the main thread must stay the STA UI thread.
@@ -87,11 +100,22 @@ internal static class Program
         catch (Exception ex)
         {
             Log.Fatal(ex, "Vintner terminated unexpectedly");
+            Crash(paths, ex, "startup or shutdown");
             return 1;
         }
         finally
         {
             Log.CloseAndFlush();
+        }
+    }
+
+    /// <summary>Writes a crash report with the recent log (docs/02-architecture.md §6.2).</summary>
+    internal static void Crash(IAppPaths paths, Exception exception, string origin)
+    {
+        var report = CrashReports.Write(paths, exception, origin, AppHost.Logs?.Recent() ?? []);
+        if (report is not null)
+        {
+            Log.Information("Crash report written to {Path}", report);
         }
     }
 

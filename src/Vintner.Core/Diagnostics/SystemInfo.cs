@@ -46,6 +46,46 @@ public static class SystemInfo
         return facts;
     }
 
+    /// <summary>
+    /// One line for the log and crash reports, e.g.
+    /// <c>Vintner 0.1.0 (859e309) · Arch Linux · X64 · .NET 11.0.0 · zh-TW · Asia/Taipei · wayland/niri · x86-64-v3</c>.
+    /// </summary>
+    public static string Summary()
+    {
+        var version = Version;
+        var plus = version.IndexOf('+', StringComparison.Ordinal);
+        if (plus >= 0)
+        {
+            var hash = version[(plus + 1)..];
+            version = $"{version[..plus]} ({hash[..Math.Min(7, hash.Length)]})";
+        }
+
+        var parts = new List<string>
+        {
+            "Vintner " + version,
+            OperatingSystem.IsLinux() ? OsRelease("PRETTY_NAME") ?? RuntimeInformation.OSDescription : RuntimeInformation.OSDescription,
+            RuntimeInformation.OSArchitecture.ToString(),
+            RuntimeInformation.FrameworkDescription,
+            CultureInfo.CurrentUICulture.Name,
+            TimeZoneInfo.Local.Id,
+        };
+        if (OperatingSystem.IsLinux())
+        {
+            parts.Add($"{Environment.GetEnvironmentVariable("XDG_SESSION_TYPE") ?? "-"}/{Environment.GetEnvironmentVariable("XDG_CURRENT_DESKTOP") ?? "-"}");
+            if (Runners.RunnerSources.SupportsX86V3)
+            {
+                parts.Add("x86-64-v3");
+            }
+
+            if (File.Exists("/.flatpak-info"))
+            {
+                parts.Add("Flatpak");
+            }
+        }
+
+        return string.Join(" · ", parts);
+    }
+
     public static string Format(IAppPaths paths) =>
         string.Join(Environment.NewLine, Collect(paths).Select(f => $"{f.Name}: {f.Value}"));
 

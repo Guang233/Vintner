@@ -19,6 +19,9 @@ public partial class App : Application
     /// <summary>The previous run ended abnormally (see <see cref="Bootstrap.CrashMarker"/>).</summary>
     internal static bool PreviousRunCrashed { get; set; }
 
+    /// <summary>The crash report the previous run left, if it died from an exception.</summary>
+    internal static string? PreviousCrashReport { get; set; }
+
     /// <summary>The command line Vintner was started with.</summary>
     internal static Core.Platform.AppCommand StartupCommand { get; set; } = new(Core.Platform.AppCommandKind.Show);
 
@@ -49,8 +52,8 @@ public partial class App : Application
             if (PreviousRunCrashed)
             {
                 var shell = Services.GetRequiredService<UiShell>();
-                window.Opened += (_, _) => shell.Warning(
-                    Localization.Localizer.Instance["Log.Crashed.Title"], Localization.Localizer.Instance["Log.Crashed.Detail"]);
+                var report = PreviousCrashReport;
+                window.Opened += (_, _) => shell.PreviousRunCrashed(report);
             }
             var command = StartupCommand;
             if (command.Minimized)

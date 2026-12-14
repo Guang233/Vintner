@@ -15,6 +15,12 @@ public sealed record LocalizableText(string Key, IReadOnlyDictionary<string, obj
         new(key, arguments.ToDictionary(a => a.Name, a => a.Value, StringComparer.Ordinal));
 
     public override string ToString() => Key;
+
+    /// <summary>Key with arguments for logs, e.g. <c>Task.InstallRunner(name=GE-Proton11-16)</c>.</summary>
+    public string ToLogString() =>
+        Arguments is not { Count: > 0 } arguments
+            ? Key
+            : $"{Key}({string.Join(", ", arguments.Select(a => string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{a.Key}={a.Value}")))})";
 }
 
 /// <summary>An exception that carries a message meant for the user.</summary>

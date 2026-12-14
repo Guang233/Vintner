@@ -139,7 +139,7 @@
                 </suki:GlassCard>
             </UniformGrid>
 
-            <TabControl>
+            <TabControl SelectedIndex="{Binding SelectedTabIndex}">
                 <!-- Overview -->
                 <TabItem Header="{loc:Loc Detail.Tab.Overview}">
                     <StackPanel Spacing="16" Margin="0,12,0,0">
@@ -465,11 +465,11 @@
                     <ContentControl Content="{Binding Runtime}" />
                 </TabItem>
 
-                <!-- Logs -->
+                <!-- Logs: one file per launch, with the diagnosis (docs/modules/05-launch-and-tracking.md §7) -->
                 <TabItem Header="{loc:Loc Detail.Tab.Logs}">
                     <Grid ColumnDefinitions="220,24,*" Margin="0,12,0,0">
                         <StackPanel Spacing="8">
-                            <TextBlock IsVisible="{Binding !HasLogs}" Text="{loc:Loc Logs.Empty}" Opacity="0.6" />
+                            <TextBlock IsVisible="{Binding !HasLogs}" Text="{loc:Loc Logs.Empty}" Opacity="0.6" TextWrapping="Wrap" />
                             <ListBox ItemsSource="{Binding Logs}" SelectedItem="{Binding SelectedLog}" IsVisible="{Binding HasLogs}">
                                 <ListBox.ItemTemplate>
                                     <DataTemplate x:DataType="lib:LogRow">
@@ -478,19 +478,64 @@
                                 </ListBox.ItemTemplate>
                             </ListBox>
                             <StackPanel Orientation="Horizontal" Spacing="4">
-                                <Button Classes="Basic" Command="{Binding RefreshLogsCommand}">
+                                <Button Classes="Basic" Command="{Binding RefreshLogsCommand}" ToolTip.Tip="{loc:Loc Log.Refresh}">
                                     <mi:MaterialIcon Kind="Refresh" />
+                                </Button>
+                                <Button Classes="Basic" Command="{Binding CopyLogCommand}" ToolTip.Tip="{loc:Loc Log.Copy}" IsEnabled="{Binding HasLogs}">
+                                    <mi:MaterialIcon Kind="ContentCopy" />
                                 </Button>
                                 <Button Classes="Basic" Command="{Binding OpenLogFolderCommand}" ToolTip.Tip="{loc:Loc Logs.OpenFolder}">
                                     <mi:MaterialIcon Kind="FolderOpenOutline" />
                                 </Button>
                             </StackPanel>
+                            <StackPanel Spacing="4" IsVisible="{Binding Item.IsTranslated}">
+                                <Button Command="{Binding DebugLaunchCommand}" IsEnabled="{Binding CanDebugLaunch}" HorizontalAlignment="Stretch">
+                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <mi:MaterialIcon Kind="Bug" />
+                                        <TextBlock Text="{loc:Loc Launch.Debug}" />
+                                    </StackPanel>
+                                </Button>
+                                <TextBlock Classes="Hint" Text="{loc:Loc Launch.Debug.Hint}" TextWrapping="Wrap" />
+                            </StackPanel>
                         </StackPanel>
-                        <suki:GlassCard Grid.Column="2" IsVisible="{Binding HasLogs}">
-                            <ScrollViewer MaxHeight="520" HorizontalScrollBarVisibility="Auto">
-                                <SelectableTextBlock Text="{Binding LogContent}" FontFamily="monospace" FontSize="12" />
-                            </ScrollViewer>
-                        </suki:GlassCard>
+                        <StackPanel Grid.Column="2" Spacing="12" IsVisible="{Binding HasLogs}">
+                            <Border Classes="Badge" IsVisible="{Binding IsLogLive}" HorizontalAlignment="Left">
+                                <StackPanel Orientation="Horizontal" Spacing="4">
+                                    <mi:MaterialIcon Kind="RecordCircleOutline" Width="12" Height="12" />
+                                    <TextBlock Text="{loc:Loc Logs.Live}" FontSize="12" />
+                                </StackPanel>
+                            </Border>
+                            <ItemsControl ItemsSource="{Binding Findings}" IsVisible="{Binding HasFindings}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <StackPanel Spacing="8" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="lib:FindingRow">
+                                        <suki:GlassCard Padding="12">
+                                            <StackPanel Spacing="6">
+                                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                                    <mi:MaterialIcon Kind="AlertCircleOutline" Foreground="{DynamicResource SukiDangerColor}" IsVisible="{Binding IsCrash}" />
+                                                    <mi:MaterialIcon Kind="InformationOutline" Foreground="{DynamicResource SukiWarningColor}" IsVisible="{Binding !IsCrash}" />
+                                                    <SelectableTextBlock Text="{Binding Message}" TextWrapping="Wrap" MaxWidth="640" />
+                                                </StackPanel>
+                                                <Expander Header="{loc:Loc Logs.Evidence}" IsVisible="{Binding HasEvidence}" HorizontalAlignment="Stretch">
+                                                    <ScrollViewer MaxHeight="260" HorizontalScrollBarVisibility="Auto">
+                                                        <SelectableTextBlock Text="{Binding Evidence}" FontFamily="monospace" FontSize="12" />
+                                                    </ScrollViewer>
+                                                </Expander>
+                                            </StackPanel>
+                                        </suki:GlassCard>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <suki:GlassCard>
+                                <ScrollViewer x:Name="LogScroller" MaxHeight="520" HorizontalScrollBarVisibility="Auto">
+                                    <SelectableTextBlock Text="{Binding LogContent}" FontFamily="monospace" FontSize="12" />
+                                </ScrollViewer>
+                            </suki:GlassCard>
+                        </StackPanel>
                     </Grid>
                 </TabItem>
             </TabControl>

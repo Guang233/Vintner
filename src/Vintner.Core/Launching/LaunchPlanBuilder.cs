@@ -19,7 +19,8 @@ public static class LaunchPlanBuilder
         RunnerLaunchContext? runner = null,
         Func<string, string?>? findProgram = null,
         IReadOnlyList<string>? steamCommand = null,
-        string? localeEmulator = null)
+        string? localeEmulator = null,
+        bool debug = false)
     {
         ArgumentNullException.ThrowIfNull(game);
         ArgumentNullException.ThrowIfNull(profile);
@@ -81,10 +82,15 @@ public static class LaunchPlanBuilder
         if (game.Kind == GameKind.Translated && runner is not null)
         {
             (command, var runnerEnvironment) = RunnerCommand.Run(runner, executable, [.. profileArguments, .. extraArguments]);
-            foreach (var (name, value) in runnerEnvironment)
+            foreach (var (name, value) in runnerEnvironment.Concat(LaunchDiagnostics.Environment(debug)))
             {
                 environment[name] = value;
                 sources.TryAdd(LaunchSettingsResolver.EnvironmentKey(name), LaunchLayer.Runner);
+            }
+
+            if (debug)
+            {
+                notes.Add("Debug:     debug launch (Wine exceptions and loaded DLLs, DXVK/VKD3D details); settings of the game still win");
             }
         }
         else
@@ -166,6 +172,7 @@ public static class LaunchPlanBuilder
             UsesRunner = runner is not null && game.Kind == GameKind.Translated,
             PrefixId = game.Kind == GameKind.Translated ? runner?.Prefix.Id : null,
             RunnerId = game.Kind == GameKind.Translated ? runner?.Runner.Id : null,
+            Debug = debug && runner is not null && game.Kind == GameKind.Translated,
         };
     }
 

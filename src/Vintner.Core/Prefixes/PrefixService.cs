@@ -363,11 +363,16 @@ public sealed partial class PrefixService : ILaunchContextProvider
         }
 
         prefix.RunnerType = runner.Type;
+        var winePrefix = PrefixLayout.WinePrefix(prefix.Path);
         var notes = new List<string>
         {
-            $"Runner:    {runner.DisplayName} ({runner.Id})",
-            $"Prefix:    {prefix.Path}{(initialized ? string.Empty : " (will be created)")}",
+            $"Runner:    {runner.DisplayName} ({runner.Id}) at {runner.Path}",
+            $"Prefix:    {prefix.Path}{(!initialized ? " (will be created)" : winePrefix is not null && ComponentLayout.Is64Bit(winePrefix) ? " (64-bit)" : " (32-bit)")}",
         };
+        if (prefix.Components.Count > 0)
+        {
+            notes.Add($"Components: {string.Join(", ", prefix.Components.Select(c => $"{ComponentLayout.Name(c.Kind)} {c.Version}"))}");
+        }
 
         string? umu = null;
         if (runner.Type == RunnerType.Proton)

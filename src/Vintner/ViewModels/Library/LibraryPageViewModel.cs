@@ -107,6 +107,11 @@ public sealed partial class LibraryPageViewModel : PageViewModel
         LoadCollectionsAsync().Forget();
         _sessions.SessionChanged += (_, session) => Dispatcher.UIThread.Post(() => OnSessionChanged(session));
         _actions.DetailsRequested += (_, id) => OpenDetails(id);
+        _actions.LogsRequested += (_, id) =>
+        {
+            OpenDetails(id);
+            Detail?.ShowLogs();
+        };
         Flow.GameAdded += (_, game) => OpenDetails(game.Id);
         Localizer.Instance.CultureChanged += (_, _) =>
         {

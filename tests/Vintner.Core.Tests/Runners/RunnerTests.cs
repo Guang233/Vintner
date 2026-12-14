@@ -450,6 +450,20 @@ public class RunnerCommandTests
         Assert.Equal(LaunchLayer.Game, plan.Sources["env:LANG"]);
         Assert.True(plan.UsesRunner);
         Assert.Equal(["Runner: GE"], plan.Notes);
+
+        // Wine errors and DXVK's device summary are always logged, to stderr only.
+        Assert.Equal(LaunchDiagnostics.DefaultWineDebug, plan.EnvironmentSet["WINEDEBUG"]);
+        Assert.Equal("none", plan.EnvironmentSet["DXVK_LOG_PATH"]);
+        Assert.False(plan.Debug);
+
+        // A debug launch logs what PROTON_LOG=1 would; the game's own WINEDEBUG still wins.
+        game.Settings = game.Settings with { Environment = new() { ["WINEDEBUG"] = "+relay" } };
+        var debug = LaunchPlanBuilder.Build(game, profile, null, isWindows: false, _ => true, _ => true, context, name => "/usr/bin/" + name, debug: true);
+        Assert.True(debug.Debug);
+        Assert.Equal("+relay", debug.EnvironmentSet["WINEDEBUG"]);
+        Assert.Equal("info", debug.EnvironmentSet["DXVK_LOG_LEVEL"]);
+        Assert.Equal("warn", debug.EnvironmentSet["VKD3D_DEBUG"]);
+        Assert.Contains(debug.Notes, n => n.StartsWith("Debug:", StringComparison.Ordinal));
     }
 
     [Fact]

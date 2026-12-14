@@ -321,6 +321,16 @@
                         </StackPanel>
                         <ToggleSwitch Grid.Column="1" IsChecked="{Binding VerboseLogging}" OnContent="" OffContent="" />
                     </Grid>
+                    <Grid Classes="SettingRow" ColumnDefinitions="*,Auto">
+                        <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
+                            <TextBlock Text="{loc:Loc Settings.Diagnostics.Tags}" />
+                            <TextBlock Classes="Hint" Text="{loc:Loc Settings.Diagnostics.Tags.Hint}" TextWrapping="Wrap" />
+                            <TextBlock Classes="Hint" Foreground="{DynamicResource SukiDangerColor}" Text="{loc:Loc Settings.Diagnostics.Tags.Invalid}"
+                                       IsVisible="{Binding !LogTagsValid}" />
+                        </StackPanel>
+                        <TextBox Grid.Column="1" Width="260" VerticalAlignment="Center" FontFamily="monospace" Text="{Binding LogTags}"
+                                 PlaceholderText="Launching:V Steam:D" />
+                    </Grid>
                     <TextBlock Classes="Hint" Margin="0,4,0,8" Text="{loc:Loc Settings.Diagnostics.Hint}" />
                     <StackPanel Orientation="Horizontal" Spacing="8">
                         <Button Command="{Binding ShowLogCommand}">

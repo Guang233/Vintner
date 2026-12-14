@@ -11,10 +11,10 @@ internal sealed class CrashMarker(IAppPaths paths)
 {
     private string Path => System.IO.Path.Combine(paths.StateDirectory, "running");
 
-    /// <summary>Marks this run; returns whether the previous run did not end cleanly.</summary>
-    public bool Begin()
+    /// <summary>Marks this run; returns when the previous run started if it did not end cleanly.</summary>
+    public DateTime? Begin()
     {
-        var previous = File.Exists(Path);
+        DateTime? previous = File.Exists(Path) ? File.GetLastWriteTimeUtc(Path) : null;
         try
         {
             Directory.CreateDirectory(paths.StateDirectory);

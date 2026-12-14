@@ -10,5 +10,7 @@
     <Version>0.1.0</Version>
     <Authors>Vintner contributors</Authors>
     <Product>Vintner</Product>
+    <!-- Stack traces in logs and crash reports carry file names and line numbers (docs/02-architecture.md §6.2). -->
+    <DebugType>embedded</DebugType>
   </PropertyGroup>
 </Project>

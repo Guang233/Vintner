@@ -90,7 +90,24 @@ public sealed partial class UiShell(ISukiToastManager toasts, ISukiDialogManager
     }
 
     /// <summary>The application log (docs/02-architecture.md §6.6: errors come with a "view log" entry).</summary>
-    public void ShowLog() => ShowDialog(dialog => new LogViewerDialogViewModel(dialog, paths, this));
+    /// <param name="file">A log file or crash report to open instead of today's log.</param>
+    public void ShowLog(string? file = null) =>
+        ShowDialog(dialog => new LogViewerDialogViewModel(dialog, paths, this, Bootstrap.AppHost.Logs, file));
+
+    /// <summary>The exception behind an error toast: message, type and stack trace, for copying into a bug report.</summary>
+    public void ShowErrorDetails(Exception exception) =>
+        ShowDialog(dialog => new ErrorDetailsDialogViewModel(dialog, exception, this));
+
+    /// <summary>Told at startup when the previous run crashed or was killed.</summary>
+    public void PreviousRunCrashed(string? crashReport)
+    {
+        var builder = toasts.CreateToast()
+            .WithTitle(Localizer.Instance["Log.Crashed.Title"])
+            .WithContent(Localizer.Instance[crashReport is null ? "Log.Crashed.Detail" : "Log.Crashed.Report"])
+            .OfType(NotificationType.Warning)
+            .WithActionButton(Localizer.Instance[crashReport is null ? "Log.View" : "Log.ViewCrash"], _ => ShowLog(crashReport), dismissOnClick: true);
+        builder.Dismiss().After(TimeSpan.FromSeconds(20)).Dismiss().ByClicking().Queue();
+    }
 
     public static async Task<IReadOnlyList<string>> PickFilesAsync(string titleKey)
     {
@@ -133,6 +150,20 @@ public sealed partial class UiShell(ISukiToastManager toasts, ISukiDialogManager
     /// <summary>A warning with a "view log" button.</summary>
     public void Warning(string title, string? detail = null) => Toast(title, detail, NotificationType.Warning, 15, withLogButton: true);
 
+    /// <summary>A warning with its own action (e.g. "view the launch log").</summary>
+    public void Warning(string title, string? detail, string actionLabel, Action action)
+    {
+        LogShown(title, detail);
+        var builder = toasts.CreateToast().WithTitle(title).OfType(NotificationType.Warning)
+            .WithActionButton(actionLabel, _ => action(), dismissOnClick: true);
+        if (!string.IsNullOrEmpty(detail))
+        {
+            builder = builder.WithContent(detail);
+        }
+
+        builder.Dismiss().After(TimeSpan.FromSeconds(20)).Dismiss().ByClicking().Queue();
+    }
+
     /// <summary>Shows an error with a "view log" button; it is also written to the application log.</summary>
     public void Error(string title, string? detail = null)
     {
@@ -147,8 +178,19 @@ public sealed partial class UiShell(ISukiToastManager toasts, ISukiDialogManager
     public void Error(Exception exception)
     {
         ArgumentNullException.ThrowIfNull(exception);
-        LogException(exception);
-        Toast(Localizer.Instance["Common.OperationFailed"], Describe(exception), NotificationType.Error, 10, withLogButton: true);
+        var message = Describe(exception);
+        LogException(exception, message);
+        var builder = toasts.CreateToast()
+            .WithTitle(Localizer.Instance["Common.OperationFailed"])
+            .OfType(NotificationType.Error)
+            .WithActionButton(Localizer.Instance["Error.Details"], _ => ShowErrorDetails(exception), dismissOnClick: true)
+            .WithActionButton(Localizer.Instance["Log.View"], _ => ShowLog(), dismissOnClick: true);
+        if (!string.IsNullOrEmpty(message))
+        {
+            builder = builder.WithContent(message);
+        }
+
+        builder.Dismiss().After(TimeSpan.FromSeconds(15)).Dismiss().ByClicking().Queue();
     }
 
     /// <summary>The localized message of an exception, or its technical message.</summary>
@@ -197,6 +239,6 @@ public sealed partial class UiShell(ISukiToastManager toasts, ISukiDialogManager
     [LoggerMessage(Level = LogLevel.Warning, Message = "Shown to the user: {Title} {Detail}")]
     private partial void LogShown(string title, string? detail);
 
-    [LoggerMessage(Level = LogLevel.Error, Message = "Operation failed")]
-    private partial void LogException(Exception exception);
+    [LoggerMessage(Level = LogLevel.Error, Message = "Shown to the user as an error: {Message}")]
+    private partial void LogException(Exception exception, string? message);
 }

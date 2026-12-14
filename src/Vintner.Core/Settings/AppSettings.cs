@@ -217,4 +217,7 @@ public sealed record DiagnosticsSettings
 {
     /// <summary>Debug-level application log, for troubleshooting.</summary>
     public bool VerboseLogging { get; init; }
+
+    /// <summary>Per-tag levels in logcat syntax (<c>Launching:V Steam:D</c>), applied after <see cref="VerboseLogging"/>.</summary>
+    public string? LogTags { get; init; }
 }

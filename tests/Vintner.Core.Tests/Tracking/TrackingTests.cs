@@ -202,6 +202,38 @@ public sealed class GameSessionServiceTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task Crash_is_diagnosed_with_the_games_own_log()
+    {
+        _host.Processes = [new ProcessEntry(1, "game.sh")];
+        _host.Output = "wine: Unhandled page fault on read access to 00000000 at address 0040123A (thread 0024), starting debugger...";
+        _host.ExitCode = 128 + 11;
+        SessionEndedEventArgs? ended = null;
+        _service.SessionEnded += (_, e) => ended = e;
+
+        await _service.LaunchAsync(_game.Id, cancellationToken: TestContext.Current.CancellationToken);
+        await Until(() => _sessions.Items.Count == 1);
+        await File.WriteAllTextAsync(Path.Combine(_dir, "traceback.txt"), """
+            I'm sorry, but an uncaught exception occurred.
+
+            Full traceback:
+              File "game/script.rpy", line 12, in script
+            NameError: name 'heroine' is not defined
+            """, TestContext.Current.CancellationToken);
+        _host.Processes = [];
+        await Advance(TimeSpan.FromSeconds(2));
+        await Until(() => ended is not null);
+
+        Assert.Equal(
+            [LaunchFindingKind.Signal, LaunchFindingKind.WineCrash, LaunchFindingKind.PythonError, LaunchFindingKind.GameLogFile],
+            ended!.Findings.Select(f => f.Kind));
+        Assert.Equal("NameError: name 'heroine' is not defined", ended.Findings[2].Message.Arguments!["error"]);
+        var log = await File.ReadAllTextAsync(ended.LogPath, TestContext.Current.CancellationToken);
+        Assert.Contains("exit code=139 (killed by SIGSEGV, segmentation fault)", log, StringComparison.Ordinal);
+        Assert.Contains(LaunchLogAnalyzer.GameFilesHeader, log, StringComparison.Ordinal);
+        Assert.Contains("- crash in Wine: page fault on read access to 00000000 at address 0040123A", log, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task Second_launch_of_running_game_is_rejected()
     {
         _host.Processes = [new ProcessEntry(1, "game.sh")];
@@ -307,8 +339,25 @@ public sealed class GameSessionServiceTests : IAsyncDisposable
 
         public bool Reattachable { get; set; }
 
-        public Task<IGameProcess> StartAsync(GameProcessStartInfo startInfo, CancellationToken cancellationToken = default) =>
-            FailWith is { } ex ? Task.FromException<IGameProcess>(ex) : Task.FromResult<IGameProcess>(new FakeProcess(this, startInfo.SessionId));
+        /// <summary>What the "game" prints (appended to the launch log, like the real hosts do).</summary>
+        public string? Output { get; set; }
+
+        public int ExitCode { get; set; }
+
+        public Task<IGameProcess> StartAsync(GameProcessStartInfo startInfo, CancellationToken cancellationToken = default)
+        {
+            if (FailWith is { } ex)
+            {
+                return Task.FromException<IGameProcess>(ex);
+            }
+
+            if (Output is { } output)
+            {
+                LaunchLogStore.Append(startInfo.LogFilePath, output);
+            }
+
+            return Task.FromResult<IGameProcess>(new FakeProcess(this, startInfo.SessionId));
+        }
 
         public Task<IGameProcess?> TryReattachAsync(Guid sessionId, string? trackingMethod, string? installDirectory, CancellationToken cancellationToken = default) =>
             Task.FromResult<IGameProcess?>(Reattachable ? new FakeProcess(this, sessionId) : null);
@@ -320,7 +369,7 @@ public sealed class GameSessionServiceTests : IAsyncDisposable
 
         public string TrackingMethod => "fake";
 
-        public int? ExitCode => host.Processes.Count == 0 ? 0 : null;
+        public int? ExitCode => host.Processes.Count == 0 ? host.ExitCode : null;
 
         public IReadOnlyList<ProcessEntry> Snapshot() => host.Processes;
 

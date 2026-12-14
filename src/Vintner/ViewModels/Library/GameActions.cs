@@ -91,11 +91,21 @@ public sealed class GameActions
 
     public Task LaunchAsync(GameItemViewModel item, Guid? profileId) => LaunchAsync(item.Id, profileId);
 
-    public async Task LaunchAsync(Guid gameId, Guid? profileId)
+    /// <summary>Opens the game's detail page on its launch logs.</summary>
+    public event EventHandler<Guid>? LogsRequested;
+
+    public void ShowLogs(Guid gameId) => LogsRequested?.Invoke(this, gameId);
+
+    /// <param name="debug">Debug launch: detailed Wine/DXVK/VKD3D logging in the launch log.</param>
+    public async Task LaunchAsync(Guid gameId, Guid? profileId, bool debug = false)
     {
         try
         {
-            await _sessions.LaunchAsync(gameId, profileId);
+            await _sessions.LaunchAsync(gameId, profileId, debug);
+            if (debug)
+            {
+                _shell.Info(Localizer.Instance["Launch.Debug.Started"]);
+            }
         }
         catch (LaunchException ex)
         {
@@ -159,7 +169,19 @@ public sealed class GameActions
     {
         var game = await _library.GetAsync(e.GameId);
         var title = game?.Title ?? string.Empty;
-        if (e.Session is { State: SessionState.Completed } session)
+        var problem = e.Findings.FirstOrDefault(f => f.IsCrash)
+                      ?? e.Findings.FirstOrDefault(f => f.Kind is LaunchFindingKind.MissingDll or LaunchFindingKind.VulkanUnavailable);
+        if (problem is not null && e.Reason != MonitorEndReason.NeverStarted)
+        {
+            // The launch log explains it; the toast leads there (docs/modules/05-launch-and-tracking.md §7).
+            var gameId = e.GameId;
+            _shell.Warning(
+                Format.Text(problem.IsCrash ? "Launch.Crashed" : "Launch.Problems", ("title", title)),
+                Localizer.Instance.Format(problem.Message),
+                Localizer.Instance["Launch.ViewLog"],
+                () => ShowLogs(gameId));
+        }
+        else if (e.Session is { State: SessionState.Completed } session)
         {
             _shell.Info(Format.Text("Launch.Ended", ("title", title), ("duration", Format.Duration(session.DurationSeconds))));
         }

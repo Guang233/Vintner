@@ -577,7 +577,7 @@
     <value>Invalid environment line: {line}</value>
   </data>
   <data name="Logs.Empty" xml:space="preserve">
-    <value>No launch logs yet.</value>
+    <value>No launch logs yet. Each launch writes one, with the game's output and a diagnosis when it ends.</value>
   </data>
   <data name="Logs.OpenFolder" xml:space="preserve">
     <value>Open log folder</value>
@@ -1963,7 +1963,7 @@
     <value>No log yet.</value>
   </data>
   <data name="Log.Level.All" xml:space="preserve">
-    <value>All entries</value>
+    <value>All levels</value>
   </data>
   <data name="Log.Level.Warnings" xml:space="preserve">
     <value>Warnings and errors</value>
@@ -1999,10 +1999,10 @@
     <value>Verbose logging</value>
   </data>
   <data name="Settings.Diagnostics.Verbose.Hint" xml:space="preserve">
-    <value>Records more detail for troubleshooting; the log grows faster.</value>
+    <value>Writes debug entries for every part of Vintner. Not needed for most problems: when an error occurs, the entries before it are written anyway.</value>
   </data>
   <data name="Settings.Diagnostics.Hint" xml:space="preserve">
-    <value>Logs are kept for 14 days. Passwords, tokens and API keys are masked.</value>
+    <value>Logs are kept for 14 days, crash reports for the last 20 crashes. Passwords, tokens and API keys are masked.</value>
   </data>
   <data name="Settings.Backup" xml:space="preserve">
     <value>Backup and migration</value>
@@ -2159,5 +2159,104 @@
   </data>
   <data name="Source.kron4ek-wine-proton.Description" xml:space="preserve">
     <value>Kron4ek's builds of the Wine inside Proton, for use without Steam.</value>
+  </data>
+  <data name="Log.Level.Debug" xml:space="preserve">
+    <value>Debug and above</value>
+  </data>
+  <data name="Log.Level.Info" xml:space="preserve">
+    <value>Info and above</value>
+  </data>
+  <data name="Log.AllTags" xml:space="preserve">
+    <value>All tags</value>
+  </data>
+  <data name="Log.Today" xml:space="preserve">
+    <value>Today (live)</value>
+  </data>
+  <data name="Log.Live" xml:space="preserve">
+    <value>Live</value>
+  </data>
+  <data name="Log.CrashReport" xml:space="preserve">
+    <value>Crash report · {time}</value>
+  </data>
+  <data name="Log.Crashed.Report" xml:space="preserve">
+    <value>It crashed with an error; the crash report has the call stack and what happened before.</value>
+  </data>
+  <data name="Log.ViewCrash" xml:space="preserve">
+    <value>View crash report</value>
+  </data>
+  <data name="Error.Details" xml:space="preserve">
+    <value>Details</value>
+  </data>
+  <data name="Error.Details.Title" xml:space="preserve">
+    <value>Error details</value>
+  </data>
+  <data name="Error.Details.Hint" xml:space="preserve">
+    <value>The type, message and call stack of the error. Copy them into a bug report; passwords and keys are masked.</value>
+  </data>
+  <data name="Settings.Diagnostics.Tags" xml:space="preserve">
+    <value>Levels per tag</value>
+  </data>
+  <data name="Settings.Diagnostics.Tags.Hint" xml:space="preserve">
+    <value>Like Android's logcat, e.g. "Launching:V Steam:D". Levels: V verbose, D debug, I info, W warning, E error, S off. The tags are listed in the log viewer.</value>
+  </data>
+  <data name="Settings.Diagnostics.Tags.Invalid" xml:space="preserve">
+    <value>Each entry must be Tag:Level, e.g. Steam:D.</value>
+  </data>
+  <data name="Launch.Debug" xml:space="preserve">
+    <value>Debug launch</value>
+  </data>
+  <data name="Launch.Debug.Hint" xml:space="preserve">
+    <value>Starts the game once with detailed Wine, DXVK and VKD3D logging (exceptions with call stacks, loaded DLLs). The game may run slower.</value>
+  </data>
+  <data name="Launch.Debug.Started" xml:space="preserve">
+    <value>Debug launch: the launch log records more detail this time.</value>
+  </data>
+  <data name="Launch.Crashed" xml:space="preserve">
+    <value>「{title}」 exited abnormally</value>
+  </data>
+  <data name="Launch.Problems" xml:space="preserve">
+    <value>「{title}」 ran into problems</value>
+  </data>
+  <data name="Launch.ViewLog" xml:space="preserve">
+    <value>View launch log</value>
+  </data>
+  <data name="Logs.Live" xml:space="preserve">
+    <value>Live: the game is running</value>
+  </data>
+  <data name="Logs.Evidence" xml:space="preserve">
+    <value>Related log lines (call stack)</value>
+  </data>
+  <data name="Launch.Finding.MissingDll" xml:space="preserve">
+    <value>{dll} is missing ({by} needs it).</value>
+  </data>
+  <data name="Launch.Finding.MissingDll.Verb" xml:space="preserve">
+    <value>{dll} is missing ({by} needs it). Install "{verb}" with winetricks: Runtime tab → Prefix tools → Winetricks.</value>
+  </data>
+  <data name="Launch.Finding.WineCrash" xml:space="preserve">
+    <value>The game crashed in Wine: {what}.</value>
+  </data>
+  <data name="Launch.Finding.WineCrash.Backtrace" xml:space="preserve">
+    <value>The game crashed in Wine: {what}. The call stack (backtrace) is below.</value>
+  </data>
+  <data name="Launch.Finding.Python" xml:space="preserve">
+    <value>Python error: {error}</value>
+  </data>
+  <data name="Launch.Finding.DotNet" xml:space="preserve">
+    <value>Unhandled .NET exception: {error}</value>
+  </data>
+  <data name="Launch.Finding.Signal" xml:space="preserve">
+    <value>The game was killed by signal {signal} ({name}).</value>
+  </data>
+  <data name="Launch.Finding.Vulkan" xml:space="preserve">
+    <value>No usable Vulkan device: DXVK and VKD3D need one. Check the graphics driver and its Vulkan package (e.g. vulkan-radeon, nvidia-utils, vulkan-intel).</value>
+  </data>
+  <data name="Launch.Finding.Video" xml:space="preserve">
+    <value>Video playback failed ({module}). Opening and ending movies often need codecs: try GE-Proton, or install the media components with winetricks.</value>
+  </data>
+  <data name="Launch.Finding.GameFile" xml:space="preserve">
+    <value>The game wrote its own log: {path}</value>
+  </data>
+  <data name="Launch.Finding.EarlyExit" xml:space="preserve">
+    <value>The game exited with code {code} after {seconds} s, and the log does not show why. A debug launch records more detail.</value>
   </data>
 </root>

@@ -196,6 +196,12 @@ public sealed partial class GameItemViewModel : ViewModelBase
     [RelayCommand]
     private Task Launch() => _actions.LaunchAsync(this, null);
 
+    /// <summary>Runs through Wine/Proton, so a debug launch adds detail to the launch log.</summary>
+    public bool CanDebugLaunch => IsTranslated && CanLaunch;
+
+    [RelayCommand]
+    private Task DebugLaunch() => _actions.LaunchAsync(Id, null, debug: true);
+
     [RelayCommand]
     private Task Stop() => _actions.StopAsync(this);
 

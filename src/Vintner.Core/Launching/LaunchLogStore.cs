@@ -37,6 +37,17 @@ public sealed partial class LaunchLogStore(IAppPaths paths, TimeProvider timePro
         builder.AppendLine(CultureInfo.InvariantCulture, $"Game:      {plan.GameTitle} ({plan.GameId:N})");
         builder.AppendLine(CultureInfo.InvariantCulture, $"Profile:   {plan.ProfileId:N}");
         builder.AppendLine(CultureInfo.InvariantCulture, $"Session:   {sessionId:N}");
+        builder.AppendLine(CultureInfo.InvariantCulture, $"System:    {Diagnostics.SystemInfo.Summary()}");
+        foreach (var line in Diagnostics.GraphicsInfo.Lines)
+        {
+            builder.AppendLine(line);
+        }
+
+        if (plan.SteamAppId is { } appId)
+        {
+            builder.AppendLine(CultureInfo.InvariantCulture, $"Steam:     started through Steam (app {appId}); the game's output goes to Steam, not to this log.");
+            builder.AppendLine("           For Proton logs add PROTON_LOG=1 %command% to the game's launch options in Steam (written to ~/steam-<appid>.log).");
+        }
         foreach (var note in plan.Notes)
         {
             builder.AppendLine(note);
@@ -61,6 +72,29 @@ public sealed partial class LaunchLogStore(IAppPaths paths, TimeProvider timePro
         builder.AppendLine("=== Output ===");
         File.WriteAllText(path, builder.ToString());
         return path;
+    }
+
+    /// <summary>
+    /// The log for <see cref="LaunchLogAnalyzer"/>; for very large (debug) logs only the start
+    /// (missing DLLs show up there) and the end (the crash).
+    /// </summary>
+    public static string ReadForAnalysis(string path)
+    {
+        const int head = 4 << 20;
+        const int tail = 16 << 20;
+        using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+        if (stream.Length <= head + tail)
+        {
+            using var reader = new StreamReader(stream, Encoding.UTF8);
+            return reader.ReadToEnd();
+        }
+
+        var start = new byte[head];
+        stream.ReadExactly(start);
+        stream.Seek(-tail, SeekOrigin.End);
+        var end = new byte[tail];
+        stream.ReadExactly(end);
+        return Encoding.UTF8.GetString(start) + "\n[… middle of the log skipped …]\n" + Encoding.UTF8.GetString(end);
     }
 
     public static void Append(string path, string text)

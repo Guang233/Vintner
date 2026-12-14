@@ -112,6 +112,37 @@ public sealed class LibraryTests
     });
 
     [Fact]
+    public Task A_crashing_game_leads_to_its_diagnosed_launch_log() => Ui.Run(async () =>
+    {
+        Assert.SkipUnless(OperatingSystem.IsLinux(), "End-to-end launch uses a shell script.");
+        var (app, window, library) = await StartAsync();
+        using var _ = app;
+        await app.AddScriptGameAsync("Broken Game", """
+            echo "Traceback (most recent call last):"
+            echo '  File "game/script.py", line 3, in <module>'
+            echo "ValueError: broken save data" >&2
+            sleep 1.5
+            exit 3
+            """);
+        await AppFixture.WaitUntil(() => library.Visible.Count == 1);
+        var item = library.Visible[0];
+
+        await item.LaunchCommand.ExecuteAsync(null);
+        await AppFixture.WaitUntil(() => item.IsRunning);
+        await AppFixture.WaitUntil(() => AppFixture.VisibleTexts(window).Contains("「Broken Game」异常退出"), seconds: 30);
+        Assert.Contains("Python 报错：ValueError: broken save data", AppFixture.VisibleTexts(window));
+
+        app.Services.GetRequiredService<GameActions>().ShowLogs(item.Id);
+        await AppFixture.WaitUntil(() => library.Detail is { HasFindings: true });
+        var detail = library.Detail!;
+        Assert.Equal(GameDetailViewModel.LogsTabIndex, detail.SelectedTabIndex);
+        Assert.Equal("Python 报错：ValueError: broken save data", detail.Findings[0].Message);
+        Assert.Contains("=== Diagnosis ===", detail.LogContent, StringComparison.Ordinal);
+        AppFixture.Pump();
+        AppFixture.SaveScreenshot(window, "detail-logs-crash-dark-zh");
+    });
+
+    [Fact]
     public Task Launching_a_native_game_records_a_session() => Ui.Run(async () =>
     {
         Assert.SkipUnless(OperatingSystem.IsLinux(), "End-to-end launch uses a shell script.");

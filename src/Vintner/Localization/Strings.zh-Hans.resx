@@ -577,7 +577,7 @@
     <value>无效的环境变量行：{line}</value>
   </data>
   <data name="Logs.Empty" xml:space="preserve">
-    <value>还没有启动日志。</value>
+    <value>还没有启动日志。每次启动都会生成一份，包含游戏的输出，游戏结束后附上诊断。</value>
   </data>
   <data name="Logs.OpenFolder" xml:space="preserve">
     <value>打开日志文件夹</value>
@@ -1963,7 +1963,7 @@
     <value>还没有日志。</value>
   </data>
   <data name="Log.Level.All" xml:space="preserve">
-    <value>全部</value>
+    <value>全部级别</value>
   </data>
   <data name="Log.Level.Warnings" xml:space="preserve">
     <value>警告和错误</value>
@@ -1999,10 +1999,10 @@
     <value>详细日志</value>
   </data>
   <data name="Settings.Diagnostics.Verbose.Hint" xml:space="preserve">
-    <value>记录更多细节以便排查问题，日志会增长得更快。</value>
+    <value>为 Vintner 的所有部分写入调试信息。大多数问题不需要开启：出错时，出错前的记录会自动补写进日志。</value>
   </data>
   <data name="Settings.Diagnostics.Hint" xml:space="preserve">
-    <value>日志保留 14 天，其中的密码、令牌和 API 密钥会被隐藏。</value>
+    <value>日志保留 14 天，崩溃报告保留最近 20 次。其中的密码、令牌和 API 密钥会被隐藏。</value>
   </data>
   <data name="Settings.Backup" xml:space="preserve">
     <value>备份与迁移</value>
@@ -2159,5 +2159,104 @@
   </data>
   <data name="Source.kron4ek-wine-proton.Description" xml:space="preserve">
     <value>Kron4ek 构建的 Proton 内置 Wine，可脱离 Steam 使用。</value>
+  </data>
+  <data name="Log.Level.Debug" xml:space="preserve">
+    <value>调试及以上</value>
+  </data>
+  <data name="Log.Level.Info" xml:space="preserve">
+    <value>信息及以上</value>
+  </data>
+  <data name="Log.AllTags" xml:space="preserve">
+    <value>全部标签</value>
+  </data>
+  <data name="Log.Today" xml:space="preserve">
+    <value>今天（实时）</value>
+  </data>
+  <data name="Log.Live" xml:space="preserve">
+    <value>实时</value>
+  </data>
+  <data name="Log.CrashReport" xml:space="preserve">
+    <value>崩溃报告 · {time}</value>
+  </data>
+  <data name="Log.Crashed.Report" xml:space="preserve">
+    <value>它因错误而崩溃，崩溃报告里有调用堆栈和崩溃前发生的事。</value>
+  </data>
+  <data name="Log.ViewCrash" xml:space="preserve">
+    <value>查看崩溃报告</value>
+  </data>
+  <data name="Error.Details" xml:space="preserve">
+    <value>详细信息</value>
+  </data>
+  <data name="Error.Details.Title" xml:space="preserve">
+    <value>错误详情</value>
+  </data>
+  <data name="Error.Details.Hint" xml:space="preserve">
+    <value>错误的类型、消息和调用堆栈。报告问题时请复制附上，其中的密码和密钥已隐藏。</value>
+  </data>
+  <data name="Settings.Diagnostics.Tags" xml:space="preserve">
+    <value>按标签设置级别</value>
+  </data>
+  <data name="Settings.Diagnostics.Tags.Hint" xml:space="preserve">
+    <value>与安卓 logcat 写法相同，例如“Launching:V Steam:D”。级别：V 详细、D 调试、I 信息、W 警告、E 错误、S 关闭。可用的标签见日志查看器。</value>
+  </data>
+  <data name="Settings.Diagnostics.Tags.Invalid" xml:space="preserve">
+    <value>每一项都应写成“标签:级别”，例如 Steam:D。</value>
+  </data>
+  <data name="Launch.Debug" xml:space="preserve">
+    <value>调试启动</value>
+  </data>
+  <data name="Launch.Debug.Hint" xml:space="preserve">
+    <value>以详细日志启动一次：记录 Wine、DXVK、VKD3D 的详细信息（带调用堆栈的异常、加载的 DLL）。游戏可能会变慢。</value>
+  </data>
+  <data name="Launch.Debug.Started" xml:space="preserve">
+    <value>调试启动：本次启动日志会记录更多细节。</value>
+  </data>
+  <data name="Launch.Crashed" xml:space="preserve">
+    <value>「{title}」异常退出</value>
+  </data>
+  <data name="Launch.Problems" xml:space="preserve">
+    <value>「{title}」运行时出现问题</value>
+  </data>
+  <data name="Launch.ViewLog" xml:space="preserve">
+    <value>查看启动日志</value>
+  </data>
+  <data name="Logs.Live" xml:space="preserve">
+    <value>实时：游戏正在运行</value>
+  </data>
+  <data name="Logs.Evidence" xml:space="preserve">
+    <value>相关日志（调用堆栈）</value>
+  </data>
+  <data name="Launch.Finding.MissingDll" xml:space="preserve">
+    <value>缺少 {dll}（{by} 需要它）。</value>
+  </data>
+  <data name="Launch.Finding.MissingDll.Verb" xml:space="preserve">
+    <value>缺少 {dll}（{by} 需要它）。可以用 winetricks 安装“{verb}”：“运行环境”页 → Prefix 工具 → Winetricks。</value>
+  </data>
+  <data name="Launch.Finding.WineCrash" xml:space="preserve">
+    <value>游戏在 Wine 中崩溃：{what}。</value>
+  </data>
+  <data name="Launch.Finding.WineCrash.Backtrace" xml:space="preserve">
+    <value>游戏在 Wine 中崩溃：{what}。调用堆栈（backtrace）见下方。</value>
+  </data>
+  <data name="Launch.Finding.Python" xml:space="preserve">
+    <value>Python 报错：{error}</value>
+  </data>
+  <data name="Launch.Finding.DotNet" xml:space="preserve">
+    <value>未处理的 .NET 异常：{error}</value>
+  </data>
+  <data name="Launch.Finding.Signal" xml:space="preserve">
+    <value>游戏被信号 {signal}（{name}）终止。</value>
+  </data>
+  <data name="Launch.Finding.Vulkan" xml:space="preserve">
+    <value>没有可用的 Vulkan 设备，而 DXVK 和 VKD3D 需要它。请检查显卡驱动及其 Vulkan 包（如 vulkan-radeon、nvidia-utils、vulkan-intel）。</value>
+  </data>
+  <data name="Launch.Finding.Video" xml:space="preserve">
+    <value>视频播放出错（{module}）。OP/ED 动画常常需要解码器：可以换用 GE-Proton，或用 winetricks 安装相应的媒体组件。</value>
+  </data>
+  <data name="Launch.Finding.GameFile" xml:space="preserve">
+    <value>游戏写入了自己的日志：{path}</value>
+  </data>
+  <data name="Launch.Finding.EarlyExit" xml:space="preserve">
+    <value>游戏在 {seconds} 秒后以代码 {code} 退出，日志中看不出原因。调试启动可以记录更多细节。</value>
   </data>
 </root>

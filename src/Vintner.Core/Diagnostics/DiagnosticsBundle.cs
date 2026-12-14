@@ -38,6 +38,16 @@ public static class DiagnosticsBundle
                     await AddFileAsync(zip, "logs/" + log.Name, log.FullName, cancellationToken).ConfigureAwait(false);
                 }
 
+                var crashes = Path.Combine(paths.LogsDirectory, "crashes");
+                if (Directory.Exists(crashes))
+                {
+                    foreach (var report in new DirectoryInfo(crashes).EnumerateFiles("crash-*.txt")
+                                 .Where(f => f.LastWriteTimeUtc >= now.UtcDateTime.AddDays(-Days)))
+                    {
+                        await AddFileAsync(zip, "logs/crashes/" + report.Name, report.FullName, cancellationToken).ConfigureAwait(false);
+                    }
+                }
+
                 var games = Path.Combine(paths.LogsDirectory, "games");
                 if (Directory.Exists(games))
                 {

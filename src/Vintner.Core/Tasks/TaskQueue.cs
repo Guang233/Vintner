@@ -101,24 +101,30 @@ public sealed partial class TaskQueue : ITaskQueue, IDisposable
             hasSlot = true;
 
             task.MarkRunning(_timeProvider.GetUtcNow());
-            LogStarted(task.Id, task.Title.Key);
+            var title = task.Title.ToLogString();
+            LogStarted(title);
 
-            await task.Request.Work(new Context(task)).ConfigureAwait(false);
+            await task.Request.Work(new Context(task, this, title)).ConfigureAwait(false);
             token.ThrowIfCancellationRequested();
 
             task.MarkFinished(BackgroundTaskState.Succeeded, _timeProvider.GetUtcNow());
-            LogFinished(task.Id, task.Title.Key, BackgroundTaskState.Succeeded);
+            var elapsed = Elapsed(task);
+            LogFinished(title, BackgroundTaskState.Succeeded, elapsed);
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested)
         {
             task.MarkFinished(BackgroundTaskState.Canceled, _timeProvider.GetUtcNow());
-            LogFinished(task.Id, task.Title.Key, BackgroundTaskState.Canceled);
+            var elapsed = Elapsed(task);
+            var canceled = task.Title.ToLogString();
+            LogFinished(canceled, BackgroundTaskState.Canceled, elapsed);
         }
         catch (Exception ex)
         {
             task.AppendLog(ex.ToString());
             task.MarkFinished(BackgroundTaskState.Failed, _timeProvider.GetUtcNow(), ex);
-            LogFailed(ex, task.Id, task.Title.Key);
+            var elapsed = Elapsed(task);
+            var failed = task.Title.ToLogString();
+            LogFailed(ex, failed, elapsed);
         }
         finally
         {
@@ -134,21 +140,34 @@ public sealed partial class TaskQueue : ITaskQueue, IDisposable
         }
     }
 
-    [LoggerMessage(Level = LogLevel.Information, Message = "Task {TaskId} ({Title}) started")]
-    private partial void LogStarted(Guid taskId, string title);
+    private static string Elapsed(BackgroundTask task) =>
+        task.StartedAt is { } start && task.FinishedAt is { } end
+            ? (end - start).TotalSeconds.ToString("0.0 's'", System.Globalization.CultureInfo.InvariantCulture)
+            : "-";
 
-    [LoggerMessage(Level = LogLevel.Information, Message = "Task {TaskId} ({Title}) finished: {State}")]
-    private partial void LogFinished(Guid taskId, string title, BackgroundTaskState state);
+    [LoggerMessage(Level = LogLevel.Debug, Message = "Task started: {Title}")]
+    private partial void LogStarted(string title);
 
-    [LoggerMessage(Level = LogLevel.Error, Message = "Task {TaskId} ({Title}) failed")]
-    private partial void LogFailed(Exception exception, Guid taskId, string title);
+    [LoggerMessage(Level = LogLevel.Information, Message = "Task {State}: {Title} ({Elapsed})")]
+    private partial void LogFinished(string title, BackgroundTaskState state, string elapsed);
 
-    private sealed class Context(BackgroundTask task) : ITaskContext
+    [LoggerMessage(Level = LogLevel.Error, Message = "Task failed: {Title} ({Elapsed})")]
+    private partial void LogFailed(Exception exception, string title, string elapsed);
+
+    /// <summary>Task output also goes to the application log at Debug: written with the error if the task fails.</summary>
+    [LoggerMessage(Level = LogLevel.Debug, Message = "[{Title}] {Line}")]
+    private partial void LogTaskLine(string title, string line);
+
+    private sealed class Context(BackgroundTask task, TaskQueue queue, string title) : ITaskContext
     {
         public CancellationToken CancellationToken => task.CancellationToken;
 
         public void ReportProgress(double? fraction, LocalizableText? status = null) => task.SetProgress(fraction, status);
 
-        public void Log(string line) => task.AppendLog(line);
+        public void Log(string line)
+        {
+            task.AppendLog(line);
+            queue.LogTaskLine(title, line);
+        }
     }
 }

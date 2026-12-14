@@ -181,6 +181,22 @@ public sealed partial class SettingsPageViewModel : PageViewModel
 
     partial void OnVerboseLoggingChanged(bool value) => Save(s => s with { Diagnostics = s.Diagnostics with { VerboseLogging = value } });
 
+    /// <summary>Per-tag levels in logcat syntax; saved only when valid.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(LogTagsValid))]
+    public partial string LogTags { get; set; } = string.Empty;
+
+    public bool LogTagsValid => Core.Diagnostics.LogFilter.IsValid(LogTags);
+
+    partial void OnLogTagsChanged(string value)
+    {
+        if (LogTagsValid)
+        {
+            var spec = value.Trim();
+            Save(s => s with { Diagnostics = s.Diagnostics with { LogTags = spec.Length == 0 ? null : spec } });
+        }
+    }
+
     [RelayCommand]
     private void ShowLog() => _shell.ShowLog();
 
@@ -585,6 +601,10 @@ public sealed partial class SettingsPageViewModel : PageViewModel
             SteamCustomRoot = settings.Steam.CustomRoot;
             AutoGalgameTemplate = settings.Fonts.AutoGalgameTemplate;
             VerboseLogging = settings.Diagnostics.VerboseLogging;
+            if (LogTags.Trim() != (settings.Diagnostics.LogTags ?? string.Empty))
+            {
+                LogTags = settings.Diagnostics.LogTags ?? string.Empty;
+            }
             GamesDirectory = settings.Install.GamesDirectory;
             DeleteArchiveAfterExtract = settings.Install.DeleteArchiveAfterExtract;
             LocaleEmulatorPath = settings.LocaleEmulator.Path;

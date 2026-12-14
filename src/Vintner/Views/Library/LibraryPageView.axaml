@@ -82,6 +82,8 @@
     <UserControl.Resources>
         <ContextMenu x:Key="GameMenu" x:DataType="lib:GameItemViewModel">
             <MenuItem Header="{loc:Loc Launch.Play}" Command="{Binding LaunchCommand}" IsEnabled="{Binding CanLaunch}" />
+            <MenuItem Header="{loc:Loc Launch.Debug}" Command="{Binding DebugLaunchCommand}" IsVisible="{Binding IsTranslated}"
+                      IsEnabled="{Binding CanDebugLaunch}" ToolTip.Tip="{loc:Loc Launch.Debug.Hint}" />
             <MenuItem Header="{loc:Loc Game.Menu.Details}" Command="{Binding ShowDetailsCommand}" />
             <Separator />
             <MenuItem Header="{Binding FavoriteMenuText}" Command="{Binding ToggleFavoriteCommand}" />

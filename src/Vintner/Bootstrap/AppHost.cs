@@ -1,10 +1,12 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Serilog;
+using Serilog.Core;
 using Serilog.Events;
 using SukiUI.Dialogs;
 using SukiUI.Toasts;
 using Vintner.Core;
+using Vintner.Core.Diagnostics;
 using Vintner.Core.Localization;
 using Vintner.Core.Metadata;
 using Vintner.Core.Platform;
@@ -14,6 +16,7 @@ using Vintner.Core.Tasks;
 using Vintner.Core.Tracking;
 using Vintner.Infrastructure;
 using Vintner.Localization;
+using Vintner.Logging;
 using Vintner.Platform.Linux;
 using Vintner.Platform.Windows;
 using Vintner.Services;
@@ -43,47 +46,60 @@ internal static class AppHost
         throw new PlatformNotSupportedException("Vintner supports Linux and Windows only.");
     }
 
-    /// <summary>Application log level, changed at runtime by the "verbose logging" setting.</summary>
-    public static Serilog.Core.LoggingLevelSwitch LogLevel { get; } = new(LogEventLevel.Information);
+    /// <summary>The application log; null until <see cref="ConfigureLogging"/> ran (tests).</summary>
+    public static LogHub? Logs { get; private set; }
 
-    /// <summary><c>VINTNER_LOG_LEVEL=debug</c> forces verbose logging (e.g. for problems at startup).</summary>
-    private static bool VerboseFromEnvironment =>
-        Environment.GetEnvironmentVariable("VINTNER_LOG_LEVEL") is { } level
-        && (level.Equals("debug", StringComparison.OrdinalIgnoreCase) || level.Equals("verbose", StringComparison.OrdinalIgnoreCase));
+    /// <summary>What Serilog hands to <see cref="Logs"/> at all: Debug (for error context) or lower if a tag asks for it.</summary>
+    private static readonly LoggingLevelSwitch Capture = new(LogEventLevel.Debug);
+
+    /// <summary>
+    /// <c>VINTNER_LOG="Launching:V *:D"</c> (logcat syntax) overrides the settings, e.g. for problems at
+    /// startup; the older <c>VINTNER_LOG_LEVEL=debug</c> still means <c>*:D</c>.
+    /// </summary>
+    private static string? EnvironmentSpec =>
+        Environment.GetEnvironmentVariable("VINTNER_LOG")
+        ?? (Environment.GetEnvironmentVariable("VINTNER_LOG_LEVEL") is { } level
+            && (level.Equals("debug", StringComparison.OrdinalIgnoreCase) || level.Equals("verbose", StringComparison.OrdinalIgnoreCase))
+                ? "*:D"
+                : null);
 
     /// <summary>
     /// Daily application log, kept for 14 days, with credentials masked (docs/02-architecture.md §6.2).
     /// </summary>
     public static void ConfigureLogging(IAppPaths paths)
     {
-        LogLevel.MinimumLevel = DebugBuild || VerboseFromEnvironment ? LogEventLevel.Debug : LogEventLevel.Information;
+        ArgumentNullException.ThrowIfNull(paths);
+        Logs = new LogHub(paths.LogsDirectory);
+        ApplyFilter(LogFilter.Parse(LogPriority.Info, EnvironmentSpec));
         Log.Logger = new LoggerConfiguration()
-            .MinimumLevel.ControlledBy(LogLevel)
+            .MinimumLevel.ControlledBy(Capture)
             .MinimumLevel.Override("Microsoft", LogEventLevel.Warning)
-            .MinimumLevel.Override("Microsoft.Hosting.Lifetime", LogEventLevel.Information)
             .MinimumLevel.Override("System.Net.Http.HttpClient", LogEventLevel.Warning)
-            .Enrich.FromLogContext()
-            .WriteTo.File(
-                new RedactingFormatter("{Timestamp:yyyy-MM-dd HH:mm:ss.fff zzz} [{Level:u3}] {SourceContext}: {Message:lj}{NewLine}{Exception}"),
-                Path.Combine(paths.LogsDirectory, "vintner-.log"),
-                rollingInterval: RollingInterval.Day,
-                retainedFileCountLimit: 14)
+            .WriteTo.Sink(Logs)
             .CreateLogger();
     }
 
-    public static void ApplyLogLevel(AppSettings settings)
+    /// <summary>The filter from the settings ("verbose logging", per-tag levels) and the environment.</summary>
+    public static LogFilter FilterFor(AppSettings settings)
     {
         ArgumentNullException.ThrowIfNull(settings);
-        LogLevel.MinimumLevel = settings.Diagnostics.VerboseLogging || VerboseFromEnvironment || DebugBuild ? LogEventLevel.Debug : LogEventLevel.Information;
+        return LogFilter.Parse(
+            settings.Diagnostics.VerboseLogging ? LogPriority.Debug : LogPriority.Info,
+            settings.Diagnostics.LogTags,
+            EnvironmentSpec);
     }
 
-    /// <summary>Development builds always log verbosely.</summary>
-    private static bool DebugBuild =>
-#if DEBUG
-        true;
-#else
-        false;
-#endif
+    public static void ApplyLogLevel(AppSettings settings) => ApplyFilter(FilterFor(settings));
+
+    private static void ApplyFilter(LogFilter filter)
+    {
+        if (Logs is not null)
+        {
+            Logs.Filter = filter;
+        }
+
+        Capture.MinimumLevel = LogHub.Level((LogPriority)Math.Min((int)filter.Lowest, (int)LogPriority.Debug));
+    }
 
     /// <param name="configure">Extra registrations applied last (tests replace services here).</param>
     public static IHost Build(IAppPaths paths, string[] args, Action<IServiceCollection>? configure = null)

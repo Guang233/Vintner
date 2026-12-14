@@ -184,20 +184,78 @@ stdout/stderr 通过 `STARTUPINFO` 直接继承日志文件句柄。
 
 ## 7. 启动日志（FR-RUN-05）
 
-每次启动生成 `<state>/logs/games/<gameId>/<timestamp>.log`：
+每次启动生成 `<state>/logs/games/<gameId>/<timestamp>.log`。日志是为了排查问题，所以除了游戏输出，还要把排查需要的环境写清楚，并在结束后给出诊断。
 
 ```
 === Vintner launch log ===
-Game / Profile / Session
-Runner: GE-Proton9-20 (managed)   Prefix: <path>   Tracking: cgroup
-Command: [...参数数组...]
+Time / Game / Profile / Session
+System:    Vintner 0.1.0 (859e309) · Arch Linux · X64 · .NET 11.0.0 · zh-TW · Asia/Taipei · wayland/niri · x86-64-v3
+Kernel:    7.3.1-1-cachyos
+GPU:       NVIDIA (10de:2684) nvidia          ← /sys/class/drm，每张显卡一行
+NVIDIA:    driver 620.85.02
+Vulkan:    intel, nvidia, radeon              ← 已安装的 Vulkan 驱动（ICD）；没有时明确写出
+Runner:    GE-Proton10-34 (proton:steam:GE-Proton10-34) at <路径>
+Prefix:    <路径> (64-bit)
+Components: DXVK 2.7.1                         ← 装进 Prefix 的组件
+Mode:      umu (...)
+Debug:     debug launch (...)                 ← 仅调试启动
+Directory / Command
 Environment (non-inherited): KEY=VALUE ...（凭据类变量脱敏）
 === Output ===
 <游戏 stdout/stderr>
-=== Ended: exit code / duration / reason ===
+=== Ended: reason=Exited, exit code=139 (killed by SIGSEGV, segmentation fault), ran for 00:00:04, played=00:00:00 ===
+=== Files the game wrote during this session ===
+  <路径> (<大小>)
+--- last 80 lines of <路径> ---
+...
+--- end of <文件名> ---
+=== Diagnosis ===
+- crash in Wine: page fault on read access to 00000000 at address 0040123A
+- d3dx9_43.dll is missing (needed by Z:\games\vn\game.exe); winetricks verb: d3dx9
 ```
 
-每个游戏保留最近 10 份；界面可查看、复制、在文件管理器中打开。
+**M6 实现**
+
+- **默认就记录 Wine 的报错**：
+  - 游戏启动时设置 `WINEDEBUG=fixme-all`，保留 `err`（缺少 DLL、崩溃），去掉刷屏的 `fixme`；
+  - `DXVK_LOG_LEVEL=info`：启动时记录显卡、驱动、功能级别；`DXVK_LOG_PATH=none`：只写到 stderr，不在游戏目录生成 `d3d11.log`；
+  - `VKD3D_DEBUG=err`。
+  - Proton 在这些变量未设置时会全部关掉（`WINEDEBUG=-all`），所以要由 Vintner 设置。游戏、Prefix 等层级里用户自己设置的同名变量优先。
+  - winetricks 和 Prefix 工具仍然使用 `-all`。
+- **调试启动**（游戏右键菜单、详情页“日志”页）：
+  - 只对这一次启动生效；
+  - 设置与 `PROTON_LOG=1` 相同的一组变量：`WINEDEBUG=+timestamp,+pid,+tid,+seh,+unwind,+threadname,+debugstr,+loaddll,+mscoree`、`DXVK_LOG_LEVEL=info`、`VKD3D_DEBUG=warn`、`VKD3D_SHADER_DEBUG=fixme` 等；
+  - 输出仍写进本次启动日志，而不是 `PROTON_LOG` 的 `~/steam-<appid>.log`。
+- **游戏自己的日志**：
+  - 很多引擎把调用堆栈写在自己的文件里，而不是打印出来，例如 Ren'Py 的 `traceback.txt`、`errors.txt`，Unity 的 `Player.log`（在 Prefix 的 `AppData/LocalLow` 下），以及崩溃转储；
+  - 游戏结束后，在游戏目录、工作目录（深 3 层）和 Prefix 中各用户的 `AppData/Roaming|Local|LocalLow`、`Documents`、`Saved Games`（深 3 层）中，查找本次运行期间修改过的 `*.log`、`traceback.txt`、`errors.txt`、`log.txt`、`*crash*.txt`、`*.dmp` 等；
+  - 跳过 `Temp`、`Microsoft`、`windows` 等目录，最多扫描 3000 个目录，最多列出 12 个文件；
+  - 文本文件附上最后 80 行；编码按 UTF-8 / Shift-JIS / GBK / Big5 自动判断。
+- **诊断**（`LaunchLogAnalyzer`）。游戏结束后分析本次日志，结论写进日志末尾，界面上用当前语言显示：
+
+| 发现 | 依据 | 说明 |
+|---|---|---|
+| 缺少 DLL | `err:module:import_dll Library X.dll (which is needed by …) not found` | 常见 DLL 给出对应的 winetricks 组件（d3dx9、vcrun2022、quartz、xact 等） |
+| Wine 中崩溃 | `wine: Unhandled page fault/exception`、winedbg 的 `Unhandled exception:` | 附 winedbg 的寄存器和 Backtrace（调用堆栈），不含模块列表；常见异常码给出名称（如 `0eedfade` = Delphi 异常） |
+| Python 错误 | `Traceback (most recent call last):`、Ren'Py 的 `Full traceback:` | 附完整的 traceback，直到错误行 |
+| .NET 异常 | `Unhandled exception. System.…` | 附 `at …` 堆栈 |
+| 被信号终止 | 退出码 129–159 | 如 139 = SIGSEGV（段错误） |
+| 没有 Vulkan | `vkCreateInstance failed`、`err:vulkan:… Failed to load` 等 | 提示检查驱动和 Vulkan 包 |
+| 视频播放出错 | `err:quartz:` / `err:mfplat:` / `err:winegstreamer:` 等 | galgame 的 OP/ED 常见问题，提示换 GE-Proton 或装媒体组件 |
+| 游戏自己的日志 | 上面列出的文件 | 指出文件位置 |
+| 启动后很快退出 | 30 秒内非 0 退出且没有其他发现 | 建议调试启动 |
+
+  调试日志可能很大，分析只读取开头 4 MB 和结尾 16 MB。
+- **提示用户**：
+  - 有崩溃、缺少 DLL 或没有 Vulkan 时，不再显示“游戏结束”，而是提示“「游戏」异常退出”或“运行时出现问题”，内容为第一条发现，按钮“查看启动日志”直接打开游戏详情的“日志”页；
+  - 应用日志同时记一条 Warning，包括游戏名、全部发现和启动日志路径。
+- **日志页**：
+  - 每条发现一张卡片，可展开“相关日志（调用堆栈）”，文字可选中复制；
+  - 游戏运行时自动选中本次日志，每秒追加新输出并滚动到末尾（“实时”标记），游戏结束后重新载入，显示诊断；
+  - 提供复制整份日志（最多 8 MB）、打开目录、调试启动。
+- **Steam 游戏**：由 Steam 启动，输出不经过 Vintner。日志里会写明这一点，以及如何在 Steam 启动选项中用 `PROTON_LOG=1` 取得 Proton 日志。
+
+每个游戏保留最近 10 份启动日志。
 
 ## 8. 测试要点
 

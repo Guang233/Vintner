@@ -23,6 +23,12 @@ public sealed record StatFact(string Label, string Value);
 
 public sealed record LogRow(LaunchLogInfo Info, string Name);
 
+/// <summary>A problem found in a launch log, with the lines (call stack) it is based on.</summary>
+public sealed record FindingRow(string Message, string? Evidence, bool IsCrash)
+{
+    public bool HasEvidence => !string.IsNullOrEmpty(Evidence);
+}
+
 /// <summary>A linked metadata entry, e.g. "VNDB v562".</summary>
 public sealed record MetadataLinkRow(MetadataLink Link)
 {
@@ -377,7 +383,89 @@ public sealed partial class GameDetailViewModel : ViewModelBase
 
     public bool HasLogs => Logs.Count > 0;
 
-    public void Tick() => Item.Tick();
+    /// <summary>What <see cref="LaunchLogAnalyzer"/> found in the selected log.</summary>
+    public ObservableCollection<FindingRow> Findings { get; } = [];
+
+    public bool HasFindings => Findings.Count > 0;
+
+    /// <summary>The selected log belongs to the running session and is followed.</summary>
+    [ObservableProperty]
+    public partial bool IsLogLive { get; set; }
+
+    [ObservableProperty]
+    public partial int SelectedTabIndex { get; set; }
+
+    /// <summary>Debug launches only add detail for games run through Wine/Proton.</summary>
+    public bool CanDebugLaunch => Item.CanDebugLaunch;
+
+    private long _liveLength = -1;
+
+    public const int LogsTabIndex = 4;
+
+    /// <summary>Switches to the launch logs (e.g. from a "game crashed" notification).</summary>
+    public void ShowLogs()
+    {
+        LoadLogs();
+        SelectedTabIndex = LogsTabIndex;
+    }
+
+    public void Tick()
+    {
+        Item.Tick();
+        if (Item.IsRunning)
+        {
+            FollowRunningLog();
+        }
+        else if (IsLogLive)
+        {
+            // The session ended: the diagnosis was appended.
+            IsLogLive = false;
+            LoadLogs();
+        }
+    }
+
+    /// <summary>Picks up the new log of a running game and shows output as it is written.</summary>
+    private void FollowRunningLog()
+    {
+        var logs = _logs.List(Item.Id);
+        if (logs.Count == 0)
+        {
+            return;
+        }
+
+        var newest = logs[0];
+        if ((Logs.Count > 0 ? Logs[0].Info.Path : null) != newest.Path)
+        {
+            LoadLogs();
+            SelectedLog = Logs.Count > 0 ? Logs[0] : null;
+        }
+
+        if (SelectedLog?.Info.Path != newest.Path)
+        {
+            IsLogLive = false;
+            return;
+        }
+
+        IsLogLive = true;
+        var length = new FileInfo(newest.Path).Length;
+        if (length != _liveLength)
+        {
+            _liveLength = length;
+            LogContent = ReadTail(newest.Path);
+            ShowFindings(LaunchLogAnalyzer.Analyze(LogContent));
+        }
+    }
+
+    private void ShowFindings(IReadOnlyList<LaunchFinding> findings)
+    {
+        Findings.Clear();
+        foreach (var finding in findings)
+        {
+            Findings.Add(new FindingRow(Localizer.Instance.Format(finding.Message), finding.Evidence, finding.IsCrash));
+        }
+
+        OnPropertyChanged(nameof(HasFindings));
+    }
 
     /// <summary>The underlying game was saved (here or elsewhere): refresh read-only facts.</summary>
     public void OnGameChanged(Game game)
@@ -427,7 +515,25 @@ public sealed partial class GameDetailViewModel : ViewModelBase
         }
     }
 
-    partial void OnSelectedLogChanged(LogRow? value) => LogContent = value is null ? string.Empty : ReadTail(value.Info.Path);
+    partial void OnSelectedLogChanged(LogRow? value)
+    {
+        _liveLength = -1;
+        LogContent = value is null ? string.Empty : ReadTail(value.Info.Path);
+        IReadOnlyList<LaunchFinding> findings = [];
+        if (value is not null)
+        {
+            try
+            {
+                findings = LaunchLogAnalyzer.Analyze(LaunchLogStore.ReadForAnalysis(value.Info.Path));
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                // The content shows the error.
+            }
+        }
+
+        ShowFindings(findings);
+    }
 
     [RelayCommand]
     private async Task SaveInfo()
@@ -564,6 +670,12 @@ public sealed partial class GameDetailViewModel : ViewModelBase
 
     [RelayCommand]
     private void RefreshLogs() => LoadLogs();
+
+    [RelayCommand]
+    private Task DebugLaunch() => _actions.LaunchAsync(Item.Id, null, debug: true);
+
+    [RelayCommand]
+    private Task CopyLog() => UiShell.CopyAsync(SelectedLog is null ? LogContent : ReadTail(SelectedLog.Info.Path, 8 << 20));
 
     private void LoadEditors(Game game)
     {
