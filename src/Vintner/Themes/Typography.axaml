@@ -5,12 +5,13 @@
 -->
 <Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:mi="using:Material.Icons.Avalonia">
+        xmlns:mi="using:Material.Icons.Avalonia"
+        xmlns:loc="using:Vintner.Localization">
 
     <!-- Inter with the CJK fallbacks from FontManagerOptions (SukiUI would set Quicksand). -->
     <!-- SukiUI sets its font on TextBlock and on every templated control, so override at the same level. -->
     <Style Selector=":is(TemplatedControl), :is(TextBlock)">
-        <Setter Property="TextElement.FontFamily" Value="fonts:Inter#Inter" />
+        <Setter Property="TextElement.FontFamily" Value="{x:Static loc:UiFonts.InterFamily}" />
     </Style>
     <Style Selector=":is(TopLevel)">
         <Setter Property="Foreground" Value="{DynamicResource VtTextPrimary}" />

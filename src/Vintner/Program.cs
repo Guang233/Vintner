@@ -131,7 +131,9 @@ internal static class Program
             .WithInterFont()
             .With(new FontManagerOptions
             {
-                DefaultFamilyName = "fonts:Inter#Inter",
+                // The asset path rather than the "fonts:Inter" collection key: lookups through the
+                // registered collection intermittently failed to find it ("Could not create glyphTypeface").
+                DefaultFamilyName = UiFonts.Inter,
                 FontFallbacks = UiFonts.CreateFallbacks(language),
             })
             .LogToTrace();

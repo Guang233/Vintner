@@ -13,7 +13,7 @@ public static class TestAppBuilder
         .WithInterFont()
         .With(new FontManagerOptions
         {
-            DefaultFamilyName = "fonts:Inter#Inter",
+            DefaultFamilyName = UiFonts.Inter,
             FontFallbacks = UiFonts.CreateFallbacks("zh-Hans"),
         });
 }

@@ -10,6 +10,11 @@ namespace Vintner.Localization;
 /// </summary>
 public static class UiFonts
 {
+    /// <summary>The UI font, bundled by Avalonia.Fonts.Inter (also used in Themes/Typography.axaml).</summary>
+    public const string Inter = "avares://Avalonia.Fonts.Inter/Assets#Inter";
+
+    public static FontFamily InterFamily { get; } = new(Inter);
+
     private static readonly string[] SimplifiedChinese =
         ["Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "WenQuanYi Micro Hei"];
 
