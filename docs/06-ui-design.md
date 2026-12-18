@@ -394,6 +394,8 @@ Figma 组件与实现的对应关系。SukiUI 控件可以作为基础，但外�
 1. **Figma 设计稿**：设计变量、组件（含交互状态与弹簧原型）、各页面的浅色与深色版本，内容使用本机真实数据；评审以设计稿和演示模式为准；
 2. **本文档**：记录设计稿中的规则与结论，设计稿改动后同步更新；
 3. **实现**：先把设计变量转成主题资源并实现弹簧缓动，再按组件、页面逐步替换；实现后用无头截图与设计稿对照；
+   - 设计变量从 Figma 导出到 `design/tokens.json`，用 `dotnet run design/generate-tokens.cs` 生成 `src/Vintner/Themes/Tokens.axaml`（浅色与深色两套资源，键名如 `VtBgApp`、`VtAccentDefault`、`VtSpaceMd`、`VtRadiusLg`、`VtShadowFloat`）；不要手改生成的文件；
+   - 弹簧缓动为 `Vintner.Animation.SpringCurve`，预设在 `Springs`（`Snappy`、`Smooth`、`Bouncy`），动画时长使用对应的 `SnappyDuration` 等（弹簧停稳所需的时间，约 420、660、820 ms）；测试会核对两者与 `tokens.json` 一致；
 4. **打磨**：1.0 前统一检查动效、空状态、错误状态、多语言与可访问性。
 
 ## 11. 已确认
