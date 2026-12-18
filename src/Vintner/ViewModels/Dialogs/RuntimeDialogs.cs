@@ -1,12 +1,12 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using SukiUI.Dialogs;
+using Vintner.Services.Shell;
 
 namespace Vintner.ViewModels.Dialogs;
 
 /// <summary>A yes/no question with an optional extra checkbox (e.g. "also delete files").</summary>
 public sealed partial class ConfirmDialogViewModel(
-    ISukiDialog dialog,
+    IDialog dialog,
     string heading,
     string message,
     string confirmText,
@@ -42,7 +42,7 @@ public sealed partial class ConfirmDialogViewModel(
 
 /// <summary>Creates a shared prefix (docs/modules/03-prefix.md §10).</summary>
 public sealed partial class CreatePrefixDialogViewModel(
-    ISukiDialog dialog,
+    IDialog dialog,
     IReadOnlyList<OptionItem> runners,
     Func<string, string, Task> create) : ViewModelBase
 {

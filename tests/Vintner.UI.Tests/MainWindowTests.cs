@@ -168,7 +168,7 @@ public sealed class MainWindowTests
         await failing.Completion;
         await WaitUntil(() => panelVm.Items.Count == 2 && panelVm.Items.Any(i => i.IsRunning) && panelVm.Items.Any(i => i.IsFailed));
 
-        var window = new SukiUI.Controls.SukiWindow { Width = 480, Height = 520, Content = new TaskPanelView { DataContext = panelVm, Margin = new Avalonia.Thickness(16) } };
+        var window = new Window { Width = 480, Height = 520, Content = new TaskPanelView { DataContext = panelVm, Margin = new Avalonia.Thickness(16) } };
         window.Show();
         AppFixture.SaveScreenshot(window, "task-panel-dark-zh");
 

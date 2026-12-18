@@ -1,11 +1,10 @@
 using System.Collections.ObjectModel;
-using Avalonia.Controls.Notifications;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.Input;
-using SukiUI.Toasts;
 using Vintner.Core.Localization;
 using Vintner.Core.Tasks;
 using Vintner.Localization;
+using Vintner.Services.Shell;
 
 namespace Vintner.ViewModels.Tasks;
 
@@ -13,9 +12,9 @@ namespace Vintner.ViewModels.Tasks;
 public sealed partial class TaskPanelViewModel : ViewModelBase
 {
     private readonly ITaskQueue _queue;
-    private readonly ISukiToastManager _toasts;
+    private readonly ToastManager _toasts;
 
-    public TaskPanelViewModel(ITaskQueue queue, ISukiToastManager toasts)
+    public TaskPanelViewModel(ITaskQueue queue, ToastManager toasts)
     {
         _queue = queue;
         _toasts = toasts;
@@ -77,21 +76,12 @@ public sealed partial class TaskPanelViewModel : ViewModelBase
         switch (item.Task.State)
         {
             case BackgroundTaskState.Succeeded:
-                _toasts.CreateToast()
-                    .WithTitle(Localizer.Instance.Format(LocalizableText.Of("Tasks.Toast.Succeeded", ("title", title))))
-                    .OfType(NotificationType.Success)
-                    .Dismiss().After(TimeSpan.FromSeconds(4))
-                    .Dismiss().ByClicking()
-                    .Queue();
+                _toasts.Show(ToastKind.Success, Localizer.Instance.Format(LocalizableText.Of("Tasks.Toast.Succeeded", ("title", title))),
+                    duration: TimeSpan.FromSeconds(4));
                 break;
             case BackgroundTaskState.Failed:
-                _toasts.CreateToast()
-                    .WithTitle(Localizer.Instance.Format(LocalizableText.Of("Tasks.Toast.Failed", ("title", title))))
-                    .WithContent(item.ErrorMessage ?? string.Empty)
-                    .OfType(NotificationType.Error)
-                    .Dismiss().After(TimeSpan.FromSeconds(8))
-                    .Dismiss().ByClicking()
-                    .Queue();
+                _toasts.Show(ToastKind.Error, Localizer.Instance.Format(LocalizableText.Of("Tasks.Toast.Failed", ("title", title))),
+                    item.ErrorMessage, duration: TimeSpan.FromSeconds(8));
                 break;
         }
     }

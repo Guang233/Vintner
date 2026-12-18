@@ -4,12 +4,12 @@ using System.Text;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using SukiUI.Dialogs;
 using Vintner.Core.Diagnostics;
 using Vintner.Core.Platform;
 using Vintner.Localization;
 using Vintner.Logging;
 using Vintner.Services;
+using Vintner.Services.Shell;
 
 namespace Vintner.ViewModels.Dialogs;
 
@@ -24,14 +24,14 @@ public sealed partial class LogViewerDialogViewModel : ViewModelBase
 
     private const string AllTags = "*";
 
-    private readonly ISukiDialog _dialog;
+    private readonly IDialog _dialog;
     private readonly IAppPaths _paths;
     private readonly UiShell _shell;
     private readonly LogHub? _hub;
     private List<LogLine> _entries = [];
     private bool _loading;
 
-    public LogViewerDialogViewModel(ISukiDialog dialog, IAppPaths paths, UiShell shell, LogHub? hub = null, string? file = null)
+    public LogViewerDialogViewModel(IDialog dialog, IAppPaths paths, UiShell shell, LogHub? hub = null, string? file = null)
     {
         _dialog = dialog;
         _paths = paths;
@@ -251,7 +251,7 @@ public sealed partial class LogViewerDialogViewModel : ViewModelBase
 }
 
 /// <summary>The exception behind an error: what the user saw, and the type, message and stack trace for a bug report.</summary>
-public sealed partial class ErrorDetailsDialogViewModel(ISukiDialog dialog, Exception exception, UiShell shell) : ViewModelBase
+public sealed partial class ErrorDetailsDialogViewModel(IDialog dialog, Exception exception, UiShell shell) : ViewModelBase
 {
     public string Message { get; } = UiShell.Describe(exception) ?? exception.Message;
 

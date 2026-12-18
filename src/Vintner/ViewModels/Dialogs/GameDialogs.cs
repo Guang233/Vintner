@@ -1,23 +1,23 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using SukiUI.Dialogs;
 using Vintner.Core.Detection;
 using Vintner.Core.Games;
 using Vintner.Core.Launching;
 using Vintner.Core.Library;
 using Vintner.Localization;
+using Vintner.Services.Shell;
 
 namespace Vintner.ViewModels.Dialogs;
 
 /// <summary>Confirmation shown when adding a game needs user input (docs/06-ui-design.md §4.6).</summary>
 public sealed partial class AddGameDialogViewModel : ViewModelBase
 {
-    private readonly ISukiDialog _dialog;
+    private readonly IDialog _dialog;
     private readonly DetectionResult _detection;
     private readonly Func<AddGameRequest, Task> _confirm;
     private readonly Action<string>? _runInstaller;
 
-    public AddGameDialogViewModel(ISukiDialog dialog, DetectionResult detection, Func<AddGameRequest, Task> confirm, Action<string>? runInstaller = null)
+    public AddGameDialogViewModel(IDialog dialog, DetectionResult detection, Func<AddGameRequest, Task> confirm, Action<string>? runInstaller = null)
     {
         _dialog = dialog;
         _runInstaller = runInstaller;
@@ -101,7 +101,7 @@ public sealed partial class AddGameDialogViewModel : ViewModelBase
     }
 }
 
-public sealed partial class RemoveGameDialogViewModel(ISukiDialog dialog, Game game, bool hasPrefix, Func<bool, bool, Task> confirm) : ViewModelBase
+public sealed partial class RemoveGameDialogViewModel(IDialog dialog, Game game, bool hasPrefix, Func<bool, bool, Task> confirm) : ViewModelBase
 {
     /// <summary>The game has a dedicated Wine prefix that may contain save data.</summary>
     public bool HasPrefix { get; } = hasPrefix;
@@ -132,7 +132,7 @@ public sealed partial class RemoveGameDialogViewModel(ISukiDialog dialog, Game g
 }
 
 /// <summary>Shows the final command and environment without launching (FR-CFG-06).</summary>
-public sealed partial class LaunchPreviewDialogViewModel(ISukiDialog dialog, LaunchPlan plan) : ViewModelBase
+public sealed partial class LaunchPreviewDialogViewModel(IDialog dialog, LaunchPlan plan) : ViewModelBase
 {
     public string Command { get; } = ShellWords.Join(plan.Command);
 

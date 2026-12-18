@@ -329,8 +329,8 @@ Figma 组件与实现的对应关系。SukiUI 控件可以作为基础，但外�
 | List Row | 无分隔线；悬停中性浅底、选中液滴 | `ListBox` 默认项样式（`Themes/Lists.axaml`） |
 | Cover Card | 悬停抬起 + 播放按钮弹出；运行中、未安装、焦点光晕 | 自定义 `CoverCard` |
 | Launch Button | 可启动 / 准备中（自身即进度条）/ 等待 Steam / 运行中 / 未安装，同一位置变形 | 自定义 `LaunchButton` |
-| Toast | 胶囊岛、叠放、错误可展开 | 自定义宿主（替代 `SukiToastHost` 外观） |
-| Dialog | 悬浮岛 + 遮罩 | 自定义宿主或 `SukiDialogHost` 重新样式 |
+| Toast | 胶囊岛、叠放、错误可展开 | `Services/Shell/ToastManager` + `Controls/ToastHost`：窗口底部居中叠放，最新的在前，后面的上移 12 px、缩小 6%；进入和重排用 bouncy；紧凑态只显示第一个操作，警告和错误点一下展开为卡片，显示完整说明和全部操作；悬停或展开时暂停计时 |
+| Dialog | 悬浮岛 + 遮罩 | `Services/Shell/DialogManager` + `Controls/DialogHost`：遮罩淡入，岛（圆角 28、`Shadow/Large`）用 smooth 从 96% 放大；从对话框里再开的对话框叠在上面 |
 | Progress | 线性（确定/不确定）、圆环 | `ProgressBar`（`Themes/ProgressBar.axaml`，线性；圆环待做） |
 
 设计稿没有单独画出的控件，按同一套规则实现：

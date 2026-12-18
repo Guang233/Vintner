@@ -3,8 +3,6 @@ using Microsoft.Extensions.Hosting;
 using Serilog;
 using Serilog.Core;
 using Serilog.Events;
-using SukiUI.Dialogs;
-using SukiUI.Toasts;
 using Vintner.Core;
 using Vintner.Core.Diagnostics;
 using Vintner.Core.Localization;
@@ -183,8 +181,8 @@ internal static class AppHost
     private static void AddUi(IServiceCollection services)
     {
         services.AddSingleton<AppearanceService>();
-        services.AddSingleton<ISukiToastManager, SukiToastManager>();
-        services.AddSingleton<ISukiDialogManager, SukiDialogManager>();
+        services.AddSingleton<Services.Shell.ToastManager>();
+        services.AddSingleton<Services.Shell.DialogManager>();
         services.AddSingleton(sp =>
         {
             var shell = ActivatorUtilities.CreateInstance<UiShell>(sp);

@@ -2,15 +2,13 @@ using System.Diagnostics;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
-using Avalonia.Controls.Notifications;
 using Avalonia.Input.Platform;
 using Avalonia.Platform.Storage;
 using Microsoft.Extensions.Logging;
-using SukiUI.Dialogs;
-using SukiUI.Toasts;
 using Vintner.Core.Localization;
 using Vintner.Core.Platform;
 using Vintner.Localization;
+using Vintner.Services.Shell;
 using Vintner.ViewModels.Dialogs;
 
 namespace Vintner.Services;
@@ -19,7 +17,7 @@ namespace Vintner.Services;
 /// UI plumbing used by view models: file pickers, dialogs, toasts and opening folders.
 /// Keeps view models free of window/TopLevel references.
 /// </summary>
-public sealed partial class UiShell(ISukiToastManager toasts, ISukiDialogManager dialogs, ILogger<UiShell> logger, IAppPaths paths)
+public sealed partial class UiShell(ToastManager toasts, DialogManager dialogs, ILogger<UiShell> logger, IAppPaths paths)
 {
     /// <summary>Failed fire-and-forget operations (<see cref="TaskExtensions.Forget"/>) are shown here.</summary>
     public void AttachAsErrorReporter() => TaskExtensions.Report = Error;
@@ -101,12 +99,12 @@ public sealed partial class UiShell(ISukiToastManager toasts, ISukiDialogManager
     /// <summary>Told at startup when the previous run crashed or was killed.</summary>
     public void PreviousRunCrashed(string? crashReport)
     {
-        var builder = toasts.CreateToast()
-            .WithTitle(Localizer.Instance["Log.Crashed.Title"])
-            .WithContent(Localizer.Instance[crashReport is null ? "Log.Crashed.Detail" : "Log.Crashed.Report"])
-            .OfType(NotificationType.Warning)
-            .WithActionButton(Localizer.Instance[crashReport is null ? "Log.View" : "Log.ViewCrash"], _ => ShowLog(crashReport), dismissOnClick: true);
-        builder.Dismiss().After(TimeSpan.FromSeconds(20)).Dismiss().ByClicking().Queue();
+        toasts.Show(
+            ToastKind.Warning,
+            Localizer.Instance["Log.Crashed.Title"],
+            Localizer.Instance[crashReport is null ? "Log.Crashed.Detail" : "Log.Crashed.Report"],
+            [new ToastAction(Localizer.Instance[crashReport is null ? "Log.View" : "Log.ViewCrash"], () => ShowLog(crashReport))],
+            TimeSpan.FromSeconds(20));
     }
 
     public static async Task<IReadOnlyList<string>> PickFilesAsync(string titleKey)
@@ -140,35 +138,27 @@ public sealed partial class UiShell(ISukiToastManager toasts, ISukiDialogManager
     }
 
     /// <summary>Shows a dialog whose content is the view model created by <paramref name="create"/>.</summary>
-    public void ShowDialog(Func<ISukiDialog, object> create) =>
-        dialogs.CreateDialog().WithViewModel(create).TryShow();
+    public void ShowDialog(Func<IDialog, object> create) => dialogs.Show(create);
 
-    public void Success(string message) => Toast(message, null, NotificationType.Success, 4);
+    public void Success(string message) => Toast(message, null, ToastKind.Success, 4);
 
-    public void Info(string message) => Toast(message, null, NotificationType.Information, 5);
+    public void Info(string message) => Toast(message, null, ToastKind.Info, 5);
 
     /// <summary>A warning with a "view log" button.</summary>
-    public void Warning(string title, string? detail = null) => Toast(title, detail, NotificationType.Warning, 15, withLogButton: true);
+    public void Warning(string title, string? detail = null) => Toast(title, detail, ToastKind.Warning, 15, withLogButton: true);
 
     /// <summary>A warning with its own action (e.g. "view the launch log").</summary>
     public void Warning(string title, string? detail, string actionLabel, Action action)
     {
         LogShown(title, detail);
-        var builder = toasts.CreateToast().WithTitle(title).OfType(NotificationType.Warning)
-            .WithActionButton(actionLabel, _ => action(), dismissOnClick: true);
-        if (!string.IsNullOrEmpty(detail))
-        {
-            builder = builder.WithContent(detail);
-        }
-
-        builder.Dismiss().After(TimeSpan.FromSeconds(20)).Dismiss().ByClicking().Queue();
+        toasts.Show(ToastKind.Warning, title, detail, [new ToastAction(actionLabel, action)], TimeSpan.FromSeconds(20));
     }
 
     /// <summary>Shows an error with a "view log" button; it is also written to the application log.</summary>
     public void Error(string title, string? detail = null)
     {
         LogShown(title, detail);
-        Toast(title, detail, NotificationType.Error, 10, withLogButton: true);
+        Toast(title, detail, ToastKind.Error, 10, withLogButton: true);
     }
 
     public void Error(LocalizableText title, LocalizableText? detail = null) =>
@@ -180,17 +170,15 @@ public sealed partial class UiShell(ISukiToastManager toasts, ISukiDialogManager
         ArgumentNullException.ThrowIfNull(exception);
         var message = Describe(exception);
         LogException(exception, message);
-        var builder = toasts.CreateToast()
-            .WithTitle(Localizer.Instance["Common.OperationFailed"])
-            .OfType(NotificationType.Error)
-            .WithActionButton(Localizer.Instance["Error.Details"], _ => ShowErrorDetails(exception), dismissOnClick: true)
-            .WithActionButton(Localizer.Instance["Log.View"], _ => ShowLog(), dismissOnClick: true);
-        if (!string.IsNullOrEmpty(message))
-        {
-            builder = builder.WithContent(message);
-        }
-
-        builder.Dismiss().After(TimeSpan.FromSeconds(15)).Dismiss().ByClicking().Queue();
+        toasts.Show(
+            ToastKind.Error,
+            Localizer.Instance["Common.OperationFailed"],
+            message,
+            [
+                new ToastAction(Localizer.Instance["Error.Details"], () => ShowErrorDetails(exception)),
+                new ToastAction(Localizer.Instance["Log.View"], () => ShowLog()),
+            ],
+            TimeSpan.FromSeconds(15));
     }
 
     /// <summary>The localized message of an exception, or its technical message.</summary>
@@ -220,21 +208,8 @@ public sealed partial class UiShell(ISukiToastManager toasts, ISukiDialogManager
         }
     }
 
-    private void Toast(string title, string? content, NotificationType type, int seconds, bool withLogButton = false)
-    {
-        var builder = toasts.CreateToast().WithTitle(title).OfType(type);
-        if (!string.IsNullOrEmpty(content))
-        {
-            builder = builder.WithContent(content);
-        }
-
-        if (withLogButton)
-        {
-            builder = builder.WithActionButton(Localizer.Instance["Log.View"], _ => ShowLog(), dismissOnClick: true);
-        }
-
-        builder.Dismiss().After(TimeSpan.FromSeconds(seconds)).Dismiss().ByClicking().Queue();
-    }
+    private void Toast(string title, string? content, ToastKind kind, int seconds, bool withLogButton = false) =>
+        toasts.Show(kind, title, content, withLogButton ? [new ToastAction(Localizer.Instance["Log.View"], () => ShowLog())] : null, TimeSpan.FromSeconds(seconds));
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Shown to the user: {Title} {Detail}")]
     private partial void LogShown(string title, string? detail);

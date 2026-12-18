@@ -10,7 +10,8 @@
         <Setter Property="ClipToBounds" Value="False" />
         <Setter Property="Template">
             <ControlTemplate>
-                <Border Background="{TemplateBinding Background}"
+                <Border Name="PART_Surface"
+                        Background="{TemplateBinding Background}"
                         CornerRadius="{TemplateBinding CornerRadius}"
                         BoxShadow="{DynamicResource VtShadowFloat}">
                     <ContentPresenter Name="PART_ContentPresenter"
@@ -22,5 +23,14 @@
                 </Border>
             </ControlTemplate>
         </Setter>
+
+        <!-- Dialogs float highest (Figma "Dialog"): larger radius and the large shadow. -->
+        <Style Selector="^.Dialog">
+            <Setter Property="CornerRadius" Value="28" />
+            <Setter Property="Padding" Value="28,26,28,22" />
+        </Style>
+        <Style Selector="^.Dialog /template/ Border#PART_Surface">
+            <Setter Property="BoxShadow" Value="{DynamicResource VtShadowLarge}" />
+        </Style>
     </ControlTheme>
 </ResourceDictionary>

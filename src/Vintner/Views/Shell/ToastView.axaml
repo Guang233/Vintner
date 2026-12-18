@@ -1,0 +1,95 @@
+<!--
+    Toast (Figma "Toast", Kind=Info/Success/Warning/Error and "Error expanded"): a pill island
+    with a glyph, title, one detail line and the first action. An expanded warning or error is a
+    rounded card with the whole detail and every action.
+-->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mi="using:Material.Icons.Avalonia"
+             xmlns:shell="using:Vintner.Services.Shell"
+             xmlns:views="using:Vintner.Views.Shell"
+             xmlns:loc="using:Vintner.Localization"
+             x:Class="Vintner.Views.Shell.ToastView"
+             x:DataType="shell:ToastViewModel"
+             HorizontalAlignment="Center"
+             VerticalAlignment="Bottom">
+
+    <UserControl.Styles>
+        <Style Selector="Border#Card">
+            <Setter Property="Background" Value="{DynamicResource VtBgElevated}" />
+            <Setter Property="BoxShadow" Value="{DynamicResource VtShadowLarge}" />
+            <Setter Property="CornerRadius" Value="30" />
+            <Setter Property="Padding" Value="16,8,8,8" />
+            <Setter Property="MinHeight" Value="48" />
+            <Setter Property="MinWidth" Value="340" />
+            <Setter Property="MaxWidth" Value="440" />
+            <Setter Property="Cursor" Value="Hand" />
+        </Style>
+        <Style Selector="Border#Card.Expanded">
+            <Setter Property="CornerRadius" Value="26" />
+            <Setter Property="Padding" Value="18,14,10,16" />
+            <Setter Property="Width" Value="440" />
+            <Setter Property="Cursor" Value="Arrow" />
+        </Style>
+        <Style Selector="mi|MaterialIcon#Glyph">
+            <Setter Property="Foreground" Value="{DynamicResource VtStatusInfoFg}" />
+        </Style>
+        <Style Selector="Border#Card.Success mi|MaterialIcon#Glyph">
+            <Setter Property="Foreground" Value="{DynamicResource VtStatusSuccessFg}" />
+        </Style>
+        <Style Selector="Border#Card.Warning mi|MaterialIcon#Glyph">
+            <Setter Property="Foreground" Value="{DynamicResource VtStatusWarningFg}" />
+        </Style>
+        <Style Selector="Border#Card.Error mi|MaterialIcon#Glyph">
+            <Setter Property="Foreground" Value="{DynamicResource VtStatusDangerFg}" />
+        </Style>
+    </UserControl.Styles>
+
+    <Border Name="Card"
+            Classes.Expanded="{Binding IsExpanded}"
+            Classes.Success="{Binding Kind, Converter={x:Static views:ToastView.IsKind}, ConverterParameter={x:Static shell:ToastKind.Success}}"
+            Classes.Warning="{Binding Kind, Converter={x:Static views:ToastView.IsKind}, ConverterParameter={x:Static shell:ToastKind.Warning}}"
+            Classes.Error="{Binding Kind, Converter={x:Static views:ToastView.IsKind}, ConverterParameter={x:Static shell:ToastKind.Error}}">
+        <StackPanel Spacing="12">
+            <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+                <mi:MaterialIcon Name="Glyph" Width="24" Height="24" VerticalAlignment="Center"
+                                 Kind="{Binding Kind, Converter={x:Static views:ToastView.GlyphOf}}" />
+                <StackPanel Grid.Column="1" Margin="12,0,12,0" Spacing="1" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Title}" FontSize="14" FontWeight="Bold" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding Detail}" FontSize="12" Foreground="{DynamicResource VtTextSecondary}"
+                               TextTrimming="CharacterEllipsis" MaxLines="1"
+                               IsVisible="{Binding ShowsCompactDetail}" />
+                </StackPanel>
+                <Button Grid.Column="2" Classes="Small" VerticalAlignment="Center"
+                        Content="{Binding PrimaryAction.Label, FallbackValue={x:Null}}"
+                        Command="{Binding RunCommand}" CommandParameter="{Binding PrimaryAction}"
+                        IsVisible="{Binding ShowsCompactAction}" />
+                <Button Grid.Column="3" Classes="Icon Small" Margin="4,0,0,0" VerticalAlignment="Center"
+                        ToolTip.Tip="{loc:Loc Common.Close}"
+                        Command="{Binding DismissCommand}" IsVisible="{Binding HasCloseButton}">
+                    <mi:MaterialIcon Kind="Close" />
+                </Button>
+            </Grid>
+
+            <!-- Expanded: the whole detail and every action (the first is the primary one). -->
+            <SelectableTextBlock Text="{Binding Detail}" FontSize="13" TextWrapping="Wrap" MaxHeight="240"
+                                 Foreground="{DynamicResource VtTextSecondary}" Margin="0,0,8,0"
+                                 IsVisible="{Binding IsExpanded}" />
+            <ItemsControl ItemsSource="{Binding ActionItems}" IsVisible="{Binding IsExpanded}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Orientation="Horizontal" Spacing="8" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="shell:ToastActionItem">
+                        <Button Classes="Small" Classes.Primary="{Binding IsPrimary}"
+                                Content="{Binding Action.Label}"
+                                Command="{Binding $parent[UserControl].((shell:ToastViewModel)DataContext).RunCommand}"
+                                CommandParameter="{Binding Action}" />
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+    </Border>
+</UserControl>

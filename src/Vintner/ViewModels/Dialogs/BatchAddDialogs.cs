@@ -1,12 +1,12 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using SukiUI.Dialogs;
 using Vintner.Core.Detection;
 using Vintner.Core.Games;
 using Vintner.Core.Library;
 using Vintner.Localization;
 using Vintner.Services;
+using Vintner.Services.Shell;
 
 namespace Vintner.ViewModels.Dialogs;
 
@@ -34,12 +34,12 @@ public sealed partial class ScannedGameRow(ScannedGame game, Action changed) : V
 /// <summary>Batch add (FR-LIB-05): scans a folder and adds the selected games.</summary>
 public sealed partial class BatchAddDialogViewModel : ViewModelBase, IDisposable
 {
-    private readonly ISukiDialog _dialog;
+    private readonly IDialog _dialog;
     private readonly LibraryService _library;
     private readonly UiShell _shell;
     private readonly CancellationTokenSource _cancel = new();
 
-    public BatchAddDialogViewModel(ISukiDialog dialog, string folder, LibraryService library, UiShell shell)
+    public BatchAddDialogViewModel(IDialog dialog, string folder, LibraryService library, UiShell shell)
     {
         _dialog = dialog;
         _library = library;

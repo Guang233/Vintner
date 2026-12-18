@@ -2,10 +2,9 @@ using System.Collections.ObjectModel;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using SukiUI.Dialogs;
-using SukiUI.Toasts;
 using Vintner.Core.Settings;
 using Vintner.Services;
+using Vintner.Services.Shell;
 using Vintner.ViewModels.Library;
 using Vintner.ViewModels.Pages;
 using Vintner.ViewModels.Runtime;
@@ -21,8 +20,8 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         SteamPageViewModel steam,
         SettingsPageViewModel settingsPage,
         TaskPanelViewModel tasks,
-        ISukiToastManager toastManager,
-        ISukiDialogManager dialogManager,
+        ToastManager toastManager,
+        DialogManager dialogManager,
         ISettingsService settings,
         GameActions actions,
         Core.Library.LibraryService libraryService,
@@ -81,9 +80,9 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         Onboarding = onboarding;
     }
 
-    public ISukiToastManager ToastManager { get; }
+    public ToastManager ToastManager { get; }
 
-    public ISukiDialogManager DialogManager { get; }
+    public DialogManager DialogManager { get; }
 
     /// <summary>The sidebar shows icons only.</summary>
     [ObservableProperty]

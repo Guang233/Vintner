@@ -185,6 +185,40 @@ public sealed class ControlThemeTests
     });
 
     [Fact]
+    public Task Toasts_stack_with_the_newest_in_front() => Ui.Run(async () =>
+    {
+        foreach (var (theme, name) in new[] { (ThemeVariant.Light, "toasts-light"), (ThemeVariant.Dark, "toasts-dark") })
+        {
+            var manager = new Vintner.Services.Shell.ToastManager();
+            var host = new ToastHost { Manager = manager, Margin = new Thickness(0, 0, 0, 28) };
+            var window = new Window { Width = 640, Height = 360, RequestedThemeVariant = theme, Content = host };
+            window.Bind(TemplatedControl.BackgroundProperty, window.GetResourceObservable("VtBgApp"));
+            window.Show();
+
+            manager.Show(Vintner.Services.Shell.ToastKind.Success, "Imported 2 games");
+            manager.Show(Vintner.Services.Shell.ToastKind.Warning, "Steam is not running", "Start Steam to launch Steam games.");
+            manager.Show(Vintner.Services.Shell.ToastKind.Error, "Launch failed", "d3dx9_43.dll is missing",
+                [new("Details", () => { }), new("View log", () => { })]);
+
+            // The stack settles on the bouncy spring (about 820 ms, wall-clock time).
+            await Task.Delay(1000, TestContext.Current.CancellationToken);
+            Avalonia.Headless.AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+            AppFixture.Pump();
+            AppFixture.SaveScreenshot(window, name);
+
+            var views = host.Children.OfType<Vintner.Views.Shell.ToastView>().ToList();
+            Assert.Equal(3, views.Count);
+            Assert.Equal("Launch failed", ((Vintner.Services.Shell.ToastViewModel)views[^1].DataContext!).Title);
+            Assert.True(views[^1].IsHitTestVisible);
+            Assert.False(views[0].IsHitTestVisible); // only the front toast takes clicks
+
+            manager.Toasts[^1].Dismiss();
+            Assert.Equal(0, manager.Toasts[^1].Depth);
+            window.Close();
+        }
+    });
+
+    [Fact]
     public Task Toggle_knob_travels_to_the_checked_side() => Ui.Run(async () =>
     {
         var toggle = new ToggleSwitch { IsChecked = false };

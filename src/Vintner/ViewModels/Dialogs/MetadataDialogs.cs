@@ -2,12 +2,12 @@ using System.Collections.ObjectModel;
 using Avalonia.Media.Imaging;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using SukiUI.Dialogs;
 using Vintner.Core.Games;
 using Vintner.Core.Metadata;
 using Vintner.Core.Settings;
 using Vintner.Localization;
 using Vintner.Services;
+using Vintner.Services.Shell;
 
 namespace Vintner.ViewModels.Dialogs;
 
@@ -45,14 +45,14 @@ public sealed partial class CandidateRow : ViewModelBase
 /// <summary>Manual metadata matching (docs/modules/06-metadata.md §5, "pending" and "not found").</summary>
 public sealed partial class MatchDialogViewModel : ViewModelBase
 {
-    private readonly ISukiDialog _dialog;
+    private readonly IDialog _dialog;
     private readonly MetadataService _metadata;
     private readonly ImageLoader _images;
     private readonly Game _game;
     private readonly Func<MetadataCandidate, Task> _apply;
     private readonly bool _blur;
 
-    public MatchDialogViewModel(ISukiDialog dialog, MetadataService metadata, ImageLoader images, Game game, NsfwMode nsfw, Func<MetadataCandidate, Task> apply)
+    public MatchDialogViewModel(IDialog dialog, MetadataService metadata, ImageLoader images, Game game, NsfwMode nsfw, Func<MetadataCandidate, Task> apply)
     {
         _dialog = dialog;
         _metadata = metadata;
@@ -153,14 +153,14 @@ public sealed partial class ArtworkRow : ViewModelBase
 /// <summary>Cover / background / logo picker (FR-META-06).</summary>
 public sealed partial class ArtworkDialogViewModel : ViewModelBase
 {
-    private readonly ISukiDialog _dialog;
+    private readonly IDialog _dialog;
     private readonly MetadataService _metadata;
     private readonly ImageLoader _images;
     private readonly Game _game;
     private readonly UiShell _shell;
     private readonly bool _blur;
 
-    public ArtworkDialogViewModel(ISukiDialog dialog, MetadataService metadata, ImageLoader images, Game game, MediaKind kind, NsfwMode nsfw, UiShell shell)
+    public ArtworkDialogViewModel(IDialog dialog, MetadataService metadata, ImageLoader images, Game game, MediaKind kind, NsfwMode nsfw, UiShell shell)
     {
         _dialog = dialog;
         _metadata = metadata;

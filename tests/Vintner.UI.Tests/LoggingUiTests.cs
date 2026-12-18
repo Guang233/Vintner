@@ -182,11 +182,19 @@ public sealed class LoggingUiTests
         var window = new MainWindow { DataContext = main };
         window.Show();
 
-        // A failed fire-and-forget operation is shown, with "details" and "view log" buttons.
+        // A failed fire-and-forget operation is shown with a "details" button; expanding the toast
+        // shows the whole message and the "view log" button too.
         Task.Run(() => throw new IOException("disk full")).Forget();
         await AppFixture.WaitUntil(() => AppFixture.VisibleTexts(window).Contains("disk full"));
         Assert.Contains("详细信息", AppFixture.VisibleTexts(window));
+        Assert.DoesNotContain("查看日志", AppFixture.VisibleTexts(window));
+        var toast = app.Services.GetRequiredService<Vintner.Services.Shell.ToastManager>().Toasts.Single();
+        toast.ActivateCommand.Execute(null);
+        AppFixture.Pump();
+        Assert.True(toast.IsExpanded);
         Assert.Contains("查看日志", AppFixture.VisibleTexts(window));
+        AppFixture.SaveScreenshot(window, "toast-error-expanded-light-zh");
+        toast.Dismiss();
 
         Exception exception;
         try

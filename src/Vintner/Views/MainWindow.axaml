@@ -7,7 +7,6 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:suki="https://github.com/kikipoulet/SukiUI"
         xmlns:mi="using:Material.Icons.Avalonia"
         xmlns:vm="using:Vintner.ViewModels"
         xmlns:tasks="using:Vintner.Views.Tasks"
@@ -61,9 +60,8 @@
             <controls:Island x:Name="Sidebar"
                              Classes.Collapsed="{Binding IsSidebarCollapsed}"
                              Margin="12"
-                             Padding="10,14,10,10"
-                             ClipToBounds="True">
-                <DockPanel>
+                             Padding="10,14,10,10">
+                <DockPanel ClipToBounds="True">
                     <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Height="42" Margin="0,0,0,2">
                         <Border Classes="DragArea" Grid.ColumnSpan="2" x:Name="BrandDragArea" />
                         <StackPanel x:Name="Brand" Orientation="Horizontal" Spacing="10" Margin="8,0,0,0"
@@ -142,7 +140,7 @@
             <Border Tag="SouthEast" Width="8" Height="8" HorizontalAlignment="Right" VerticalAlignment="Bottom" Background="Transparent" Cursor="BottomRightCorner" />
         </Panel>
 
-        <suki:SukiToastHost Manager="{Binding ToastManager}" />
-        <suki:SukiDialogHost Manager="{Binding DialogManager}" />
+        <controls:ToastHost Manager="{Binding ToastManager}" Margin="0,0,0,28" />
+        <controls:DialogHost Manager="{Binding DialogManager}" />
     </Panel>
 </Window>

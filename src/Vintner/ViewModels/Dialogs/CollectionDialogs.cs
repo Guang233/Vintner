@@ -2,11 +2,11 @@ using System.Collections.ObjectModel;
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using SukiUI.Dialogs;
 using Vintner.Core.Games;
 using Vintner.Core.Library;
 using Vintner.Localization;
 using Vintner.Services;
+using Vintner.Services.Shell;
 
 namespace Vintner.ViewModels.Dialogs;
 
@@ -26,11 +26,11 @@ public sealed partial class MembershipRow(GameCollection collection, bool isMemb
 /// <summary>Adds a game to manual collections, or to a new one (FR-LIB-07).</summary>
 public sealed partial class CollectionMembershipDialogViewModel : ViewModelBase
 {
-    private readonly ISukiDialog _dialog;
+    private readonly IDialog _dialog;
     private readonly CollectionService _collections;
     private readonly Game _game;
 
-    public CollectionMembershipDialogViewModel(ISukiDialog dialog, CollectionService collections, Game game)
+    public CollectionMembershipDialogViewModel(IDialog dialog, CollectionService collections, Game game)
     {
         _dialog = dialog;
         _collections = collections;
@@ -185,13 +185,13 @@ public sealed partial class RuleRowViewModel : ViewModelBase
 /// <summary>Creates or edits a collection; smart collections get a rule editor with a live count.</summary>
 public sealed partial class CollectionEditorDialogViewModel : ViewModelBase
 {
-    private readonly ISukiDialog _dialog;
+    private readonly IDialog _dialog;
     private readonly CollectionService _collections;
     private readonly IReadOnlyList<Game> _games;
     private readonly GameCollection? _existing;
 
     /// <param name="existing">Null to create a collection.</param>
-    public CollectionEditorDialogViewModel(ISukiDialog dialog, CollectionService collections, IReadOnlyList<Game> games, GameCollection? existing, bool smart = false)
+    public CollectionEditorDialogViewModel(IDialog dialog, CollectionService collections, IReadOnlyList<Game> games, GameCollection? existing, bool smart = false)
     {
         _dialog = dialog;
         _collections = collections;

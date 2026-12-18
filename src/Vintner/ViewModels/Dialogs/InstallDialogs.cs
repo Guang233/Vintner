@@ -3,13 +3,13 @@ using System.Text;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using SukiUI.Dialogs;
 using Vintner.Core.Installation;
 using Vintner.Core.Prefixes;
 using Vintner.Core.Runners;
 using Vintner.Core.Tasks;
 using Vintner.Localization;
 using Vintner.Services;
+using Vintner.Services.Shell;
 using Vintner.ViewModels.Tasks;
 
 namespace Vintner.ViewModels.Dialogs;
@@ -38,14 +38,14 @@ public sealed partial class InstallDialogViewModel : ViewModelBase
 {
     private static readonly Guid NewPrefix = Guid.Empty;
 
-    private readonly ISukiDialog _dialog;
+    private readonly IDialog _dialog;
     private readonly InstallFlow _flow;
     private readonly string _installer;
     private InstallSession? _session;
     private Prefix? _createdPrefix;
     private bool _aborted;
 
-    public InstallDialogViewModel(ISukiDialog dialog, InstallFlow flow, string installer)
+    public InstallDialogViewModel(IDialog dialog, InstallFlow flow, string installer)
     {
         _dialog = dialog;
         _flow = flow;
@@ -283,13 +283,13 @@ public sealed class EncodingOption(EncodingCandidate candidate)
 /// <summary>Extracts a game archive with the right file name encoding (docs/modules/04-installation.md §4).</summary>
 public sealed partial class ArchiveDialogViewModel : ViewModelBase
 {
-    private readonly ISukiDialog _dialog;
+    private readonly IDialog _dialog;
     private readonly InstallFlow _flow;
     private readonly string _archive;
     private readonly Func<string, Task> _extracted;
     private ArchiveInspection? _inspection;
 
-    public ArchiveDialogViewModel(ISukiDialog dialog, InstallFlow flow, string archive, Func<string, Task> extracted)
+    public ArchiveDialogViewModel(IDialog dialog, InstallFlow flow, string archive, Func<string, Task> extracted)
     {
         _dialog = dialog;
         _flow = flow;

@@ -196,20 +196,8 @@ internal sealed class AppFixture : IDisposable
         return path;
     }
 
-    /// <summary>
-    /// Like <see cref="SaveScreenshot"/> while a dialog is open: the headless compositor captures
-    /// SukiUI's dialog overlay as a black frame, so the window is rendered to a bitmap instead.
-    /// </summary>
-    public static string SaveDialogScreenshot(TopLevel topLevel, string name)
-    {
-        SettleDrops(topLevel);
-        Directory.CreateDirectory(ScreenshotDirectory);
-        var path = Path.Combine(ScreenshotDirectory, name + ".png");
-        using var bitmap = new Avalonia.Media.Imaging.RenderTargetBitmap(new PixelSize((int)topLevel.Bounds.Width, (int)topLevel.Bounds.Height));
-        bitmap.Render(topLevel);
-        bitmap.Save(path, Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
-        return path;
-    }
+    /// <summary>Screenshot while a dialog is open (kept as its own name for the tests that use it).</summary>
+    public static string SaveDialogScreenshot(TopLevel topLevel, string name) => SaveScreenshot(topLevel, name);
 
     /// <summary>Selection drops move frame by frame; settles them so screenshots show where they end.</summary>
     private static void SettleDrops(TopLevel topLevel)

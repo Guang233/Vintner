@@ -1,10 +1,10 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using SukiUI.Dialogs;
 using Vintner.Core.Library;
 using Vintner.Localization;
 using Vintner.Services;
+using Vintner.Services.Shell;
 
 namespace Vintner.ViewModels.Dialogs;
 
@@ -33,7 +33,7 @@ public sealed partial class MappingRow(string from, Action<MappingRow> remove) :
 /// <summary>Import of a library export (FR-LIB-11, docs/modules/01-library.md §7).</summary>
 public sealed partial class ImportDialogViewModel : ViewModelBase
 {
-    private readonly ISukiDialog _dialog;
+    private readonly IDialog _dialog;
     private readonly string _archive;
     private readonly ILibraryArchive _archives;
     private readonly LibraryService _library;
@@ -41,7 +41,7 @@ public sealed partial class ImportDialogViewModel : ViewModelBase
     private readonly UiShell _shell;
 
     public ImportDialogViewModel(
-        ISukiDialog dialog, string archive, ImportPreview preview, ILibraryArchive archives, LibraryService library, CollectionService collections, UiShell shell)
+        IDialog dialog, string archive, ImportPreview preview, ILibraryArchive archives, LibraryService library, CollectionService collections, UiShell shell)
     {
         _dialog = dialog;
         _archive = archive;
