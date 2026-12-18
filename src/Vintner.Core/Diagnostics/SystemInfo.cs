@@ -38,7 +38,7 @@ public static class SystemInfo
                 facts.Insert(2, ("Distribution", distro));
             }
 
-            facts.Add(("Session", string.Join(" / ", SessionVariables.Select(v => $"{v}={Environment.GetEnvironmentVariable(v) ?? "-"}"))));
+            facts.Add(("Session", string.Join(", ", SessionVariables.Select(v => $"{v}={Environment.GetEnvironmentVariable(v) ?? "-"}"))));
             facts.Add(("x86-64-v3", Runners.RunnerSources.SupportsX86V3 ? "yes" : "no"));
             facts.Add(("Flatpak", File.Exists("/.flatpak-info") ? "yes" : "no"));
         }
@@ -48,7 +48,7 @@ public static class SystemInfo
 
     /// <summary>
     /// One line for the log and crash reports, e.g.
-    /// <c>Vintner 0.1.0 (859e309) · Arch Linux · X64 · .NET 11.0.0 · zh-TW · Asia/Taipei · wayland/niri · x86-64-v3</c>.
+    /// <c>Vintner 0.1.0 (859e309), Arch Linux, X64, .NET 11.0.0, zh-TW, Asia/Taipei, wayland on niri, x86-64-v3</c>.
     /// </summary>
     public static string Summary()
     {
@@ -71,7 +71,7 @@ public static class SystemInfo
         };
         if (OperatingSystem.IsLinux())
         {
-            parts.Add($"{Environment.GetEnvironmentVariable("XDG_SESSION_TYPE") ?? "-"}/{Environment.GetEnvironmentVariable("XDG_CURRENT_DESKTOP") ?? "-"}");
+            parts.Add($"{Environment.GetEnvironmentVariable("XDG_SESSION_TYPE") ?? "-"} on {Environment.GetEnvironmentVariable("XDG_CURRENT_DESKTOP") ?? "-"}");
             if (Runners.RunnerSources.SupportsX86V3)
             {
                 parts.Add("x86-64-v3");
@@ -83,7 +83,7 @@ public static class SystemInfo
             }
         }
 
-        return string.Join(" · ", parts);
+        return string.Join(", ", parts);
     }
 
     public static string Format(IAppPaths paths) =>

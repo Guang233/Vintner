@@ -131,7 +131,12 @@
                                             <TextBlock Text="{loc:Loc Steam.Updating}" />
                                         </Border>
                                     </StackPanel>
-                                    <TextBlock Classes="Hint" Text="{Binding Details}" TextTrimming="CharacterEllipsis" />
+                                    <!-- Folder, size and app ID: separate texts apart, not joined with dots. -->
+                                    <StackPanel Orientation="Horizontal" Spacing="16">
+                                        <TextBlock Classes="Hint" Text="{Binding Details}" TextTrimming="CharacterEllipsis" MaxWidth="520" />
+                                        <TextBlock Classes="Hint" Text="{Binding SizeText}" />
+                                        <TextBlock Classes="Hint" Text="{Binding AppIdText}" />
+                                    </StackPanel>
                                 </StackPanel>
                                 <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
                                     <mi:MaterialIcon Kind="CheckCircle" Foreground="{DynamicResource SukiPrimaryColor}" IsVisible="{Binding IsImported}" />

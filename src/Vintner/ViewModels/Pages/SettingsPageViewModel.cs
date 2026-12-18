@@ -292,7 +292,7 @@ public sealed partial class SettingsPageViewModel : PageViewModel
                 .Select(f => Core.Fonts.FontService.ChoiceFor(f.Info, region))
                 .DistinctBy(c => (c.Path, c.Family))
                 .OrderBy(c => c.Family, StringComparer.CurrentCultureIgnoreCase)
-                .Select(c => new FontOption($"{c.Family}  ·  {Path.GetFileName(c.Path)}", c)),
+                .Select(c => new FontOption(Format.Parenthetical(c.Family, Path.GetFileName(c.Path)), c)),
         ];
 
         _syncing = true;

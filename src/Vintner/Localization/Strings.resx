@@ -853,7 +853,7 @@
     <value>Install {name}</value>
   </data>
   <data name="Task.PrefixTool" xml:space="preserve">
-    <value>{tool} · {prefix}</value>
+    <value>{tool} for {prefix}</value>
   </data>
   <data name="Task.Step.CreatingPrefix" xml:space="preserve">
     <value>Creating prefix…</value>
@@ -868,7 +868,7 @@
     <value>Verifying…</value>
   </data>
   <data name="Task.Winetricks" xml:space="preserve">
-    <value>winetricks {verbs} · {prefix}</value>
+    <value>winetricks {verbs} for {prefix}</value>
   </data>
   <data name="Tool.GameMode.Description" xml:space="preserve">
     <value>Feral GameMode: applies performance tweaks while a game runs.</value>
@@ -1099,7 +1099,7 @@
     <value>Original title</value>
   </data>
   <data name="Task.Metadata" xml:space="preserve">
-    <value>Look up information · {title}</value>
+    <value>Look up information for {title}</value>
   </data>
   <data name="Task.Step.Applying" xml:space="preserve">
     <value>Applying…</value>
@@ -1138,7 +1138,7 @@
     <value>Import {count} selected</value>
   </data>
   <data name="Steam.Status" xml:space="preserve">
-    <value>{installs} · {accounts} account(s) · {games} installed games</value>
+    <value>{installs}, {accounts} account(s), {games} installed games</value>
   </data>
   <data name="Steam.Kind.Native" xml:space="preserve">
     <value>Steam</value>
@@ -1222,7 +1222,7 @@
     <value>Install in Steam</value>
   </data>
   <data name="Game.Playtime.Both" xml:space="preserve">
-    <value>{steam} (Steam) · {vintner}</value>
+    <value>{steam} on Steam, {vintner} in Vintner</value>
   </data>
   <data name="Game.NotInstalled" xml:space="preserve">
     <value>Not installed</value>
@@ -1288,7 +1288,7 @@
     <value>Import from archive</value>
   </data>
   <data name="Archive.Summary" xml:space="preserve">
-    <value>{files} files · {size}</value>
+    <value>{files} files, {size} in total</value>
   </data>
   <data name="Archive.Encoding" xml:space="preserve">
     <value>File name encoding</value>
@@ -1537,7 +1537,7 @@
     <value>Games added to Steam with "Add a Non-Steam Game" appear here.</value>
   </data>
   <data name="Task.ApplyTemplate" xml:space="preserve">
-    <value>Template {template} · {prefix}</value>
+    <value>Apply template {template} to {prefix}</value>
   </data>
   <data name="Task.Extract" xml:space="preserve">
     <value>Extracting {name}</value>
@@ -1633,7 +1633,7 @@
     <value>The last year</value>
   </data>
   <data name="Stats.Calendar.Summary" xml:space="preserve">
-    <value>{time} · days played: {days}</value>
+    <value>{time} in total over {days} days of play</value>
   </data>
   <data name="Stats.Other" xml:space="preserve">
     <value>Other</value>
@@ -2020,7 +2020,7 @@
     <value>Vintner {version} on {platform}, exported {date}</value>
   </data>
   <data name="Backup.Import.Contents" xml:space="preserve">
-    <value>Games: {games} · Play sessions: {sessions} · Collections: {collections}</value>
+    <value>{games} games, {sessions} play sessions and {collections} collections</value>
   </data>
   <data name="Backup.Import.Conflicts" xml:space="preserve">
     <value>Games already in this library: {count}</value>
@@ -2158,7 +2158,7 @@
     <value>Live</value>
   </data>
   <data name="Log.CrashReport" xml:space="preserve">
-    <value>Crash report · {time}</value>
+    <value>Crash report from {time}</value>
   </data>
   <data name="Log.Crashed.Report" xml:space="preserve">
     <value>It crashed with an error; the crash report has the call stack and what happened before.</value>
@@ -2519,5 +2519,17 @@
   </data>
   <data name="Detail.Rating.None" xml:space="preserve">
     <value>Not rated</value>
+  </data>
+  <data name="Common.Parenthetical" xml:space="preserve">
+    <value>{text} ({detail})</value>
+  </data>
+  <data name="Common.ListSeparator" xml:space="preserve">
+    <value>, </value>
+  </data>
+  <data name="Steam.AppId" xml:space="preserve">
+    <value>App {id}</value>
+  </data>
+  <data name="Common.DateRange" xml:space="preserve">
+    <value>{from} – {to}</value>
   </data>
 </root>

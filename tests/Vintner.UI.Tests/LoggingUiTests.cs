@@ -15,7 +15,7 @@ namespace Vintner.UI.Tests;
 public sealed class LoggingUiTests
 {
     private const string Sample = """
-        12-06 10:00:00.000 I App      : Starting Vintner 1.0.0 · Linux
+        12-06 10:00:00.000 I App      : Starting Vintner 1.0.0, Linux
         12-06 10:00:01.000 W Steam    : Steam not found
         12-06 10:00:02.000 E UI       : Shown to the user as an error: disk full
         System.IO.IOException: disk full
@@ -143,25 +143,25 @@ public sealed class LoggingUiTests
         Assert.Equal(3, viewer.Files.Count);
         Assert.Equal("今天（实时）", viewer.Files[0].Label);
         Assert.Contains("2026", viewer.Files[1].Label, StringComparison.Ordinal);
-        Assert.StartsWith("崩溃报告 · ", viewer.Files[2].Label, StringComparison.Ordinal);
-        Assert.Equal("显示 4 / 4 条", viewer.SummaryText);
+        Assert.EndsWith(" 的崩溃报告", viewer.Files[2].Label, StringComparison.Ordinal);
+        Assert.Equal("显示 4 条，共 4 条", viewer.SummaryText);
         Assert.False(viewer.IsLive);
         viewer.SelectedLevel = viewer.Levels.Single(l => (LogPriority)l.Value == LogPriority.Warn);
-        Assert.Equal("显示 2 / 4 条", viewer.SummaryText);
+        Assert.Equal("显示 2 条，共 4 条", viewer.SummaryText);
         Assert.Contains("Something.cs:line 12", viewer.Text, StringComparison.Ordinal);
         viewer.SelectedLevel = viewer.Levels[0];
         viewer.SelectedTag = viewer.Tags.Single(t => t.Label == "Tasks");
-        Assert.Equal("显示 1 / 4 条", viewer.SummaryText);
+        Assert.Equal("显示 1 条，共 4 条", viewer.SummaryText);
         viewer.SelectedTag = viewer.Tags[0];
         viewer.SearchText = "disk";
-        Assert.Equal("显示 1 / 4 条", viewer.SummaryText);
+        Assert.Equal("显示 1 条，共 4 条", viewer.SummaryText);
         viewer.SearchText = string.Empty;
         AppFixture.SaveDialogScreenshot(window, "log-viewer-light-zh");
 
         // Today's log follows new entries.
         viewer.SelectedFile = viewer.Files[0];
         Assert.True(viewer.IsLive);
-        Assert.Equal("显示 1 / 1 条", viewer.SummaryText);
+        Assert.Equal("显示 1 条，共 1 条", viewer.SummaryText);
         hub.Add(LogLine.Create(DateTimeOffset.Now, LogPriority.Error, "Runners", "Download failed", "System.Net.Http.HttpRequestException: 404"));
         await AppFixture.WaitUntil(() => viewer.Entries.Count == 2);
         Assert.Contains(viewer.Tags, t => t.Label == "Runners");

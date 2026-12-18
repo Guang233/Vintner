@@ -73,7 +73,7 @@ public sealed class RuntimeTests
         Assert.Equal(
             ["proton:managed:GE-Proton11-16", "proton:steam:Proton 9.0 (Beta)", "wine:managed:wine-11.23-staging-amd64"],
             runtime.Installed.Select(r => r.Runner.Id));
-        Assert.Contains("自动 · GE-Proton11-16", runtime.DefaultChoices.Select(c => c.Label));
+        Assert.Contains("自动（GE-Proton11-16）", runtime.DefaultChoices.Select(c => c.Label));
 
         // Components are offered as download sources, without a variant picker.
         runtime.SelectedSource = runtime.Sources.Single(s => s.Label == "DXVK (组件)");
@@ -121,7 +121,7 @@ public sealed class RuntimeTests
         AppFixture.SaveScreenshot(window, "detail-runtime-dark-en");
 
         Assert.Equal("Dedicated prefix (this game only)", runtime.SelectedPrefixChoice!.Label);
-        Assert.StartsWith("Global default · GE-Proton11-16", runtime.SelectedRunner!.Label, StringComparison.Ordinal);
+        Assert.StartsWith("Global default (GE-Proton11-16)", runtime.SelectedRunner!.Label, StringComparison.Ordinal);
         Assert.False(runtime.IsWinePrefix);
         Assert.Empty(runtime.Components);
         Assert.Contains("This prefix uses Proton, which already includes DXVK and VKD3D-Proton.", AppFixture.VisibleTexts(window));

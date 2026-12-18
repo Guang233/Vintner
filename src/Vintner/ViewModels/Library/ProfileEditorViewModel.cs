@@ -54,7 +54,7 @@ public sealed partial class ProfileEditorViewModel : ViewModelBase
     public partial string EnvironmentText { get; set; }
 
     public string DisplayName => string.IsNullOrWhiteSpace(Name)
-        ? $"{Localizer.Instance["Profile.Main"]} · {Path.GetFileName(Executable)}"
+        ? Format.Parenthetical(Localizer.Instance["Profile.Main"], Path.GetFileName(Executable))
         : Name;
 
     [RelayCommand]

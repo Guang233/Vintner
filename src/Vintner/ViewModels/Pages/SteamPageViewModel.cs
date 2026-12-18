@@ -28,10 +28,12 @@ public sealed partial class SteamAppRow : ViewModelBase
 
     public string Title => App.Title;
 
-    public string Details => string.Join(
-        " · ",
-        new[] { App.Manifest.LibraryFolder, App.Manifest.SizeOnDisk > 0 ? Format.Size(App.Manifest.SizeOnDisk) : null, App.AppId.ToString(CultureInfo.InvariantCulture) }
-            .Where(s => !string.IsNullOrEmpty(s)));
+    /// <summary>Where the game is, as the row's second line; size and app ID are separate texts.</summary>
+    public string Details => App.Manifest.LibraryFolder;
+
+    public string SizeText => App.Manifest.SizeOnDisk > 0 ? Format.Size(App.Manifest.SizeOnDisk) : string.Empty;
+
+    public string AppIdText => Format.Text("Steam.AppId", ("id", App.AppId.ToString(CultureInfo.InvariantCulture)));
 
     public bool IsOther => App.Category == SteamAppCategory.Other;
 

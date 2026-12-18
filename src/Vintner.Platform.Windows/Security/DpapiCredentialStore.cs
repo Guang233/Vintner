@@ -12,7 +12,7 @@ public sealed class DpapiCredentialStore(IAppPaths paths) : FileCredentialStore(
 {
     private static readonly byte[] Entropy = "Vintner credentials"u8.ToArray();
 
-    public override string Backend => "DPAPI · " + FilePath;
+    public override string Backend => $"DPAPI ({FilePath})";
 
     protected override string Protect(string value) =>
         Convert.ToBase64String(ProtectedData.Protect(Encoding.UTF8.GetBytes(value), Entropy, DataProtectionScope.CurrentUser));

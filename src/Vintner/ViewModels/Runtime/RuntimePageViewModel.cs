@@ -100,8 +100,8 @@ public sealed partial class PrefixItemViewModel(Prefix prefix, int games, string
 
     public string RunnerText { get; } = runnerText;
 
-    /// <summary>"DXVK 3.2 · VKD3D-Proton 3.2", empty without components.</summary>
-    public string ComponentsText => string.Join(" · ", Prefix.Components.Select(c => $"{ComponentLayout.Name(c.Kind)} {c.Version}"));
+    /// <summary>"DXVK 3.2, VKD3D-Proton 3.2", empty without components.</summary>
+    public string ComponentsText => Format.List(Prefix.Components.Select(c => $"{ComponentLayout.Name(c.Kind)} {c.Version}"));
 
     public bool HasComponents => Prefix.Components.Count > 0;
 
@@ -554,7 +554,7 @@ public sealed partial class RuntimePageViewModel : PageViewModel
         {
             var runner = _runners.Resolve(prefix.ParsedRunnerRef, PrefixLayout.IsInitialized(prefix.Path) ? prefix.RunnerType : null);
             var runnerText = prefix.ParsedRunnerRef.Kind == RunnerRefKind.Default
-                ? $"{Localizer.Instance["Runner.Choice.Default"]} · {runner?.DisplayName ?? "—"}"
+                ? Format.Parenthetical(Localizer.Instance["Runner.Choice.Default"], runner?.DisplayName ?? "—")
                 : runner?.DisplayName ?? prefix.RunnerRef;
             Prefixes.Add(new PrefixItemViewModel(prefix, counts.GetValueOrDefault(prefix.Id), runnerText, this));
         }

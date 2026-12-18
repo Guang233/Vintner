@@ -27,10 +27,12 @@ public sealed partial class CandidateRow : ViewModelBase
 
     public string? Subtitle => Candidate.OriginalTitle is { } original && original != Candidate.Title ? original : null;
 
-    public string Details => string.Join(
-        " · ",
-        new[] { Candidate.Provider.ToString(), Candidate.Year?.ToString(System.Globalization.CultureInfo.CurrentCulture), string.Join(", ", Candidate.Developers.Take(2)) }
-            .Where(s => !string.IsNullOrEmpty(s)));
+    /// <summary>Where the candidate comes from; year and developers are separate texts.</summary>
+    public string Details => Candidate.Provider.ToString();
+
+    public string? YearText => Candidate.Year?.ToString(System.Globalization.CultureInfo.CurrentCulture);
+
+    public string DevelopersText => Format.List(Candidate.Developers.Take(2));
 
     public string ConfidenceText => $"{Candidate.Confidence:P0}";
 

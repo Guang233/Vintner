@@ -186,7 +186,7 @@ public sealed partial class StatsPageViewModel : PageViewModel
         var today = _statistics.Today;
         PeriodText = report.Period.From == report.Period.To
             ? report.Period.From.ToString("D", culture)
-            : $"{report.Period.From.ToString("d", culture)} – {(report.Period.To > today ? today : report.Period.To).ToString("d", culture)}";
+            : Format.Text("Common.DateRange", ("from", report.Period.From.ToString("d", culture)), ("to", (report.Period.To > today ? today : report.Period.To).ToString("d", culture)));
 
         TotalText = Format.Duration(report.TotalSeconds);
         UnknownText = report.UnknownSeconds > 0 ? Format.Text("Stats.Unknown", ("time", Format.Duration(report.UnknownSeconds))) : null;
@@ -241,7 +241,7 @@ public sealed partial class StatsPageViewModel : PageViewModel
             .Select(b => new TrendRow(
                 BucketTitle(b, report.TrendUnit, culture),
                 Format.Duration(b.TotalSeconds),
-                string.Join(" · ", b.Segments.Select((s, i) => (s, i)).Where(x => x.s.Seconds > 0).Select(x => $"{series[x.i].Name} {Format.Duration(x.s.Seconds)}"))))
+                Format.List(b.Segments.Select((s, i) => (s, i)).Where(x => x.s.Seconds > 0).Select(x => $"{series[x.i].Name} {Format.Duration(x.s.Seconds)}"))))
             .ToList();
     }
 
@@ -257,7 +257,7 @@ public sealed partial class StatsPageViewModel : PageViewModel
     private static string BucketTitle(TrendBucket bucket, TrendUnit unit, CultureInfo culture) => unit switch
     {
         TrendUnit.Day => bucket.Start.ToString("D", culture),
-        TrendUnit.Week => $"{bucket.Start.ToString("d", culture)} – {bucket.End.ToString("d", culture)}",
+        TrendUnit.Week => Format.Text("Common.DateRange", ("from", bucket.Start.ToString("d", culture)), ("to", bucket.End.ToString("d", culture))),
         TrendUnit.Month => bucket.Start.ToString("Y", culture),
         _ => bucket.Start.Year.ToString(culture),
     };

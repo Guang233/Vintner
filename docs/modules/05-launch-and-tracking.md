@@ -225,7 +225,7 @@ stdout/stderr 通过 `STARTUPINFO` 直接继承日志文件句柄。
 ```
 === Vintner launch log ===
 Time / Game / Profile / Session
-System:    Vintner 0.1.0 (859e309) · Arch Linux · X64 · .NET 11.0.0 · zh-TW · Asia/Taipei · wayland/niri · x86-64-v3
+System:    Vintner 0.1.0 (859e309), Arch Linux, X64, .NET 11.0.0, zh-TW, Asia/Taipei, wayland on niri, x86-64-v3
 Kernel:    7.3.1-1-cachyos
 GPU:       NVIDIA (10de:2684) nvidia          ← /sys/class/drm，每张显卡一行
 NVIDIA:    driver 620.85.02

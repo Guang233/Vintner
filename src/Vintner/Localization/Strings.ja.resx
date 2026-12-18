@@ -172,7 +172,7 @@
     <value>デモタスク</value>
   </data>
   <data name="Task.Demo.Step" xml:space="preserve">
-    <value>ステップ {current}/{total}</value>
+    <value>ステップ {current}（全 {total}）</value>
   </data>
   <data name="Task.DemoFailing.Title" xml:space="preserve">
     <value>失敗するデモタスク</value>
@@ -853,7 +853,7 @@
     <value>{name} をインストール</value>
   </data>
   <data name="Task.PrefixTool" xml:space="preserve">
-    <value>{tool} · {prefix}</value>
+    <value>{prefix} の {tool}</value>
   </data>
   <data name="Task.Step.CreatingPrefix" xml:space="preserve">
     <value>Prefix を作成中…</value>
@@ -868,7 +868,7 @@
     <value>検証中…</value>
   </data>
   <data name="Task.Winetricks" xml:space="preserve">
-    <value>winetricks {verbs} · {prefix}</value>
+    <value>{prefix} で winetricks {verbs} を実行</value>
   </data>
   <data name="Tool.GameMode.Description" xml:space="preserve">
     <value>Feral GameMode：ゲーム実行中にパフォーマンス設定を適用します。</value>
@@ -1099,7 +1099,7 @@
     <value>原題</value>
   </data>
   <data name="Task.Metadata" xml:space="preserve">
-    <value>情報を取得 · {title}</value>
+    <value>{title} の情報を取得</value>
   </data>
   <data name="Task.Step.Applying" xml:space="preserve">
     <value>適用中…</value>
@@ -1138,7 +1138,7 @@
     <value>選択した {count} 件をインポート</value>
   </data>
   <data name="Steam.Status" xml:space="preserve">
-    <value>{installs} · アカウント {accounts} 件 · インストール済みゲーム {games} 本</value>
+    <value>{installs}、アカウント {accounts} 件、インストール済みゲーム {games} 本</value>
   </data>
   <data name="Steam.Kind.Native" xml:space="preserve">
     <value>Steam</value>
@@ -1222,7 +1222,7 @@
     <value>Steam でインストール</value>
   </data>
   <data name="Game.Playtime.Both" xml:space="preserve">
-    <value>{steam}（Steam）· {vintner}</value>
+    <value>Steam では {steam}、Vintner では {vintner}</value>
   </data>
   <data name="Game.NotInstalled" xml:space="preserve">
     <value>未インストール</value>
@@ -1288,7 +1288,7 @@
     <value>アーカイブからインポート</value>
   </data>
   <data name="Archive.Summary" xml:space="preserve">
-    <value>{files} 個のファイル · {size}</value>
+    <value>{files} 個のファイル（合計 {size}）</value>
   </data>
   <data name="Archive.Encoding" xml:space="preserve">
     <value>ファイル名のエンコーディング</value>
@@ -1537,7 +1537,7 @@
     <value>Steam の「Steam 以外のゲームを追加」で追加したゲームがここに表示されます。</value>
   </data>
   <data name="Task.ApplyTemplate" xml:space="preserve">
-    <value>テンプレート {template} · {prefix}</value>
+    <value>テンプレート {template} を {prefix} に適用</value>
   </data>
   <data name="Task.Extract" xml:space="preserve">
     <value>{name} を展開</value>
@@ -1633,7 +1633,7 @@
     <value>この 1 年</value>
   </data>
   <data name="Stats.Calendar.Summary" xml:space="preserve">
-    <value>合計 {time}・{days} 日プレイ</value>
+    <value>合計 {time}、{days} 日プレイ</value>
   </data>
   <data name="Stats.Other" xml:space="preserve">
     <value>その他</value>
@@ -1660,7 +1660,7 @@
     <value>プレイなし</value>
   </data>
   <data name="Onboarding.Progress" xml:space="preserve">
-    <value>ステップ {step} / {count}</value>
+    <value>ステップ {step}（全 {count}）</value>
   </data>
   <data name="Onboarding.Skip" xml:space="preserve">
     <value>セットアップをスキップ</value>
@@ -2020,7 +2020,7 @@
     <value>{platform} の Vintner {version}、{date} に書き出し</value>
   </data>
   <data name="Backup.Import.Contents" xml:space="preserve">
-    <value>ゲーム {games} 本・プレイ記録 {sessions} 件・コレクション {collections} 個</value>
+    <value>ゲーム {games} 本、プレイ記録 {sessions} 件、コレクション {collections} 個</value>
   </data>
   <data name="Backup.Import.Conflicts" xml:space="preserve">
     <value>このライブラリにすでにあるゲーム：{count} 本</value>
@@ -2062,7 +2062,7 @@
     <value>取り込む</value>
   </data>
   <data name="Backup.Import.Done" xml:space="preserve">
-    <value>取り込み完了：追加 {added}・置き換え {replaced}・スキップ {skipped}</value>
+    <value>取り込み完了：追加 {added}、置き換え {replaced}、スキップ {skipped}</value>
   </data>
   <data name="Runtime.Component" xml:space="preserve">
     <value>コンポーネント</value>
@@ -2158,7 +2158,7 @@
     <value>ライブ</value>
   </data>
   <data name="Log.CrashReport" xml:space="preserve">
-    <value>クラッシュレポート · {time}</value>
+    <value>{time} のクラッシュレポート</value>
   </data>
   <data name="Log.Crashed.Report" xml:space="preserve">
     <value>エラーでクラッシュしました。クラッシュレポートに呼び出し履歴と直前の経過があります。</value>
@@ -2519,5 +2519,17 @@
   </data>
   <data name="Detail.Rating.None" xml:space="preserve">
     <value>未評価</value>
+  </data>
+  <data name="Common.Parenthetical" xml:space="preserve">
+    <value>{text}（{detail}）</value>
+  </data>
+  <data name="Common.ListSeparator" xml:space="preserve">
+    <value>、</value>
+  </data>
+  <data name="Steam.AppId" xml:space="preserve">
+    <value>App {id}</value>
+  </data>
+  <data name="Common.DateRange" xml:space="preserve">
+    <value>{from}～{to}</value>
   </data>
 </root>

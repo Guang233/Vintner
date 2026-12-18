@@ -18,7 +18,7 @@ public static class RunnerChoices
                 RunnerRef.DefaultText,
                 resolved is null
                     ? Localizer.Instance[defaultKey]
-                    : $"{Localizer.Instance[defaultKey]} · {resolved.DisplayName}"),
+                    : Format.Parenthetical(Localizer.Instance[defaultKey], resolved.DisplayName)),
         };
 
         foreach (var (familyType, family) in runners.InstalledFamilies())
@@ -41,7 +41,7 @@ public static class RunnerChoices
                 continue;
             }
 
-            list.Add(OptionItem.Fixed(RunnerRef.Exact(runner.Id).ToString(), $"{runner.DisplayName} · {OriginText(runner.Origin)}"));
+            list.Add(OptionItem.Fixed(RunnerRef.Exact(runner.Id).ToString(), Format.Parenthetical(runner.DisplayName, OriginText(runner.Origin))));
         }
 
         return list;

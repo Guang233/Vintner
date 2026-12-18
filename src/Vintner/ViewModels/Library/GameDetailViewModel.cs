@@ -32,7 +32,7 @@ public sealed record FindingRow(string Message, string? Evidence, bool IsCrash)
 /// <summary>A linked metadata entry, e.g. "VNDB v562".</summary>
 public sealed record MetadataLinkRow(MetadataLink Link)
 {
-    public string Text => $"{Link.Provider} · {Link.ExternalId}";
+    public string Text => Format.Parenthetical(Link.Provider.ToString(), Link.ExternalId);
 
     public string Url => Link.Provider switch
     {

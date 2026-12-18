@@ -175,7 +175,7 @@ public sealed class MainWindowTests
         Assert.Equal(1, panelVm.ActiveCount);
         var texts = AppFixture.VisibleTexts(window).ToList();
         Assert.Contains("演示任务", texts);
-        Assert.Contains("第 4/10 步", texts);
+        Assert.Contains("第 4 步，共 10 步", texts);
         Assert.Contains("失败", texts);
 
         gate.SetResult();

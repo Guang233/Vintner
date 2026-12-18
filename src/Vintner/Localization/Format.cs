@@ -55,4 +55,12 @@ public static class Format
 
     public static string Text(string key, params (string Name, object? Value)[] arguments) =>
         Localizer.Instance.Format(LocalizableText.Of(key, arguments));
+
+    /// <summary>"text (detail)" with the language's parentheses; just the text without a detail.</summary>
+    public static string Parenthetical(string text, string? detail) =>
+        string.IsNullOrEmpty(detail) ? text : Text("Common.Parenthetical", ("text", text), ("detail", detail));
+
+    /// <summary>Joins items with the language's list separator (", " or "、"), skipping empty ones.</summary>
+    public static string List(IEnumerable<string?> items) =>
+        string.Join(Localizer.Instance["Common.ListSeparator"], items.Where(s => !string.IsNullOrEmpty(s)));
 }
