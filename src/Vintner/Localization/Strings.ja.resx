@@ -1581,26 +1581,35 @@
   <data name="Stats.Unknown" xml:space="preserve">
     <value>うち {time} は取り込み前の Steam のプレイ時間で、日付はありません。</value>
   </data>
-  <data name="Stats.Average" xml:space="preserve">
-    <value>1 日平均</value>
-  </data>
-  <data name="Stats.Games" xml:space="preserve">
-    <value>プレイしたゲーム</value>
-  </data>
   <data name="Stats.Sessions" xml:space="preserve">
     <value>プレイ回数</value>
   </data>
   <data name="Stats.PlayDays" xml:space="preserve">
     <value>プレイした日数</value>
   </data>
-  <data name="Stats.CurrentStreak" xml:space="preserve">
-    <value>現在の連続日数</value>
-  </data>
-  <data name="Stats.LongestStreak" xml:space="preserve">
-    <value>最長連続日数</value>
-  </data>
   <data name="Stats.LongestSession" xml:space="preserve">
     <value>最長セッション</value>
+  </data>
+  <data name="Stats.Tile.Average" xml:space="preserve">
+    <value>1 日平均 {time}</value>
+  </data>
+  <data name="Stats.Tile.Days" xml:space="preserve">
+    <value>{n} 日</value>
+  </data>
+  <data name="Stats.Tile.Streak" xml:space="preserve">
+    <value>連続 {current} 日、最長 {longest} 日</value>
+  </data>
+  <data name="Stats.Tile.Sessions" xml:space="preserve">
+    <value>{n} 回</value>
+  </data>
+  <data name="Stats.Tile.Games" xml:space="preserve">
+    <value>{n} 本のゲーム</value>
+  </data>
+  <data name="Stats.Tile.Longest" xml:space="preserve">
+    <value>{game}、{date}</value>
+  </data>
+  <data name="Stats.Hours.Peak" xml:space="preserve">
+    <value>{time}ごろが多い</value>
   </data>
   <data name="Stats.Trend" xml:space="preserve">
     <value>プレイ時間の推移</value>

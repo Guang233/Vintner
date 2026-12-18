@@ -1581,26 +1581,35 @@
   <data name="Stats.Unknown" xml:space="preserve">
     <value>其中 {time} 是导入前的 Steam 时长，没有具体日期。</value>
   </data>
-  <data name="Stats.Average" xml:space="preserve">
-    <value>日均时长</value>
-  </data>
-  <data name="Stats.Games" xml:space="preserve">
-    <value>游玩的游戏</value>
-  </data>
   <data name="Stats.Sessions" xml:space="preserve">
     <value>游玩次数</value>
   </data>
   <data name="Stats.PlayDays" xml:space="preserve">
     <value>游玩天数</value>
   </data>
-  <data name="Stats.CurrentStreak" xml:space="preserve">
-    <value>当前连续天数</value>
-  </data>
-  <data name="Stats.LongestStreak" xml:space="preserve">
-    <value>最长连续天数</value>
-  </data>
   <data name="Stats.LongestSession" xml:space="preserve">
     <value>最长单次</value>
+  </data>
+  <data name="Stats.Tile.Average" xml:space="preserve">
+    <value>日均 {time}</value>
+  </data>
+  <data name="Stats.Tile.Days" xml:space="preserve">
+    <value>{n} 天</value>
+  </data>
+  <data name="Stats.Tile.Streak" xml:space="preserve">
+    <value>已连续 {current} 天，最长 {longest} 天</value>
+  </data>
+  <data name="Stats.Tile.Sessions" xml:space="preserve">
+    <value>{n} 次</value>
+  </data>
+  <data name="Stats.Tile.Games" xml:space="preserve">
+    <value>{n} 个游戏</value>
+  </data>
+  <data name="Stats.Tile.Longest" xml:space="preserve">
+    <value>{game}，{date}</value>
+  </data>
+  <data name="Stats.Hours.Peak" xml:space="preserve">
+    <value>多在 {time} 前后</value>
   </data>
   <data name="Stats.Trend" xml:space="preserve">
     <value>时长趋势</value>

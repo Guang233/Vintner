@@ -1581,26 +1581,35 @@
   <data name="Stats.Unknown" xml:space="preserve">
     <value>Includes {time} of Steam play time from before it was imported, which has no date.</value>
   </data>
-  <data name="Stats.Average" xml:space="preserve">
-    <value>Daily average</value>
-  </data>
-  <data name="Stats.Games" xml:space="preserve">
-    <value>Games played</value>
-  </data>
   <data name="Stats.Sessions" xml:space="preserve">
     <value>Sessions</value>
   </data>
   <data name="Stats.PlayDays" xml:space="preserve">
     <value>Days played</value>
   </data>
-  <data name="Stats.CurrentStreak" xml:space="preserve">
-    <value>Current streak (days)</value>
-  </data>
-  <data name="Stats.LongestStreak" xml:space="preserve">
-    <value>Longest streak (days)</value>
-  </data>
   <data name="Stats.LongestSession" xml:space="preserve">
     <value>Longest session</value>
+  </data>
+  <data name="Stats.Tile.Average" xml:space="preserve">
+    <value>{time} a day on average</value>
+  </data>
+  <data name="Stats.Tile.Days" xml:space="preserve">
+    <value>{n}</value>
+  </data>
+  <data name="Stats.Tile.Streak" xml:space="preserve">
+    <value>Current streak {current}, longest {longest}</value>
+  </data>
+  <data name="Stats.Tile.Sessions" xml:space="preserve">
+    <value>{n}</value>
+  </data>
+  <data name="Stats.Tile.Games" xml:space="preserve">
+    <value>Games: {n}</value>
+  </data>
+  <data name="Stats.Tile.Longest" xml:space="preserve">
+    <value>{game}, {date}</value>
+  </data>
+  <data name="Stats.Hours.Peak" xml:space="preserve">
+    <value>Mostly around {time}</value>
   </data>
   <data name="Stats.Trend" xml:space="preserve">
     <value>Play time over time</value>

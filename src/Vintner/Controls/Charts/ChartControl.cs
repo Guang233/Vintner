@@ -17,9 +17,12 @@ public static class ChartPalette
     private static readonly Color[] CategoricalLight = [Hex("#2a78d6"), Hex("#eb6834"), Hex("#1baf7a"), Hex("#eda100"), Hex("#e87ba4")];
     private static readonly Color[] CategoricalDark = [Hex("#3987e5"), Hex("#d95926"), Hex("#199e70"), Hex("#c98500"), Hex("#d55181")];
 
-    /// <summary>Four steps of one hue, low to high magnitude.</summary>
-    private static readonly Color[] SequentialLight = [Hex("#b7d3f6"), Hex("#6da7ec"), Hex("#2a78d6"), Hex("#184f95")];
-    private static readonly Color[] SequentialDark = [Hex("#104281"), Hex("#256abf"), Hex("#5598e7"), Hex("#9ec5f4")];
+    /// <summary>
+    /// Four steps of the accent hue (wine), low to high magnitude: light to dark on the light
+    /// surface, dark to light on the dark one.
+    /// </summary>
+    private static readonly Color[] SequentialLight = [Hex("#f2c9d6"), Hex("#de8aa5"), Hex("#b5476b"), Hex("#7a1f3d")];
+    private static readonly Color[] SequentialDark = [Hex("#5a1e33"), Hex("#8f3456"), Hex("#c75d82"), Hex("#efa3bc")];
 
     public const int SequentialSteps = 4;
 
@@ -78,11 +81,16 @@ public abstract class ChartControl : Control
 
     protected bool IsDark => ActualThemeVariant == ThemeVariant.Dark;
 
-    protected IBrush Ink => ResourceBrush("SukiText", IsDark ? Color.Parse("#f0efec") : Color.Parse("#0b0b0b"));
+    protected IBrush Ink => ResourceBrush("VtTextPrimary", IsDark ? Color.Parse("#f2f2f4") : Color.Parse("#111113"));
 
-    protected IBrush MutedInk => ResourceBrush("SukiLowText", Color.Parse("#898781"));
+    protected IBrush MutedInk => ResourceBrush("VtTextTertiary", IsDark ? Color.Parse("#8e8e95") : Color.Parse("#6c6c73"));
 
-    protected IBrush Surface => ResourceBrush("SukiCardBackground", IsDark ? Color.Parse("#363623") : Color.Parse("#f9f9f9"));
+    protected IBrush Surface => ResourceBrush("VtBgElevated", IsDark ? Color.Parse("#212124") : Colors.White);
+
+    /// <summary>Single-series marks (shares, one line) wear the accent.</summary>
+    protected IBrush Accent => new SolidColorBrush(AccentColor);
+
+    protected Color AccentColor => (ResourceBrush("VtAccentDefault", IsDark ? Color.Parse("#b83f66") : Color.Parse("#8e2c48")) as ISolidColorBrush)?.Color ?? Color.Parse("#8e2c48");
 
     /// <summary>Recessive hairline for gridlines.</summary>
     protected IPen GridPen => new Pen(new SolidColorBrush(IsDark ? Color.FromArgb(0x24, 0xFF, 0xFF, 0xFF) : Color.FromArgb(0x1C, 0x00, 0x00, 0x00)), 1);
@@ -189,7 +197,7 @@ public abstract class ChartControl : Control
     /// <summary>Draws a tooltip near <paramref name="anchor"/>, kept inside the control: title, then values (strong) with names.</summary>
     protected void DrawTooltip(DrawingContext context, Point anchor, string title, IReadOnlyList<TooltipRow> rows)
     {
-        const double pad = 8, keyWidth = 12, lineGap = 4;
+        const double pad = 10, keyWidth = 12, lineGap = 4;
         var header = Text(title, 12, MutedInk);
         var lines = rows.Select(r => (Row: r, Value: Text(r.Value, 13, Ink, FontWeight.SemiBold), Name: r.Name is null ? null : Text(r.Name, 12, MutedInk))).ToList();
         var width = Math.Max(header.Width, lines.Select(l => (l.Row.Key is null ? 0 : keyWidth + 6) + l.Value.Width + (l.Name is null ? 0 : 8 + l.Name.Width)).DefaultIfEmpty().Max()) + (2 * pad);
@@ -203,9 +211,10 @@ public abstract class ChartControl : Control
 
         var y = Math.Clamp(anchor.Y - (height / 2), 0, Math.Max(0, Bounds.Height - height));
         var box = new Rect(x, y, width, height);
-        var background = IsDark ? Color.FromArgb(0xF5, 0x1E, 0x1E, 0x16) : Color.FromArgb(0xFA, 0xFF, 0xFF, 0xFF);
-        var border = IsDark ? Color.FromArgb(0x1A, 0xFF, 0xFF, 0xFF) : Color.FromArgb(0x1A, 0x0B, 0x0B, 0x0B);
-        context.DrawRectangle(new SolidColorBrush(background), new Pen(new SolidColorBrush(border), 1), box, 6, 6);
+        // A small island (Figma "Tooltip"): the elevated surface, a hairline and a soft shadow.
+        var border = IsDark ? Color.FromArgb(0x1A, 0xFF, 0xFF, 0xFF) : Color.FromArgb(0x14, 0x00, 0x00, 0x00);
+        var shadow = new BoxShadows(new BoxShadow { OffsetY = 4, Blur = 12, Color = Color.FromArgb(0x24, 0x00, 0x00, 0x00) });
+        context.DrawRectangle(Surface, new Pen(new SolidColorBrush(border), 1), new RoundedRect(box, 10), shadow);
 
         var cursor = y + pad;
         context.DrawText(header, new Point(x + pad, cursor));

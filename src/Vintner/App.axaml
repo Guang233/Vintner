@@ -30,7 +30,7 @@
                 <ResourceInclude Source="avares://Vintner/Controls/EmptyState.axaml" />
             </ResourceDictionary.MergedDictionaries>
             <!-- Room a page header leaves on its right for the window controls floating there. -->
-            <Thickness x:Key="VtWindowControlsInset">0,0,120,0</Thickness>
+            <Thickness x:Key="VtWindowControlsInset">0,0,132,0</Thickness>
         </ResourceDictionary>
     </Application.Resources>
 

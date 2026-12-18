@@ -102,7 +102,7 @@
         <views:OnboardingView DataContext="{Binding Onboarding}" IsVisible="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).HasOnboarding}" />
 
         <!-- Window controls: tasks, minimize, maximize, close. -->
-        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,28,20,0">
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,23,20,0">
             <Button Classes="Icon Small" ToolTip.Tip="{loc:Loc Tasks.Title}" IsVisible="{Binding !HasOnboarding}">
                 <Panel>
                     <mi:MaterialIcon Kind="ProgressClock" />

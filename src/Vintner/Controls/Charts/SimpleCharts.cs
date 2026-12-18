@@ -72,7 +72,7 @@ public sealed class SegmentedBar : ChartControl
     }
 }
 
-/// <summary>A single horizontal bar for ranked lists: rounded at its data end, square at the baseline.</summary>
+/// <summary>A single horizontal bar for ranked lists, in the accent: a capsule as tall as the control.</summary>
 public sealed class ShareBar : ChartControl
 {
     public static readonly StyledProperty<double> FractionProperty = AvaloniaProperty.Register<ShareBar, double>(nameof(Fraction));
@@ -97,7 +97,7 @@ public sealed class ShareBar : ChartControl
             return;
         }
 
-        context.DrawGeometry(new SolidColorBrush(ChartPalette.Categorical(0, IsDark)), null, DataEndBar(new Rect(0, 0, width, Bounds.Height), roundTop: false, roundRight: true));
+        context.DrawGeometry(Accent, null, DataEndBar(new Rect(0, 0, Math.Max(width, Bounds.Height), Bounds.Height), roundTop: false, roundRight: true, radius: Bounds.Height / 2));
     }
 }
 
@@ -154,7 +154,7 @@ public sealed class LineChart : ChartControl
             context.DrawText(tickTexts[i], new Point(left - AxisGap - tickTexts[i].Width, y - (tickTexts[i].Height / 2)));
         }
 
-        var color = ChartPalette.Categorical(0, IsDark);
+        var color = AccentColor;
         var line = new StreamGeometry();
         var area = new StreamGeometry();
         using (var l = line.Open())

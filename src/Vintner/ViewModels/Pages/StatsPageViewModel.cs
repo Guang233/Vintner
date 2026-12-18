@@ -19,7 +19,8 @@ namespace Vintner.ViewModels.Pages;
 public sealed record LegendItem(string Name, IBrush Swatch);
 
 /// <summary>A row of a ranked list (games or tags).</summary>
-public sealed record RankRow(int Rank, string Name, string Value, string? Detail, double Fraction, Guid? GameId)
+/// <param name="Game">The game, for its cover (games only).</param>
+public sealed record RankRow(int Rank, string Name, string Value, string? Detail, double Fraction, Guid? GameId, GameItemViewModel? Game = null)
 {
     public bool HasDetail => Detail is not null;
 }
@@ -34,6 +35,7 @@ public sealed partial class StatsPageViewModel : PageViewModel
 
     private readonly StatisticsService _statistics;
     private readonly GameActions _actions;
+    private readonly LibraryService _library;
     private int _version;
 
     public StatsPageViewModel(StatisticsService statistics, GameActions actions, LibraryService library, GameSessionService sessions)
@@ -41,6 +43,7 @@ public sealed partial class StatsPageViewModel : PageViewModel
     {
         _statistics = statistics;
         _actions = actions;
+        _library = library;
 
         // Stale while hidden; reloaded when shown or when something changes on screen.
         library.Changed += (_, _) => Dispatcher.UIThread.Post(ReloadIfShown);
@@ -80,21 +83,20 @@ public sealed partial class StatsPageViewModel : PageViewModel
 
     public string? UnknownText { get; private set; }
 
+    // Each tile: a figure, then one line of context.
     public string AverageText { get; private set; } = string.Empty;
-
-    public string GamesText { get; private set; } = string.Empty;
-
-    public string SessionsText { get; private set; } = string.Empty;
 
     public string PlayDaysText { get; private set; } = string.Empty;
 
+    public string StreakText { get; private set; } = string.Empty;
+
+    public string SessionsText { get; private set; } = string.Empty;
+
+    public string GamesText { get; private set; } = string.Empty;
+
     public string LongestSessionText { get; private set; } = string.Empty;
 
-    public string? LongestSessionGame { get; private set; }
-
-    public string CurrentStreakText { get; private set; } = string.Empty;
-
-    public string LongestStreakText { get; private set; } = string.Empty;
+    public string? LongestSessionDetail { get; private set; }
 
     // ---- Trend ----
     public IReadOnlyList<ChartColumn> TrendColumns { get; private set; } = [];
@@ -124,6 +126,9 @@ public sealed partial class StatsPageViewModel : PageViewModel
     public IReadOnlyList<string?> HourRowLabels { get; private set; } = [];
 
     public IReadOnlyDictionary<int, string> HourColumnLabels { get; private set; } = new Dictionary<int, string>();
+
+    /// <summary>The hour most play starts in, e.g. "Mostly around 8:00 PM".</summary>
+    public string? PeakHourText { get; private set; }
 
     // ---- Rankings and shares ----
     public IReadOnlyList<RankRow> Ranking { get; private set; } = [];
@@ -171,17 +176,18 @@ public sealed partial class StatsPageViewModel : PageViewModel
         var version = ++_version;
         var culture = Localizer.Instance.Culture;
         var report = await _statistics.GetReportAsync((StatsRange)Range, culture.DateTimeFormat.FirstDayOfWeek);
+        var games = (await _library.GetAllAsync()).ToDictionary(g => g.Id);
         if (version != _version)
         {
             return;
         }
 
-        Apply(report, culture);
+        Apply(report, culture, games);
         Report = report;
         IsLoaded = true;
     }
 
-    private void Apply(PlaytimeReport report, CultureInfo culture)
+    private void Apply(PlaytimeReport report, CultureInfo culture, Dictionary<Guid, Game> games)
     {
         var today = _statistics.Today;
         PeriodText = report.Period.From == report.Period.To
@@ -190,14 +196,15 @@ public sealed partial class StatsPageViewModel : PageViewModel
 
         TotalText = Format.Duration(report.TotalSeconds);
         UnknownText = report.UnknownSeconds > 0 ? Format.Text("Stats.Unknown", ("time", Format.Duration(report.UnknownSeconds))) : null;
-        AverageText = Format.Duration(report.AverageSecondsPerDay);
-        GamesText = report.GamesPlayed.ToString("N0", culture);
-        SessionsText = report.SessionCount.ToString("N0", culture);
-        PlayDaysText = report.PlayDays.ToString("N0", culture);
+        AverageText = Format.Text("Stats.Tile.Average", ("time", Format.Duration(report.AverageSecondsPerDay)));
+        PlayDaysText = Format.Text("Stats.Tile.Days", ("n", report.PlayDays.ToString("N0", culture)));
+        StreakText = Format.Text("Stats.Tile.Streak", ("current", report.CurrentStreak.ToString("N0", culture)), ("longest", report.LongestStreak.ToString("N0", culture)));
+        SessionsText = Format.Text("Stats.Tile.Sessions", ("n", report.SessionCount.ToString("N0", culture)));
+        GamesText = Format.Text("Stats.Tile.Games", ("n", report.GamesPlayed.ToString("N0", culture)));
         LongestSessionText = report.LongestSession is { } longest ? Format.Duration(longest.Seconds) : "—";
-        LongestSessionGame = report.LongestSession?.Title;
-        CurrentStreakText = report.CurrentStreak.ToString("N0", culture);
-        LongestStreakText = report.LongestStreak.ToString("N0", culture);
+        LongestSessionDetail = report.LongestSession is { } session
+            ? Format.Text("Stats.Tile.Longest", ("game", session.Title), ("date", session.StartedAt.LocalDateTime.ToString("M", culture)))
+            : null;
 
         BuildTrend(report, culture);
         BuildCalendar(report, culture);
@@ -205,7 +212,8 @@ public sealed partial class StatsPageViewModel : PageViewModel
 
         var top = report.Ranking.Count == 0 ? 1 : report.Ranking[0].Seconds;
         Ranking = report.Ranking.Take(RankingSize)
-            .Select((g, i) => new RankRow(i + 1, g.Title, Format.Duration(g.Seconds), g.Sessions > 0 ? Format.Text("Stats.SessionsCount", ("n", g.Sessions)) : null, (double)g.Seconds / top, g.GameId))
+            .Select((g, i) => new RankRow(i + 1, g.Title, Format.Duration(g.Seconds), g.Sessions > 0 ? Format.Text("Stats.SessionsCount", ("n", g.Sessions)) : null, (double)g.Seconds / top, g.GameId,
+                games.TryGetValue(g.GameId, out var game) ? new GameItemViewModel(game, _actions, null) : null))
             .ToList();
 
         var dark = Avalonia.Application.Current?.ActualThemeVariant == Avalonia.Styling.ThemeVariant.Dark;
@@ -314,6 +322,12 @@ public sealed partial class StatsPageViewModel : PageViewModel
         HourCells = cells;
         HourRowLabels = rowNames;
         HourColumnLabels = new Dictionary<int, string> { [0] = "0", [6] = "6", [12] = "12", [18] = "18" };
+
+        var byHour = Enumerable.Range(0, 24).Select(h => Enumerable.Range(0, 7).Sum(row => report.HourOfWeek[(row * 24) + h])).ToList();
+        var peak = byHour.IndexOf(byHour.Max());
+        PeakHourText = byHour[peak] > 0
+            ? Format.Text("Stats.Hours.Peak", ("time", DateTime.Today.AddHours(peak).ToString("t", culture)))
+            : null;
     }
 
     private static List<string?> WeekdayLabels(DayOfWeek first, CultureInfo culture, bool sparse) =>

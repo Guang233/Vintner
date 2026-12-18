@@ -1,3 +1,9 @@
+<!--
+    Play time dashboard (Figma "Stats v2", docs/modules/08-playtime.md §4). The title row carries
+    the range as a segmented island, like the library's toolbar. Below it four figure tiles, then
+    two columns of islands (trend, hours and status on the left; ranking and tags on the right)
+    and the last year across the width. Every island is one level: nothing is filled inside it.
+-->
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:controls="using:Vintner.Controls"
@@ -9,227 +15,276 @@
              x:DataType="pages:StatsPageViewModel">
 
     <UserControl.Styles>
-        <Style Selector="TextBlock.SectionTitle">
-            <Setter Property="FontSize" Value="16" />
-            <Setter Property="FontWeight" Value="SemiBold" />
+        <Style Selector="controls|Island">
+            <Setter Property="Padding" Value="20,16" />
         </Style>
-        <Style Selector="TextBlock.Hint">
-            <Setter Property="Opacity" Value="0.65" />
-            <Setter Property="FontSize" Value="12" />
-            <Setter Property="TextWrapping" Value="Wrap" />
+        <Style Selector="TextBlock.SectionTitle">
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="LineHeight" Value="20" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="TextBlock.Trailing">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Foreground" Value="{DynamicResource VtTextTertiary}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+            <Setter Property="Margin" Value="16,0,0,0" />
         </Style>
         <Style Selector="TextBlock.TileLabel">
-            <Setter Property="Opacity" Value="0.65" />
             <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontWeight" Value="Medium" />
+            <Setter Property="Foreground" Value="{DynamicResource VtTextTertiary}" />
         </Style>
-        <Style Selector="TextBlock.TileValue">
-            <Setter Property="FontSize" Value="20" />
-            <Setter Property="FontWeight" Value="SemiBold" />
+        <Style Selector="TextBlock.TileDetail">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Foreground" Value="{DynamicResource VtTextTertiary}" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
         </Style>
+        <Style Selector="controls|StatFigure">
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="LineHeight" Value="40" />
+            <Setter Property="UnitForeground" Value="{DynamicResource VtTextSecondary}" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        </Style>
+
+        <!-- Ranking rows open the game; the hover wash reaches past the row's content. -->
         <Style Selector="Border.RankRow">
             <Setter Property="Background" Value="Transparent" />
-            <Setter Property="Padding" Value="4,6" />
-            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="Padding" Value="8,6" />
+            <Setter Property="Margin" Value="-8,0" />
+            <Setter Property="CornerRadius" Value="14" />
             <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Transitions">
+                <Transitions>
+                    <BrushTransition Property="Background" Duration="{StaticResource VtDurationFast}" />
+                </Transitions>
+            </Setter>
         </Style>
         <Style Selector="Border.RankRow:pointerover">
-            <Setter Property="Background" Value="{DynamicResource SukiLightBorderBrush}" />
+            <Setter Property="Background" Value="{DynamicResource VtFillHover}" />
         </Style>
-        <Style Selector="StackPanel.Tile">
-            <Setter Property="Spacing" Value="2" />
-            <Setter Property="Margin" Value="0,0,32,12" />
-            <Setter Property="MinWidth" Value="120" />
+        <Style Selector="Image.Blurred">
+            <Setter Property="Effect">
+                <BlurEffect Radius="8" />
+            </Setter>
         </Style>
     </UserControl.Styles>
 
     <UserControl.DataTemplates>
         <DataTemplate x:DataType="pages:LegendItem">
             <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,0,16,4">
-                <Border Width="10" Height="10" CornerRadius="2" Background="{Binding Swatch}" VerticalAlignment="Center" />
-                <TextBlock Text="{Binding Name}" FontSize="12" Opacity="0.8" VerticalAlignment="Center" MaxWidth="220" TextTrimming="CharacterEllipsis" />
+                <Border Width="10" Height="10" CornerRadius="3" Background="{Binding Swatch}" VerticalAlignment="Center" />
+                <TextBlock Classes="Caption Secondary" Text="{Binding Name}" VerticalAlignment="Center" MaxWidth="220" TextTrimming="CharacterEllipsis" />
             </StackPanel>
         </DataTemplate>
     </UserControl.DataTemplates>
 
-    <ScrollViewer>
-        <StackPanel Margin="32,24,32,32" Spacing="16">
-            <StackPanel Spacing="2">
-                <TextBlock Text="{Binding Title}" FontSize="28" FontWeight="SemiBold" />
-                <TextBlock Classes="Hint" Text="{Binding PeriodText}" />
-            </StackPanel>
-
-            <!-- One filter row above everything it scopes. -->
-            <TabStrip Classes="Segmented" SelectedIndex="{Binding Range}">
+    <DockPanel>
+        <!-- Title, the period it covers, and the range. -->
+        <DockPanel DockPanel.Dock="Top" Margin="32,18,20,0">
+            <TabStrip DockPanel.Dock="Right" Classes="Segmented" SelectedIndex="{Binding Range}" Margin="{StaticResource VtWindowControlsInset}">
                 <TabStripItem Content="{loc:Loc Stats.Range.Week}" />
                 <TabStripItem Content="{loc:Loc Stats.Range.Month}" />
                 <TabStripItem Content="{loc:Loc Stats.Range.Year}" />
                 <TabStripItem Content="{loc:Loc Stats.Range.All}" />
             </TabStrip>
+            <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                <TextBlock Classes="Title1" Text="{Binding Title}" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding PeriodText}" FontSize="14" Foreground="{DynamicResource VtTextTertiary}"
+                           VerticalAlignment="Center" Margin="0,4,0,0" />
+            </StackPanel>
+        </DockPanel>
 
-            <controls:EmptyState IsVisible="{Binding ShowEmpty}" Icon="ChartBar" MinHeight="220"
-                                 Title="{loc:Loc Stats.Empty.Title}"
-                                 Description="{loc:Loc Stats.Empty.Description}" />
+        <ScrollViewer Padding="32,16,20,32">
+            <StackPanel Spacing="16">
+                <controls:EmptyState IsVisible="{Binding ShowEmpty}" Icon="ChartBar" MinHeight="320"
+                                     Title="{loc:Loc Stats.Empty.Title}"
+                                     Description="{loc:Loc Stats.Empty.Description}" />
 
-            <StackPanel Spacing="16" IsVisible="{Binding ShowContent}">
-                <!-- Overview: one hero figure, then stat tiles. -->
-                <controls:Island>
-                    <StackPanel Spacing="16">
-                        <StackPanel Spacing="2">
-                            <TextBlock Classes="TileLabel" Text="{loc:Loc Stats.Total}" />
-                            <TextBlock Text="{Binding TotalText}" FontSize="48" FontWeight="SemiBold" />
-                            <TextBlock Classes="Hint" Text="{Binding UnknownText}" IsVisible="{Binding UnknownText, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                        </StackPanel>
-                        <WrapPanel>
-                            <StackPanel Classes="Tile">
-                                <TextBlock Classes="TileLabel" Text="{loc:Loc Stats.Average}" />
-                                <TextBlock Classes="TileValue" Text="{Binding AverageText}" />
-                            </StackPanel>
-                            <StackPanel Classes="Tile">
-                                <TextBlock Classes="TileLabel" Text="{loc:Loc Stats.Games}" />
-                                <TextBlock Classes="TileValue" Text="{Binding GamesText}" />
-                            </StackPanel>
-                            <StackPanel Classes="Tile">
-                                <TextBlock Classes="TileLabel" Text="{loc:Loc Stats.Sessions}" />
-                                <TextBlock Classes="TileValue" Text="{Binding SessionsText}" />
-                            </StackPanel>
-                            <StackPanel Classes="Tile">
-                                <TextBlock Classes="TileLabel" Text="{loc:Loc Stats.PlayDays}" />
-                                <TextBlock Classes="TileValue" Text="{Binding PlayDaysText}" />
-                            </StackPanel>
-                            <StackPanel Classes="Tile">
-                                <TextBlock Classes="TileLabel" Text="{loc:Loc Stats.CurrentStreak}" />
-                                <TextBlock Classes="TileValue" Text="{Binding CurrentStreakText}" />
-                            </StackPanel>
-                            <StackPanel Classes="Tile">
-                                <TextBlock Classes="TileLabel" Text="{loc:Loc Stats.LongestStreak}" />
-                                <TextBlock Classes="TileValue" Text="{Binding LongestStreakText}" />
-                            </StackPanel>
-                            <StackPanel Classes="Tile">
-                                <TextBlock Classes="TileLabel" Text="{loc:Loc Stats.LongestSession}" />
-                                <TextBlock Classes="TileValue" Text="{Binding LongestSessionText}" />
-                                <TextBlock Classes="Hint" Text="{Binding LongestSessionGame}" MaxWidth="220" TextTrimming="CharacterEllipsis" />
-                            </StackPanel>
-                        </WrapPanel>
+                <StackPanel Spacing="16" IsVisible="{Binding ShowContent}">
+                    <!-- Four figures, each with one line of context. -->
+                    <StackPanel Spacing="8">
+                        <Grid ColumnDefinitions="*,16,*,16,*,16,*">
+                            <controls:Island>
+                                <StackPanel Spacing="4">
+                                    <TextBlock Classes="TileLabel" Text="{loc:Loc Stats.Total}" />
+                                    <controls:StatFigure Value="{Binding TotalText}" />
+                                    <TextBlock Classes="TileDetail" Text="{Binding AverageText}" />
+                                </StackPanel>
+                            </controls:Island>
+                            <controls:Island Grid.Column="2">
+                                <StackPanel Spacing="4">
+                                    <TextBlock Classes="TileLabel" Text="{loc:Loc Stats.PlayDays}" />
+                                    <controls:StatFigure Value="{Binding PlayDaysText}" />
+                                    <TextBlock Classes="TileDetail" Text="{Binding StreakText}" />
+                                </StackPanel>
+                            </controls:Island>
+                            <controls:Island Grid.Column="4">
+                                <StackPanel Spacing="4">
+                                    <TextBlock Classes="TileLabel" Text="{loc:Loc Stats.Sessions}" />
+                                    <controls:StatFigure Value="{Binding SessionsText}" />
+                                    <TextBlock Classes="TileDetail" Text="{Binding GamesText}" />
+                                </StackPanel>
+                            </controls:Island>
+                            <controls:Island Grid.Column="6">
+                                <StackPanel Spacing="4">
+                                    <TextBlock Classes="TileLabel" Text="{loc:Loc Stats.LongestSession}" />
+                                    <controls:StatFigure Value="{Binding LongestSessionText}" />
+                                    <TextBlock Classes="TileDetail" Text="{Binding LongestSessionDetail}" ToolTip.Tip="{Binding LongestSessionDetail}" />
+                                </StackPanel>
+                            </controls:Island>
+                        </Grid>
+                        <TextBlock Classes="Caption Tertiary" Text="{Binding UnknownText}" TextWrapping="Wrap" Margin="4,0"
+                                   IsVisible="{Binding UnknownText, Converter={x:Static ObjectConverters.IsNotNull}}" />
                     </StackPanel>
-                </controls:Island>
 
-                <!-- Trend -->
-                <controls:Island>
+                    <!-- Two columns that fill to the same height: the trend chart grows on the left, the tags island on the right. -->
+                    <Grid ColumnDefinitions="3*,16,2*">
+                        <Grid RowDefinitions="*,16,Auto,16,Auto">
+                            <!-- Trend, with a table view that carries the same numbers. -->
+                            <controls:Island>
+                                <DockPanel>
+                                    <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,0,10">
+                                        <TextBlock Classes="SectionTitle" Text="{loc:Loc Stats.Trend}" />
+                                        <Button Grid.Column="1" Classes="Ghost Small" Command="{Binding ToggleTrendTableCommand}" Margin="0,-6,-10,-6">
+                                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                                <mi:MaterialIcon Kind="TableLarge" IsVisible="{Binding !ShowTrendTable}" />
+                                                <mi:MaterialIcon Kind="ChartBar" IsVisible="{Binding ShowTrendTable}" />
+                                                <TextBlock Text="{loc:Loc Stats.ShowTable}" IsVisible="{Binding !ShowTrendTable}" />
+                                                <TextBlock Text="{loc:Loc Stats.ShowChart}" IsVisible="{Binding ShowTrendTable}" />
+                                            </StackPanel>
+                                        </Button>
+                                    </Grid>
+                                    <ItemsControl DockPanel.Dock="Top" ItemsSource="{Binding TrendLegend}" Margin="0,0,0,8">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <WrapPanel />
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                    </ItemsControl>
+                                    <ItemsControl ItemsSource="{Binding TrendRows}" IsVisible="{Binding ShowTrendTable}" DockPanel.Dock="Top">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="pages:TrendRow">
+                                                <Grid ColumnDefinitions="180,110,*" Margin="0,5">
+                                                    <TextBlock Classes="Callout" Text="{Binding Period}" />
+                                                    <TextBlock Grid.Column="1" Classes="Callout" Text="{Binding Total}" FontWeight="SemiBold" />
+                                                    <TextBlock Grid.Column="2" Classes="Callout Tertiary" Text="{Binding Breakdown}" TextWrapping="Wrap" />
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                    <charts:ColumnChart MinHeight="220" IsVisible="{Binding !ShowTrendTable}"
+                                                        Columns="{Binding TrendColumns}" Series="{Binding TrendSeries}" TickUnit="3600"
+                                                        AxisFormatter="{Binding AxisFormatter}" ValueFormatter="{Binding ValueFormatter}" />
+                                </DockPanel>
+                            </controls:Island>
+
+                            <!-- Weekday × hour, with the busiest hour in words. -->
+                            <controls:Island Grid.Row="2">
+                                <StackPanel Spacing="12">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <TextBlock Classes="SectionTitle" Text="{loc:Loc Stats.Hours}" />
+                                        <TextBlock Grid.Column="1" Classes="Trailing" Text="{Binding PeakHourText}" />
+                                    </Grid>
+                                    <charts:HeatGrid Rows="7" MaxCellSize="36" Cells="{Binding HourCells}"
+                                                     RowLabels="{Binding HourRowLabels}" ColumnLabels="{Binding HourColumnLabels}"
+                                                     LessText="{loc:Loc Stats.Less}" MoreText="{loc:Loc Stats.More}"
+                                                     ValueFormatter="{Binding ValueFormatter}" />
+                                </StackPanel>
+                            </controls:Island>
+
+                            <!-- Shares by status. -->
+                            <controls:Island Grid.Row="4">
+                                <StackPanel Spacing="10">
+                                    <TextBlock Classes="SectionTitle" Text="{loc:Loc Stats.ByStatus}" />
+                                    <charts:SegmentedBar Parts="{Binding StatusParts}" ValueFormatter="{Binding ValueFormatter}" />
+                                    <ItemsControl ItemsSource="{Binding StatusLegend}">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <WrapPanel />
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                    </ItemsControl>
+
+                                </StackPanel>
+                            </controls:Island>
+                        </Grid>
+
+                        <Grid Grid.Column="2" RowDefinitions="Auto,16,*">
+                            <!-- Ranking: cover, title, time, and a share bar. -->
+                            <controls:Island>
+                                <StackPanel Spacing="8">
+                                    <TextBlock Classes="SectionTitle" Text="{loc:Loc Stats.Ranking}" Margin="0,0,0,4" />
+                                    <ItemsControl ItemsSource="{Binding Ranking}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="pages:RankRow">
+                                                <Border Classes="RankRow" Tapped="OnRankTapped">
+                                                    <Grid ColumnDefinitions="Auto,*">
+                                                        <Border Width="32" Height="32" CornerRadius="8" ClipToBounds="True" Margin="0,0,12,0"
+                                                                Background="{Binding Game.CoverBrush, FallbackValue={x:Null}}" IsVisible="{Binding Game, Converter={x:Static ObjectConverters.IsNotNull}}">
+                                                            <Panel>
+                                                                <TextBlock Text="{Binding Game.Initials, FallbackValue={x:Null}}" FontSize="12" FontWeight="Bold" Foreground="White"
+                                                                           HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding Game.ShowPlaceholder, FallbackValue=False}" />
+                                                                <Image Source="{Binding Game.CoverImage, FallbackValue={x:Null}}" Stretch="UniformToFill"
+                                                                       Classes.Blurred="{Binding Game.IsCoverBlurred, FallbackValue=False}" />
+                                                            </Panel>
+                                                        </Border>
+                                                        <StackPanel Grid.Column="1" Spacing="6" VerticalAlignment="Center">
+                                                            <Grid ColumnDefinitions="*,Auto">
+                                                                <TextBlock Text="{Binding Name}" FontSize="13" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Name}" />
+                                                                <TextBlock Grid.Column="1" Classes="Caption Secondary" Text="{Binding Value}" Margin="12,0,0,0" VerticalAlignment="Center" />
+                                                            </Grid>
+                                                            <Grid ColumnDefinitions="*,Auto">
+                                                                <charts:ShareBar Height="4" Fraction="{Binding Fraction}" VerticalAlignment="Center" />
+                                                                <TextBlock Grid.Column="1" Classes="Caption Tertiary" Text="{Binding Detail}" Margin="12,0,0,0"
+                                                                           IsVisible="{Binding HasDetail}" />
+                                                            </Grid>
+                                                        </StackPanel>
+                                                    </Grid>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </controls:Island>
+
+                            <controls:Island Grid.Row="2" IsVisible="{Binding HasTags}">
+                                <StackPanel Spacing="10">
+                                    <TextBlock Classes="SectionTitle" Text="{loc:Loc Stats.ByTag}" />
+                                    <ItemsControl ItemsSource="{Binding Tags}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="pages:RankRow">
+                                                <StackPanel Spacing="5" Margin="0,4">
+                                                    <Grid ColumnDefinitions="*,Auto">
+                                                        <TextBlock Classes="Callout" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                                                        <TextBlock Grid.Column="1" Classes="Caption Secondary" Text="{Binding Value}" Margin="12,0,0,0" VerticalAlignment="Center" />
+                                                    </Grid>
+                                                    <charts:ShareBar Height="4" Fraction="{Binding Fraction}" />
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </controls:Island>
+                        </Grid>
+                    </Grid>
+                </StackPanel>
+
+                <!-- The last year, whatever the range. -->
+                <controls:Island IsVisible="{Binding HasCalendar}">
                     <StackPanel Spacing="12">
                         <Grid ColumnDefinitions="*,Auto">
-                            <TextBlock Classes="SectionTitle" Text="{loc:Loc Stats.Trend}" VerticalAlignment="Center" />
-                            <Button Grid.Column="1" Classes="Basic" Command="{Binding ToggleTrendTableCommand}" Padding="10,4">
-                                <StackPanel Orientation="Horizontal" Spacing="6">
-                                    <mi:MaterialIcon Kind="TableLarge" IsVisible="{Binding !ShowTrendTable}" />
-                                    <mi:MaterialIcon Kind="ChartBar" IsVisible="{Binding ShowTrendTable}" />
-                                    <TextBlock Text="{loc:Loc Stats.ShowTable}" IsVisible="{Binding !ShowTrendTable}" />
-                                    <TextBlock Text="{loc:Loc Stats.ShowChart}" IsVisible="{Binding ShowTrendTable}" />
-                                </StackPanel>
-                            </Button>
+                            <TextBlock Classes="SectionTitle" Text="{loc:Loc Stats.Calendar}" />
+                            <TextBlock Grid.Column="1" Classes="Trailing" Text="{Binding CalendarSummary}" />
                         </Grid>
-                        <ItemsControl ItemsSource="{Binding TrendLegend}">
-                            <ItemsControl.ItemsPanel>
-                                <ItemsPanelTemplate>
-                                    <WrapPanel />
-                                </ItemsPanelTemplate>
-                            </ItemsControl.ItemsPanel>
-                        </ItemsControl>
-                        <charts:ColumnChart Height="240" IsVisible="{Binding !ShowTrendTable}"
-                                            Columns="{Binding TrendColumns}" Series="{Binding TrendSeries}" TickUnit="3600"
-                                            AxisFormatter="{Binding AxisFormatter}" ValueFormatter="{Binding ValueFormatter}" />
-                        <ItemsControl ItemsSource="{Binding TrendRows}" IsVisible="{Binding ShowTrendTable}">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate x:DataType="pages:TrendRow">
-                                    <Grid ColumnDefinitions="200,120,*" Margin="0,4">
-                                        <TextBlock Text="{Binding Period}" />
-                                        <TextBlock Grid.Column="1" Text="{Binding Total}" FontWeight="SemiBold" />
-                                        <TextBlock Grid.Column="2" Text="{Binding Breakdown}" Opacity="0.65" TextWrapping="Wrap" />
-                                    </Grid>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                    </StackPanel>
-                </controls:Island>
-
-                <Grid ColumnDefinitions="3*,16,2*">
-                    <!-- Ranking -->
-                    <controls:Island>
-                        <StackPanel Spacing="8">
-                            <TextBlock Classes="SectionTitle" Text="{loc:Loc Stats.Ranking}" />
-                            <ItemsControl ItemsSource="{Binding Ranking}">
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate x:DataType="pages:RankRow">
-                                        <Border Classes="RankRow" Tapped="OnRankTapped">
-                                            <Grid ColumnDefinitions="24,*,Auto" RowDefinitions="Auto,Auto">
-                                                <TextBlock Text="{Binding Rank}" Opacity="0.5" VerticalAlignment="Center" />
-                                                <TextBlock Grid.Column="1" Text="{Binding Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                                                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" Margin="12,0,0,0">
-                                                    <TextBlock Text="{Binding Detail}" Opacity="0.5" FontSize="12" VerticalAlignment="Center" IsVisible="{Binding HasDetail}" />
-                                                    <TextBlock Text="{Binding Value}" FontWeight="SemiBold" VerticalAlignment="Center" />
-                                                </StackPanel>
-                                                <charts:ShareBar Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Height="8" Margin="0,6,0,0" Fraction="{Binding Fraction}" />
-                                            </Grid>
-                                        </Border>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                        </StackPanel>
-                    </controls:Island>
-
-                    <!-- Status and tags -->
-                    <controls:Island Grid.Column="2">
-                        <StackPanel Spacing="12">
-                            <TextBlock Classes="SectionTitle" Text="{loc:Loc Stats.ByStatus}" />
-                            <charts:SegmentedBar Parts="{Binding StatusParts}" ValueFormatter="{Binding ValueFormatter}" />
-                            <ItemsControl ItemsSource="{Binding StatusLegend}">
-                                <ItemsControl.ItemsPanel>
-                                    <ItemsPanelTemplate>
-                                        <WrapPanel />
-                                    </ItemsPanelTemplate>
-                                </ItemsControl.ItemsPanel>
-                            </ItemsControl>
-
-                            <TextBlock Classes="SectionTitle" Text="{loc:Loc Stats.ByTag}" Margin="0,12,0,0" IsVisible="{Binding HasTags}" />
-                            <ItemsControl ItemsSource="{Binding Tags}" IsVisible="{Binding HasTags}">
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate x:DataType="pages:RankRow">
-                                        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" Margin="0,4">
-                                            <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
-                                            <TextBlock Grid.Column="1" Text="{Binding Value}" Opacity="0.8" Margin="12,0,0,0" />
-                                            <charts:ShareBar Grid.Row="1" Grid.ColumnSpan="2" Height="6" Margin="0,4,0,0" Fraction="{Binding Fraction}" />
-                                        </Grid>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                        </StackPanel>
-                    </controls:Island>
-                </Grid>
-
-                <!-- Weekday × hour -->
-                <controls:Island>
-                    <StackPanel Spacing="12">
-                        <TextBlock Classes="SectionTitle" Text="{loc:Loc Stats.Hours}" />
-                        <charts:HeatGrid Rows="7" MaxCellSize="36" Cells="{Binding HourCells}"
-                                         RowLabels="{Binding HourRowLabels}" ColumnLabels="{Binding HourColumnLabels}"
+                        <charts:HeatGrid Rows="7" MaxCellSize="18" Cells="{Binding CalendarCells}"
+                                         RowLabels="{Binding CalendarRowLabels}" ColumnLabels="{Binding CalendarColumnLabels}"
                                          LessText="{loc:Loc Stats.Less}" MoreText="{loc:Loc Stats.More}"
                                          ValueFormatter="{Binding ValueFormatter}" />
                     </StackPanel>
                 </controls:Island>
             </StackPanel>
-
-            <!-- The last year, whatever the range. -->
-            <controls:Island IsVisible="{Binding HasCalendar}">
-                <StackPanel Spacing="12">
-                    <StackPanel Spacing="2">
-                        <TextBlock Classes="SectionTitle" Text="{loc:Loc Stats.Calendar}" />
-                        <TextBlock Classes="Hint" Text="{Binding CalendarSummary}" />
-                    </StackPanel>
-                    <charts:HeatGrid Rows="7" MaxCellSize="18" Cells="{Binding CalendarCells}"
-                                     RowLabels="{Binding CalendarRowLabels}" ColumnLabels="{Binding CalendarColumnLabels}"
-                                     LessText="{loc:Loc Stats.Less}" MoreText="{loc:Loc Stats.More}"
-                                     ValueFormatter="{Binding ValueFormatter}" />
-                </StackPanel>
-            </controls:Island>
-        </StackPanel>
-    </ScrollViewer>
+        </ScrollViewer>
+    </DockPanel>
 </UserControl>

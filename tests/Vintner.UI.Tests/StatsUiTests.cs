@@ -129,6 +129,10 @@ public sealed class StatsUiTests
         Assert.Contains("サクラノ詩", texts);
         Assert.Contains("其他", texts);
 
+        // The weekday × hour seed starts in the evening or the afternoon; the busiest hour is named.
+        Assert.StartsWith("多在 ", page.PeakHourText);
+        Assert.Contains(page.Ranking, r => r.Game is not null);
+
         // The table view carries the same numbers.
         page.ToggleTrendTableCommand.Execute(null);
         AppFixture.Pump();
@@ -156,6 +160,19 @@ public sealed class StatsUiTests
         Assert.Contains("累计时长", AppFixture.VisibleTexts(window));
         Assert.Equal(page.Report!.Ranking[0].Sessions, detail.SessionCount);
     });
+
+    [Theory]
+    [InlineData("2 小时 53 分钟", "2|53")]
+    [InlineData("324 h 6 min", "324|6")]
+    [InlineData("1,234", "1,234")]
+    [InlineData("—", "—")]
+    [InlineData("Games: 6", "6")]
+    public void Figures_set_numbers_apart_from_units(string value, string numbers)
+    {
+        var parts = Vintner.Controls.StatFigure.Split(value).ToList();
+        Assert.Equal(value, string.Concat(parts.Select(p => p.Text)));
+        Assert.Equal(numbers, string.Join('|', parts.Where(p => p.IsNumber).Select(p => p.Text)));
+    }
 
     private const int PlaytimeCalculatorTrendSeries = Core.Statistics.PlaytimeCalculator.TrendSeries;
 
