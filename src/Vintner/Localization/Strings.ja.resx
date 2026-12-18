@@ -2505,4 +2505,19 @@
   <data name="Detail.More" xml:space="preserve">
     <value>その他</value>
   </data>
+  <data name="Detail.Source" xml:space="preserve">
+    <value>データの出典</value>
+  </data>
+  <data name="Detail.NoDescription" xml:space="preserve">
+    <value>説明はまだありません。</value>
+  </data>
+  <data name="Detail.ShowMore" xml:space="preserve">
+    <value>すべて表示</value>
+  </data>
+  <data name="Detail.ShowLess" xml:space="preserve">
+    <value>折りたたむ</value>
+  </data>
+  <data name="Detail.Rating.None" xml:space="preserve">
+    <value>未評価</value>
+  </data>
 </root>

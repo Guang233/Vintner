@@ -111,7 +111,35 @@ public sealed partial class GameDetailViewModel : ViewModelBase
 
     /// <summary>The pencil in the hero: the information fields are on the overview tab.</summary>
     [RelayCommand]
-    private void EditInfo() => SelectedTabIndex = 0;
+    private void EditInfo()
+    {
+        SelectedTabIndex = 0;
+        IsEditingInfo = true;
+    }
+
+    /// <summary>The overview shows the information as text; the pencil turns it into fields (docs/06-ui-design.md §4.4).</summary>
+    [ObservableProperty]
+    public partial bool IsEditingInfo { get; set; }
+
+    public string? DescriptionText => Item.Game.Description;
+
+    public bool HasDescription => !string.IsNullOrWhiteSpace(Item.Game.Description);
+
+    /// <summary>Descriptions that may not fit in four lines get a "show all" button.</summary>
+    public bool IsDescriptionLong => Item.Game.Description is { } text && (text.Length > 200 || text.Count(c => c == '\n') >= 4);
+
+    public string? NotesText => Item.Game.Notes;
+
+    public bool HasNotes => !string.IsNullOrWhiteSpace(Item.Game.Notes);
+
+    public bool HasTags => Item.Game.Tags.Count > 0;
+
+    /// <summary>Long descriptions show a few lines until expanded.</summary>
+    [ObservableProperty]
+    public partial bool IsDescriptionExpanded { get; set; }
+
+    [RelayCommand]
+    private void ToggleDescription() => IsDescriptionExpanded = !IsDescriptionExpanded;
 
     /// <summary>The release year for the facts under the hero, or null.</summary>
     public string? ReleaseYearText => Item.Game.ReleaseDate is { Length: >= 4 } date ? date[..4] : null;
@@ -514,7 +542,8 @@ public sealed partial class GameDetailViewModel : ViewModelBase
         foreach (var name in new[]
                  {
                      nameof(ReleaseDateText), nameof(ReleaseYearText), nameof(DevelopersText), nameof(PublishersText), nameof(Tags), nameof(HasLockedFields),
-                     nameof(LockedFieldsText), nameof(IsPendingMatch), nameof(IsNotFound),
+                     nameof(LockedFieldsText), nameof(IsPendingMatch), nameof(IsNotFound), nameof(DescriptionText),
+                     nameof(HasDescription), nameof(IsDescriptionLong), nameof(NotesText), nameof(HasNotes), nameof(HasTags),
                  })
         {
             OnPropertyChanged(name);
@@ -533,8 +562,19 @@ public sealed partial class GameDetailViewModel : ViewModelBase
         }
     }
 
+    /// <summary>The rating as a choice: "not rated" or 1 to 10.</summary>
+    public IReadOnlyList<OptionItem> RatingOptions { get; } =
+        [OptionItem.Localized(0, "Detail.Rating.None"), .. Enumerable.Range(1, 10).Select(i => OptionItem.Fixed(i, i.ToString(System.Globalization.CultureInfo.CurrentCulture)))];
+
+    public OptionItem SelectedRating
+    {
+        get => RatingOptions[Rating is { } r ? (int)Math.Clamp(r, 0, 10) : 0];
+        set => Rating = value?.Value is int i and > 0 ? i : null;
+    }
+
     partial void OnRatingChanged(decimal? value)
     {
+        OnPropertyChanged(nameof(SelectedRating));
         var rating = value is null ? (int?)null : (int)Math.Clamp(value.Value, 0, 10);
         if (rating != Item.Game.Rating)
         {
@@ -590,6 +630,7 @@ public sealed partial class GameDetailViewModel : ViewModelBase
             g.SortTitle = Normalize(EditSortTitle);
             g.Notes = Normalize(EditNotes);
         });
+        IsEditingInfo = false;
         _shell.Success(Localizer.Instance["Common.Saved"]);
     }
 
@@ -601,7 +642,11 @@ public sealed partial class GameDetailViewModel : ViewModelBase
     }
 
     [RelayCommand]
-    private void ResetInfo() => LoadInfo(Item.Game);
+    private void ResetInfo()
+    {
+        LoadInfo(Item.Game);
+        IsEditingInfo = false;
+    }
 
     [RelayCommand]
     private void AddProfile()

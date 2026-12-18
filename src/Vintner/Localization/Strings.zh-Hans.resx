@@ -2505,4 +2505,19 @@
   <data name="Detail.More" xml:space="preserve">
     <value>更多</value>
   </data>
+  <data name="Detail.Source" xml:space="preserve">
+    <value>数据来源</value>
+  </data>
+  <data name="Detail.NoDescription" xml:space="preserve">
+    <value>还没有简介。</value>
+  </data>
+  <data name="Detail.ShowMore" xml:space="preserve">
+    <value>展开全部</value>
+  </data>
+  <data name="Detail.ShowLess" xml:space="preserve">
+    <value>收起</value>
+  </data>
+  <data name="Detail.Rating.None" xml:space="preserve">
+    <value>未评分</value>
+  </data>
 </root>

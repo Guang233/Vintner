@@ -64,6 +64,30 @@
             <Setter Property="FontWeight" Value="SemiBold" />
             <Setter Property="Foreground" Value="{DynamicResource VtTextPrimary}" />
         </Style>
+        <Style Selector="StackPanel.Info">
+            <Setter Property="Spacing" Value="2" />
+        </Style>
+        <Style Selector="StackPanel.Info > TextBlock">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Foreground" Value="{DynamicResource VtTextTertiary}" />
+        </Style>
+        <Style Selector="StackPanel.Info > TextBlock.InfoValue">
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="Foreground" Value="{DynamicResource VtTextPrimary}" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style Selector="Border.Tag">
+            <Setter Property="Background" Value="{DynamicResource VtAccentSubtle}" />
+            <Setter Property="CornerRadius" Value="{StaticResource VtRadiusFull}" />
+            <Setter Property="Padding" Value="12,0" />
+            <Setter Property="Height" Value="32" />
+        </Style>
+        <Style Selector="Border.Tag > TextBlock">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontWeight" Value="Medium" />
+            <Setter Property="Foreground" Value="{DynamicResource VtTextAccent}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
         <Style Selector="TextBox.Mono">
             <Setter Property="FontFamily" Value="monospace" />
         </Style>
@@ -170,23 +194,64 @@
             <TabControl SelectedIndex="{Binding SelectedTabIndex}">
                 <!-- Overview -->
                 <TabItem Header="{loc:Loc Detail.Tab.Overview}">
-                    <StackPanel Spacing="16" Margin="0,12,0,0">
-                    <!-- Match needed -->
-                    <Border IsVisible="{Binding IsPendingMatch}" CornerRadius="10" Padding="14,10" Background="{DynamicResource SukiPrimaryColor10}">
+                    <StackPanel Spacing="16" Margin="0,4,0,0">
+                    <!-- Match needed: hint islands, the color only on the icon. -->
+                    <controls:Island IsVisible="{Binding IsPendingMatch}">
                         <DockPanel>
-                            <Button DockPanel.Dock="Right" Classes="Flat" Content="{loc:Loc Metadata.Match}" Command="{Binding MatchCommand}" />
+                            <Button DockPanel.Dock="Right" Classes="Primary Small" Content="{loc:Loc Metadata.Match}" Command="{Binding MatchCommand}" />
+                            <mi:MaterialIcon Kind="InformationOutline" Width="20" Height="20" Margin="0,0,10,0" Foreground="{DynamicResource VtStatusInfoFg}" />
                             <TextBlock Text="{loc:Loc Metadata.Pending.Banner}" VerticalAlignment="Center" TextWrapping="Wrap" />
                         </DockPanel>
-                    </Border>
-                    <Border IsVisible="{Binding IsNotFound}" CornerRadius="10" Padding="14,10" Background="{DynamicResource SukiPrimaryColor10}">
+                    </controls:Island>
+                    <controls:Island IsVisible="{Binding IsNotFound}">
                         <DockPanel>
-                            <Button DockPanel.Dock="Right" Classes="Flat" Content="{loc:Loc Metadata.Match}" Command="{Binding MatchCommand}" />
+                            <Button DockPanel.Dock="Right" Classes="Primary Small" Content="{loc:Loc Metadata.Match}" Command="{Binding MatchCommand}" />
+                            <mi:MaterialIcon Kind="InformationOutline" Width="20" Height="20" Margin="0,0,10,0" Foreground="{DynamicResource VtStatusInfoFg}" />
                             <TextBlock Text="{loc:Loc Metadata.NotFound.Banner}" VerticalAlignment="Center" TextWrapping="Wrap" />
                         </DockPanel>
-                    </Border>
+                    </controls:Island>
 
-                    <Grid ColumnDefinitions="*,24,320">
-                        <controls:Island>
+                    <Grid ColumnDefinitions="*,32,320">
+                        <!-- Read: description, notes and screenshots as text on the page. -->
+                        <StackPanel Spacing="10" IsVisible="{Binding !IsEditingInfo}">
+                            <TextBlock Classes="Title3" Text="{loc:Loc Detail.Description}" />
+                            <SelectableTextBlock Text="{Binding DescriptionText}" IsVisible="{Binding HasDescription}"
+                                                 FontSize="14" LineHeight="24" TextWrapping="Wrap"
+                                                 Foreground="{DynamicResource VtTextSecondary}"
+                                                 MaxLines="{Binding IsDescriptionExpanded, Converter={x:Static lib:DetailIcons.DescriptionLines}}" />
+                            <Button Classes="Ghost Small" HorizontalAlignment="Left" Margin="-12,0,0,0" IsVisible="{Binding IsDescriptionLong}"
+                                    Content="{Binding IsDescriptionExpanded, Converter={x:Static lib:DetailIcons.ExpandText}}"
+                                    Command="{Binding ToggleDescriptionCommand}" />
+                            <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding !HasDescription}">
+                                <TextBlock Text="{loc:Loc Detail.NoDescription}" Foreground="{DynamicResource VtTextTertiary}" VerticalAlignment="Center" />
+                                <Button Classes="Ghost Small" Content="{loc:Loc Placeholder.Description}" Command="{Binding EditInfoCommand}" />
+                            </StackPanel>
+                            <StackPanel Spacing="6" Margin="0,12,0,0" IsVisible="{Binding HasNotes}">
+                                <TextBlock Classes="Title3" Text="{loc:Loc Detail.Notes}" />
+                                <SelectableTextBlock Text="{Binding NotesText}" FontSize="14" LineHeight="22" TextWrapping="Wrap"
+                                                     Foreground="{DynamicResource VtTextSecondary}" />
+                            </StackPanel>
+                            <!-- Screenshots -->
+                    <ScrollViewer Margin="0,12,0,0" IsVisible="{Binding HasScreenshots}" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                        <ItemsControl ItemsSource="{Binding Screenshots}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Orientation="Horizontal" Spacing="12" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="d:ArtworkRow">
+                                    <Border Width="300" Height="169" CornerRadius="10" ClipToBounds="True" Background="#22000000">
+                                        <Image Source="{Binding Thumbnail}" Stretch="UniformToFill" Classes.Blurred="{Binding IsBlurred}" />
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                        </StackPanel>
+
+                        <!-- Edit: the same information as fields. -->
+                        <controls:Island IsVisible="{Binding IsEditingInfo}">
                             <StackPanel>
                                 <TextBlock Classes="Label" Margin="0,0,0,4" Text="{loc:Loc Detail.Title}" />
                                 <TextBox Text="{Binding EditTitle}" PlaceholderText="{loc:Loc Placeholder.GameTitle}" />
@@ -216,53 +281,89 @@
                                 <TextBox Text="{Binding EditDescription}" PlaceholderText="{loc:Loc Placeholder.Description}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="120" MaxHeight="320" />
                                 <TextBlock Classes="Label" Text="{loc:Loc Detail.Notes}" />
                                 <TextBox Text="{Binding EditNotes}" PlaceholderText="{loc:Loc Placeholder.Notes}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="70" />
-                                <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Margin="0,12,0,0"
-                                            IsVisible="{Binding IsInfoDirty}">
+                                <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Margin="0,12,0,0">
                                     <Button Content="{loc:Loc Common.Cancel}" Command="{Binding ResetInfoCommand}" />
-                                    <Button Classes="Flat" Content="{loc:Loc Common.Save}" Command="{Binding SaveInfoCommand}" />
+                                    <Button Classes="Primary" Content="{loc:Loc Common.Save}" Command="{Binding SaveInfoCommand}" />
                                 </StackPanel>
                             </StackPanel>
                         </controls:Island>
 
                         <StackPanel Grid.Column="2" Spacing="16">
+                        <!-- Information (Figma "Detail v2"): label over value, tags as chips. -->
                         <controls:Island>
-                            <StackPanel>
-                                <TextBlock Classes="Label" Margin="0,0,0,4" Text="{loc:Loc Detail.Status}" />
-                                <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding Statuses}" SelectedItem="{Binding SelectedStatus}">
-                                    <ComboBox.ItemTemplate>
-                                        <DataTemplate x:DataType="vm:OptionItem">
-                                            <TextBlock Text="{Binding Label}" />
+                            <StackPanel Spacing="10">
+                                <StackPanel Classes="Info" IsVisible="{Binding DevelopersText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                                    <TextBlock Text="{loc:Loc Detail.Developers}" />
+                                    <TextBlock Classes="InfoValue" Text="{Binding DevelopersText}" />
+                                </StackPanel>
+                                <StackPanel Classes="Info" IsVisible="{Binding PublishersText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                                    <TextBlock Text="{loc:Loc Detail.Publishers}" />
+                                    <TextBlock Classes="InfoValue" Text="{Binding PublishersText}" />
+                                </StackPanel>
+                                <StackPanel Classes="Info" IsVisible="{Binding ReleaseDateText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                                    <TextBlock Text="{loc:Loc Detail.ReleaseDate}" />
+                                    <TextBlock Classes="InfoValue" Text="{Binding ReleaseDateText}" />
+                                </StackPanel>
+                                <StackPanel Classes="Info">
+                                    <TextBlock Text="{loc:Loc Detail.Status}" />
+                                    <ComboBox HorizontalAlignment="Stretch" Margin="-14,0,0,0" ItemsSource="{Binding Statuses}" SelectedItem="{Binding SelectedStatus}">
+                                        <ComboBox.ItemTemplate>
+                                            <DataTemplate x:DataType="vm:OptionItem">
+                                                <TextBlock Text="{Binding Label}" />
+                                            </DataTemplate>
+                                        </ComboBox.ItemTemplate>
+                                    </ComboBox>
+                                </StackPanel>
+                                <StackPanel Classes="Info">
+                                    <TextBlock Text="{loc:Loc Detail.Rating}" />
+                                    <ComboBox HorizontalAlignment="Stretch" Margin="-14,0,0,0" ItemsSource="{Binding RatingOptions}" SelectedItem="{Binding SelectedRating}">
+                                        <ComboBox.ItemTemplate>
+                                            <DataTemplate x:DataType="vm:OptionItem">
+                                                <TextBlock Text="{Binding Label}" />
+                                            </DataTemplate>
+                                        </ComboBox.ItemTemplate>
+                                    </ComboBox>
+                                </StackPanel>
+                                <StackPanel Classes="Info" IsVisible="{Binding HasLinks}">
+                                    <TextBlock Text="{loc:Loc Detail.Source}" />
+                                    <ItemsControl ItemsSource="{Binding Links}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="lib:MetadataLinkRow">
+                                                <Button Classes="Ghost Small" HorizontalAlignment="Left" Margin="-12,0,0,0" Content="{Binding Text}"
+                                                        Command="{Binding $parent[UserControl].((lib:GameDetailViewModel)DataContext).OpenLinkCommand}"
+                                                        CommandParameter="{Binding}" />
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                                <ItemsControl ItemsSource="{Binding Tags}" IsVisible="{Binding HasTags}" Margin="0,4,0,0">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <WrapPanel ItemSpacing="6" LineSpacing="6" />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="x:String">
+                                            <Border Classes="Tag">
+                                                <TextBlock Text="{Binding}" />
+                                            </Border>
                                         </DataTemplate>
-                                    </ComboBox.ItemTemplate>
-                                </ComboBox>
-                                <TextBlock Classes="Label" Text="{loc:Loc Detail.Rating}" />
-                                <NumericUpDown Value="{Binding Rating}" Minimum="0" Maximum="10" Increment="1" FormatString="0" />
-                                <Grid ColumnDefinitions="*,Auto" Margin="0,12,0,0">
-                                    <TextBlock Text="{loc:Loc Detail.Favorite}" VerticalAlignment="Center" />
-                                    <ToggleSwitch Grid.Column="1" IsChecked="{Binding Item.IsFavorite, Mode=OneWay}"
-                                                  Command="{Binding Item.ToggleFavoriteCommand}" />
-                                </Grid>
-                                <Grid ColumnDefinitions="*,Auto">
-                                    <TextBlock Text="{loc:Loc Detail.Hidden}" VerticalAlignment="Center" />
-                                    <ToggleSwitch Grid.Column="1" IsChecked="{Binding Item.IsHidden, Mode=OneWay}"
-                                                  Command="{Binding Item.ToggleHiddenCommand}" />
-                                </Grid>
-                                <TextBlock Classes="Label" Text="{loc:Loc Detail.InstallDirectory}" />
-                                <DockPanel>
-                                    <Button DockPanel.Dock="Right" Classes="Basic" Command="{Binding Item.OpenFolderCommand}"
-                                            ToolTip.Tip="{loc:Loc Game.Menu.OpenFolder}">
-                                        <mi:MaterialIcon Kind="FolderOpenOutline" />
-                                    </Button>
-                                    <SelectableTextBlock Text="{Binding InstallDirectory}" TextWrapping="Wrap" FontSize="12" VerticalAlignment="Center" />
-                                </DockPanel>
-                                <TextBlock Classes="Label" Text="{loc:Loc Detail.Added}" />
-                                <TextBlock Text="{Binding AddedText}" FontSize="12" />
-                                <Button Margin="0,16,0,0" HorizontalAlignment="Stretch" Command="{Binding Item.RemoveCommand}">
-                                    <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center">
-                                        <mi:MaterialIcon Kind="DeleteOutline" />
-                                        <TextBlock Text="{loc:Loc Game.Menu.Remove}" />
-                                    </StackPanel>
-                                </Button>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <StackPanel Classes="Info" Margin="0,4,0,0">
+                                    <TextBlock Text="{loc:Loc Detail.InstallDirectory}" />
+                                    <DockPanel>
+                                        <Button DockPanel.Dock="Right" Classes="Icon Small" Command="{Binding Item.OpenFolderCommand}"
+                                                ToolTip.Tip="{loc:Loc Game.Menu.OpenFolder}">
+                                            <mi:MaterialIcon Kind="FolderOpenOutline" />
+                                        </Button>
+                                        <SelectableTextBlock Text="{Binding InstallDirectory}" TextWrapping="Wrap" FontSize="12" VerticalAlignment="Center" />
+                                    </DockPanel>
+                                </StackPanel>
+                                <StackPanel Classes="Info">
+                                    <TextBlock Text="{loc:Loc Detail.Added}" />
+                                    <TextBlock Classes="InfoValue" Text="{Binding AddedText}" />
+                                </StackPanel>
                             </StackPanel>
                         </controls:Island>
 
@@ -296,8 +397,6 @@
                                     <Button Margin="0,0,4,4" Command="{Binding OpenInSteamCommand}" Content="{loc:Loc Steam.OpenInSteam}" />
                                     <Button Margin="4,0,0,4" Command="{Binding OpenStorePageCommand}" Content="{loc:Loc Steam.StorePage}" />
                                 </UniformGrid>
-                                <Button HorizontalAlignment="Stretch" Command="{Binding InstallInSteamCommand}" IsVisible="{Binding Item.IsNotInstalled}"
-                                        Classes="Flat" Content="{loc:Loc Steam.Install}" />
                             </StackPanel>
                         </controls:Island>
 
@@ -309,20 +408,7 @@
                                                  VerticalAlignment="Center" />
                                     <TextBlock Text="{loc:Loc Metadata.Title}" FontWeight="SemiBold" />
                                 </DockPanel>
-                                <ItemsControl ItemsSource="{Binding Links}">
-                                    <ItemsControl.ItemTemplate>
-                                        <DataTemplate x:DataType="lib:MetadataLinkRow">
-                                            <Button Classes="Basic" HorizontalAlignment="Left" Padding="0,2" Content="{Binding Text}"
-                                                    Command="{Binding $parent[UserControl].((lib:GameDetailViewModel)DataContext).OpenLinkCommand}"
-                                                    CommandParameter="{Binding}" />
-                                        </DataTemplate>
-                                    </ItemsControl.ItemTemplate>
-                                </ItemsControl>
                                 <TextBlock Classes="Hint" IsVisible="{Binding !HasLinks}" Text="{loc:Loc Metadata.NoLinks}" />
-                                <StackPanel IsVisible="{Binding PublishersText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
-                                    <TextBlock Classes="Label" Text="{loc:Loc Detail.Publishers}" />
-                                    <TextBlock Text="{Binding PublishersText}" FontSize="12" TextWrapping="Wrap" />
-                                </StackPanel>
                                 <UniformGrid Columns="2" Margin="0,8,0,0">
                                     <Button Margin="0,0,4,4" Command="{Binding MatchCommand}" Content="{loc:Loc Metadata.Match}" />
                                     <Button Margin="4,0,0,4" Command="{Binding RefreshMetadataCommand}" Content="{loc:Loc Metadata.Refresh}" />
@@ -343,24 +429,6 @@
                         </controls:Island>
                         </StackPanel>
                     </Grid>
-
-                    <!-- Screenshots -->
-                    <ScrollViewer IsVisible="{Binding HasScreenshots}" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
-                        <ItemsControl ItemsSource="{Binding Screenshots}">
-                            <ItemsControl.ItemsPanel>
-                                <ItemsPanelTemplate>
-                                    <StackPanel Orientation="Horizontal" Spacing="12" />
-                                </ItemsPanelTemplate>
-                            </ItemsControl.ItemsPanel>
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate x:DataType="d:ArtworkRow">
-                                    <Border Width="300" Height="169" CornerRadius="10" ClipToBounds="True" Background="#22000000">
-                                        <Image Source="{Binding Thumbnail}" Stretch="UniformToFill" Classes.Blurred="{Binding IsBlurred}" />
-                                    </Border>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                    </ScrollViewer>
                     </StackPanel>
                 </TabItem>
 

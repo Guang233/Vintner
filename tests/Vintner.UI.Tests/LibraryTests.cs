@@ -215,9 +215,15 @@ public sealed class LibraryTests
         Assert.Equal("Studio Example", library.Detail!.EditDevelopers);
         Assert.True(library.Detail.HasLockedFields);
 
-        // Editing a field locks it.
+        // The pencil turns the information into fields; editing a field locks it.
+        Assert.False(library.Detail.IsEditingInfo);
+        library.Detail.EditInfoCommand.Execute(null);
+        AppFixture.Pump();
+        Assert.Contains(window.GetVisualDescendants().OfType<TextBox>(), t => t.IsEffectivelyVisible && t.Text == "Studio Example");
+        AppFixture.SaveScreenshot(window, "detail-edit-dark-zh");
         library.Detail.EditTags = "Drama, Romance";
         await library.Detail.SaveInfoCommand.ExecuteAsync(null);
+        Assert.False(library.Detail.IsEditingInfo);
         var saved = await games.GetAsync(matched.Id);
         Assert.Equal(["Drama", "Romance"], saved!.Tags);
         Assert.True(saved.IsLocked(MetadataFields.Tags));
