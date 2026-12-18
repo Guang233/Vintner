@@ -2493,4 +2493,16 @@
   <data name="Shell.Restore" xml:space="preserve">
     <value>元に戻す</value>
   </data>
+  <data name="Launch.Other" xml:space="preserve">
+    <value>ほかの起動方法</value>
+  </data>
+  <data name="Detail.Released" xml:space="preserve">
+    <value>発売</value>
+  </data>
+  <data name="Detail.EditInfo" xml:space="preserve">
+    <value>情報を編集</value>
+  </data>
+  <data name="Detail.More" xml:space="preserve">
+    <value>その他</value>
+  </data>
 </root>

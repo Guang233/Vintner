@@ -2493,4 +2493,16 @@
   <data name="Shell.Restore" xml:space="preserve">
     <value>Restore</value>
   </data>
+  <data name="Launch.Other" xml:space="preserve">
+    <value>Other ways to launch</value>
+  </data>
+  <data name="Detail.Released" xml:space="preserve">
+    <value>Released</value>
+  </data>
+  <data name="Detail.EditInfo" xml:space="preserve">
+    <value>Edit information</value>
+  </data>
+  <data name="Detail.More" xml:space="preserve">
+    <value>More</value>
+  </data>
 </root>

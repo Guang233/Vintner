@@ -85,9 +85,36 @@ public sealed partial class GameDetailViewModel : ViewModelBase
         LoadSessionsAsync().Forget();
         LoadLogs();
         LoadMetadataAsync().Forget();
+        item.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName is null or "" or nameof(GameItemViewModel.State) or nameof(GameItemViewModel.IsIdle))
+            {
+                OnPropertyChanged(nameof(ShowsPlay));
+                OnPropertyChanged(nameof(ShowsInstall));
+                OnPropertyChanged(nameof(HasLaunchMenu));
+            }
+        };
+        Profiles.CollectionChanged += (_, _) => OnPropertyChanged(nameof(HasLaunchMenu));
     }
 
     public GameItemViewModel Item { get; }
+
+    // ---- Launch button (docs/06-ui-design.md §4.2) ----
+
+    /// <summary>Steam games that are not installed offer "Install" instead of "Play".</summary>
+    public bool ShowsInstall => Item.IsIdle && Item.IsSteam && Item.IsNotInstalled;
+
+    public bool ShowsPlay => Item.IsIdle && !ShowsInstall;
+
+    /// <summary>The chevron lists the other launch items and the debug launch.</summary>
+    public bool HasLaunchMenu => Profiles.Count > 1 || CanDebugLaunch;
+
+    /// <summary>The pencil in the hero: the information fields are on the overview tab.</summary>
+    [RelayCommand]
+    private void EditInfo() => SelectedTabIndex = 0;
+
+    /// <summary>The release year for the facts under the hero, or null.</summary>
+    public string? ReleaseYearText => Item.Game.ReleaseDate is { Length: >= 4 } date ? date[..4] : null;
 
     // ---- Metadata (docs/modules/06-metadata.md) ----
     [ObservableProperty]
@@ -486,7 +513,7 @@ public sealed partial class GameDetailViewModel : ViewModelBase
         OnPropertyChanged(nameof(VintnerPlaytimeText));
         foreach (var name in new[]
                  {
-                     nameof(ReleaseDateText), nameof(DevelopersText), nameof(PublishersText), nameof(Tags), nameof(HasLockedFields),
+                     nameof(ReleaseDateText), nameof(ReleaseYearText), nameof(DevelopersText), nameof(PublishersText), nameof(Tags), nameof(HasLockedFields),
                      nameof(LockedFieldsText), nameof(IsPendingMatch), nameof(IsNotFound),
                  })
         {

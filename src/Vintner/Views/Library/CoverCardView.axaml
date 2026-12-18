@@ -1,0 +1,180 @@
+<!--
+    Cover card (Figma "Cover Card"): 168 × 252 artwork, two lines of title, one line of play time.
+    Hover lifts the artwork (scale 1.03 and a deeper shadow) on the bouncy spring, darkens its
+    bottom and pops in the play button; a running game shows a "running" badge, a stop button
+    and its clock in green. Games that are not installed are dimmed. Keyboard focus shows the
+    halo around the artwork.
+-->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="using:Vintner.Controls"
+             xmlns:anim="using:Vintner.Animation"
+             xmlns:loc="using:Vintner.Localization"
+             xmlns:mi="using:Material.Icons.Avalonia"
+             xmlns:lib="using:Vintner.ViewModels.Library"
+             xmlns:views="using:Vintner.Views.Library"
+             x:Class="Vintner.Views.Library.CoverCardView"
+             x:DataType="lib:GameItemViewModel"
+             Width="168"
+             Focusable="True"
+             Cursor="Hand"
+             Background="Transparent">
+
+    <UserControl.Styles>
+        <Style Selector="Border#Lift">
+            <Setter Property="BoxShadow" Value="0 1 2 0 #0F000000, 0 1 3 0 #14000000" />
+            <Setter Property="RenderTransform" Value="none" />
+            <Setter Property="Transitions">
+                <Transitions>
+                    <TransformOperationsTransition Property="RenderTransform"
+                                                   Duration="{x:Static anim:Springs.BouncyDuration}"
+                                                   Easing="{x:Static anim:Springs.Bouncy}" />
+                    <BoxShadowsTransition Property="BoxShadow" Duration="{StaticResource VtDurationFast}" />
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="views|CoverCardView:pointerover Border#Lift">
+            <Setter Property="RenderTransform" Value="scale(1.03)" />
+            <Setter Property="BoxShadow" Value="0 4 12 0 #14000000, 0 2 4 0 #0F000000" />
+        </Style>
+        <Style Selector="views|CoverCardView:focus-visible Border#Lift">
+            <Setter Property="BoxShadow" Value="{DynamicResource VtShadowFocusHalo}" />
+        </Style>
+
+        <Style Selector="Border#Veil, Button.CardAction">
+            <Setter Property="Opacity" Value="0" />
+            <Setter Property="Transitions">
+                <Transitions>
+                    <DoubleTransition Property="Opacity" Duration="{StaticResource VtDurationFast}" />
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="views|CoverCardView:pointerover Border#Veil">
+            <Setter Property="Opacity" Value="1" />
+        </Style>
+
+        <!-- Play and stop: 44 px round buttons that pop in from 60 %. -->
+        <Style Selector="Button.CardAction">
+            <Setter Property="Width" Value="44" />
+            <Setter Property="Height" Value="44" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Margin" Value="10" />
+            <Setter Property="HorizontalAlignment" Value="Right" />
+            <Setter Property="VerticalAlignment" Value="Bottom" />
+            <Setter Property="RenderTransformOrigin" Value="50%,50%" />
+        </Style>
+        <Style Selector="Button.CardAction /template/ Border#PART_Root">
+            <Setter Property="RenderTransform" Value="scale(0.6)" />
+            <Setter Property="BoxShadow" Value="0 4 12 0 #29000000, 0 2 4 0 #14000000" />
+        </Style>
+        <Style Selector="views|CoverCardView:pointerover Button.CardAction, views|CoverCardView:focus-within Button.CardAction">
+            <Setter Property="Opacity" Value="1" />
+        </Style>
+        <Style Selector="views|CoverCardView:pointerover Button.CardAction /template/ Border#PART_Root, views|CoverCardView:focus-within Button.CardAction /template/ Border#PART_Root">
+            <Setter Property="RenderTransform" Value="none" />
+        </Style>
+        <Style Selector="views|CoverCardView Button.CardAction:pressed /template/ Border#PART_Root">
+            <Setter Property="RenderTransform" Value="scale(0.92)" />
+        </Style>
+        <Style Selector="Button.CardAction mi|MaterialIcon">
+            <Setter Property="Width" Value="22" />
+            <Setter Property="Height" Value="22" />
+        </Style>
+
+        <!-- Small dark labels on the artwork stay legible on any cover. -->
+        <Style Selector="Border.CoverLabel">
+            <Setter Property="Background" Value="#8C000000" />
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="Padding" Value="8,4,10,4" />
+            <Setter Property="Margin" Value="8" />
+        </Style>
+        <Style Selector="Border.CoverLabel TextBlock">
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Border.CoverLabel mi|MaterialIcon">
+            <Setter Property="Width" Value="12" />
+            <Setter Property="Height" Value="12" />
+            <Setter Property="Foreground" Value="White" />
+        </Style>
+
+        <Style Selector="Image.Blurred">
+            <Setter Property="Effect">
+                <BlurEffect Radius="28" />
+            </Setter>
+        </Style>
+        <Style Selector="views|CoverCardView:pointerover Image.Blurred">
+            <Setter Property="Effect" Value="{x:Null}" />
+        </Style>
+        <Style Selector="TextBlock#Subtitle.Running">
+            <Setter Property="Foreground" Value="{DynamicResource VtStatusSuccessFg}" />
+        </Style>
+    </UserControl.Styles>
+
+    <StackPanel Spacing="8">
+        <Border Name="Lift" Width="168" Height="252" CornerRadius="14" RenderTransformOrigin="50%,50%"
+                Opacity="{Binding IsNotInstalled, Converter={x:Static views:CoverCardView.InstalledOpacity}}">
+            <Border CornerRadius="14" ClipToBounds="True" Background="{Binding CoverBrush}">
+                <Panel>
+                    <TextBlock Text="{Binding Initials}" FontSize="56" FontWeight="Bold" Foreground="White" Opacity="0.85"
+                               HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding ShowPlaceholder}" />
+                    <Image Source="{Binding CoverImage}" Stretch="UniformToFill" IsVisible="{Binding HasCoverImage}"
+                           Classes.Blurred="{Binding IsCoverBlurred}" />
+
+                    <Border Name="Veil" IsHitTestVisible="False">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="50%,50%" EndPoint="50%,100%">
+                                <GradientStop Offset="0" Color="#00000000" />
+                                <GradientStop Offset="1" Color="#59000000" />
+                            </LinearGradientBrush>
+                        </Border.Background>
+                    </Border>
+
+                    <!-- Top left: running or launching. -->
+                    <Border Classes="CoverLabel" HorizontalAlignment="Left" VerticalAlignment="Top" IsVisible="{Binding IsRunning}">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <controls:RunningDot />
+                            <TextBlock Text="{loc:Loc Launch.Running}" />
+                        </StackPanel>
+                    </Border>
+                    <Border Classes="CoverLabel" HorizontalAlignment="Left" VerticalAlignment="Top" IsVisible="{Binding IsLaunching}">
+                        <TextBlock Text="{loc:Loc Launch.Launching}" />
+                    </Border>
+
+                    <!-- Top right: favorite. Bottom left: where the game comes from, and unconfirmed metadata. -->
+                    <mi:MaterialIcon Kind="Heart" IsVisible="{Binding IsFavorite}" Foreground="White"
+                                     Width="18" Height="18" Margin="10" HorizontalAlignment="Right" VerticalAlignment="Top" />
+                    <StackPanel Orientation="Horizontal" Spacing="4" Margin="0" HorizontalAlignment="Left" VerticalAlignment="Bottom">
+                        <Border Classes="CoverLabel" Padding="6" Margin="8,8,0,8" IsVisible="{Binding IsTranslated}" ToolTip.Tip="{Binding KindText}">
+                            <mi:MaterialIcon Kind="MicrosoftWindows" />
+                        </Border>
+                        <Border Classes="CoverLabel" Padding="6" Margin="8,8,0,8" IsVisible="{Binding IsSteam}" ToolTip.Tip="{Binding KindText}">
+                            <mi:MaterialIcon Kind="Steam" />
+                        </Border>
+                        <Border Classes="CoverLabel" Margin="8,8,0,8" IsVisible="{Binding IsPendingMatch}" ToolTip.Tip="{loc:Loc Metadata.Pending.Hint}">
+                            <TextBlock Text="{loc:Loc Metadata.Pending}" />
+                        </Border>
+                    </StackPanel>
+
+                    <Button Classes="CardAction Primary" IsVisible="{Binding IsIdle}" IsEnabled="{Binding CanLaunch}"
+                            ToolTip.Tip="{Binding LaunchBlockedReason}" ToolTip.ShowOnDisabled="True"
+                            Command="{Binding LaunchCommand}">
+                        <mi:MaterialIcon Kind="Play" />
+                    </Button>
+                    <Button Classes="CardAction Danger" IsVisible="{Binding IsRunning}"
+                            ToolTip.Tip="{loc:Loc Launch.Stop}" Command="{Binding StopCommand}">
+                        <mi:MaterialIcon Kind="Stop" />
+                    </Button>
+                </Panel>
+            </Border>
+        </Border>
+        <StackPanel Spacing="2" Margin="2,0">
+            <TextBlock Text="{Binding Title}" FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap" MaxLines="2"
+                       TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Title}" />
+            <TextBlock Name="Subtitle" Text="{Binding Subtitle}" FontSize="12" Foreground="{DynamicResource VtTextTertiary}"
+                       TextTrimming="CharacterEllipsis" Classes.Running="{Binding IsRunning}" />
+        </StackPanel>
+    </StackPanel>
+</UserControl>

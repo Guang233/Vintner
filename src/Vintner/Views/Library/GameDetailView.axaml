@@ -6,6 +6,7 @@
              xmlns:mi="using:Material.Icons.Avalonia"
              xmlns:vm="using:Vintner.ViewModels"
              xmlns:lib="using:Vintner.ViewModels.Library"
+             xmlns:views="using:Vintner.Views.Library"
              xmlns:d="using:Vintner.ViewModels.Dialogs"
              xmlns:meta="using:Vintner.Core.Metadata"
              x:Class="Vintner.Views.Library.GameDetailView"
@@ -34,110 +35,137 @@
         <Style Selector="Border:pointerover > Image.Blurred">
             <Setter Property="Effect" Value="{x:Null}" />
         </Style>
+        <Style Selector="Button.Back">
+            <Setter Property="Background" Value="{DynamicResource VtAccentSubtle}" />
+            <Setter Property="Foreground" Value="{DynamicResource VtTextAccent}" />
+        </Style>
+        <Style Selector="Button.Back:pointerover /template/ Border#PART_Root">
+            <Setter Property="Background" Value="{DynamicResource VtAccentSubtleHover}" />
+        </Style>
+        <Style Selector="Border.ActionIsland">
+            <Setter Property="Background" Value="{DynamicResource VtBgElevated}" />
+            <Setter Property="CornerRadius" Value="24" />
+            <Setter Property="Height" Value="48" />
+            <Setter Property="Padding" Value="4,0" />
+            <Setter Property="BoxShadow" Value="{DynamicResource VtShadowFloat}" />
+        </Style>
+        <Style Selector="Border.ActionIsland Button.Icon">
+            <Setter Property="Foreground" Value="{DynamicResource VtTextPrimary}" />
+        </Style>
+        <Style Selector="StackPanel.Fact">
+            <Setter Property="Orientation" Value="Horizontal" />
+            <Setter Property="Spacing" Value="6" />
+        </Style>
+        <Style Selector="StackPanel.Fact > TextBlock">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Foreground" Value="{DynamicResource VtTextTertiary}" />
+        </Style>
+        <Style Selector="StackPanel.Fact > TextBlock.Value">
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{DynamicResource VtTextPrimary}" />
+        </Style>
         <Style Selector="TextBox.Mono">
             <Setter Property="FontFamily" Value="monospace" />
         </Style>
     </UserControl.Styles>
 
     <ScrollViewer>
-        <StackPanel Margin="32,16,32,32" Spacing="20">
-            <Button Classes="Basic" HorizontalAlignment="Left" Command="{Binding BackCommand}">
-                <StackPanel Orientation="Horizontal" Spacing="6">
+        <StackPanel Margin="32,16,20,32" Spacing="16">
+            <!-- Back to the library; the rest of the row moves the window. -->
+            <StackPanel Orientation="Horizontal" Spacing="12" HorizontalAlignment="Left">
+                <Button Classes="Icon Back" Command="{Binding BackCommand}" ToolTip.Tip="{loc:Loc Common.Back}">
                     <mi:MaterialIcon Kind="ArrowLeft" />
-                    <TextBlock Text="{loc:Loc Common.Back}" />
-                </StackPanel>
-            </Button>
+                </Button>
+                <TextBlock Text="{loc:Loc Nav.Library}" FontSize="14" Foreground="{DynamicResource VtTextSecondary}" VerticalAlignment="Center" />
+            </StackPanel>
 
-            <!-- Hero -->
-            <Border Height="240" CornerRadius="16" ClipToBounds="True" Background="{Binding Item.HeroBrush}">
+            <!-- Hero (Figma "Detail v2"): artwork, logo or title, the launch button and the action island. -->
+            <Border Height="330" CornerRadius="22" ClipToBounds="True" Background="{Binding Item.HeroBrush}">
                 <Grid>
                     <Image Source="{Binding HeroImage}" Stretch="UniformToFill" IsVisible="{Binding HasHeroImage}"
                            Classes.Blurred="{Binding IsHeroBlurred}" />
-                    <Border>
+                    <Border IsHitTestVisible="False">
                         <Border.Background>
                             <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
-                                <GradientStop Color="#00000000" Offset="0.3" />
-                                <GradientStop Color="#99000000" Offset="1" />
+                                <GradientStop Color="#00000000" Offset="0.35" />
+                                <GradientStop Color="#8C000000" Offset="1" />
                             </LinearGradientBrush>
                         </Border.Background>
                     </Border>
-                    <TextBlock Text="{Binding Item.Initials}" FontSize="120" FontWeight="Black" Foreground="White" Opacity="0.12"
-                               HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-10,32,0" IsVisible="{Binding !HasHeroImage}" />
-                    <DockPanel Margin="28,0,28,24" VerticalAlignment="Bottom" LastChildFill="False">
-                        <StackPanel DockPanel.Dock="Left" Spacing="8" VerticalAlignment="Bottom" MaxWidth="620">
-                            <Image Source="{Binding LogoImage}" IsVisible="{Binding HasLogoImage}" MaxHeight="96" MaxWidth="380"
+                    <TextBlock Text="{Binding Item.Initials}" FontSize="160" FontWeight="Black" Foreground="White" Opacity="0.12"
+                               HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-16,40,0" IsVisible="{Binding !HasHeroImage}" />
+                    <Grid Margin="36,0,24,24" VerticalAlignment="Bottom" ColumnDefinitions="*,Auto">
+                        <Panel VerticalAlignment="Bottom" Margin="0,0,24,0">
+                            <Image Source="{Binding LogoImage}" IsVisible="{Binding HasLogoImage}" MaxHeight="140" MaxWidth="420"
                                    HorizontalAlignment="Left" Stretch="Uniform" ToolTip.Tip="{Binding Item.Title}" />
-                            <TextBlock Text="{Binding Item.Title}" FontSize="34" FontWeight="Bold" Foreground="White"
+                            <TextBlock Text="{Binding Item.Title}" FontSize="40" FontWeight="Bold" Foreground="White" LetterSpacing="-0.6"
                                        TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" IsVisible="{Binding !HasLogoImage}" />
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <Border Background="#55000000" CornerRadius="8" Padding="8,3">
-                                    <TextBlock Text="{Binding Item.KindText}" Foreground="White" FontSize="12" />
-                                </Border>
-                                <Border Background="#55000000" CornerRadius="8" Padding="8,3">
-                                    <TextBlock Text="{Binding Item.StatusText}" Foreground="White" FontSize="12" />
-                                </Border>
-                            </StackPanel>
-                        </StackPanel>
-
-                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="10" VerticalAlignment="Bottom">
-                            <Border IsVisible="{Binding Item.IsLaunching}" Background="#55000000" CornerRadius="10" Padding="16,10">
-                                <TextBlock Text="{loc:Loc Launch.Launching}" Foreground="White" FontWeight="SemiBold" />
-                            </Border>
-                            <Border IsVisible="{Binding Item.IsRunning}" Background="#55000000" CornerRadius="10" Padding="16,10">
-                                <StackPanel Orientation="Horizontal" Spacing="8">
-                                    <TextBlock Text="{loc:Loc Launch.Running}" Foreground="White" FontWeight="SemiBold" />
-                                    <TextBlock Text="{Binding Item.RunningClock}" Foreground="White" FontFeatures="tnum" />
+                        </Panel>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Bottom">
+                            <views:LaunchButtonView />
+                            <Border Classes="ActionIsland">
+                                <StackPanel Orientation="Horizontal" Spacing="2">
+                                    <Button Classes="Icon" Command="{Binding Item.ToggleFavoriteCommand}" ToolTip.Tip="{Binding Item.FavoriteMenuText}">
+                                        <mi:MaterialIcon Kind="{Binding Item.IsFavorite, Converter={x:Static lib:DetailIcons.Favorite}}" />
+                                    </Button>
+                                    <Button Classes="Icon" Command="{Binding EditInfoCommand}" ToolTip.Tip="{loc:Loc Detail.EditInfo}">
+                                        <mi:MaterialIcon Kind="PencilOutline" />
+                                    </Button>
+                                    <Button Classes="Icon" ToolTip.Tip="{loc:Loc Detail.More}">
+                                        <mi:MaterialIcon Kind="DotsHorizontal" />
+                                        <Button.Flyout>
+                                            <MenuFlyout Placement="BottomEdgeAlignedRight">
+                                                <MenuItem Header="{loc:Loc Metadata.Match}" Command="{Binding MatchCommand}" />
+                                                <MenuItem Header="{loc:Loc Game.Menu.Collections}" Command="{Binding Item.ManageCollectionsCommand}" />
+                                                <MenuItem Header="{loc:Loc Game.Menu.Shortcut}">
+                                                    <MenuItem Header="{loc:Loc Game.Menu.Shortcut.Menu}" Command="{Binding Item.CreateMenuShortcutCommand}" />
+                                                    <MenuItem Header="{loc:Loc Game.Menu.Shortcut.Desktop}" Command="{Binding Item.CreateDesktopShortcutCommand}" />
+                                                </MenuItem>
+                                                <MenuItem Header="{loc:Loc Game.Menu.OpenFolder}" Command="{Binding Item.OpenFolderCommand}" />
+                                                <MenuItem Header="{Binding Item.HiddenMenuText}" Command="{Binding Item.ToggleHiddenCommand}" />
+                                                <Separator />
+                                                <MenuItem Header="{loc:Loc Game.Menu.Remove}" Command="{Binding Item.RemoveCommand}" />
+                                            </MenuFlyout>
+                                        </Button.Flyout>
+                                    </Button>
                                 </StackPanel>
                             </Border>
-                            <Button IsVisible="{Binding Item.IsActive}" Command="{Binding Item.StopCommand}" Padding="18,10">
-                                <StackPanel Orientation="Horizontal" Spacing="6">
-                                    <mi:MaterialIcon Kind="Stop" />
-                                    <TextBlock Text="{loc:Loc Launch.Stop}" />
-                                </StackPanel>
-                            </Button>
-                            <Button Classes="Flat" Padding="28,12" IsVisible="{Binding Item.IsIdle}" IsEnabled="{Binding Item.CanLaunch}"
-                                    ToolTip.Tip="{Binding Item.LaunchBlockedReason}" ToolTip.ShowOnDisabled="True"
-                                    Command="{Binding Item.LaunchCommand}">
-                                <StackPanel Orientation="Horizontal" Spacing="8">
-                                    <mi:MaterialIcon Kind="Play" Width="20" Height="20" />
-                                    <TextBlock Text="{loc:Loc Launch.Play}" FontSize="16" FontWeight="SemiBold" />
-                                </StackPanel>
-                            </Button>
                         </StackPanel>
-                    </DockPanel>
+                    </Grid>
                 </Grid>
             </Border>
 
-            <!-- Not playable yet -->
-            <Border IsVisible="{Binding Item.LaunchBlockedReason, Converter={x:Static ObjectConverters.IsNotNull}}" CornerRadius="10" Padding="14,10"
-                    Background="{DynamicResource SukiPrimaryColor10}">
-                <StackPanel Orientation="Horizontal" Spacing="10">
-                    <mi:MaterialIcon Kind="InformationOutline" Foreground="{DynamicResource SukiPrimaryColor}" />
-                    <TextBlock Text="{Binding Item.LaunchBlockedReason}" TextWrapping="Wrap" />
+            <!-- Facts: label and value side by side, groups apart. -->
+            <StackPanel Orientation="Horizontal" Spacing="18" Margin="4,0,0,0">
+                <StackPanel Classes="Fact">
+                    <TextBlock Text="{loc:Loc Detail.TotalPlaytime}" />
+                    <TextBlock Classes="Value" Text="{Binding Item.PlaytimeText}" />
                 </StackPanel>
-            </Border>
+                <StackPanel Classes="Fact">
+                    <TextBlock Text="{loc:Loc Detail.LastPlayed}" />
+                    <TextBlock Classes="Value" Text="{Binding Item.LastPlayedText}" />
+                </StackPanel>
+                <StackPanel Classes="Fact">
+                    <TextBlock Text="{loc:Loc Detail.SessionCount}" />
+                    <TextBlock Classes="Value" Text="{Binding SessionCount}" />
+                </StackPanel>
+                <StackPanel Classes="Fact">
+                    <TextBlock Text="{loc:Loc Detail.Kind}" />
+                    <TextBlock Classes="Value" Text="{Binding Item.KindText}" />
+                </StackPanel>
+                <StackPanel Classes="Fact" IsVisible="{Binding ReleaseYearText, Converter={x:Static ObjectConverters.IsNotNull}}">
+                    <TextBlock Text="{loc:Loc Detail.Released}" />
+                    <TextBlock Classes="Value" Text="{Binding ReleaseYearText}" />
+                </StackPanel>
+            </StackPanel>
 
-            <!-- Facts -->
-            <UniformGrid Columns="3" Margin="-6,0">
-                <controls:Island Margin="6">
-                    <StackPanel>
-                        <TextBlock Classes="Label" Margin="0,0,0,4" Text="{loc:Loc Detail.TotalPlaytime}" />
-                        <TextBlock Classes="FactValue" Text="{Binding Item.PlaytimeText}" />
-                    </StackPanel>
-                </controls:Island>
-                <controls:Island Margin="6">
-                    <StackPanel>
-                        <TextBlock Classes="Label" Margin="0,0,0,4" Text="{loc:Loc Detail.LastPlayed}" />
-                        <TextBlock Classes="FactValue" Text="{Binding Item.LastPlayedText}" />
-                    </StackPanel>
-                </controls:Island>
-                <controls:Island Margin="6">
-                    <StackPanel>
-                        <TextBlock Classes="Label" Margin="0,0,0,4" Text="{loc:Loc Detail.SessionCount}" />
-                        <TextBlock Classes="FactValue" Text="{Binding SessionCount}" />
-                    </StackPanel>
-                </controls:Island>
-            </UniformGrid>
+            <!-- Not playable yet: a hint island under the hero. -->
+            <controls:Island IsVisible="{Binding Item.LaunchBlockedReason, Converter={x:Static ObjectConverters.IsNotNull}}">
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                    <mi:MaterialIcon Kind="InformationOutline" Width="20" Height="20" Foreground="{DynamicResource VtStatusInfoFg}" />
+                    <TextBlock Text="{Binding Item.LaunchBlockedReason}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                </StackPanel>
+            </controls:Island>
 
             <TabControl SelectedIndex="{Binding SelectedTabIndex}">
                 <!-- Overview -->

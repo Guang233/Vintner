@@ -114,10 +114,10 @@ public sealed partial class GameItemViewModel : ViewModelBase
 
     public string LastPlayedText => Game.EffectiveLastPlayedAt is { } last ? Format.RelativeDate(last) : "—";
 
-    /// <summary>Second line under the cover: play time, or "Running 0:12:34".</summary>
+    /// <summary>Second line under the cover: play time, or the clock of the running session (shown in green).</summary>
     public string Subtitle => State switch
     {
-        RunState.Running => $"{Localizer.Instance["Launch.Running"]} · {RunningClock}",
+        RunState.Running => RunningClock,
         RunState.Launching => Localizer.Instance["Launch.Launching"],
         _ => PlaytimeText,
     };

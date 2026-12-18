@@ -5,64 +5,30 @@
              xmlns:mi="using:Material.Icons.Avalonia"
              xmlns:vm="using:Vintner.ViewModels"
              xmlns:lib="using:Vintner.ViewModels.Library"
+             xmlns:views="using:Vintner.Views.Library"
              x:Class="Vintner.Views.Library.LibraryPageView"
              x:DataType="lib:LibraryPageViewModel">
 
     <UserControl.Styles>
-        <!-- Cover card -->
-        <Style Selector="Panel.Card">
-            <Setter Property="Cursor" Value="Hand" />
+        <!-- List rows (Figma "List Row"): no separators, a neutral fill on hover. -->
+        <Style Selector="Border.Row">
             <Setter Property="Background" Value="Transparent" />
-        </Style>
-        <Style Selector="Panel.Card Border.Cover">
-            <Setter Property="RenderTransform" Value="scale(1)" />
+            <Setter Property="CornerRadius" Value="{StaticResource VtRadiusLg}" />
+            <Setter Property="Padding" Value="8,0,8,0" />
+            <Setter Property="Cursor" Value="Hand" />
             <Setter Property="Transitions">
                 <Transitions>
-                    <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.15" />
+                    <BrushTransition Property="Background" Duration="{StaticResource VtDurationFast}" />
                 </Transitions>
             </Setter>
         </Style>
-        <Style Selector="Panel.Card:pointerover Border.Cover">
-            <Setter Property="RenderTransform" Value="scale(1.03)" />
-        </Style>
-        <Style Selector="Panel.Card Border.Overlay">
-            <Setter Property="Opacity" Value="0" />
-            <Setter Property="Transitions">
-                <Transitions>
-                    <DoubleTransition Property="Opacity" Duration="0:0:0.15" />
-                </Transitions>
-            </Setter>
-        </Style>
-        <Style Selector="Panel.Card:pointerover Border.Overlay">
-            <Setter Property="Opacity" Value="1" />
-        </Style>
-        <Style Selector="Border.Badge">
-            <Setter Property="CornerRadius" Value="8" />
-            <Setter Property="Padding" Value="6,2" />
-        </Style>
-        <Style Selector="Border.Badge TextBlock">
-            <Setter Property="FontSize" Value="11" />
-            <Setter Property="FontWeight" Value="SemiBold" />
-            <Setter Property="Foreground" Value="White" />
-        </Style>
-        <!-- List rows -->
-        <Style Selector="Grid.Row">
-            <Setter Property="Background" Value="Transparent" />
-            <Setter Property="Cursor" Value="Hand" />
-        </Style>
-        <Style Selector="Grid.Row:pointerover">
-            <Setter Property="Background" Value="{DynamicResource SukiPrimaryColor10}" />
-        </Style>
-        <Style Selector="Image.Dimmed">
-            <Setter Property="Opacity" Value="0.45" />
+        <Style Selector="Border.Row:pointerover">
+            <Setter Property="Background" Value="{DynamicResource VtFillHover}" />
         </Style>
         <Style Selector="Image.Blurred">
             <Setter Property="Effect">
                 <BlurEffect Radius="28" />
             </Setter>
-        </Style>
-        <Style Selector="Panel.Card:pointerover Image.Blurred">
-            <Setter Property="Effect" Value="{x:Null}" />
         </Style>
     </UserControl.Styles>
 
@@ -188,60 +154,11 @@
                 <ScrollViewer IsVisible="{Binding !IsListView}" Padding="0,4,0,32">
                     <ItemsRepeater ItemsSource="{Binding Visible}">
                         <ItemsRepeater.Layout>
-                            <UniformGridLayout MinItemWidth="168" MinColumnSpacing="20" MinRowSpacing="24" ItemsJustification="Start" />
+                            <UniformGridLayout MinItemWidth="168" MinColumnSpacing="28" MinRowSpacing="28" ItemsJustification="Start" />
                         </ItemsRepeater.Layout>
                         <ItemsRepeater.ItemTemplate>
                             <DataTemplate x:DataType="lib:GameItemViewModel">
-                                <Panel Classes="Card" Width="168" Tapped="OnItemTapped" ContextMenu="{StaticResource GameMenu}">
-                                    <StackPanel Spacing="8">
-                                        <Border Classes="Cover" Width="168" Height="252" CornerRadius="12" ClipToBounds="True"
-                                                Background="{Binding CoverBrush}" BoxShadow="0 4 14 0 #30000000">
-                                            <Panel>
-                                                <TextBlock Text="{Binding Initials}" FontSize="44" FontWeight="Bold" Foreground="White" Opacity="0.85"
-                                                           HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding ShowPlaceholder}" />
-                                                <Image Source="{Binding CoverImage}" Stretch="UniformToFill" IsVisible="{Binding HasCoverImage}"
-                                                       Classes.Blurred="{Binding IsCoverBlurred}" Classes.Dimmed="{Binding IsNotInstalled}" />
-                                                <Border Classes="Badge" IsVisible="{Binding IsPendingMatch}" Background="#CC000000"
-                                                        Margin="8,8,8,36" HorizontalAlignment="Right" VerticalAlignment="Bottom"
-                                                        ToolTip.Tip="{loc:Loc Metadata.Pending.Hint}">
-                                                    <TextBlock Text="{loc:Loc Metadata.Pending}" Foreground="White" />
-                                                </Border>
-                                                <mi:MaterialIcon Kind="Heart" IsVisible="{Binding IsFavorite}" Foreground="White"
-                                                                 Width="18" Height="18" Margin="10" HorizontalAlignment="Left" VerticalAlignment="Top" />
-                                                <Border Classes="Badge" IsVisible="{Binding IsActive}" Background="{DynamicResource SukiPrimaryColor}"
-                                                        Margin="8" HorizontalAlignment="Right" VerticalAlignment="Top">
-                                                    <TextBlock Text="{loc:Loc Launch.Running}" />
-                                                </Border>
-                                                <Border Classes="Badge" IsVisible="{Binding IsTranslated}" Background="#99000000"
-                                                        Margin="8" HorizontalAlignment="Left" VerticalAlignment="Bottom"
-                                                        ToolTip.Tip="{Binding KindText}">
-                                                    <mi:MaterialIcon Kind="MicrosoftWindows" Width="12" Height="12" Foreground="White" />
-                                                </Border>
-                                                <Border Classes="Badge" IsVisible="{Binding IsSteam}" Background="#99000000"
-                                                        Margin="8" HorizontalAlignment="Left" VerticalAlignment="Bottom"
-                                                        ToolTip.Tip="{Binding KindText}">
-                                                    <mi:MaterialIcon Kind="Steam" Width="12" Height="12" Foreground="White" />
-                                                </Border>
-                                                <Border Classes="Badge" IsVisible="{Binding IsNotInstalled}" Background="#CC000000"
-                                                        Margin="8" HorizontalAlignment="Right" VerticalAlignment="Bottom">
-                                                    <TextBlock Text="{loc:Loc Game.NotInstalled}" />
-                                                </Border>
-                                                <Border Classes="Overlay" Background="#40000000">
-                                                    <Button Classes="Flat Rounded" Width="52" Height="52" Padding="0"
-                                                            HorizontalAlignment="Center" VerticalAlignment="Center"
-                                                            IsVisible="{Binding IsIdle}" IsEnabled="{Binding CanLaunch}"
-                                                            ToolTip.Tip="{Binding LaunchBlockedReason}" ToolTip.ShowOnDisabled="True"
-                                                            Command="{Binding LaunchCommand}">
-                                                        <mi:MaterialIcon Kind="Play" Width="28" Height="28" />
-                                                    </Button>
-                                                </Border>
-                                            </Panel>
-                                        </Border>
-                                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" MaxLines="2"
-                                                   TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Title}" />
-                                        <TextBlock Text="{Binding Subtitle}" FontSize="12" Opacity="0.6" TextTrimming="CharacterEllipsis" Margin="0,-4,0,0" />
-                                    </StackPanel>
-                                </Panel>
+                                <views:CoverCardView Tapped="OnItemTapped" ContextMenu="{StaticResource GameMenu}" />
                             </DataTemplate>
                         </ItemsRepeater.ItemTemplate>
                     </ItemsRepeater>
@@ -255,8 +172,8 @@
                         </ItemsRepeater.Layout>
                         <ItemsRepeater.ItemTemplate>
                             <DataTemplate x:DataType="lib:GameItemViewModel">
-                                <Grid Classes="Row" ColumnDefinitions="Auto,*,160,140,Auto" Height="64" Tapped="OnItemTapped"
-                                      ContextMenu="{StaticResource GameMenu}">
+                                <Border Classes="Row" Height="64" Tapped="OnItemTapped" ContextMenu="{StaticResource GameMenu}">
+                                <Grid ColumnDefinitions="Auto,*,160,140,Auto">
                                     <Border Width="36" Height="54" CornerRadius="6" Margin="8,0,16,0" ClipToBounds="True" Background="{Binding CoverBrush}">
                                         <Panel>
                                             <TextBlock Text="{Binding Initials}" FontSize="13" FontWeight="Bold" Foreground="White"
@@ -269,18 +186,19 @@
                                         <StackPanel Orientation="Horizontal" Spacing="6">
                                             <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
                                             <mi:MaterialIcon Kind="Heart" IsVisible="{Binding IsFavorite}" Width="14" Height="14"
-                                                             Foreground="{DynamicResource SukiPrimaryColor}" />
+                                                             Foreground="{DynamicResource VtTextAccent}" />
                                         </StackPanel>
-                                        <TextBlock Text="{Binding KindText}" FontSize="12" Opacity="0.55" />
+                                        <TextBlock Text="{Binding KindText}" FontSize="12" Foreground="{DynamicResource VtTextTertiary}" />
                                     </StackPanel>
-                                    <TextBlock Grid.Column="2" Text="{Binding LastPlayedText}" Opacity="0.7" VerticalAlignment="Center" />
-                                    <TextBlock Grid.Column="3" Text="{Binding Subtitle}" Opacity="0.7" VerticalAlignment="Center" />
-                                    <Button Grid.Column="4" Classes="Basic" Margin="8,0" IsEnabled="{Binding CanLaunch}"
+                                    <TextBlock Grid.Column="2" Text="{Binding LastPlayedText}" FontSize="13" Foreground="{DynamicResource VtTextSecondary}" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="3" Text="{Binding Subtitle}" FontSize="13" Foreground="{DynamicResource VtTextSecondary}" VerticalAlignment="Center" />
+                                    <Button Grid.Column="4" Classes="Icon Small" Margin="8,0" IsEnabled="{Binding CanLaunch}"
                                             ToolTip.Tip="{Binding LaunchBlockedReason}" ToolTip.ShowOnDisabled="True"
                                             Command="{Binding LaunchCommand}" IsVisible="{Binding IsIdle}">
                                         <mi:MaterialIcon Kind="Play" />
                                     </Button>
                                 </Grid>
+                                </Border>
                             </DataTemplate>
                         </ItemsRepeater.ItemTemplate>
                     </ItemsRepeater>

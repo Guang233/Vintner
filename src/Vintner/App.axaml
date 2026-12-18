@@ -26,6 +26,7 @@
                 <ResourceInclude Source="avares://Vintner/Themes/ProgressBar.axaml" />
                 <ResourceInclude Source="avares://Vintner/Themes/SplitButton.axaml" />
                 <ResourceInclude Source="avares://Vintner/Controls/Island.axaml" />
+                <ResourceInclude Source="avares://Vintner/Controls/RunningDot.axaml" />
                 <ResourceInclude Source="avares://Vintner/Controls/EmptyState.axaml" />
             </ResourceDictionary.MergedDictionaries>
             <!-- Room a page header leaves on its right for the window controls floating there. -->

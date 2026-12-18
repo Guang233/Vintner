@@ -1,0 +1,151 @@
+<!--
+    Launch button (Figma "Launch Button", docs/06-ui-design.md §4.2): one 48 px pill in the same
+    place for every state, so the user never has to look for it.
+      Ready          accent fill, "Play", a chevron for other launch items
+      Launching      tinted, a band gliding across it (the button is the progress), "Cancel"
+      Running        green tint, "Running" and the clock as two texts, a stop button
+      Not installed  tinted, "Install" (Steam games open Steam)
+-->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="using:Vintner.Controls"
+             xmlns:anim="using:Vintner.Animation"
+             xmlns:loc="using:Vintner.Localization"
+             xmlns:mi="using:Material.Icons.Avalonia"
+             xmlns:lib="using:Vintner.ViewModels.Library"
+             x:Class="Vintner.Views.Library.LaunchButtonView"
+             x:DataType="lib:GameDetailViewModel"
+             VerticalAlignment="Center">
+
+    <UserControl.Styles>
+        <Style Selector="Border.Pill">
+            <Setter Property="Height" Value="48" />
+            <Setter Property="CornerRadius" Value="24" />
+            <Setter Property="ClipToBounds" Value="True" />
+            <Setter Property="Transitions">
+                <Transitions>
+                    <BrushTransition Property="Background" Duration="{StaticResource VtDurationBase}" />
+                </Transitions>
+            </Setter>
+        </Style>
+        <!-- The parts of the pill are buttons without a fill of their own. -->
+        <Style Selector="Border.Pill Button">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{Binding $parent[Border].(TextElement.Foreground)}" />
+            <Setter Property="MinHeight" Value="48" />
+            <Setter Property="CornerRadius" Value="0" />
+        </Style>
+        <Style Selector="Border.Pill Button:pointerover /template/ Border#PART_Root">
+            <Setter Property="Background" Value="#14FFFFFF" />
+        </Style>
+        <Style Selector="Border.Pill.Tinted Button:pointerover /template/ Border#PART_Root">
+            <Setter Property="Background" Value="{DynamicResource VtFillHover}" />
+        </Style>
+        <Style Selector="Border.Pill Button:pressed /template/ Border#PART_Root">
+            <Setter Property="RenderTransform" Value="none" />
+            <Setter Property="Background" Value="#24FFFFFF" />
+        </Style>
+        <Style Selector="Border.Pill.Tinted Button:pressed /template/ Border#PART_Root">
+            <Setter Property="Background" Value="{DynamicResource VtFillPressed}" />
+        </Style>
+        <Style Selector="Border.Divider">
+            <Setter Property="Width" Value="1" />
+            <Setter Property="Height" Value="20" />
+            <Setter Property="Opacity" Value="0.35" />
+            <Setter Property="Background" Value="{Binding $parent[Border].(TextElement.Foreground)}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="TextBlock.LaunchLabel">
+            <Setter Property="FontSize" Value="16" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="TextBlock.LaunchValue">
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="Opacity" Value="0.75" />
+            <Setter Property="FontFeatures" Value="tnum" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+
+        <!-- Launching: a band glides across the pill. -->
+        <Style Selector="Border#Band">
+            <Style.Animations>
+                <Animation Duration="0:0:1.6" IterationCount="Infinite" Easing="CubicEaseInOut">
+                    <KeyFrame Cue="0%">
+                        <Setter Property="TranslateTransform.X" Value="-140" />
+                    </KeyFrame>
+                    <KeyFrame Cue="100%">
+                        <Setter Property="TranslateTransform.X" Value="320" />
+                    </KeyFrame>
+                </Animation>
+            </Style.Animations>
+        </Style>
+    </UserControl.Styles>
+
+    <Panel>
+        <!-- Ready -->
+        <Border Classes="Pill" IsVisible="{Binding ShowsPlay}"
+                Background="{DynamicResource VtAccentDefault}" TextElement.Foreground="{DynamicResource VtTextOnAccent}"
+                ToolTip.Tip="{Binding Item.LaunchBlockedReason}" ToolTip.ShowOnDisabled="True">
+            <StackPanel Orientation="Horizontal">
+                <Button Padding="20,0,14,0" IsEnabled="{Binding Item.CanLaunch}" Command="{Binding Item.LaunchCommand}">
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                        <mi:MaterialIcon Kind="Play" Width="20" Height="20" />
+                        <TextBlock Classes="LaunchLabel" Text="{loc:Loc Launch.Play}" />
+                    </StackPanel>
+                </Button>
+                <Border Classes="Divider" IsVisible="{Binding HasLaunchMenu}" />
+                <Button x:Name="MenuButton" Padding="10,0,16,0" IsVisible="{Binding HasLaunchMenu}"
+                        IsEnabled="{Binding Item.CanLaunch}" ToolTip.Tip="{loc:Loc Launch.Other}">
+                    <mi:MaterialIcon Kind="ChevronDown" Width="18" Height="18" />
+                </Button>
+            </StackPanel>
+        </Border>
+
+        <!-- Launching -->
+        <Border Classes="Pill Tinted" IsVisible="{Binding Item.IsLaunching}"
+                Background="{DynamicResource VtAccentSubtle}" TextElement.Foreground="{DynamicResource VtTextAccent}">
+            <Panel>
+                <Border Name="Band" Width="140" HorizontalAlignment="Left" IsHitTestVisible="False"
+                        Background="{DynamicResource VtAccentSubtleHover}" CornerRadius="24">
+                    <Border.RenderTransform>
+                        <TranslateTransform />
+                    </Border.RenderTransform>
+                </Border>
+                <StackPanel Orientation="Horizontal" Margin="20,0,0,0">
+                    <mi:MaterialIcon Kind="ProgressClock" Width="20" Height="20" VerticalAlignment="Center" />
+                    <TextBlock Text="{loc:Loc Launch.Launching}" FontSize="15" Margin="10,0,14,0" VerticalAlignment="Center" />
+                    <Border Classes="Divider" />
+                    <Button Padding="14,0,18,0" Command="{Binding Item.StopCommand}">
+                        <TextBlock Text="{loc:Loc Common.Cancel}" FontSize="14" FontWeight="Medium" />
+                    </Button>
+                </StackPanel>
+            </Panel>
+        </Border>
+
+        <!-- Running -->
+        <Border Classes="Pill Tinted" IsVisible="{Binding Item.IsRunning}"
+                Background="{DynamicResource VtStatusSuccessBg}" TextElement.Foreground="{DynamicResource VtStatusSuccessFg}">
+            <StackPanel Orientation="Horizontal" Margin="20,0,0,0">
+                <controls:RunningDot VerticalAlignment="Center" />
+                <TextBlock Classes="LaunchLabel" Text="{loc:Loc Launch.Running}" Margin="10,0,0,0" />
+                <TextBlock Classes="LaunchValue" Text="{Binding Item.RunningClock}" Margin="10,0,14,0" />
+                <Border Classes="Divider" />
+                <Button Padding="12,0,16,0" Command="{Binding Item.StopCommand}" ToolTip.Tip="{loc:Loc Launch.Stop}">
+                    <mi:MaterialIcon Kind="Stop" Width="18" Height="18" />
+                </Button>
+            </StackPanel>
+        </Border>
+
+        <!-- Not installed -->
+        <Border Classes="Pill Tinted" IsVisible="{Binding ShowsInstall}"
+                Background="{DynamicResource VtAccentSubtle}" TextElement.Foreground="{DynamicResource VtTextAccent}">
+            <Button Padding="20,0,20,0" Command="{Binding InstallInSteamCommand}">
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                    <mi:MaterialIcon Kind="Download" Width="20" Height="20" />
+                    <TextBlock Classes="LaunchLabel" Text="{loc:Loc Steam.Install}" />
+                </StackPanel>
+            </Button>
+        </Border>
+    </Panel>
+</UserControl>

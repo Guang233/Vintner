@@ -327,8 +327,8 @@ Figma 组件与实现的对应关系。SukiUI 控件可以作为基础，但外�
 | Text Field | 胶囊；聚焦染酒红浅底、出错染红色浅底；岛内无底色 | `Themes/TextBox.axaml`（多行时为圆角矩形，前置图标用 `InnerLeftContent`）；岛内规则在 `Themes/Islands.axaml` |
 | Sidebar Item / Tab | 液滴选中；侧边栏岛可折叠 | 选项卡：`TabStrip`、`TabControl`（`Themes/Tabs.axaml`）；侧边栏：`ListBox` 加类 `Sidebar`，最后一项（设置）由 `Controls/SidebarPanel` 放到底部，整列共用一块液滴；折叠时岛宽用 smooth 弹簧从 220 收到 60 |
 | List Row | 无分隔线；悬停中性浅底、选中液滴 | `ListBox` 默认项样式（`Themes/Lists.axaml`） |
-| Cover Card | 悬停抬起 + 播放按钮弹出；运行中、未安装、焦点光晕 | 自定义 `CoverCard` |
-| Launch Button | 可启动 / 准备中（自身即进度条）/ 等待 Steam / 运行中 / 未安装，同一位置变形 | 自定义 `LaunchButton` |
+| Cover Card | 悬停抬起 + 播放按钮弹出；运行中、未安装、焦点光晕 | `Views/Library/CoverCardView`：悬停时封面用 bouncy 放大到 1.03、投影加深、底部渐暗、44 px 播放按钮从 60% 弹出；运行中左上角“运行中”标记（`Controls/RunningDot` 低频脉动）、停止按钮、绿色计时；未安装封面 45% 不透明度 |
+| Launch Button | 可启动 / 准备中（自身即进度条）/ 等待 Steam / 运行中 / 未安装，同一位置变形 | `Views/Library/LaunchButtonView`：同一位置的 48 px 胶囊；启动中有一条光带在按钮上滑过并可取消；下拉箭头列出其他启动项与调试启动（准备步骤的进度与“等待 Steam”待接入） |
 | Toast | 胶囊岛、叠放、错误可展开 | `Services/Shell/ToastManager` + `Controls/ToastHost`：窗口底部居中叠放，最新的在前，后面的上移 12 px、缩小 6%；进入和重排用 bouncy；紧凑态只显示第一个操作，警告和错误点一下展开为卡片，显示完整说明和全部操作；悬停或展开时暂停计时 |
 | Dialog | 悬浮岛 + 遮罩 | `Services/Shell/DialogManager` + `Controls/DialogHost`：遮罩淡入，岛（圆角 28、`Shadow/Large`）用 smooth 从 96% 放大；从对话框里再开的对话框叠在上面 |
 | Progress | 线性（确定/不确定）、圆环 | `ProgressBar`（`Themes/ProgressBar.axaml`，线性；圆环待做） |

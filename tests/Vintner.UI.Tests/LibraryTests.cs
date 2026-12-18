@@ -1,4 +1,5 @@
 using Avalonia.Controls;
+using Avalonia.VisualTree;
 using Microsoft.Extensions.DependencyInjection;
 using Vintner.Core.Detection;
 using Vintner.Core.Games;
@@ -148,13 +149,21 @@ public sealed class LibraryTests
         Assert.SkipUnless(OperatingSystem.IsLinux(), "End-to-end launch uses a shell script.");
         var (app, window, library) = await StartAsync();
         using var _ = app;
-        await app.AddScriptGameAsync("Quick Game", "sleep 1.5");
+        await app.AddScriptGameAsync("Quick Game", "sleep 3");
         await AppFixture.WaitUntil(() => library.Visible.Count == 1);
         var item = library.Visible[0];
 
         await item.LaunchCommand.ExecuteAsync(null);
         await AppFixture.WaitUntil(() => item.IsRunning);
         AppFixture.SaveScreenshot(window, "library-running-dark-zh");
+
+        // The launch button in the detail page turns into the running state with a stop button.
+        item.ShowDetailsCommand.Execute(null);
+        await AppFixture.WaitUntil(() => window.GetVisualDescendants().OfType<Vintner.Views.Library.LaunchButtonView>().Any());
+        var launch = window.GetVisualDescendants().OfType<Vintner.Views.Library.LaunchButtonView>().Single();
+        Assert.Contains("运行中", AppFixture.VisibleTexts(launch));
+        Assert.DoesNotContain("开始游戏", AppFixture.VisibleTexts(launch));
+        AppFixture.SaveScreenshot(window, "detail-running-dark-zh");
         await AppFixture.WaitUntil(() => item.IsIdle && item.Game.PlaytimeSeconds > 0, seconds: 30);
 
         var sessions = await app.Services.GetRequiredService<IPlaySessionRepository>().GetForGameAsync(item.Id);
