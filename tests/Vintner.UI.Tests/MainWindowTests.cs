@@ -132,13 +132,20 @@ public sealed class MainWindowTests
         var window = ShowMainWindow(app);
         var vm = (MainWindowViewModel)window.DataContext!;
 
-        vm.ActivePage = app.Services.GetRequiredService<SettingsPageViewModel>();
+        var settings = app.Services.GetRequiredService<SettingsPageViewModel>();
+        vm.ActivePage = settings;
         AppFixture.Pump();
         AppFixture.SaveScreenshot(window, "settings-light-zh");
+        Assert.Contains("外观", AppFixture.VisibleTexts(window));
+        Assert.DoesNotContain("数据目录", AppFixture.VisibleTexts(window));
 
-        var texts = AppFixture.VisibleTexts(window).ToList();
-        Assert.Contains("外观", texts);
-        Assert.Contains("数据目录", texts);
+        // One category at a time.
+        settings.ShowCategory("about");
+        AppFixture.Pump();
+        Assert.Contains("数据目录", AppFixture.VisibleTexts(window));
+        settings.ShowCategory("credentials");
+        AppFixture.Pump();
+        AppFixture.SaveScreenshot(window, "settings-credentials-light-zh");
     });
 
     [Fact]

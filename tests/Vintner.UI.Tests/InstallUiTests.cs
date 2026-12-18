@@ -67,6 +67,8 @@ public sealed class InstallUiTests
         var page = app.Services.GetRequiredService<SettingsPageViewModel>();
         main.ActivePage = page;
         await AppFixture.WaitUntil(() => page.JapaneseSansOptions.Count > 1 && page.SelectedJapaneseSans is not null);
+        page.ShowCategory("fonts");
+        AppFixture.Pump();
 
         var title = window.GetVisualDescendants().OfType<TextBlock>().First(t => t.Text == "字体与 Galgame");
         var scroll = title.FindAncestorOfType<ScrollViewer>()!;

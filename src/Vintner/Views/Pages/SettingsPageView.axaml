@@ -1,3 +1,9 @@
+<!--
+    Settings (Figma "Settings v2", docs/06-ui-design.md §4.10). Categories in a left island; the
+    chosen category on the right as groups: a small label above each island, rows inside it with
+    the title and a line of help on the left and the control on the right. Controls in an island
+    have no fill of their own (pickers read as accent text, the theme is a segmented control).
+-->
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:controls="using:Vintner.Controls"
@@ -5,25 +11,60 @@
              xmlns:mi="using:Material.Icons.Avalonia"
              xmlns:vm="using:Vintner.ViewModels"
              xmlns:pages="using:Vintner.ViewModels.Pages"
+             xmlns:views="using:Vintner.Views.Pages"
              x:Class="Vintner.Views.Pages.SettingsPageView"
              x:DataType="pages:SettingsPageViewModel">
 
     <UserControl.Styles>
-        <Style Selector="TextBlock.SectionTitle">
-            <Setter Property="FontSize" Value="18" />
+        <Style Selector="TextBlock.GroupLabel">
+            <Setter Property="FontSize" Value="13" />
             <Setter Property="FontWeight" Value="SemiBold" />
-            <Setter Property="Margin" Value="0,0,0,12" />
+            <Setter Property="Foreground" Value="{DynamicResource VtTextTertiary}" />
+            <Setter Property="Margin" Value="4,0,0,8" />
         </Style>
-        <Style Selector="TextBlock.Hint">
-            <Setter Property="Opacity" Value="0.65" />
-            <Setter Property="FontSize" Value="12" />
-            <Setter Property="TextWrapping" Value="Wrap" />
+        <Style Selector="StackPanel.Group">
+            <Setter Property="Margin" Value="0,0,0,20" />
+        </Style>
+        <Style Selector="controls|Island.Group">
+            <Setter Property="Padding" Value="20,8" />
         </Style>
         <Style Selector="Grid.SettingRow">
-            <Setter Property="Margin" Value="0,8" />
+            <Setter Property="MinHeight" Value="52" />
         </Style>
-        <Style Selector="ComboBox">
-            <Setter Property="MinWidth" Value="220" />
+        <Style Selector="Grid.SettingRow > :is(Control)">
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="TextBlock.RowTitle">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="LineHeight" Value="18" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style Selector="TextBlock.Hint, SelectableTextBlock.Hint">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="LineHeight" Value="16" />
+            <Setter Property="Foreground" Value="{DynamicResource VtTextTertiary}" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style Selector="TextBlock.Error">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Foreground" Value="{DynamicResource VtStatusDangerFg}" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <!-- Row text stays clear of the control on its right. -->
+        <Style Selector="Grid.SettingRow > StackPanel:not(.Actions)">
+            <Setter Property="Margin" Value="0,8,24,8" />
+            <Setter Property="Spacing" Value="2" />
+        </Style>
+        <!-- Pickers in an island: accent text, no fill (Islands.axaml drops the fill). -->
+        <Style Selector="controls|Island ComboBox">
+            <Setter Property="Foreground" Value="{DynamicResource VtTextAccent}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="MinWidth" Value="160" />
+            <Setter Property="MaxWidth" Value="360" />
+            <Setter Property="Margin" Value="0,0,-10,0" />
+        </Style>
+        <Style Selector="controls|Island TextBox.Field">
+            <Setter Property="FontFamily" Value="monospace" />
         </Style>
     </UserControl.Styles>
 
@@ -36,364 +77,396 @@
         </DataTemplate>
     </UserControl.DataTemplates>
 
-    <ScrollViewer>
-        <StackPanel Margin="32,24,32,32" MaxWidth="860" HorizontalAlignment="Stretch" Spacing="20">
-            <TextBlock Text="{Binding Title}" FontSize="28" FontWeight="SemiBold" />
+    <DockPanel Margin="32,18,20,0">
+        <TextBlock DockPanel.Dock="Top" Classes="Title1" Text="{Binding Title}" MinHeight="50" Padding="0,9,0,0" />
 
-            <!-- Appearance -->
-            <controls:Island>
-                <StackPanel>
-                    <TextBlock Classes="SectionTitle" Text="{loc:Loc Settings.Appearance}" />
-
-                    <Grid Classes="SettingRow" ColumnDefinitions="*,Auto">
-                        <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="{loc:Loc Settings.Language}" />
-                            <TextBlock Classes="Hint" Text="{loc:Loc Settings.Language.Description}" />
-                        </StackPanel>
-                        <ComboBox Grid.Column="1" ItemsSource="{Binding Languages}" SelectedItem="{Binding SelectedLanguage}" />
-                    </Grid>
-
-                    <Grid Classes="SettingRow" ColumnDefinitions="*,Auto">
-                        <TextBlock VerticalAlignment="Center" Text="{loc:Loc Settings.Theme}" />
-                        <ComboBox Grid.Column="1" ItemsSource="{Binding Themes}" SelectedItem="{Binding SelectedTheme}" />
-                    </Grid>
-
-                    <Grid Classes="SettingRow" ColumnDefinitions="*,Auto">
-                        <TextBlock VerticalAlignment="Center" Text="{loc:Loc Settings.Accent}" />
-                        <ComboBox Grid.Column="1" ItemsSource="{Binding Accents}" SelectedItem="{Binding SelectedAccent}" />
-                    </Grid>
-
-                    <Grid Classes="SettingRow" ColumnDefinitions="*,Auto" IsVisible="{Binding IsCustomAccent}">
-                        <TextBlock VerticalAlignment="Center" Text="{loc:Loc Settings.Accent.CustomColor}" />
-                        <TextBox Grid.Column="1" MinWidth="220" Text="{Binding CustomAccentColor}" PlaceholderText="#8E2C48" />
-                    </Grid>
-
-
-                    <Grid Classes="SettingRow" ColumnDefinitions="*,Auto">
-                        <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="{loc:Loc Settings.ReduceMotion}" />
-                            <TextBlock Classes="Hint" Text="{loc:Loc Settings.ReduceMotion.Description}" />
-                        </StackPanel>
-                        <ToggleSwitch Grid.Column="1" IsChecked="{Binding ReduceMotion}" />
-                    </Grid>
-                </StackPanel>
+        <Grid ColumnDefinitions="200,16,*" Margin="0,4,0,0">
+            <!-- Categories -->
+            <controls:Island Padding="6" VerticalAlignment="Top">
+                <ListBox Classes="Nav" ItemsSource="{Binding Categories}" SelectedItem="{Binding SelectedCategory}" />
             </controls:Island>
 
-            <!-- Launching -->
-            <controls:Island>
-                <StackPanel Spacing="4">
-                    <TextBlock Classes="SectionTitle" Text="{loc:Loc Settings.Launch}" Margin="0" />
-                    <TextBlock Classes="Hint" Text="{loc:Loc Settings.Launch.Hint}" Margin="0,0,0,8" />
+            <ScrollViewer Grid.Column="2" Margin="-16,-16,-16,0" Padding="16,16,16,32">
+                <StackPanel MaxWidth="760" HorizontalAlignment="Stretch">
 
-                    <TextBlock Text="{loc:Loc Settings.Launch.CommandTemplate}" />
-                    <TextBox Text="{Binding GlobalCommandTemplate}" FontFamily="monospace"
-                             PlaceholderText="gamemoderun %command%" />
-                    <TextBlock Classes="Hint" Text="{loc:Loc Profile.CommandTemplate.Hint}" Margin="0,0,0,8" />
-
-                    <TextBlock Text="{loc:Loc Settings.Launch.ExtraArguments}" />
-                    <TextBox Text="{Binding GlobalExtraArguments}" PlaceholderText="{loc:Loc Placeholder.Arguments}" FontFamily="monospace" />
-
-                    <TextBlock Classes="Hint" Foreground="{DynamicResource SukiDangerColor}"
-                               IsVisible="{Binding LaunchError, Converter={x:Static ObjectConverters.IsNotNull}}"
-                               Text="{Binding LaunchError}" />
-                    <Button HorizontalAlignment="Right" Margin="0,8,0,0" Classes="Flat"
-                            Content="{loc:Loc Common.Save}" Command="{Binding SaveLaunchDefaultsCommand}" />
-                </StackPanel>
-            </controls:Island>
-
-            <!-- Metadata -->
-            <controls:Island>
-                <StackPanel>
-                    <TextBlock Classes="SectionTitle" Text="{loc:Loc Settings.Metadata}" />
-                    <Grid Classes="SettingRow" ColumnDefinitions="*,Auto">
-                        <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="{loc:Loc Settings.Metadata.AutoFetch}" />
-                            <TextBlock Classes="Hint" Text="{loc:Loc Settings.Metadata.AutoFetch.Hint}" />
+                    <!-- ================= Appearance ================= -->
+                    <StackPanel IsVisible="{Binding SelectedCategory, Converter={x:Static views:SettingsPageView.IsCategory}, ConverterParameter=appearance}">
+                        <StackPanel Classes="Group">
+                            <TextBlock Classes="GroupLabel" Text="{loc:Loc Settings.Appearance}" />
+                            <controls:Island Classes="Group">
+                                <StackPanel>
+                                    <Grid Classes="SettingRow" ColumnDefinitions="*,Auto">
+                                        <StackPanel>
+                                            <TextBlock Classes="RowTitle" Text="{loc:Loc Settings.Language}" />
+                                            <TextBlock Classes="Hint" Text="{loc:Loc Settings.Language.Description}" />
+                                        </StackPanel>
+                                        <ComboBox Grid.Column="1" ItemsSource="{Binding Languages}" SelectedItem="{Binding SelectedLanguage}" />
+                                    </Grid>
+                                    <Grid Classes="SettingRow" ColumnDefinitions="*,Auto">
+                                        <TextBlock Classes="RowTitle" Text="{loc:Loc Settings.Theme}" />
+                                        <ListBox Grid.Column="1" Classes="Segmented" ItemsSource="{Binding Themes}" SelectedItem="{Binding SelectedTheme}" Margin="0,0,-4,0" />
+                                    </Grid>
+                                    <Grid Classes="SettingRow" ColumnDefinitions="*,Auto">
+                                        <TextBlock Classes="RowTitle" Text="{loc:Loc Settings.Accent}" />
+                                        <ListBox Grid.Column="1" Classes="Swatches" ItemsSource="{Binding Accents}" SelectedItem="{Binding SelectedAccent}" Margin="0,0,-5,0">
+                                            <ListBox.ItemTemplate>
+                                                <DataTemplate x:DataType="vm:OptionItem">
+                                                    <Panel Width="22" Height="22" ToolTip.Tip="{Binding Label}">
+                                                        <Ellipse Fill="{Binding Value, Converter={x:Static views:SettingsPageView.Swatch}}" />
+                                                        <Ellipse Fill="{DynamicResource VtFillSecondary}" IsVisible="{Binding Value, Converter={x:Static views:SettingsPageView.IsCustom}}" />
+                                                        <mi:MaterialIcon Kind="Palette" Width="14" Height="14" Foreground="{DynamicResource VtTextSecondary}"
+                                                                         IsVisible="{Binding Value, Converter={x:Static views:SettingsPageView.IsCustom}}" />
+                                                    </Panel>
+                                                </DataTemplate>
+                                            </ListBox.ItemTemplate>
+                                        </ListBox>
+                                    </Grid>
+                                    <Grid Classes="SettingRow" ColumnDefinitions="*,Auto" IsVisible="{Binding IsCustomAccent}">
+                                        <TextBlock Classes="RowTitle" Text="{loc:Loc Settings.Accent.CustomColor}" />
+                                        <TextBox Grid.Column="1" Classes="Field" Width="140" Text="{Binding CustomAccentColor}" PlaceholderText="#8E2C48" />
+                                    </Grid>
+                                    <Grid Classes="SettingRow" ColumnDefinitions="*,Auto">
+                                        <StackPanel>
+                                            <TextBlock Classes="RowTitle" Text="{loc:Loc Settings.ReduceMotion}" />
+                                            <TextBlock Classes="Hint" Text="{loc:Loc Settings.ReduceMotion.Description}" />
+                                        </StackPanel>
+                                        <ToggleSwitch Grid.Column="1" IsChecked="{Binding ReduceMotion}" />
+                                    </Grid>
+                                </StackPanel>
+                            </controls:Island>
                         </StackPanel>
-                        <ToggleSwitch Grid.Column="1" IsChecked="{Binding AutoFetchMetadata}" />
-                    </Grid>
-                    <Grid Classes="SettingRow" ColumnDefinitions="*,Auto">
-                        <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="{loc:Loc Settings.Metadata.AutoAdopt}" />
-                            <TextBlock Classes="Hint" Text="{loc:Loc Settings.Metadata.AutoAdopt.Hint}" />
-                        </StackPanel>
-                        <ToggleSwitch Grid.Column="1" IsChecked="{Binding AutoAdoptMetadata}" />
-                    </Grid>
-                    <Grid Classes="SettingRow" ColumnDefinitions="*,Auto">
-                        <TextBlock VerticalAlignment="Center" Text="{loc:Loc Settings.TitleLanguage}" />
-                        <ComboBox Grid.Column="1" ItemsSource="{Binding TitleLanguages}" SelectedItem="{Binding SelectedTitleLanguage}" />
-                    </Grid>
-                    <Grid Classes="SettingRow" ColumnDefinitions="*,Auto">
-                        <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="{loc:Loc Settings.Nsfw}" />
-                            <TextBlock Classes="Hint" Text="{loc:Loc Settings.Nsfw.Hint}" />
-                        </StackPanel>
-                        <ComboBox Grid.Column="1" ItemsSource="{Binding NsfwModes}" SelectedItem="{Binding SelectedNsfwMode}" />
-                    </Grid>
-                    <Button HorizontalAlignment="Left" Margin="0,8,0,0" Content="{loc:Loc Settings.Metadata.FetchMissing}"
-                            Command="{Binding FetchMissingMetadataCommand}" />
-                </StackPanel>
-            </controls:Island>
 
-            <!-- Fonts & Galgame (Linux) -->
-            <controls:Island IsVisible="{Binding HasFonts}">
-                <StackPanel>
-                    <TextBlock Classes="SectionTitle" Text="{loc:Loc Settings.Fonts}" />
-                    <TextBlock Classes="Hint" Text="{loc:Loc Settings.Fonts.Hint}" Margin="0,0,0,4" />
-                    <TextBlock Classes="Hint" Text="{Binding FontSummary}" />
-                    <Grid Classes="SettingRow" ColumnDefinitions="*,Auto">
-                        <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="{loc:Loc Settings.Fonts.AutoTemplate}" />
-                            <TextBlock Classes="Hint" Text="{loc:Loc Settings.Fonts.AutoTemplate.Hint}" />
+                    </StackPanel>
+
+                    <!-- ================= Launching ================= -->
+                    <StackPanel Classes="Group" IsVisible="{Binding SelectedCategory, Converter={x:Static views:SettingsPageView.IsCategory}, ConverterParameter=launch}">
+                        <TextBlock Classes="GroupLabel" Text="{loc:Loc Settings.Launch}" />
+                        <controls:Island Classes="Group" Padding="20,16">
+                            <StackPanel Spacing="6">
+                                <TextBlock Classes="Hint" Text="{loc:Loc Settings.Launch.Hint}" Margin="0,0,0,8" />
+                                <TextBlock Classes="RowTitle" Text="{loc:Loc Settings.Launch.CommandTemplate}" />
+                                <TextBox Classes="Field" Text="{Binding GlobalCommandTemplate}" PlaceholderText="gamemoderun %command%" />
+                                <TextBlock Classes="Hint" Text="{loc:Loc Profile.CommandTemplate.Hint}" Margin="0,0,0,10" />
+                                <TextBlock Classes="RowTitle" Text="{loc:Loc Settings.Launch.ExtraArguments}" />
+                                <TextBox Classes="Field" Text="{Binding GlobalExtraArguments}" PlaceholderText="{loc:Loc Placeholder.Arguments}" />
+                                <TextBlock Classes="Error" Text="{Binding LaunchError}"
+                                           IsVisible="{Binding LaunchError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                                <Button HorizontalAlignment="Right" Margin="0,8,0,0" Classes="Primary"
+                                        Content="{loc:Loc Common.Save}" Command="{Binding SaveLaunchDefaultsCommand}" />
+                            </StackPanel>
+                        </controls:Island>
+                    </StackPanel>
+
+                    <!-- ================= Metadata ================= -->
+                    <StackPanel Classes="Group" IsVisible="{Binding SelectedCategory, Converter={x:Static views:SettingsPageView.IsCategory}, ConverterParameter=metadata}">
+                        <TextBlock Classes="GroupLabel" Text="{loc:Loc Settings.Metadata}" />
+                        <controls:Island Classes="Group">
+                            <StackPanel>
+                                <Grid Classes="SettingRow" ColumnDefinitions="*,Auto">
+                                    <StackPanel>
+                                        <TextBlock Classes="RowTitle" Text="{loc:Loc Settings.Metadata.AutoFetch}" />
+                                        <TextBlock Classes="Hint" Text="{loc:Loc Settings.Metadata.AutoFetch.Hint}" />
+                                    </StackPanel>
+                                    <ToggleSwitch Grid.Column="1" IsChecked="{Binding AutoFetchMetadata}" />
+                                </Grid>
+                                <Grid Classes="SettingRow" ColumnDefinitions="*,Auto">
+                                    <StackPanel>
+                                        <TextBlock Classes="RowTitle" Text="{loc:Loc Settings.Metadata.AutoAdopt}" />
+                                        <TextBlock Classes="Hint" Text="{loc:Loc Settings.Metadata.AutoAdopt.Hint}" />
+                                    </StackPanel>
+                                    <ToggleSwitch Grid.Column="1" IsChecked="{Binding AutoAdoptMetadata}" />
+                                </Grid>
+                                <Grid Classes="SettingRow" ColumnDefinitions="*,Auto">
+                                    <TextBlock Classes="RowTitle" Text="{loc:Loc Settings.TitleLanguage}" />
+                                    <ComboBox Grid.Column="1" ItemsSource="{Binding TitleLanguages}" SelectedItem="{Binding SelectedTitleLanguage}" />
+                                </Grid>
+                                <Grid Classes="SettingRow" ColumnDefinitions="*,Auto">
+                                    <StackPanel>
+                                        <TextBlock Classes="RowTitle" Text="{loc:Loc Settings.Nsfw}" />
+                                        <TextBlock Classes="Hint" Text="{loc:Loc Settings.Nsfw.Hint}" />
+                                    </StackPanel>
+                                    <ComboBox Grid.Column="1" ItemsSource="{Binding NsfwModes}" SelectedItem="{Binding SelectedNsfwMode}" />
+                                </Grid>
+                            </StackPanel>
+                        </controls:Island>
+                        <Button HorizontalAlignment="Left" Margin="0,12,0,0" Content="{loc:Loc Settings.Metadata.FetchMissing}"
+                                Command="{Binding FetchMissingMetadataCommand}" />
+                    </StackPanel>
+
+                    <!-- ================= Fonts and galgames (Linux) ================= -->
+                    <StackPanel Classes="Group" IsVisible="{Binding SelectedCategory, Converter={x:Static views:SettingsPageView.IsCategory}, ConverterParameter=fonts}">
+                        <TextBlock Classes="GroupLabel" Text="{loc:Loc Settings.Fonts}" />
+                        <controls:Island Classes="Group">
+                            <StackPanel>
+                                <StackPanel Margin="0,10,0,6" Spacing="2">
+                                    <TextBlock Classes="Hint" Text="{loc:Loc Settings.Fonts.Hint}" />
+                                    <TextBlock Classes="Hint" Text="{Binding FontSummary}" />
+                                </StackPanel>
+                                <Grid Classes="SettingRow" ColumnDefinitions="*,Auto">
+                                    <StackPanel>
+                                        <TextBlock Classes="RowTitle" Text="{loc:Loc Settings.Fonts.AutoTemplate}" />
+                                        <TextBlock Classes="Hint" Text="{loc:Loc Settings.Fonts.AutoTemplate.Hint}" />
+                                    </StackPanel>
+                                    <ToggleSwitch Grid.Column="1" IsChecked="{Binding AutoGalgameTemplate}" />
+                                </Grid>
+                                <Grid Classes="SettingRow" ColumnDefinitions="*,Auto">
+                                    <TextBlock Classes="RowTitle" Text="{loc:Loc Settings.Fonts.JapaneseSans}" />
+                                    <ComboBox Grid.Column="1" ItemsSource="{Binding JapaneseSansOptions}" SelectedItem="{Binding SelectedJapaneseSans}" />
+                                </Grid>
+                                <Grid Classes="SettingRow" ColumnDefinitions="*,Auto">
+                                    <TextBlock Classes="RowTitle" Text="{loc:Loc Settings.Fonts.JapaneseSerif}" />
+                                    <ComboBox Grid.Column="1" ItemsSource="{Binding JapaneseSerifOptions}" SelectedItem="{Binding SelectedJapaneseSerif}" />
+                                </Grid>
+                                <Grid Classes="SettingRow" ColumnDefinitions="*,Auto">
+                                    <TextBlock Classes="RowTitle" Text="{loc:Loc Settings.Fonts.Chinese}" />
+                                    <ComboBox Grid.Column="1" ItemsSource="{Binding ChineseOptions}" SelectedItem="{Binding SelectedChinese}" />
+                                </Grid>
+                            </StackPanel>
+                        </controls:Island>
+                        <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,12,0,0">
+                            <Button Content="{loc:Loc Settings.Fonts.Import}" Command="{Binding ImportFontsCommand}" />
+                            <Button Classes="Ghost" Content="{loc:Loc Settings.Fonts.OpenFolder}" Command="{Binding OpenFontsFolderCommand}" />
                         </StackPanel>
-                        <ToggleSwitch Grid.Column="1" IsChecked="{Binding AutoGalgameTemplate}" />
-                    </Grid>
-                    <Grid Classes="SettingRow" ColumnDefinitions="*,Auto">
-                        <TextBlock VerticalAlignment="Center" Text="{loc:Loc Settings.Fonts.JapaneseSans}" />
-                        <ComboBox Grid.Column="1" MinWidth="320" MaxWidth="420" ItemsSource="{Binding JapaneseSansOptions}" SelectedItem="{Binding SelectedJapaneseSans}" />
-                    </Grid>
-                    <Grid Classes="SettingRow" ColumnDefinitions="*,Auto">
-                        <TextBlock VerticalAlignment="Center" Text="{loc:Loc Settings.Fonts.JapaneseSerif}" />
-                        <ComboBox Grid.Column="1" MinWidth="320" MaxWidth="420" ItemsSource="{Binding JapaneseSerifOptions}" SelectedItem="{Binding SelectedJapaneseSerif}" />
-                    </Grid>
-                    <Grid Classes="SettingRow" ColumnDefinitions="*,Auto">
-                        <TextBlock VerticalAlignment="Center" Text="{loc:Loc Settings.Fonts.Chinese}" />
-                        <ComboBox Grid.Column="1" MinWidth="320" MaxWidth="420" ItemsSource="{Binding ChineseOptions}" SelectedItem="{Binding SelectedChinese}" />
-                    </Grid>
-                    <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,8,0,0">
-                        <Button Content="{loc:Loc Settings.Fonts.Import}" Command="{Binding ImportFontsCommand}" />
-                        <Button Content="{loc:Loc Settings.Fonts.OpenFolder}" Command="{Binding OpenFontsFolderCommand}" />
+                    </StackPanel>
+
+                    <!-- ================= Installation ================= -->
+                    <StackPanel Classes="Group" IsVisible="{Binding SelectedCategory, Converter={x:Static views:SettingsPageView.IsCategory}, ConverterParameter=install}">
+                        <TextBlock Classes="GroupLabel" Text="{loc:Loc Settings.Install}" />
+                        <controls:Island Classes="Group">
+                            <StackPanel>
+                                <Grid Classes="SettingRow" ColumnDefinitions="*,Auto">
+                                    <StackPanel>
+                                        <TextBlock Classes="RowTitle" Text="{loc:Loc Settings.Install.GamesDirectory}" />
+                                        <TextBlock Classes="Hint" Text="{Binding GamesDirectoryText}" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Classes="Actions" Orientation="Horizontal" Spacing="4">
+                                        <Button Classes="Ghost Small" Content="{loc:Loc Common.Reset}" Command="{Binding ResetGamesDirectoryCommand}"
+                                                IsVisible="{Binding GamesDirectory, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                                        <Button Classes="Small" Content="{loc:Loc Common.Browse}" Command="{Binding ChooseGamesDirectoryCommand}" />
+                                    </StackPanel>
+                                </Grid>
+                                <Grid Classes="SettingRow" ColumnDefinitions="*,Auto">
+                                    <TextBlock Classes="RowTitle" Text="{loc:Loc Archive.DeleteAfter}" TextWrapping="Wrap" Margin="0,0,24,0" />
+                                    <ToggleSwitch Grid.Column="1" IsChecked="{Binding DeleteArchiveAfterExtract}" />
+                                </Grid>
+                            </StackPanel>
+                        </controls:Island>
+                    </StackPanel>
+
+                    <!-- ================= Locale Emulator (Windows) ================= -->
+                    <StackPanel Classes="Group" IsVisible="{Binding SelectedCategory, Converter={x:Static views:SettingsPageView.IsCategory}, ConverterParameter=localeEmulator}">
+                        <TextBlock Classes="GroupLabel" Text="Locale Emulator" />
+                        <controls:Island Classes="Group">
+                            <StackPanel>
+                                <TextBlock Classes="Hint" Text="{loc:Loc Settings.LocaleEmulator.Hint}" Margin="0,10,0,2" />
+                                <Grid Classes="SettingRow" ColumnDefinitions="*,Auto">
+                                    <TextBlock Classes="RowTitle" Text="{Binding LocaleEmulatorText}" TextWrapping="Wrap" Margin="0,0,24,0" />
+                                    <StackPanel Grid.Column="1" Classes="Actions" Orientation="Horizontal" Spacing="4">
+                                        <Button Classes="Ghost Small" Content="{loc:Loc Common.Reset}" Command="{Binding ClearLocaleEmulatorCommand}"
+                                                IsVisible="{Binding LocaleEmulatorPath, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                                        <Button Classes="Small" Content="{loc:Loc Common.Browse}" Command="{Binding ChooseLocaleEmulatorCommand}" />
+                                    </StackPanel>
+                                </Grid>
+                            </StackPanel>
+                        </controls:Island>
+                        <Button Classes="Ghost Small" HorizontalAlignment="Left" Margin="-6,8,0,0" Content="{loc:Loc Settings.LocaleEmulator.Download}"
+                                Command="{Binding OpenUrlCommand}" CommandParameter="https://github.com/xupefei/Locale-Emulator/releases" />
+                    </StackPanel>
+
+                    <!-- ================= Steam ================= -->
+                    <StackPanel Classes="Group" IsVisible="{Binding SelectedCategory, Converter={x:Static views:SettingsPageView.IsCategory}, ConverterParameter=steam}">
+                        <TextBlock Classes="GroupLabel" Text="Steam" />
+                        <controls:Island Classes="Group">
+                            <StackPanel>
+                                <Grid Classes="SettingRow" ColumnDefinitions="*,Auto">
+                                    <StackPanel>
+                                        <TextBlock Classes="RowTitle" Text="{loc:Loc Settings.Steam.SyncOnStartup}" />
+                                        <TextBlock Classes="Hint" Text="{loc:Loc Settings.Steam.SyncOnStartup.Hint}" />
+                                    </StackPanel>
+                                    <ToggleSwitch Grid.Column="1" IsChecked="{Binding SteamSyncOnStartup}" />
+                                </Grid>
+                                <Grid Classes="SettingRow" ColumnDefinitions="*,Auto">
+                                    <StackPanel>
+                                        <TextBlock Classes="RowTitle" Text="{loc:Loc Settings.Steam.AutoImport}" />
+                                        <TextBlock Classes="Hint" Text="{loc:Loc Settings.Steam.AutoImport.Hint}" />
+                                    </StackPanel>
+                                    <ToggleSwitch Grid.Column="1" IsChecked="{Binding SteamAutoImport}" />
+                                </Grid>
+                                <Grid Classes="SettingRow" ColumnDefinitions="*,Auto">
+                                    <StackPanel>
+                                        <TextBlock Classes="RowTitle" Text="{loc:Loc Settings.Steam.PlaytimeMode}" />
+                                        <TextBlock Classes="Hint" Text="{loc:Loc Settings.Steam.PlaytimeMode.Hint}" />
+                                    </StackPanel>
+                                    <ComboBox Grid.Column="1" ItemsSource="{Binding PlaytimeModes}" SelectedItem="{Binding SelectedPlaytimeMode}" />
+                                </Grid>
+                                <Grid Classes="SettingRow" ColumnDefinitions="*,Auto">
+                                    <StackPanel>
+                                        <TextBlock Classes="RowTitle" Text="{loc:Loc Settings.Steam.CustomRoot}" />
+                                        <TextBlock Classes="Hint" Text="{Binding SteamCustomRootText}" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Classes="Actions" Orientation="Horizontal" Spacing="4">
+                                        <Button Classes="Ghost Small" Content="{loc:Loc Common.Reset}" Command="{Binding ClearSteamRootCommand}"
+                                                IsVisible="{Binding SteamCustomRoot, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                                        <Button Classes="Small" Content="{loc:Loc Common.Browse}" Command="{Binding ChooseSteamRootCommand}" />
+                                    </StackPanel>
+                                </Grid>
+                            </StackPanel>
+                        </controls:Island>
+                    </StackPanel>
+
+                    <!-- ================= Accounts and API keys ================= -->
+                    <StackPanel Classes="Group" IsVisible="{Binding SelectedCategory, Converter={x:Static views:SettingsPageView.IsCategory}, ConverterParameter=credentials}">
+                        <TextBlock Classes="GroupLabel" Text="{loc:Loc Settings.Credentials}" />
+                        <controls:Island Classes="Group" Padding="20,16">
+                            <StackPanel Spacing="6">
+                                <TextBlock Classes="Hint" Text="{loc:Loc Settings.Credentials.Hint}" />
+                                <TextBlock Classes="Hint" Text="{Binding CredentialBackend}" Margin="0,0,0,8" />
+
+                                <DockPanel>
+                                    <Button DockPanel.Dock="Right" Classes="Ghost Small" Content="{loc:Loc Settings.Credentials.GetKey}" Margin="0,0,-10,0"
+                                            Command="{Binding OpenUrlCommand}" CommandParameter="https://www.steamgriddb.com/profile/preferences/api" />
+                                    <TextBlock Classes="RowTitle" Text="SteamGridDB API key" VerticalAlignment="Center" />
+                                </DockPanel>
+                                <TextBox Classes="Field" Text="{Binding SteamGridDbKey}" PlaceholderText="{loc:Loc Placeholder.NotSet}" PasswordChar="•" />
+                                <TextBlock Classes="Hint" Text="{loc:Loc Settings.SteamGridDb.Hint}" Margin="0,0,0,10" />
+
+                                <DockPanel>
+                                    <Button DockPanel.Dock="Right" Classes="Ghost Small" Content="{loc:Loc Settings.Credentials.GetKey}" Margin="0,0,-10,0"
+                                            Command="{Binding OpenUrlCommand}" CommandParameter="https://next.bgm.tv/demo/access-token" />
+                                    <TextBlock Classes="RowTitle" Text="Bangumi Access Token" VerticalAlignment="Center" />
+                                </DockPanel>
+                                <TextBox Classes="Field" Text="{Binding BangumiToken}" PlaceholderText="{loc:Loc Placeholder.NotSet}" PasswordChar="•" />
+                                <TextBlock Classes="Hint" Text="{loc:Loc Settings.Bangumi.Hint}" Margin="0,0,0,10" />
+
+                                <DockPanel>
+                                    <Button DockPanel.Dock="Right" Classes="Ghost Small" Content="{loc:Loc Settings.Credentials.GetKey}" Margin="0,0,-10,0"
+                                            Command="{Binding OpenUrlCommand}" CommandParameter="https://github.com/settings/personal-access-tokens" />
+                                    <TextBlock Classes="RowTitle" Text="{loc:Loc Settings.GitHubToken}" VerticalAlignment="Center" />
+                                </DockPanel>
+                                <TextBox Classes="Field" Text="{Binding GitHubToken}" PlaceholderText="{loc:Loc Placeholder.NotSet}" PasswordChar="•" />
+                                <TextBlock Classes="Hint" Text="{loc:Loc Settings.GitHubToken.Hint}" />
+
+                                <Button HorizontalAlignment="Right" Margin="0,8,0,0" Classes="Primary"
+                                        Content="{loc:Loc Common.Save}" Command="{Binding SaveCredentialsCommand}" />
+                            </StackPanel>
+                        </controls:Island>
+                    </StackPanel>
+
+                    <!-- ================= Backup and migration (FR-LIB-11) ================= -->
+                    <StackPanel Classes="Group" IsVisible="{Binding SelectedCategory, Converter={x:Static views:SettingsPageView.IsCategory}, ConverterParameter=backup}">
+                        <TextBlock Classes="GroupLabel" Text="{loc:Loc Settings.Backup}" />
+                        <controls:Island Classes="Group">
+                            <StackPanel>
+                                <TextBlock Classes="Hint" Text="{loc:Loc Settings.Backup.Hint}" Margin="0,10,0,2" />
+                                <Grid Classes="SettingRow" ColumnDefinitions="*,Auto">
+                                    <TextBlock Classes="RowTitle" Text="{loc:Loc Settings.Backup.Media}" TextWrapping="Wrap" Margin="0,0,24,0" />
+                                    <ToggleSwitch Grid.Column="1" IsChecked="{Binding ExportMedia}" />
+                                </Grid>
+                            </StackPanel>
+                        </controls:Island>
+                        <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,12,0,0">
+                            <Button Command="{Binding ExportLibraryCommand}">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <mi:MaterialIcon Kind="Export" />
+                                    <TextBlock Text="{loc:Loc Settings.Backup.Export}" />
+                                </StackPanel>
+                            </Button>
+                            <Button Command="{Binding ImportLibraryCommand}">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <mi:MaterialIcon Kind="Import" />
+                                    <TextBlock Text="{loc:Loc Settings.Backup.Import}" />
+                                </StackPanel>
+                            </Button>
+                            <ProgressBar IsIndeterminate="True" Width="120" VerticalAlignment="Center" IsVisible="{Binding IsTransferring}" />
+                        </StackPanel>
+                    </StackPanel>
+
+                    <!-- ================= Diagnostics (docs/02-architecture.md §6.2) ================= -->
+                    <StackPanel Classes="Group" IsVisible="{Binding SelectedCategory, Converter={x:Static views:SettingsPageView.IsCategory}, ConverterParameter=diagnostics}">
+                        <TextBlock Classes="GroupLabel" Text="{loc:Loc Settings.Diagnostics}" />
+                        <controls:Island Classes="Group">
+                            <StackPanel>
+                                <Grid Classes="SettingRow" ColumnDefinitions="*,Auto">
+                                    <StackPanel>
+                                        <TextBlock Classes="RowTitle" Text="{loc:Loc Settings.Diagnostics.Verbose}" />
+                                        <TextBlock Classes="Hint" Text="{loc:Loc Settings.Diagnostics.Verbose.Hint}" />
+                                    </StackPanel>
+                                    <ToggleSwitch Grid.Column="1" IsChecked="{Binding VerboseLogging}" />
+                                </Grid>
+                                <Grid Classes="SettingRow" ColumnDefinitions="*,Auto">
+                                    <StackPanel>
+                                        <TextBlock Classes="RowTitle" Text="{loc:Loc Settings.Diagnostics.Tags}" />
+                                        <TextBlock Classes="Hint" Text="{loc:Loc Settings.Diagnostics.Tags.Hint}" />
+                                        <TextBlock Classes="Error" Text="{loc:Loc Settings.Diagnostics.Tags.Invalid}" IsVisible="{Binding !LogTagsValid}" />
+                                    </StackPanel>
+                                    <TextBox Grid.Column="1" Classes="Field" Width="240" Text="{Binding LogTags}" PlaceholderText="Launching:V Steam:D" />
+                                </Grid>
+                            </StackPanel>
+                        </controls:Island>
+                        <TextBlock Classes="Hint" Margin="4,12,0,8" Text="{loc:Loc Settings.Diagnostics.Hint}" />
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Button Command="{Binding ShowLogCommand}">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <mi:MaterialIcon Kind="TextBoxSearchOutline" />
+                                    <TextBlock Text="{loc:Loc Log.View}" />
+                                </StackPanel>
+                            </Button>
+                            <Button Command="{Binding ExportDiagnosticsCommand}">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <mi:MaterialIcon Kind="PackageVariantClosed" />
+                                    <TextBlock Text="{loc:Loc Log.Export}" />
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                    </StackPanel>
+
+                    <!-- ================= About ================= -->
+                    <StackPanel Classes="Group" IsVisible="{Binding SelectedCategory, Converter={x:Static views:SettingsPageView.IsCategory}, ConverterParameter=about}">
+                        <TextBlock Classes="GroupLabel" Text="{loc:Loc Settings.About}" />
+                        <controls:Island Classes="Group">
+                            <StackPanel>
+                                <Grid Classes="SettingRow" ColumnDefinitions="*,Auto">
+                                    <TextBlock Classes="RowTitle" Text="{loc:Loc Settings.About.Version}" />
+                                    <TextBlock Grid.Column="1" Classes="Callout Secondary" Text="{Binding Version}" FontFeatures="tnum" />
+                                </Grid>
+                                <Grid Classes="SettingRow" ColumnDefinitions="*,Auto">
+                                    <StackPanel>
+                                        <TextBlock Classes="RowTitle" Text="{loc:Loc Settings.About.DataDirectory}" />
+                                        <SelectableTextBlock Classes="Hint" Text="{Binding Paths.DataDirectory}" />
+                                    </StackPanel>
+                                    <Button Grid.Column="1" Classes="Small" Content="{loc:Loc Common.Open}"
+                                            Command="{Binding OpenFolderCommand}" CommandParameter="{Binding Paths.DataDirectory}" />
+                                </Grid>
+                                <Grid Classes="SettingRow" ColumnDefinitions="*,Auto">
+                                    <StackPanel>
+                                        <TextBlock Classes="RowTitle" Text="{loc:Loc Settings.About.ConfigDirectory}" />
+                                        <SelectableTextBlock Classes="Hint" Text="{Binding Paths.ConfigDirectory}" />
+                                    </StackPanel>
+                                    <Button Grid.Column="1" Classes="Small" Content="{loc:Loc Common.Open}"
+                                            Command="{Binding OpenFolderCommand}" CommandParameter="{Binding Paths.ConfigDirectory}" />
+                                </Grid>
+                                <Grid Classes="SettingRow" ColumnDefinitions="*,Auto">
+                                    <StackPanel>
+                                        <TextBlock Classes="RowTitle" Text="{loc:Loc Settings.About.LogsDirectory}" />
+                                        <SelectableTextBlock Classes="Hint" Text="{Binding Paths.LogsDirectory}" />
+                                    </StackPanel>
+                                    <Button Grid.Column="1" Classes="Small" Content="{loc:Loc Common.Open}"
+                                            Command="{Binding OpenFolderCommand}" CommandParameter="{Binding Paths.LogsDirectory}" />
+                                </Grid>
+                            </StackPanel>
+                        </controls:Island>
+                    </StackPanel>
+
+                    <!-- ================= Developer (debug builds only) ================= -->
+                    <StackPanel Classes="Group" IsVisible="{Binding SelectedCategory, Converter={x:Static views:SettingsPageView.IsCategory}, ConverterParameter=developer}">
+                        <TextBlock Classes="GroupLabel" Text="{loc:Loc Settings.Developer}" />
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Button Content="{loc:Loc Settings.Developer.DemoTask}" Command="{Binding RunDemoTaskCommand}" />
+                            <Button Content="{loc:Loc Settings.Developer.DemoFailingTask}" Command="{Binding RunFailingDemoTaskCommand}" />
+                        </StackPanel>
                     </StackPanel>
                 </StackPanel>
-            </controls:Island>
-
-            <!-- Installation -->
-            <controls:Island>
-                <StackPanel>
-                    <TextBlock Classes="SectionTitle" Text="{loc:Loc Settings.Install}" />
-                    <Grid Classes="SettingRow" ColumnDefinitions="*,Auto">
-                        <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="{loc:Loc Settings.Install.GamesDirectory}" />
-                            <TextBlock Classes="Hint" Text="{Binding GamesDirectoryText}" />
-                        </StackPanel>
-                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
-                            <Button Content="{loc:Loc Common.Browse}" Command="{Binding ChooseGamesDirectoryCommand}" />
-                            <Button Content="{loc:Loc Common.Reset}" Command="{Binding ResetGamesDirectoryCommand}"
-                                    IsVisible="{Binding GamesDirectory, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                        </StackPanel>
-                    </Grid>
-                    <Grid Classes="SettingRow" ColumnDefinitions="*,Auto">
-                        <TextBlock VerticalAlignment="Center" Text="{loc:Loc Archive.DeleteAfter}" />
-                        <ToggleSwitch Grid.Column="1" IsChecked="{Binding DeleteArchiveAfterExtract}" />
-                    </Grid>
-                </StackPanel>
-            </controls:Island>
-
-            <!-- Locale Emulator (Windows) -->
-            <controls:Island IsVisible="{Binding IsWindows}">
-                <StackPanel>
-                    <TextBlock Classes="SectionTitle" Text="Locale Emulator" />
-                    <TextBlock Classes="Hint" Text="{loc:Loc Settings.LocaleEmulator.Hint}" />
-                    <Grid Classes="SettingRow" ColumnDefinitions="*,Auto">
-                        <TextBlock VerticalAlignment="Center" Text="{Binding LocaleEmulatorText}" TextWrapping="Wrap" />
-                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
-                            <Button Content="{loc:Loc Common.Browse}" Command="{Binding ChooseLocaleEmulatorCommand}" />
-                            <Button Content="{loc:Loc Common.Reset}" Command="{Binding ClearLocaleEmulatorCommand}"
-                                    IsVisible="{Binding LocaleEmulatorPath, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                        </StackPanel>
-                    </Grid>
-                    <Button Classes="Basic" HorizontalAlignment="Left" Padding="0" Content="{loc:Loc Settings.LocaleEmulator.Download}"
-                            Command="{Binding OpenUrlCommand}" CommandParameter="https://github.com/xupefei/Locale-Emulator/releases" />
-                </StackPanel>
-            </controls:Island>
-
-            <!-- Steam -->
-            <controls:Island>
-                <StackPanel>
-                    <TextBlock Classes="SectionTitle" Text="Steam" />
-                    <Grid Classes="SettingRow" ColumnDefinitions="*,Auto">
-                        <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="{loc:Loc Settings.Steam.SyncOnStartup}" />
-                            <TextBlock Classes="Hint" Text="{loc:Loc Settings.Steam.SyncOnStartup.Hint}" />
-                        </StackPanel>
-                        <ToggleSwitch Grid.Column="1" IsChecked="{Binding SteamSyncOnStartup}" />
-                    </Grid>
-                    <Grid Classes="SettingRow" ColumnDefinitions="*,Auto">
-                        <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="{loc:Loc Settings.Steam.AutoImport}" />
-                            <TextBlock Classes="Hint" Text="{loc:Loc Settings.Steam.AutoImport.Hint}" />
-                        </StackPanel>
-                        <ToggleSwitch Grid.Column="1" IsChecked="{Binding SteamAutoImport}" />
-                    </Grid>
-                    <Grid Classes="SettingRow" ColumnDefinitions="*,Auto">
-                        <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="{loc:Loc Settings.Steam.PlaytimeMode}" />
-                            <TextBlock Classes="Hint" Text="{loc:Loc Settings.Steam.PlaytimeMode.Hint}" />
-                        </StackPanel>
-                        <ComboBox Grid.Column="1" ItemsSource="{Binding PlaytimeModes}" SelectedItem="{Binding SelectedPlaytimeMode}" />
-                    </Grid>
-                    <Grid Classes="SettingRow" ColumnDefinitions="*,Auto">
-                        <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="{loc:Loc Settings.Steam.CustomRoot}" />
-                            <TextBlock Classes="Hint" Text="{Binding SteamCustomRootText}" />
-                        </StackPanel>
-                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
-                            <Button Content="{loc:Loc Common.Browse}" Command="{Binding ChooseSteamRootCommand}" />
-                            <Button Content="{loc:Loc Common.Reset}" Command="{Binding ClearSteamRootCommand}"
-                                    IsVisible="{Binding SteamCustomRoot, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                        </StackPanel>
-                    </Grid>
-                </StackPanel>
-            </controls:Island>
-
-            <!-- Accounts and API keys -->
-            <controls:Island>
-                <StackPanel Spacing="4">
-                    <TextBlock Classes="SectionTitle" Text="{loc:Loc Settings.Credentials}" Margin="0" />
-                    <TextBlock Classes="Hint" Text="{loc:Loc Settings.Credentials.Hint}" />
-                    <TextBlock Classes="Hint" Text="{Binding CredentialBackend}" />
-
-                    <DockPanel Margin="0,10,0,0">
-                        <Button DockPanel.Dock="Right" Classes="Basic" Padding="0" Content="{loc:Loc Settings.Credentials.GetKey}"
-                                Command="{Binding OpenUrlCommand}" CommandParameter="https://www.steamgriddb.com/profile/preferences/api" />
-                        <TextBlock Text="SteamGridDB API key" />
-                    </DockPanel>
-                    <TextBox Text="{Binding SteamGridDbKey}" PlaceholderText="{loc:Loc Placeholder.NotSet}" PasswordChar="•" FontFamily="monospace" />
-                    <TextBlock Classes="Hint" Text="{loc:Loc Settings.SteamGridDb.Hint}" />
-
-                    <DockPanel Margin="0,10,0,0">
-                        <Button DockPanel.Dock="Right" Classes="Basic" Padding="0" Content="{loc:Loc Settings.Credentials.GetKey}"
-                                Command="{Binding OpenUrlCommand}" CommandParameter="https://next.bgm.tv/demo/access-token" />
-                        <TextBlock Text="Bangumi Access Token" />
-                    </DockPanel>
-                    <TextBox Text="{Binding BangumiToken}" PlaceholderText="{loc:Loc Placeholder.NotSet}" PasswordChar="•" FontFamily="monospace" />
-                    <TextBlock Classes="Hint" Text="{loc:Loc Settings.Bangumi.Hint}" />
-
-                    <DockPanel Margin="0,10,0,0">
-                        <Button DockPanel.Dock="Right" Classes="Basic" Padding="0" Content="{loc:Loc Settings.Credentials.GetKey}"
-                                Command="{Binding OpenUrlCommand}" CommandParameter="https://github.com/settings/personal-access-tokens" />
-                        <TextBlock Text="{loc:Loc Settings.GitHubToken}" />
-                    </DockPanel>
-                    <TextBox Text="{Binding GitHubToken}" PlaceholderText="{loc:Loc Placeholder.NotSet}" PasswordChar="•" FontFamily="monospace" />
-                    <TextBlock Classes="Hint" Text="{loc:Loc Settings.GitHubToken.Hint}" />
-
-                    <Button HorizontalAlignment="Right" Margin="0,8,0,0" Classes="Flat"
-                            Content="{loc:Loc Common.Save}" Command="{Binding SaveCredentialsCommand}" />
-                </StackPanel>
-            </controls:Island>
-
-            <!-- Backup and migration (FR-LIB-11) -->
-            <controls:Island>
-                <StackPanel>
-                    <TextBlock Classes="SectionTitle" Text="{loc:Loc Settings.Backup}" />
-                    <TextBlock Classes="Hint" Margin="0,0,0,8" Text="{loc:Loc Settings.Backup.Hint}" />
-                    <CheckBox IsChecked="{Binding ExportMedia}" Content="{loc:Loc Settings.Backup.Media}" Margin="0,0,0,8" />
-                    <StackPanel Orientation="Horizontal" Spacing="8">
-                        <Button Command="{Binding ExportLibraryCommand}">
-                            <StackPanel Orientation="Horizontal" Spacing="6">
-                                <mi:MaterialIcon Kind="Export" />
-                                <TextBlock Text="{loc:Loc Settings.Backup.Export}" />
-                            </StackPanel>
-                        </Button>
-                        <Button Command="{Binding ImportLibraryCommand}">
-                            <StackPanel Orientation="Horizontal" Spacing="6">
-                                <mi:MaterialIcon Kind="Import" />
-                                <TextBlock Text="{loc:Loc Settings.Backup.Import}" />
-                            </StackPanel>
-                        </Button>
-                        <ProgressBar IsIndeterminate="True" Width="120" VerticalAlignment="Center" IsVisible="{Binding IsTransferring}" />
-                    </StackPanel>
-                </StackPanel>
-            </controls:Island>
-
-            <!-- Diagnostics (docs/02-architecture.md §6.2) -->
-            <controls:Island>
-                <StackPanel>
-                    <TextBlock Classes="SectionTitle" Text="{loc:Loc Settings.Diagnostics}" />
-                    <Grid Classes="SettingRow" ColumnDefinitions="*,Auto">
-                        <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="{loc:Loc Settings.Diagnostics.Verbose}" />
-                            <TextBlock Classes="Hint" Text="{loc:Loc Settings.Diagnostics.Verbose.Hint}" />
-                        </StackPanel>
-                        <ToggleSwitch Grid.Column="1" IsChecked="{Binding VerboseLogging}" OnContent="" OffContent="" />
-                    </Grid>
-                    <Grid Classes="SettingRow" ColumnDefinitions="*,Auto">
-                        <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
-                            <TextBlock Text="{loc:Loc Settings.Diagnostics.Tags}" />
-                            <TextBlock Classes="Hint" Text="{loc:Loc Settings.Diagnostics.Tags.Hint}" TextWrapping="Wrap" />
-                            <TextBlock Classes="Hint" Foreground="{DynamicResource SukiDangerColor}" Text="{loc:Loc Settings.Diagnostics.Tags.Invalid}"
-                                       IsVisible="{Binding !LogTagsValid}" />
-                        </StackPanel>
-                        <TextBox Grid.Column="1" Width="260" VerticalAlignment="Center" FontFamily="monospace" Text="{Binding LogTags}"
-                                 PlaceholderText="Launching:V Steam:D" />
-                    </Grid>
-                    <TextBlock Classes="Hint" Margin="0,4,0,8" Text="{loc:Loc Settings.Diagnostics.Hint}" />
-                    <StackPanel Orientation="Horizontal" Spacing="8">
-                        <Button Command="{Binding ShowLogCommand}">
-                            <StackPanel Orientation="Horizontal" Spacing="6">
-                                <mi:MaterialIcon Kind="TextBoxSearchOutline" />
-                                <TextBlock Text="{loc:Loc Log.View}" />
-                            </StackPanel>
-                        </Button>
-                        <Button Command="{Binding ExportDiagnosticsCommand}">
-                            <StackPanel Orientation="Horizontal" Spacing="6">
-                                <mi:MaterialIcon Kind="PackageVariantClosed" />
-                                <TextBlock Text="{loc:Loc Log.Export}" />
-                            </StackPanel>
-                        </Button>
-                    </StackPanel>
-                </StackPanel>
-            </controls:Island>
-
-            <!-- About -->
-            <controls:Island>
-                <StackPanel>
-                    <TextBlock Classes="SectionTitle" Text="{loc:Loc Settings.About}" />
-
-                    <Grid Classes="SettingRow" ColumnDefinitions="*,Auto">
-                        <TextBlock VerticalAlignment="Center" Text="{loc:Loc Settings.About.Version}" />
-                        <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{Binding Version}" />
-                    </Grid>
-
-                    <Grid Classes="SettingRow" ColumnDefinitions="*,Auto">
-                        <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="{loc:Loc Settings.About.DataDirectory}" />
-                            <SelectableTextBlock Classes="Hint" Text="{Binding Paths.DataDirectory}" />
-                        </StackPanel>
-                        <Button Grid.Column="1" Content="{loc:Loc Common.Open}"
-                                Command="{Binding OpenFolderCommand}" CommandParameter="{Binding Paths.DataDirectory}" />
-                    </Grid>
-
-                    <Grid Classes="SettingRow" ColumnDefinitions="*,Auto">
-                        <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="{loc:Loc Settings.About.ConfigDirectory}" />
-                            <SelectableTextBlock Classes="Hint" Text="{Binding Paths.ConfigDirectory}" />
-                        </StackPanel>
-                        <Button Grid.Column="1" Content="{loc:Loc Common.Open}"
-                                Command="{Binding OpenFolderCommand}" CommandParameter="{Binding Paths.ConfigDirectory}" />
-                    </Grid>
-
-                    <Grid Classes="SettingRow" ColumnDefinitions="*,Auto">
-                        <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="{loc:Loc Settings.About.LogsDirectory}" />
-                            <SelectableTextBlock Classes="Hint" Text="{Binding Paths.LogsDirectory}" />
-                        </StackPanel>
-                        <Button Grid.Column="1" Content="{loc:Loc Common.Open}"
-                                Command="{Binding OpenFolderCommand}" CommandParameter="{Binding Paths.LogsDirectory}" />
-                    </Grid>
-                </StackPanel>
-            </controls:Island>
-
-            <!-- Developer (debug builds only) -->
-            <controls:Island IsVisible="{x:Static pages:SettingsPageViewModel.IsDeveloperMode}">
-                <StackPanel>
-                    <TextBlock Classes="SectionTitle" Text="{loc:Loc Settings.Developer}" />
-                    <StackPanel Orientation="Horizontal" Spacing="8">
-                        <Button Content="{loc:Loc Settings.Developer.DemoTask}" Command="{Binding RunDemoTaskCommand}" />
-                        <Button Content="{loc:Loc Settings.Developer.DemoFailingTask}" Command="{Binding RunFailingDemoTaskCommand}" />
-                    </StackPanel>
-                </StackPanel>
-            </controls:Island>
-        </StackPanel>
-    </ScrollViewer>
+            </ScrollViewer>
+        </Grid>
+    </DockPanel>
 </UserControl>

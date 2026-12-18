@@ -54,6 +54,22 @@ public sealed partial class SettingsPageViewModel : PageViewModel
         _library = library;
         _shell = shell;
         Paths = paths;
+        Categories =
+        [
+            OptionItem.Localized("appearance", "Settings.Appearance"),
+            OptionItem.Localized("launch", "Settings.Launch"),
+            OptionItem.Localized("metadata", "Settings.Metadata"),
+            .. fonts is null ? Array.Empty<OptionItem>() : [OptionItem.Localized("fonts", "Settings.Fonts")],
+            OptionItem.Localized("install", "Settings.Install"),
+            .. OperatingSystem.IsWindows() ? [OptionItem.Fixed("localeEmulator", "Locale Emulator")] : Array.Empty<OptionItem>(),
+            OptionItem.Fixed("steam", "Steam"),
+            OptionItem.Localized("credentials", "Settings.Credentials"),
+            OptionItem.Localized("backup", "Settings.Backup"),
+            OptionItem.Localized("diagnostics", "Settings.Diagnostics"),
+            OptionItem.Localized("about", "Settings.About"),
+            .. IsDeveloperMode ? [OptionItem.Localized("developer", "Settings.Developer")] : Array.Empty<OptionItem>(),
+        ];
+        SelectedCategory = Categories[0];
         TitleLanguages = Enum.GetValues<TitleLanguage>().Select(v => OptionItem.Localized(v, $"Settings.TitleLanguage.{v}")).ToList();
         NsfwModes = Enum.GetValues<NsfwMode>().Select(v => OptionItem.Localized(v, $"Settings.Nsfw.{v}")).ToList();
         PlaytimeModes = Enum.GetValues<PlaytimeMode>().Where(m => m != PlaytimeMode.Inherit)
@@ -75,7 +91,7 @@ public sealed partial class SettingsPageViewModel : PageViewModel
         settings.Changed += (_, s) => Dispatcher.UIThread.Post(() => SyncFrom(s));
         Localizer.Instance.CultureChanged += (_, _) =>
         {
-            foreach (var option in Languages.Concat(Themes).Concat(Accents).Concat(TitleLanguages).Concat(NsfwModes).Concat(PlaytimeModes))
+            foreach (var option in Languages.Concat(Themes).Concat(Accents).Concat(TitleLanguages).Concat(NsfwModes).Concat(PlaytimeModes).Concat(Categories))
             {
                 option.RefreshLabel();
             }
@@ -89,6 +105,15 @@ public sealed partial class SettingsPageViewModel : PageViewModel
     public IReadOnlyList<OptionItem> Themes { get; }
 
     public IReadOnlyList<OptionItem> Accents { get; }
+
+    /// <summary>The settings categories in the page's left island (Figma "Settings v2"); one is shown at a time.</summary>
+    public IReadOnlyList<OptionItem> Categories { get; }
+
+    [ObservableProperty]
+    public partial OptionItem SelectedCategory { get; set; }
+
+    /// <summary>Shows the category with this id (see <see cref="Categories"/>).</summary>
+    public void ShowCategory(string id) => SelectedCategory = Categories.First(c => (string)c.Value == id);
 
 
     [ObservableProperty]
