@@ -1,0 +1,173 @@
+<!--
+    Lists (Figma "List Row", "Segmented Control", "Chip"; docs/06-ui-design.md §2.1, §5).
+    No separators. Rows get a neutral fill on hover; the selected row sits on the selection drop
+    (Controls/SelectionDrop), which flows between rows instead of each row fading on its own.
+
+    ListBox classes:
+      (none)       list rows
+      Segmented    a row of segments in a floating island (plain inside an island)
+      Chips        wrapping chips: tinted fill, solid accent when selected
+-->
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:controls="using:Vintner.Controls">
+
+    <ControlTheme x:Key="VtListRow" TargetType="ListBoxItem">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource VtTextPrimary}" />
+        <Setter Property="CornerRadius" Value="{StaticResource VtRadiusLg}" />
+        <Setter Property="Padding" Value="14,8" />
+        <Setter Property="MinHeight" Value="{StaticResource VtSizeControlMd}" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Name="PART_Root"
+                        Background="{TemplateBinding Background}"
+                        CornerRadius="{TemplateBinding CornerRadius}">
+                    <Border.Transitions>
+                        <Transitions>
+                            <BrushTransition Property="Background" Duration="{StaticResource VtDurationFast}" />
+                            <BoxShadowsTransition Property="BoxShadow" Duration="{StaticResource VtDurationFast}" />
+                        </Transitions>
+                    </Border.Transitions>
+                    <ContentPresenter Name="PART_ContentPresenter"
+                                      Content="{TemplateBinding Content}"
+                                      ContentTemplate="{TemplateBinding ContentTemplate}"
+                                      Padding="{TemplateBinding Padding}"
+                                      Foreground="{TemplateBinding Foreground}"
+                                      HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                      VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+                </Border>
+            </ControlTemplate>
+        </Setter>
+
+        <Style Selector="^:pointerover /template/ Border#PART_Root">
+            <Setter Property="Background" Value="{DynamicResource VtFillHover}" />
+        </Style>
+        <Style Selector="^:pressed /template/ Border#PART_Root">
+            <Setter Property="Background" Value="{DynamicResource VtFillPressed}" />
+        </Style>
+        <!-- The drop behind the item is the selected fill. -->
+        <Style Selector="^:selected">
+            <Setter Property="Foreground" Value="{DynamicResource VtTextAccent}" />
+        </Style>
+        <Style Selector="^:selected /template/ Border#PART_Root">
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
+        <Style Selector="^:focus-visible /template/ Border#PART_Root">
+            <Setter Property="BoxShadow" Value="{DynamicResource VtShadowFocusHalo}" />
+        </Style>
+        <Style Selector="^:disabled">
+            <Setter Property="Opacity" Value="0.4" />
+        </Style>
+    </ControlTheme>
+
+    <!-- Figma "Segment": 28 px pill, secondary text, accent and medium weight when selected. -->
+    <ControlTheme x:Key="VtSegment" TargetType="ListBoxItem" BasedOn="{StaticResource VtListRow}">
+        <Setter Property="Foreground" Value="{DynamicResource VtTextSecondary}" />
+        <Setter Property="CornerRadius" Value="{StaticResource VtRadiusFull}" />
+        <Setter Property="Padding" Value="12,0" />
+        <Setter Property="MinHeight" Value="28" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Style Selector="^:selected">
+            <Setter Property="Foreground" Value="{DynamicResource VtTextAccent}" />
+            <Setter Property="FontWeight" Value="Medium" />
+        </Style>
+    </ControlTheme>
+
+    <!-- Figma "Chip": tinted fill; solid accent while selected (chips have no drop). -->
+    <ControlTheme x:Key="VtChip" TargetType="ListBoxItem" BasedOn="{StaticResource VtListRow}">
+        <Setter Property="Background" Value="{DynamicResource VtAccentSubtle}" />
+        <Setter Property="Foreground" Value="{DynamicResource VtTextAccent}" />
+        <Setter Property="CornerRadius" Value="{StaticResource VtRadiusFull}" />
+        <Setter Property="Padding" Value="12,0" />
+        <Setter Property="MinHeight" Value="32" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Style Selector="^:pointerover /template/ Border#PART_Root">
+            <Setter Property="Background" Value="{DynamicResource VtAccentSubtleHover}" />
+        </Style>
+        <Style Selector="^:pressed /template/ Border#PART_Root">
+            <Setter Property="Background" Value="{DynamicResource VtAccentSubtlePressed}" />
+        </Style>
+        <Style Selector="^:selected">
+            <Setter Property="Foreground" Value="{DynamicResource VtTextOnAccent}" />
+        </Style>
+        <Style Selector="^:selected /template/ Border#PART_Root">
+            <Setter Property="Background" Value="{DynamicResource VtAccentDefault}" />
+        </Style>
+        <Style Selector="^:selected:pointerover /template/ Border#PART_Root">
+            <Setter Property="Background" Value="{DynamicResource VtAccentHover}" />
+        </Style>
+        <Style Selector="^:selected:pressed /template/ Border#PART_Root">
+            <Setter Property="Background" Value="{DynamicResource VtAccentPressed}" />
+        </Style>
+    </ControlTheme>
+
+    <ControlTheme x:Key="{x:Type ListBoxItem}" TargetType="ListBoxItem" BasedOn="{StaticResource VtListRow}" />
+
+    <ControlTheme x:Key="{x:Type ListBox}" TargetType="ListBox">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource VtTextPrimary}" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="CornerRadius" Value="{StaticResource VtRadiusLg}" />
+        <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
+        <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto" />
+        <Setter Property="ScrollViewer.IsScrollChainingEnabled" Value="True" />
+        <Setter Property="ItemContainerTheme" Value="{StaticResource VtListRow}" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Name="PART_Root"
+                        Background="{TemplateBinding Background}"
+                        CornerRadius="{TemplateBinding CornerRadius}"
+                        Padding="{TemplateBinding Padding}">
+                    <ScrollViewer Name="PART_ScrollViewer"
+                                  HorizontalScrollBarVisibility="{TemplateBinding (ScrollViewer.HorizontalScrollBarVisibility)}"
+                                  VerticalScrollBarVisibility="{TemplateBinding (ScrollViewer.VerticalScrollBarVisibility)}"
+                                  IsScrollChainingEnabled="{TemplateBinding (ScrollViewer.IsScrollChainingEnabled)}"
+                                  AllowAutoHide="{TemplateBinding (ScrollViewer.AllowAutoHide)}">
+                        <Panel>
+                            <controls:SelectionDrop Name="PART_Drop" Fill="{DynamicResource VtAccentSubtle}" />
+                            <ItemsPresenter Name="PART_ItemsPresenter" ItemsPanel="{TemplateBinding ItemsPanel}" />
+                        </Panel>
+                    </ScrollViewer>
+                </Border>
+            </ControlTemplate>
+        </Setter>
+
+        <Style Selector="^.Segmented">
+            <Setter Property="Background" Value="{DynamicResource VtBgElevated}" />
+            <Setter Property="CornerRadius" Value="{StaticResource VtRadiusFull}" />
+            <Setter Property="Padding" Value="4" />
+            <Setter Property="HorizontalAlignment" Value="Left" />
+            <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Disabled" />
+            <Setter Property="ItemContainerTheme" Value="{StaticResource VtSegment}" />
+            <Setter Property="ItemsPanel">
+                <ItemsPanelTemplate>
+                    <StackPanel Orientation="Horizontal" Spacing="2" />
+                </ItemsPanelTemplate>
+            </Setter>
+        </Style>
+        <Style Selector="^.Segmented /template/ Border#PART_Root">
+            <Setter Property="BoxShadow" Value="{DynamicResource VtShadowFloat}" />
+        </Style>
+
+        <Style Selector="^.Chips">
+            <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Disabled" />
+            <Setter Property="ItemContainerTheme" Value="{StaticResource VtChip}" />
+            <Setter Property="ItemsPanel">
+                <ItemsPanelTemplate>
+                    <WrapPanel ItemSpacing="6" LineSpacing="6" />
+                </ItemsPanelTemplate>
+            </Setter>
+        </Style>
+        <Style Selector="^.Chips /template/ controls|SelectionDrop">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+    </ControlTheme>
+</ResourceDictionary>

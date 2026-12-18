@@ -31,4 +31,24 @@
     <Style Selector="controls|Island TextBox:error /template/ Border#PART_BorderElement">
         <Setter Property="Background" Value="{DynamicResource VtStatusDangerBg}" />
     </Style>
+
+    <!-- Selects show their value and chevron; the fill appears on hover and while open. -->
+    <Style Selector="controls|Island ComboBox">
+        <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="controls|Island ComboBox:pointerover /template/ Border#PART_Root">
+        <Setter Property="Background" Value="{DynamicResource VtFillHover}" />
+    </Style>
+    <Style Selector="controls|Island ComboBox:dropdownopen /template/ Border#PART_Root">
+        <Setter Property="Background" Value="{DynamicResource VtAccentSubtle}" />
+    </Style>
+
+    <!-- A segmented control is an island of its own; inside an island it keeps only its segments. -->
+    <Style Selector="controls|Island ListBox.Segmented, controls|Island TabStrip.Segmented">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Padding" Value="0" />
+    </Style>
+    <Style Selector="controls|Island ListBox.Segmented /template/ Border#PART_Root, controls|Island TabStrip.Segmented /template/ Border#PART_Root">
+        <Setter Property="BoxShadow" Value="none" />
+    </Style>
 </Styles>

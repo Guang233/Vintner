@@ -1,0 +1,167 @@
+<!--
+    Select (ComboBox). Not in the Figma library; built like the text field (docs/06-ui-design.md
+    §2.1, §5): a pill with one fill, a chevron that turns while the list is open, and the list as a
+    floating island. Inside an island the field has no fill at rest (Themes/Islands.axaml).
+-->
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:anim="using:Vintner.Animation"
+                    xmlns:mi="using:Material.Icons.Avalonia">
+
+    <ControlTheme x:Key="{x:Type ComboBoxItem}" TargetType="ComboBoxItem">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource VtTextPrimary}" />
+        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="Padding" Value="10,0" />
+        <Setter Property="MinHeight" Value="36" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Name="PART_Root"
+                        Background="{TemplateBinding Background}"
+                        CornerRadius="{TemplateBinding CornerRadius}">
+                    <ContentPresenter Name="PART_ContentPresenter"
+                                      Content="{TemplateBinding Content}"
+                                      ContentTemplate="{TemplateBinding ContentTemplate}"
+                                      Padding="{TemplateBinding Padding}"
+                                      Foreground="{TemplateBinding Foreground}"
+                                      HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                      VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+                </Border>
+            </ControlTemplate>
+        </Setter>
+        <Style Selector="^:pointerover /template/ Border#PART_Root">
+            <Setter Property="Background" Value="{DynamicResource VtFillHover}" />
+        </Style>
+        <Style Selector="^:pressed /template/ Border#PART_Root">
+            <Setter Property="Background" Value="{DynamicResource VtFillPressed}" />
+        </Style>
+        <Style Selector="^:selected">
+            <Setter Property="Foreground" Value="{DynamicResource VtTextAccent}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style Selector="^:selected /template/ Border#PART_Root">
+            <Setter Property="Background" Value="{DynamicResource VtAccentSubtle}" />
+        </Style>
+        <Style Selector="^:focus-visible /template/ Border#PART_Root">
+            <Setter Property="Background" Value="{DynamicResource VtFillHover}" />
+        </Style>
+        <Style Selector="^:disabled">
+            <Setter Property="Opacity" Value="0.4" />
+        </Style>
+    </ControlTheme>
+
+    <ControlTheme x:Key="{x:Type ComboBox}" TargetType="ComboBox">
+        <Setter Property="Background" Value="{DynamicResource VtBgSunken}" />
+        <Setter Property="Foreground" Value="{DynamicResource VtTextPrimary}" />
+        <Setter Property="PlaceholderForeground" Value="{DynamicResource VtTextTertiary}" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="CornerRadius" Value="{StaticResource VtRadiusFull}" />
+        <Setter Property="Padding" Value="14,0,12,0" />
+        <Setter Property="MinHeight" Value="{StaticResource VtSizeControlMd}" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="MaxDropDownHeight" Value="360" />
+        <Setter Property="HorizontalContentAlignment" Value="Left" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
+        <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <DataValidationErrors>
+                    <Panel>
+                        <Border Name="PART_Root"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="{TemplateBinding CornerRadius}"
+                                MinHeight="{TemplateBinding MinHeight}"
+                                Padding="{TemplateBinding Padding}">
+                            <Border.Transitions>
+                                <Transitions>
+                                    <BrushTransition Property="Background" Duration="{StaticResource VtDurationFast}" />
+                                    <BoxShadowsTransition Property="BoxShadow" Duration="{StaticResource VtDurationFast}" />
+                                </Transitions>
+                            </Border.Transitions>
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Name="Placeholder"
+                                           VerticalAlignment="Center"
+                                           TextTrimming="CharacterEllipsis"
+                                           Text="{TemplateBinding PlaceholderText}"
+                                           Foreground="{TemplateBinding PlaceholderForeground}"
+                                           IsVisible="{TemplateBinding SelectionBoxItem, Converter={x:Static ObjectConverters.IsNull}}" />
+                                <ContentPresenter Name="ContentPresenter"
+                                                  VerticalAlignment="Center"
+                                                  HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                  Foreground="{TemplateBinding Foreground}"
+                                                  Content="{TemplateBinding SelectionBoxItem}"
+                                                  ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}" />
+                                <mi:MaterialIcon Name="Chevron"
+                                                 Grid.Column="1"
+                                                 Kind="ChevronDown"
+                                                 Width="16" Height="16"
+                                                 Margin="8,0,0,0"
+                                                 Foreground="{DynamicResource VtTextTertiary}"
+                                                 RenderTransformOrigin="50%,50%"
+                                                 RenderTransform="none">
+                                    <mi:MaterialIcon.Transitions>
+                                        <Transitions>
+                                            <TransformOperationsTransition Property="RenderTransform"
+                                                                           Duration="{x:Static anim:Springs.SnappyDuration}"
+                                                                           Easing="{x:Static anim:Springs.Snappy}" />
+                                        </Transitions>
+                                    </mi:MaterialIcon.Transitions>
+                                </mi:MaterialIcon>
+                            </Grid>
+                        </Border>
+                        <Popup Name="PART_Popup"
+                               WindowManagerAddShadowHint="False"
+                               IsOpen="{TemplateBinding IsDropDownOpen, Mode=TwoWay}"
+                               MinWidth="{Binding Bounds.Width, RelativeSource={RelativeSource TemplatedParent}}"
+                               MaxHeight="{TemplateBinding MaxDropDownHeight}"
+                               PlacementTarget="PART_Root"
+                               Placement="BottomEdgeAlignedLeft"
+                               HorizontalOffset="-12"
+                               VerticalOffset="-2"
+                               IsLightDismissEnabled="True"
+                               InheritsTransform="True">
+                            <Border Margin="{StaticResource VtPopupShadowMargin}"
+                                    Background="{DynamicResource VtBgElevated}"
+                                    CornerRadius="{StaticResource VtRadiusLg}"
+                                    BoxShadow="{DynamicResource VtShadowFloat}"
+                                    Padding="6">
+                                <ScrollViewer HorizontalScrollBarVisibility="{TemplateBinding (ScrollViewer.HorizontalScrollBarVisibility)}"
+                                              VerticalScrollBarVisibility="{TemplateBinding (ScrollViewer.VerticalScrollBarVisibility)}"
+                                              IsDeferredScrollingEnabled="{TemplateBinding (ScrollViewer.IsDeferredScrollingEnabled)}">
+                                    <ItemsPresenter Name="PART_ItemsPresenter"
+                                                    ItemsPanel="{TemplateBinding ItemsPanel}" />
+                                </ScrollViewer>
+                            </Border>
+                        </Popup>
+                    </Panel>
+                </DataValidationErrors>
+            </ControlTemplate>
+        </Setter>
+
+        <Style Selector="^:pointerover /template/ Border#PART_Root">
+            <Setter Property="Background" Value="{DynamicResource VtFillSecondary}" />
+        </Style>
+        <Style Selector="^:dropdownopen /template/ Border#PART_Root">
+            <Setter Property="Background" Value="{DynamicResource VtAccentSubtle}" />
+        </Style>
+        <Style Selector="^:dropdownopen /template/ mi|MaterialIcon#Chevron">
+            <Setter Property="RenderTransform" Value="rotate(180deg)" />
+        </Style>
+        <Style Selector="^:focus-visible /template/ Border#PART_Root">
+            <Setter Property="BoxShadow" Value="{DynamicResource VtShadowFocusHalo}" />
+        </Style>
+        <Style Selector="^:error /template/ Border#PART_Root">
+            <Setter Property="Background" Value="{DynamicResource VtStatusDangerBg}" />
+        </Style>
+        <Style Selector="^:disabled">
+            <Setter Property="Opacity" Value="0.5" />
+            <Setter Property="Cursor" Value="Arrow" />
+        </Style>
+    </ControlTheme>
+</ResourceDictionary>

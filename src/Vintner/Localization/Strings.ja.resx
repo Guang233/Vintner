@@ -2448,4 +2448,16 @@
   <data name="LaunchOption.dri-prime.Hint" xml:space="preserve">
     <value>GPU が 2 つある PC で、ゲームをディスクリート GPU で描画します（DRI_PRIME）。</value>
   </data>
+  <data name="TextEdit.Cut" xml:space="preserve">
+    <value>切り取り</value>
+  </data>
+  <data name="TextEdit.Copy" xml:space="preserve">
+    <value>コピー</value>
+  </data>
+  <data name="TextEdit.Paste" xml:space="preserve">
+    <value>貼り付け</value>
+  </data>
+  <data name="TextEdit.SelectAll" xml:space="preserve">
+    <value>すべて選択</value>
+  </data>
 </root>

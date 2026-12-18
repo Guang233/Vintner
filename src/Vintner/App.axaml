@@ -17,7 +17,14 @@
                 <ResourceInclude Source="avares://Vintner/Themes/Tokens.axaml" />
                 <ResourceInclude Source="avares://Vintner/Themes/Button.axaml" />
                 <ResourceInclude Source="avares://Vintner/Themes/ToggleSwitch.axaml" />
+                <ResourceInclude Source="avares://Vintner/Themes/Menus.axaml" />
                 <ResourceInclude Source="avares://Vintner/Themes/TextBox.axaml" />
+                <ResourceInclude Source="avares://Vintner/Themes/ComboBox.axaml" />
+                <ResourceInclude Source="avares://Vintner/Themes/CheckBox.axaml" />
+                <ResourceInclude Source="avares://Vintner/Themes/Lists.axaml" />
+                <ResourceInclude Source="avares://Vintner/Themes/Tabs.axaml" />
+                <ResourceInclude Source="avares://Vintner/Themes/ProgressBar.axaml" />
+                <ResourceInclude Source="avares://Vintner/Themes/SplitButton.axaml" />
                 <ResourceInclude Source="avares://Vintner/Controls/Island.axaml" />
                 <ResourceInclude Source="avares://Vintner/Controls/EmptyState.axaml" />
             </ResourceDictionary.MergedDictionaries>
@@ -28,6 +35,7 @@
         <suki:SukiTheme ThemeColor="Blue" />
         <mi:MaterialIconStyles />
         <StyleInclude Source="avares://Vintner/Themes/Typography.axaml" />
+        <StyleInclude Source="avares://Vintner/Themes/Badges.axaml" />
         <StyleInclude Source="avares://Vintner/Themes/Islands.axaml" />
     </Application.Styles>
 </Application>

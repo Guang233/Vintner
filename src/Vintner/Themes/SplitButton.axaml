@@ -1,0 +1,36 @@
+<!--
+    Split button: the main action and the menu chevron as two pills that touch at a 2 px gap,
+    with inner corners tightened, so there is no divider line (docs/06-ui-design.md §2.1).
+    Split buttons hold the main action of a toolbar, so both halves are primary buttons.
+-->
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:mi="using:Material.Icons.Avalonia">
+
+    <ControlTheme x:Key="{x:Type SplitButton}" TargetType="SplitButton">
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Padding" Value="16,0,14,0" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <StackPanel Orientation="Horizontal" Spacing="2">
+                    <Button Name="PART_PrimaryButton"
+                            Classes="Primary"
+                            CornerRadius="20,6,6,20"
+                            Padding="{TemplateBinding Padding}"
+                            Content="{TemplateBinding Content}"
+                            ContentTemplate="{TemplateBinding ContentTemplate}"
+                            Focusable="False"
+                            KeyboardNavigation.IsTabStop="False" />
+                    <Button Name="PART_SecondaryButton"
+                            Classes="Primary"
+                            CornerRadius="6,20,20,6"
+                            Padding="10,0,12,0"
+                            Focusable="False"
+                            KeyboardNavigation.IsTabStop="False">
+                        <mi:MaterialIcon Name="Chevron" Kind="ChevronDown" Width="16" Height="16" />
+                    </Button>
+                </StackPanel>
+            </ControlTemplate>
+        </Setter>
+    </ControlTheme>
+</ResourceDictionary>

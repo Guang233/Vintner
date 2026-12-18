@@ -321,17 +321,29 @@ Figma 组件与实现的对应关系。SukiUI 控件可以作为基础，但外�
 | Button | Primary / Secondary（酒红浅底）/ Ghost（酒红文字）/ Danger；中 40、小 30；全胶囊 | `Themes/Button.axaml`：不加类为 Secondary，类 `Primary`、`Ghost`、`Danger`、`Small`（旧名 `Flat`、`Basic` 仍可用）；岛内的 Secondary 自动变为 Ghost |
 | Icon Button | Ghost（岛内，中性悬停）/ Secondary（酒红浅底）；圆形 | `Button` 加类 `Icon`（可再加 `Small`） |
 | Toggle | 圆钮移动时先拉长再回弹 | `Themes/ToggleSwitch.axaml`（按下拉长用 snappy，移动用 bouncy） |
-| Segmented / Segment | 液滴在选项间流动；作为岛使用 | 自定义 `SegmentedControl` |
-| Chip | 选中实心酒红、未选浅底；可移除 | 自定义 |
-| Badge / Count Badge / Running Dot | 徽标必须带文字；运行中圆点低频脉动 | 自定义 |
+| Segmented / Segment | 液滴在选项间流动；作为岛使用 | `ListBox` 或 `TabStrip` 加类 `Segmented`（`Themes/Lists.axaml`、`Themes/Tabs.axaml`）；岛内去掉自身底色与投影 |
+| Chip | 选中实心酒红、未选浅底；可移除 | `ListBox` 加类 `Chips`（可移除的筛选条件待做） |
+| Badge / Count Badge / Running Dot | 徽标必须带文字；运行中圆点低频脉动 | `Border.Badge` 包一个 `TextBlock`，色调类 `Accent`、`Success`、`Warning`、`Danger`、`Info`、`Solid`；计数用 `Border.Count`（`Themes/Badges.axaml`）；运行中圆点随封面卡片实现 |
 | Text Field | 胶囊；聚焦染酒红浅底、出错染红色浅底；岛内无底色 | `Themes/TextBox.axaml`（多行时为圆角矩形，前置图标用 `InnerLeftContent`）；岛内规则在 `Themes/Islands.axaml` |
-| Sidebar Item / Tab | 液滴选中；侧边栏岛可折叠 | 自定义（替代 `SukiSideMenu` 外观） |
-| List Row | 无分隔线；悬停中性浅底、选中液滴 | `ListBox` 项样式 |
+| Sidebar Item / Tab | 液滴选中；侧边栏岛可折叠 | 选项卡：`TabStrip`、`TabControl`（`Themes/Tabs.axaml`）；侧边栏：自定义（替代 `SukiSideMenu` 外观） |
+| List Row | 无分隔线；悬停中性浅底、选中液滴 | `ListBox` 默认项样式（`Themes/Lists.axaml`） |
 | Cover Card | 悬停抬起 + 播放按钮弹出；运行中、未安装、焦点光晕 | 自定义 `CoverCard` |
 | Launch Button | 可启动 / 准备中（自身即进度条）/ 等待 Steam / 运行中 / 未安装，同一位置变形 | 自定义 `LaunchButton` |
 | Toast | 胶囊岛、叠放、错误可展开 | 自定义宿主（替代 `SukiToastHost` 外观） |
 | Dialog | 悬浮岛 + 遮罩 | 自定义宿主或 `SukiDialogHost` 重新样式 |
-| Progress | 线性（确定/不确定）、圆环 | `ProgressBar` 样式 |
+| Progress | 线性（确定/不确定）、圆环 | `ProgressBar`（`Themes/ProgressBar.axaml`，线性；圆环待做） |
+
+设计稿没有单独画出的控件，按同一套规则实现：
+
+| 控件 | 做法 |
+|---|---|
+| 液滴 | `Controls/SelectionDrop`：放在列表、选项卡模板里、项目层下方，跟随选中项并取它的圆角；每条边是一个独立弹簧，移动方向前方的边用 snappy、后方的边用 bouncy，于是液滴先拉长再收拢；逐帧积分，打断时保留当前位置和速度 |
+| 下拉框 | 与输入框相同的胶囊和底色，右侧箭头展开时转 180°；下拉列表是浮岛，选中项酒红浅底；岛内平时无底色 |
+| 复选框、单选框 | 未选为 `fill/control-off`，选中为实心酒红加白色对勾或圆点，对勾和圆点用 bouncy 弹出；按下缩至 0.9 |
+| 分裂按钮 | 两个主按钮相隔 2 px、相邻一侧圆角收小，不用分隔线 |
+| 菜单、右键菜单、提示 | 浮岛；项无底色，悬停中性浅底；分组之间用 8 px 空白代替分隔线；文本框右键菜单有剪切、复制、粘贴、全选 |
+
+SukiUI 用普通样式（而不是控件主题）画列表、下拉框、复选框、单选框、提示和选项卡，普通样式的优先级高于任何控件主题，所以启动时由 `Themes/SukiStyleFilter` 移除这些样式（日志记录移除的数量）。
 
 其他需要自定义的控件：
 

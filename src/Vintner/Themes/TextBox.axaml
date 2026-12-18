@@ -4,9 +4,30 @@
     rounded rectangle for multi-line. Use InnerLeftContent for a leading icon.
 -->
 <ResourceDictionary xmlns="https://github.com/avaloniaui"
-                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:loc="using:Vintner.Localization">
+
+    <!-- One menu for all text fields; a flyout attaches to whichever field opens it. -->
+    <MenuFlyout x:Key="VtTextBoxContextFlyout" Placement="Pointer">
+        <MenuItem Header="{loc:Loc TextEdit.Cut}"
+                  Command="{Binding $parent[TextBox].Cut}"
+                  IsEnabled="{Binding $parent[TextBox].CanCut}"
+                  InputGesture="{x:Static TextBox.CutGesture}" />
+        <MenuItem Header="{loc:Loc TextEdit.Copy}"
+                  Command="{Binding $parent[TextBox].Copy}"
+                  IsEnabled="{Binding $parent[TextBox].CanCopy}"
+                  InputGesture="{x:Static TextBox.CopyGesture}" />
+        <MenuItem Header="{loc:Loc TextEdit.Paste}"
+                  Command="{Binding $parent[TextBox].Paste}"
+                  IsEnabled="{Binding $parent[TextBox].CanPaste}"
+                  InputGesture="{x:Static TextBox.PasteGesture}" />
+        <Separator />
+        <MenuItem Header="{loc:Loc TextEdit.SelectAll}"
+                  Command="{Binding $parent[TextBox].SelectAll}" />
+    </MenuFlyout>
 
     <ControlTheme x:Key="{x:Type TextBox}" TargetType="TextBox">
+        <Setter Property="ContextFlyout" Value="{StaticResource VtTextBoxContextFlyout}" />
         <Setter Property="Foreground" Value="{DynamicResource VtTextPrimary}" />
         <Setter Property="Background" Value="{DynamicResource VtBgSunken}" />
         <Setter Property="PlaceholderForeground" Value="{DynamicResource VtTextTertiary}" />

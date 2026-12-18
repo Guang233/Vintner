@@ -42,8 +42,23 @@ public sealed class ControlThemeTests
             return row;
         }
 
+        static Border Badge(string text, string? tone = null)
+        {
+            var badge = new Border { Child = new TextBlock { Text = text }, Classes = { "Badge" } };
+            if (tone is not null)
+            {
+                badge.Classes.Add(tone);
+            }
+
+            return badge;
+        }
+
+        static ListBox Segmented(string @class, int selected, params string[] items) =>
+            new() { Classes = { @class }, ItemsSource = items, SelectedIndex = selected };
+
         var disabled = Button("Disabled", "Primary");
         disabled.IsEnabled = false;
+        var rows = new ListBox { Width = 360, HorizontalAlignment = HorizontalAlignment.Left, ItemsSource = new List<string> { "Summer Pockets", "Atri", "Sanoba Witch" }, SelectedIndex = 1 };
         var content = new StackPanel
         {
             Spacing = 16,
@@ -59,7 +74,28 @@ public sealed class ControlThemeTests
                 Row(
                     new TextBox { Width = 260, PlaceholderText = "Search the library", InnerLeftContent = new MaterialIcon { Kind = MaterialIconKind.Magnify, Width = 16, Height = 16 } },
                     new TextBox { Width = 260, Text = "Summer Pockets" }),
-                new TextBox { Width = 532, Height = 80, AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, Text = "Multi-line text uses a rounded rectangle instead of a pill." },
+                new TextBox { Width = 532, Height = 80, HorizontalAlignment = HorizontalAlignment.Left, AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, Text = "Multi-line text uses a rounded rectangle instead of a pill." },
+                new TextBlock { Text = "Selection", Classes = { "Title2" } },
+                Row(
+                    new ComboBox { Width = 200, ItemsSource = new List<string> { "Recently played", "Title" }, SelectedIndex = 0 },
+                    new ComboBox { Width = 200, PlaceholderText = "Choose a runner" },
+                    new CheckBox { Content = "Checked", IsChecked = true },
+                    new CheckBox { Content = "Off", IsChecked = false },
+                    new CheckBox { IsThreeState = true, IsChecked = null }),
+                Row(
+                    new RadioButton { Content = "Manual", GroupName = "g", IsChecked = true },
+                    new RadioButton { Content = "Smart", GroupName = "g" },
+                    new SplitButton { Content = "Add game" }),
+                Row(
+                    Segmented("Segmented", 0, "All", "Favorites", "Recently played"),
+                    new TabStrip { ItemsSource = new List<string> { "Overview", "Settings", "Logs" }, SelectedIndex = 1 }),
+                Segmented("Chips", 1, "Visual novel", "Installed", "Steam"),
+                rows,
+                Row(
+                    new ProgressBar { Width = 200, Value = 45 },
+                    new ProgressBar { Width = 200, IsIndeterminate = true },
+                    Badge("BADGE"), Badge("NEW", "Accent"), Badge("OK", "Success"), Badge("WAIT", "Warning"),
+                    Badge("MISSING", "Danger"), Badge("INFO", "Info"), Badge("PROTON", "Solid")),
                 new Island
                 {
                     Content = new StackPanel
@@ -77,8 +113,8 @@ public sealed class ControlThemeTests
 
         var window = new Window
         {
-            Width = 760,
-            Height = 620,
+            Width = 860,
+            Height = 1040,
             RequestedThemeVariant = theme,
             Content = new Border { Background = Brushes.Transparent, Padding = new Thickness(32), Child = content },
         };
@@ -99,9 +135,52 @@ public sealed class ControlThemeTests
             var primary = window.GetVisualDescendants().OfType<Button>().First(b => b.Classes.Contains("Primary"));
             Assert.True(primary.TryFindResource("VtAccentDefault", theme, out var accent));
             Assert.Equal(((ISolidColorBrush)accent!).Color, ((ISolidColorBrush)primary.Background!).Color);
+
+            // SukiUI's plain styles for these controls are removed, so Vintner's templates apply.
+            var all = window.GetVisualDescendants().ToList();
+            Assert.All(all.OfType<CheckBox>(), c => Assert.Contains(c.GetVisualDescendants(), v => v is Border { Name: "Box" }));
+            Assert.All(all.OfType<RadioButton>(), r => Assert.Contains(r.GetVisualDescendants(), v => v is Border { Name: "Box" }));
+            Assert.All(all.OfType<ComboBox>(), c => Assert.Contains(c.GetVisualDescendants(), v => v is MaterialIcon { Name: "Chevron" }));
+            Assert.All(all.OfType<ListBox>(), l => Assert.Single(l.GetVisualDescendants().OfType<SelectionDrop>()));
             window.Close();
         }
 
+        return Task.CompletedTask;
+    });
+
+    [Fact]
+    public Task Selection_drop_stretches_over_the_new_item_then_settles_on_it() => Ui.Run(() =>
+    {
+        var list = new ListBox { Classes = { "Segmented" }, ItemsSource = new List<string> { "All", "Favorites", "Recently played" }, SelectedIndex = 0 };
+        var window = new Window { Width = 400, Height = 100, Content = list };
+        window.Show();
+        AppFixture.Pump();
+
+        var drop = list.GetVisualDescendants().OfType<SelectionDrop>().SingleOrDefault()
+            ?? throw new InvalidOperationException(string.Join(" > ", list.GetVisualDescendants().Select(v => v.GetType().Name + "#" + (v as StyledElement)?.Name)) + " theme=" + (list.Theme is null ? "null" : list.Theme.GetHashCode()) + " ct=" + list.Classes.Count);
+        Rect Bounds(int index)
+        {
+            var item = (Control)list.ContainerFromIndex(index)!;
+            return new Rect(item.TranslatePoint(default, drop)!.Value, item.Bounds.Size);
+        }
+
+        Assert.Equal(Bounds(0), drop.Current);
+
+        list.SelectedIndex = 2;
+        AppFixture.Pump();
+        Assert.True(drop.IsMoving);
+
+        // The leading edge (snappy) runs ahead of the trailing one (bouncy): the drop is longer
+        // than either item while it travels.
+        drop.Advance(0.12);
+        var moving = drop.Current!.Value;
+        Assert.True(moving.Width > Math.Max(Bounds(0).Width, Bounds(2).Width), $"width {moving.Width}");
+
+        drop.Advance(2);
+        var settled = drop.Current!.Value;
+        Assert.Equal(Bounds(2).X, settled.X, 1);
+        Assert.Equal(Bounds(2).Right, settled.Right, 1);
+        window.Close();
         return Task.CompletedTask;
     });
 

@@ -59,7 +59,7 @@
             </StackPanel>
 
             <!-- One filter row above everything it scopes. -->
-            <TabStrip Margin="-8,0,0,0" SelectedIndex="{Binding Range}">
+            <TabStrip Classes="Segmented" SelectedIndex="{Binding Range}">
                 <TabStripItem Content="{loc:Loc Stats.Range.Week}" />
                 <TabStripItem Content="{loc:Loc Stats.Range.Month}" />
                 <TabStripItem Content="{loc:Loc Stats.Range.Year}" />

@@ -1,0 +1,80 @@
+<!--
+    Badges (Figma "Badge", "Count Badge", "Running Dot"). A badge always carries text: a Border
+    with class Badge around a TextBlock. Tones are classes: (none) neutral, Accent, Success,
+    Warning, Danger, Info, Solid. Count is the round accent counter.
+-->
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <Style Selector="Border.Badge">
+        <Setter Property="Background" Value="{DynamicResource VtFillSecondary}" />
+        <Setter Property="CornerRadius" Value="6" />
+        <Setter Property="Padding" Value="6,0" />
+        <Setter Property="MinHeight" Value="20" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+    </Style>
+    <Style Selector="Border.Badge > TextBlock">
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="LineHeight" Value="14" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="LetterSpacing" Value="0.2" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="Foreground" Value="{DynamicResource VtTextSecondary}" />
+    </Style>
+
+    <Style Selector="Border.Badge.Accent">
+        <Setter Property="Background" Value="{DynamicResource VtAccentSubtle}" />
+    </Style>
+    <Style Selector="Border.Badge.Accent > TextBlock">
+        <Setter Property="Foreground" Value="{DynamicResource VtTextAccent}" />
+    </Style>
+    <Style Selector="Border.Badge.Success">
+        <Setter Property="Background" Value="{DynamicResource VtStatusSuccessBg}" />
+    </Style>
+    <Style Selector="Border.Badge.Success > TextBlock">
+        <Setter Property="Foreground" Value="{DynamicResource VtStatusSuccessFg}" />
+    </Style>
+    <Style Selector="Border.Badge.Warning">
+        <Setter Property="Background" Value="{DynamicResource VtStatusWarningBg}" />
+    </Style>
+    <Style Selector="Border.Badge.Warning > TextBlock">
+        <Setter Property="Foreground" Value="{DynamicResource VtStatusWarningFg}" />
+    </Style>
+    <Style Selector="Border.Badge.Danger">
+        <Setter Property="Background" Value="{DynamicResource VtStatusDangerBg}" />
+    </Style>
+    <Style Selector="Border.Badge.Danger > TextBlock">
+        <Setter Property="Foreground" Value="{DynamicResource VtStatusDangerFg}" />
+    </Style>
+    <Style Selector="Border.Badge.Info">
+        <Setter Property="Background" Value="{DynamicResource VtStatusInfoBg}" />
+    </Style>
+    <Style Selector="Border.Badge.Info > TextBlock">
+        <Setter Property="Foreground" Value="{DynamicResource VtStatusInfoFg}" />
+    </Style>
+    <Style Selector="Border.Badge.Solid">
+        <Setter Property="Background" Value="{DynamicResource VtAccentDefault}" />
+    </Style>
+    <Style Selector="Border.Badge.Solid > TextBlock">
+        <Setter Property="Foreground" Value="{DynamicResource VtTextOnAccent}" />
+    </Style>
+
+    <!-- Count badge: 16 px round counter. -->
+    <Style Selector="Border.Count">
+        <Setter Property="Background" Value="{DynamicResource VtAccentDefault}" />
+        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="MinWidth" Value="16" />
+        <Setter Property="Height" Value="16" />
+        <Setter Property="Padding" Value="4,0" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Border.Count > TextBlock">
+        <Setter Property="FontSize" Value="10" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{DynamicResource VtTextOnAccent}" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+</Styles>

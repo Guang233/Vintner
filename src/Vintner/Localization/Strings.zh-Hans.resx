@@ -2448,4 +2448,16 @@
   <data name="LaunchOption.dri-prime.Hint" xml:space="preserve">
     <value>双显卡电脑上让游戏在独立显卡上渲染（DRI_PRIME）。</value>
   </data>
+  <data name="TextEdit.Cut" xml:space="preserve">
+    <value>剪切</value>
+  </data>
+  <data name="TextEdit.Copy" xml:space="preserve">
+    <value>复制</value>
+  </data>
+  <data name="TextEdit.Paste" xml:space="preserve">
+    <value>粘贴</value>
+  </data>
+  <data name="TextEdit.SelectAll" xml:space="preserve">
+    <value>全选</value>
+  </data>
 </root>

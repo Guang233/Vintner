@@ -85,6 +85,7 @@
             <Color x:Key="VtEffectFocusGlowColor">#3DB83F66</Color>
             <SolidColorBrush x:Key="VtEffectFocusGlow" Color="#3DB83F66" />
             <BoxShadows x:Key="VtShadowFloat">0 8 28 0 #14000000, 0 1 3 0 #14000000</BoxShadows>
+            <BoxShadows x:Key="VtShadowLarge">0 16 40 0 #29000000, 0 4 12 0 #14000000</BoxShadows>
             <BoxShadows x:Key="VtShadowFocusHalo">0 0 0 4 #3DB83F66</BoxShadows>
         </ResourceDictionary>
         <ResourceDictionary x:Key="Dark">
@@ -169,6 +170,7 @@
             <Color x:Key="VtEffectFocusGlowColor">#52E08FA9</Color>
             <SolidColorBrush x:Key="VtEffectFocusGlow" Color="#52E08FA9" />
             <BoxShadows x:Key="VtShadowFloat">0 8 28 0 #66000000, 0 1 3 0 #66000000</BoxShadows>
+            <BoxShadows x:Key="VtShadowLarge">0 16 40 0 #99000000, 0 4 12 0 #66000000</BoxShadows>
             <BoxShadows x:Key="VtShadowFocusHalo">0 0 0 4 #52E08FA9</BoxShadows>
         </ResourceDictionary>
     </ResourceDictionary.ThemeDictionaries>

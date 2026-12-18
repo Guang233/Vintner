@@ -2448,4 +2448,16 @@
   <data name="LaunchOption.dri-prime.Hint" xml:space="preserve">
     <value>On computers with two GPUs the game renders on the discrete one (DRI_PRIME).</value>
   </data>
+  <data name="TextEdit.Cut" xml:space="preserve">
+    <value>Cut</value>
+  </data>
+  <data name="TextEdit.Copy" xml:space="preserve">
+    <value>Copy</value>
+  </data>
+  <data name="TextEdit.Paste" xml:space="preserve">
+    <value>Paste</value>
+  </data>
+  <data name="TextEdit.SelectAll" xml:space="preserve">
+    <value>Select all</value>
+  </data>
 </root>

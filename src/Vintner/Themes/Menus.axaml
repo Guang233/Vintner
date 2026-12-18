@@ -1,0 +1,183 @@
+<!--
+    Menus, context menus and tooltips: floating islands (docs/06-ui-design.md §2.1). Items have
+    no fill until hovered; groups are separated by space, not lines. Popups are windows of their
+    own, so the island keeps a margin for its shadow.
+-->
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:mi="using:Material.Icons.Avalonia"
+                    xmlns:conv="using:Avalonia.Controls.Converters">
+
+    <conv:PlatformKeyGestureConverter x:Key="VtKeyGestureConverter" />
+    <Thickness x:Key="VtPopupShadowMargin">12,6,12,18</Thickness>
+
+    <ControlTheme x:Key="VtMenuPresenterBase" TargetType="MenuBase">
+        <Setter Property="Background" Value="{DynamicResource VtBgElevated}" />
+        <Setter Property="Foreground" Value="{DynamicResource VtTextPrimary}" />
+        <Setter Property="CornerRadius" Value="{StaticResource VtRadiusLg}" />
+        <Setter Property="Padding" Value="6" />
+        <Setter Property="MinWidth" Value="180" />
+        <Setter Property="MaxWidth" Value="420" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Margin="{StaticResource VtPopupShadowMargin}"
+                        Background="{TemplateBinding Background}"
+                        CornerRadius="{TemplateBinding CornerRadius}"
+                        BoxShadow="{DynamicResource VtShadowFloat}"
+                        Padding="{TemplateBinding Padding}">
+                    <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                        <ItemsPresenter Name="PART_ItemsPresenter"
+                                        ItemsPanel="{TemplateBinding ItemsPanel}"
+                                        Grid.IsSharedSizeScope="True"
+                                        KeyboardNavigation.TabNavigation="Continue" />
+                    </ScrollViewer>
+                </Border>
+            </ControlTemplate>
+        </Setter>
+    </ControlTheme>
+
+    <ControlTheme x:Key="{x:Type MenuFlyoutPresenter}" TargetType="MenuFlyoutPresenter" BasedOn="{StaticResource VtMenuPresenterBase}" />
+    <ControlTheme x:Key="{x:Type ContextMenu}" TargetType="ContextMenu" BasedOn="{StaticResource VtMenuPresenterBase}" />
+
+    <ControlTheme x:Key="{x:Type MenuItem}" TargetType="MenuItem">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource VtTextPrimary}" />
+        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="Padding" Value="10,0" />
+        <Setter Property="MinHeight" Value="36" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Panel>
+                    <Border Name="PART_Root"
+                            Background="{TemplateBinding Background}"
+                            CornerRadius="{TemplateBinding CornerRadius}"
+                            MinHeight="{TemplateBinding MinHeight}"
+                            Padding="{TemplateBinding Padding}">
+                        <Border.Transitions>
+                            <Transitions>
+                                <BrushTransition Property="Background" Duration="{StaticResource VtDurationInstant}" />
+                            </Transitions>
+                        </Border.Transitions>
+                        <Grid VerticalAlignment="Center">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" SharedSizeGroup="VtMenuIcon" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" SharedSizeGroup="VtMenuGesture" />
+                                <ColumnDefinition Width="Auto" SharedSizeGroup="VtMenuChevron" />
+                            </Grid.ColumnDefinitions>
+                            <Panel Name="IconArea" Margin="0,0,10,0" IsVisible="False">
+                                <ContentPresenter Name="PART_IconPresenter"
+                                                  Width="18" Height="18"
+                                                  Foreground="{DynamicResource VtTextSecondary}"
+                                                  Content="{TemplateBinding Icon}" />
+                                <mi:MaterialIcon Name="CheckGlyph" Kind="Check" Width="18" Height="18"
+                                                 Foreground="{DynamicResource VtTextAccent}" IsVisible="False" />
+                            </Panel>
+                            <ContentPresenter Name="PART_HeaderPresenter"
+                                              Grid.Column="1"
+                                              VerticalAlignment="Center"
+                                              Content="{TemplateBinding Header}"
+                                              ContentTemplate="{TemplateBinding HeaderTemplate}"
+                                              RecognizesAccessKey="True" />
+                            <TextBlock Name="PART_InputGestureText"
+                                       Grid.Column="2"
+                                       Margin="24,0,0,0"
+                                       VerticalAlignment="Center"
+                                       FontSize="12"
+                                       Foreground="{DynamicResource VtTextTertiary}"
+                                       Text="{TemplateBinding InputGesture, Converter={StaticResource VtKeyGestureConverter}}" />
+                            <mi:MaterialIcon Name="Chevron"
+                                             Grid.Column="3"
+                                             Kind="ChevronRight"
+                                             Width="16" Height="16"
+                                             Margin="8,0,0,0"
+                                             Foreground="{DynamicResource VtTextTertiary}"
+                                             IsVisible="False" />
+                        </Grid>
+                    </Border>
+                    <Popup Name="PART_Popup"
+                           WindowManagerAddShadowHint="False"
+                           Placement="RightEdgeAlignedTop"
+                           HorizontalOffset="-6"
+                           VerticalOffset="-12"
+                           IsLightDismissEnabled="False"
+                           IsOpen="{TemplateBinding IsSubMenuOpen, Mode=TwoWay}">
+                        <Border Margin="{StaticResource VtPopupShadowMargin}"
+                                Background="{DynamicResource VtBgElevated}"
+                                CornerRadius="{StaticResource VtRadiusLg}"
+                                BoxShadow="{DynamicResource VtShadowFloat}"
+                                Padding="6"
+                                MinWidth="180">
+                            <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                                <ItemsPresenter Name="PART_ItemsPresenter"
+                                                ItemsPanel="{TemplateBinding ItemsPanel}"
+                                                Grid.IsSharedSizeScope="True" />
+                            </ScrollViewer>
+                        </Border>
+                    </Popup>
+                </Panel>
+            </ControlTemplate>
+        </Setter>
+
+        <Style Selector="^:icon /template/ Panel#IconArea, ^:toggle /template/ Panel#IconArea, ^:radio /template/ Panel#IconArea">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="^:checked /template/ mi|MaterialIcon#CheckGlyph">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="^:not(:empty) /template/ mi|MaterialIcon#Chevron">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="^:selected /template/ Border#PART_Root, ^:pointerover /template/ Border#PART_Root, ^:open /template/ Border#PART_Root">
+            <Setter Property="Background" Value="{DynamicResource VtFillHover}" />
+        </Style>
+        <Style Selector="^:pressed /template/ Border#PART_Root">
+            <Setter Property="Background" Value="{DynamicResource VtFillPressed}" />
+        </Style>
+        <Style Selector="^:disabled">
+            <Setter Property="Opacity" Value="0.4" />
+            <Setter Property="Cursor" Value="Arrow" />
+        </Style>
+    </ControlTheme>
+
+    <!-- Groups in menus are separated by space instead of a line. -->
+    <ControlTheme x:Key="{x:Type Separator}" TargetType="Separator">
+        <Setter Property="Height" Value="8" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Panel />
+            </ControlTemplate>
+        </Setter>
+    </ControlTheme>
+
+    <ControlTheme x:Key="{x:Type ToolTip}" TargetType="ToolTip">
+        <Setter Property="Background" Value="{DynamicResource VtBgElevated}" />
+        <Setter Property="Foreground" Value="{DynamicResource VtTextPrimary}" />
+        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="Padding" Value="10,6" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="MaxWidth" Value="360" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Margin="8,4,8,12"
+                        Background="{TemplateBinding Background}"
+                        CornerRadius="{TemplateBinding CornerRadius}"
+                        BoxShadow="{DynamicResource VtShadowFloat}"
+                        Padding="{TemplateBinding Padding}">
+                    <ContentPresenter Name="PART_ContentPresenter"
+                                      Content="{TemplateBinding Content}"
+                                      ContentTemplate="{TemplateBinding ContentTemplate}">
+                        <ContentPresenter.Styles>
+                            <Style Selector="TextBlock">
+                                <Setter Property="TextWrapping" Value="Wrap" />
+                            </Style>
+                        </ContentPresenter.Styles>
+                    </ContentPresenter>
+                </Border>
+            </ControlTemplate>
+        </Setter>
+    </ControlTheme>
+</ResourceDictionary>

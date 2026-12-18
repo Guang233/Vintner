@@ -1,0 +1,162 @@
+<!--
+    Check box and radio button. Not in the Figma library; drawn in the same language as the
+    toggle (docs/06-ui-design.md §2.1): one fill and no stroke. Off is the control-off fill,
+    on is solid accent with a white mark that pops in on the bouncy spring.
+-->
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:anim="using:Vintner.Animation">
+
+    <ControlTheme x:Key="VtCheckBase" TargetType="ToggleButton">
+        <Setter Property="Background" Value="{DynamicResource VtFillControlOff}" />
+        <Setter Property="Foreground" Value="{DynamicResource VtTextPrimary}" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Padding" Value="10,0,0,0" />
+        <Setter Property="MinHeight" Value="28" />
+
+        <Style Selector="^:pointerover /template/ Border#Box">
+            <Setter Property="Background" Value="{DynamicResource VtFillSecondaryPressed}" />
+        </Style>
+        <Style Selector="^:pressed /template/ Border#Box">
+            <Setter Property="RenderTransform" Value="scale(0.9)" />
+        </Style>
+        <Style Selector="^:checked /template/ Border#Box, ^:indeterminate /template/ Border#Box">
+            <Setter Property="Background" Value="{DynamicResource VtAccentDefault}" />
+        </Style>
+        <Style Selector="^:checked:pointerover /template/ Border#Box, ^:indeterminate:pointerover /template/ Border#Box">
+            <Setter Property="Background" Value="{DynamicResource VtAccentHover}" />
+        </Style>
+        <Style Selector="^:focus-visible /template/ Border#Box">
+            <Setter Property="BoxShadow" Value="{DynamicResource VtShadowFocusHalo}" />
+        </Style>
+        <Style Selector="^:disabled">
+            <Setter Property="Opacity" Value="0.4" />
+            <Setter Property="Cursor" Value="Arrow" />
+        </Style>
+    </ControlTheme>
+
+    <ControlTheme x:Key="{x:Type CheckBox}" TargetType="CheckBox" BasedOn="{StaticResource VtCheckBase}">
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Grid ColumnDefinitions="Auto,*" Background="Transparent">
+                    <Border Name="Box"
+                            Width="20" Height="20"
+                            VerticalAlignment="Center"
+                            CornerRadius="6"
+                            Background="{TemplateBinding Background}"
+                            RenderTransformOrigin="50%,50%"
+                            RenderTransform="none">
+                        <Border.Transitions>
+                            <Transitions>
+                                <BrushTransition Property="Background" Duration="{StaticResource VtDurationFast}" />
+                                <BoxShadowsTransition Property="BoxShadow" Duration="{StaticResource VtDurationFast}" />
+                                <TransformOperationsTransition Property="RenderTransform"
+                                                               Duration="{x:Static anim:Springs.SnappyDuration}"
+                                                               Easing="{x:Static anim:Springs.Snappy}" />
+                            </Transitions>
+                        </Border.Transitions>
+                        <Panel>
+                            <Path Name="Check"
+                                  Data="M 5 10.5 L 8.5 14 L 15 7"
+                                  Stroke="{DynamicResource VtTextOnAccent}"
+                                  StrokeThickness="2"
+                                  StrokeLineCap="Round"
+                                  StrokeJoin="Round"
+                                  Opacity="0"
+                                  RenderTransformOrigin="50%,50%"
+                                  RenderTransform="scale(0.4)">
+                                <Path.Transitions>
+                                    <Transitions>
+                                        <DoubleTransition Property="Opacity" Duration="{StaticResource VtDurationInstant}" />
+                                        <TransformOperationsTransition Property="RenderTransform"
+                                                                       Duration="{x:Static anim:Springs.BouncyDuration}"
+                                                                       Easing="{x:Static anim:Springs.Bouncy}" />
+                                    </Transitions>
+                                </Path.Transitions>
+                            </Path>
+                            <Border Name="Dash"
+                                    Width="10" Height="2" CornerRadius="1"
+                                    Background="{DynamicResource VtTextOnAccent}"
+                                    HorizontalAlignment="Center" VerticalAlignment="Center"
+                                    IsVisible="False" />
+                        </Panel>
+                    </Border>
+                    <ContentPresenter Name="PART_ContentPresenter"
+                                      Grid.Column="1"
+                                      Content="{TemplateBinding Content}"
+                                      ContentTemplate="{TemplateBinding ContentTemplate}"
+                                      Padding="{TemplateBinding Padding}"
+                                      Foreground="{TemplateBinding Foreground}"
+                                      VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                      IsVisible="{TemplateBinding Content, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                      RecognizesAccessKey="True" />
+                </Grid>
+            </ControlTemplate>
+        </Setter>
+
+        <Style Selector="^:checked /template/ Path#Check">
+            <Setter Property="Opacity" Value="1" />
+            <Setter Property="RenderTransform" Value="none" />
+        </Style>
+        <Style Selector="^:indeterminate /template/ Border#Dash">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+    </ControlTheme>
+
+    <ControlTheme x:Key="{x:Type RadioButton}" TargetType="RadioButton" BasedOn="{StaticResource VtCheckBase}">
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Grid ColumnDefinitions="Auto,*" Background="Transparent">
+                    <Border Name="Box"
+                            Width="20" Height="20"
+                            VerticalAlignment="Center"
+                            CornerRadius="10"
+                            Background="{TemplateBinding Background}"
+                            RenderTransformOrigin="50%,50%"
+                            RenderTransform="none">
+                        <Border.Transitions>
+                            <Transitions>
+                                <BrushTransition Property="Background" Duration="{StaticResource VtDurationFast}" />
+                                <BoxShadowsTransition Property="BoxShadow" Duration="{StaticResource VtDurationFast}" />
+                                <TransformOperationsTransition Property="RenderTransform"
+                                                               Duration="{x:Static anim:Springs.SnappyDuration}"
+                                                               Easing="{x:Static anim:Springs.Snappy}" />
+                            </Transitions>
+                        </Border.Transitions>
+                        <Ellipse Name="Dot"
+                                 Width="8" Height="8"
+                                 Fill="{DynamicResource VtTextOnAccent}"
+                                 Opacity="0"
+                                 RenderTransformOrigin="50%,50%"
+                                 RenderTransform="scale(0)">
+                            <Ellipse.Transitions>
+                                <Transitions>
+                                    <DoubleTransition Property="Opacity" Duration="{StaticResource VtDurationInstant}" />
+                                    <TransformOperationsTransition Property="RenderTransform"
+                                                                   Duration="{x:Static anim:Springs.BouncyDuration}"
+                                                                   Easing="{x:Static anim:Springs.Bouncy}" />
+                                </Transitions>
+                            </Ellipse.Transitions>
+                        </Ellipse>
+                    </Border>
+                    <ContentPresenter Name="PART_ContentPresenter"
+                                      Grid.Column="1"
+                                      Content="{TemplateBinding Content}"
+                                      ContentTemplate="{TemplateBinding ContentTemplate}"
+                                      Padding="{TemplateBinding Padding}"
+                                      Foreground="{TemplateBinding Foreground}"
+                                      VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                      IsVisible="{TemplateBinding Content, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                      RecognizesAccessKey="True" />
+                </Grid>
+            </ControlTemplate>
+        </Setter>
+
+        <Style Selector="^:checked /template/ Ellipse#Dot">
+            <Setter Property="Opacity" Value="1" />
+            <Setter Property="RenderTransform" Value="none" />
+        </Style>
+    </ControlTheme>
+</ResourceDictionary>

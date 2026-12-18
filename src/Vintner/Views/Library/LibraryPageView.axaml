@@ -45,19 +45,6 @@
             <Setter Property="FontWeight" Value="SemiBold" />
             <Setter Property="Foreground" Value="White" />
         </Style>
-        <!-- Filter chips -->
-        <Style Selector="ListBox.Chips">
-            <Setter Property="Background" Value="Transparent" />
-            <Setter Property="ItemsPanel">
-                <ItemsPanelTemplate>
-                    <StackPanel Orientation="Horizontal" Spacing="4" />
-                </ItemsPanelTemplate>
-            </Setter>
-        </Style>
-        <Style Selector="ListBox.Chips ListBoxItem">
-            <Setter Property="Padding" Value="14,6" />
-            <Setter Property="CornerRadius" Value="16" />
-        </Style>
         <!-- List rows -->
         <Style Selector="Grid.Row">
             <Setter Property="Background" Value="Transparent" />
@@ -146,10 +133,11 @@
             </DockPanel>
 
             <!-- Filters and collections (FR-LIB-07) -->
-            <ScrollViewer Grid.Row="1" Margin="0,16,0,12" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled"
+            <!-- Negative margin and padding leave room for the segmented island's shadow. -->
+            <ScrollViewer Grid.Row="1" Margin="-16,8,-16,-4" Padding="16,8,16,20" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled"
                           IsVisible="{Binding !IsLibraryEmpty}">
-                <StackPanel Orientation="Horizontal" Spacing="4">
-                    <ListBox Classes="Chips" ItemsSource="{Binding Filters}" SelectedItem="{Binding SelectedFilter}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <ListBox Classes="Segmented" ItemsSource="{Binding Filters}" SelectedItem="{Binding SelectedFilter}">
                         <ListBox.ItemTemplate>
                             <DataTemplate x:DataType="lib:LibraryChip">
                                 <Panel>
@@ -170,7 +158,7 @@
                             </DataTemplate>
                         </ListBox.ItemTemplate>
                     </ListBox>
-                    <Button Classes="Basic" Padding="10,6" VerticalAlignment="Center" ToolTip.Tip="{loc:Loc Collection.New}">
+                    <Button Classes="Icon" VerticalAlignment="Center" ToolTip.Tip="{loc:Loc Collection.New}">
                         <mi:MaterialIcon Kind="Plus" />
                         <Button.Flyout>
                             <MenuFlyout>
