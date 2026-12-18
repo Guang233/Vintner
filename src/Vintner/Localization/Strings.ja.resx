@@ -102,29 +102,11 @@
   <data name="Settings.Accent.CustomColor" xml:space="preserve">
     <value>色（#RRGGBB）</value>
   </data>
-  <data name="Settings.Background" xml:space="preserve">
-    <value>背景スタイル</value>
-  </data>
-  <data name="Settings.Background.GradientSoft" xml:space="preserve">
-    <value>ソフトグラデーション</value>
-  </data>
-  <data name="Settings.Background.Gradient" xml:space="preserve">
-    <value>グラデーション</value>
-  </data>
-  <data name="Settings.Background.GradientDarker" xml:space="preserve">
-    <value>ダークグラデーション</value>
-  </data>
-  <data name="Settings.Background.Flat" xml:space="preserve">
-    <value>フラット</value>
-  </data>
-  <data name="Settings.Background.Bubble" xml:space="preserve">
-    <value>バブル</value>
-  </data>
   <data name="Settings.ReduceMotion" xml:space="preserve">
     <value>動きを減らす</value>
   </data>
   <data name="Settings.ReduceMotion.Description" xml:space="preserve">
-    <value>背景のアニメーションとトランジションを無効にします。</value>
+    <value>伸び縮みや弾むアニメーションの代わりに短いフェードを使います。</value>
   </data>
   <data name="Settings.About" xml:space="preserve">
     <value>情報</value>
@@ -2459,5 +2441,44 @@
   </data>
   <data name="TextEdit.SelectAll" xml:space="preserve">
     <value>すべて選択</value>
+  </data>
+  <data name="Placeholder.GameTitle" xml:space="preserve">
+    <value>ゲームのタイトル</value>
+  </data>
+  <data name="Placeholder.OriginalTitle" xml:space="preserve">
+    <value>原語のタイトル</value>
+  </data>
+  <data name="Placeholder.SortTitle" xml:space="preserve">
+    <value>空欄ならタイトル順</value>
+  </data>
+  <data name="Placeholder.List" xml:space="preserve">
+    <value>複数はカンマで区切る</value>
+  </data>
+  <data name="Placeholder.Description" xml:space="preserve">
+    <value>説明を追加</value>
+  </data>
+  <data name="Placeholder.Notes" xml:space="preserve">
+    <value>自分用のメモ（ここにだけ表示）</value>
+  </data>
+  <data name="Placeholder.Executable" xml:space="preserve">
+    <value>ゲームの実行ファイルのパス</value>
+  </data>
+  <data name="Placeholder.Arguments" xml:space="preserve">
+    <value>例：-windowed</value>
+  </data>
+  <data name="Placeholder.Environment" xml:space="preserve">
+    <value>1 行に 1 つ（例：DXVK_HUD=1）</value>
+  </data>
+  <data name="Placeholder.Password" xml:space="preserve">
+    <value>アーカイブのパスワード</value>
+  </data>
+  <data name="Placeholder.RuleValue" xml:space="preserve">
+    <value>一致させる文字</value>
+  </data>
+  <data name="Placeholder.PrefixName" xml:space="preserve">
+    <value>例：ビジュアルノベル</value>
+  </data>
+  <data name="Placeholder.NotSet" xml:space="preserve">
+    <value>未設定</value>
   </data>
 </root>

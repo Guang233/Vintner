@@ -19,7 +19,7 @@
         <!-- Setup -->
         <StackPanel Spacing="6" IsVisible="{Binding IsSetup}">
             <TextBlock Text="{loc:Loc Add.Name}" Opacity="0.7" FontSize="12" />
-            <TextBox Text="{Binding Title}" />
+            <TextBox Text="{Binding Title}" PlaceholderText="{loc:Loc Placeholder.GameTitle}" />
             <StackPanel Spacing="6" IsVisible="{Binding HasPrefixes}">
                 <TextBlock Text="{loc:Loc Install.Prefix}" Opacity="0.7" FontSize="12" Margin="0,8,0,0" />
                 <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding PrefixChoices}" SelectedItem="{Binding SelectedPrefix}" />
@@ -73,7 +73,7 @@
             </ListBox>
             <Button HorizontalAlignment="Left" Content="{loc:Loc Install.Browse}" Command="{Binding BrowseCommand}" />
             <TextBlock Text="{loc:Loc Add.Name}" Opacity="0.7" FontSize="12" Margin="0,8,0,0" />
-            <TextBox Text="{Binding Title}" />
+            <TextBox Text="{Binding Title}" PlaceholderText="{loc:Loc Placeholder.GameTitle}" />
             <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Margin="0,16,0,0">
                 <Button Content="{loc:Loc Common.Cancel}" Command="{Binding CancelCommand}" />
                 <Button Classes="Flat" Content="{loc:Loc Add.Confirm}" Command="{Binding AddCommand}" IsDefault="True" />

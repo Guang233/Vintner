@@ -113,7 +113,11 @@ public sealed class SelectionDrop : Control
             return;
         }
 
-        if (_animateNext || _frameRequested)
+        if (Motion.Reduced)
+        {
+            Snap(rect); // no stretching with reduced motion
+        }
+        else if (_animateNext || _frameRequested)
         {
             _animateNext = false;
             MoveTo(rect);

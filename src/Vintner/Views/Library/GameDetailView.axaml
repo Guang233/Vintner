@@ -161,15 +161,15 @@
                         <controls:Island>
                             <StackPanel>
                                 <TextBlock Classes="Label" Margin="0,0,0,4" Text="{loc:Loc Detail.Title}" />
-                                <TextBox Text="{Binding EditTitle}" />
+                                <TextBox Text="{Binding EditTitle}" PlaceholderText="{loc:Loc Placeholder.GameTitle}" />
                                 <Grid ColumnDefinitions="*,12,*">
                                     <StackPanel>
                                         <TextBlock Classes="Label" Text="{loc:Loc Detail.OriginalTitle}" />
-                                        <TextBox Text="{Binding EditOriginalTitle}" />
+                                        <TextBox Text="{Binding EditOriginalTitle}" PlaceholderText="{loc:Loc Placeholder.OriginalTitle}" />
                                     </StackPanel>
                                     <StackPanel Grid.Column="2">
                                         <TextBlock Classes="Label" Text="{loc:Loc Detail.SortTitle}" />
-                                        <TextBox Text="{Binding EditSortTitle}" />
+                                        <TextBox Text="{Binding EditSortTitle}" PlaceholderText="{loc:Loc Placeholder.SortTitle}" />
                                     </StackPanel>
                                 </Grid>
                                 <Grid ColumnDefinitions="160,12,*">
@@ -179,15 +179,15 @@
                                     </StackPanel>
                                     <StackPanel Grid.Column="2">
                                         <TextBlock Classes="Label" Text="{loc:Loc Detail.Developers}" />
-                                        <TextBox Text="{Binding EditDevelopers}" />
+                                        <TextBox Text="{Binding EditDevelopers}" PlaceholderText="{loc:Loc Placeholder.List}" />
                                     </StackPanel>
                                 </Grid>
                                 <TextBlock Classes="Label" Text="{loc:Loc Detail.Tags}" />
-                                <TextBox Text="{Binding EditTags}" />
+                                <TextBox Text="{Binding EditTags}" PlaceholderText="{loc:Loc Placeholder.List}" />
                                 <TextBlock Classes="Label" Text="{loc:Loc Detail.Description}" />
-                                <TextBox Text="{Binding EditDescription}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="120" MaxHeight="320" />
+                                <TextBox Text="{Binding EditDescription}" PlaceholderText="{loc:Loc Placeholder.Description}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="120" MaxHeight="320" />
                                 <TextBlock Classes="Label" Text="{loc:Loc Detail.Notes}" />
-                                <TextBox Text="{Binding EditNotes}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="70" />
+                                <TextBox Text="{Binding EditNotes}" PlaceholderText="{loc:Loc Placeholder.Notes}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="70" />
                                 <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Margin="0,12,0,0"
                                             IsVisible="{Binding IsInfoDirty}">
                                     <Button Content="{loc:Loc Common.Cancel}" Command="{Binding ResetInfoCommand}" />
@@ -434,17 +434,17 @@
                                 <DockPanel>
                                     <Button DockPanel.Dock="Right" Margin="8,0,0,0" Content="{loc:Loc Common.Browse}"
                                             Command="{Binding BrowseExecutableCommand}" />
-                                    <TextBox Classes="Mono" Text="{Binding Executable}" />
+                                    <TextBox Classes="Mono" Text="{Binding Executable}" PlaceholderText="{loc:Loc Placeholder.Executable}" />
                                 </DockPanel>
                                 <TextBlock Classes="Label" Text="{loc:Loc Profile.Arguments}" />
-                                <TextBox Classes="Mono" Text="{Binding Arguments}" />
+                                <TextBox Classes="Mono" Text="{Binding Arguments}" PlaceholderText="{loc:Loc Placeholder.Arguments}" />
                                 <TextBlock Classes="Label" Text="{loc:Loc Profile.WorkingDirectory}" />
                                 <TextBox Classes="Mono" Text="{Binding WorkingDirectory}" PlaceholderText="{loc:Loc Profile.WorkingDirectory.Hint}" />
                                 <TextBlock Classes="Label" Text="{loc:Loc Profile.CommandTemplate}" />
                                 <TextBox Classes="Mono" Text="{Binding CommandTemplate}" PlaceholderText="gamemoderun %command%" />
                                 <TextBlock Classes="Hint" Text="{loc:Loc Profile.CommandTemplate.Hint}" />
                                 <TextBlock Classes="Label" Text="{loc:Loc Profile.Environment}" />
-                                <TextBox Classes="Mono" Text="{Binding EnvironmentText}" AcceptsReturn="True" MinHeight="80" />
+                                <TextBox Classes="Mono" Text="{Binding EnvironmentText}" PlaceholderText="{loc:Loc Placeholder.Environment}" AcceptsReturn="True" MinHeight="80" />
                                 <TextBlock Classes="Hint" Text="{loc:Loc Profile.Environment.Hint}" />
                             </StackPanel>
                         </controls:Island>

@@ -35,7 +35,7 @@
                             <ComboBox Grid.Column="1" Margin="8,0,0,0" ItemsSource="{Binding Operators}" SelectedItem="{Binding SelectedOperator}" HorizontalAlignment="Stretch" />
                             <ComboBox Grid.Column="2" Margin="8,0,0,0" ItemsSource="{Binding Choices}" SelectedItem="{Binding SelectedChoice}" HorizontalAlignment="Stretch"
                                       IsVisible="{Binding HasChoices}" />
-                            <TextBox Grid.Column="2" Margin="8,0,0,0" Text="{Binding Value}" IsVisible="{Binding HasText}" />
+                            <TextBox Grid.Column="2" Margin="8,0,0,0" Text="{Binding Value}" IsVisible="{Binding HasText}" PlaceholderText="{loc:Loc Placeholder.RuleValue}" />
                             <TextBlock Grid.Column="3" Margin="6,0,0,0" Text="{Binding Unit}" VerticalAlignment="Center" Opacity="0.65" />
                             <Button Grid.Column="4" Margin="4,0,0,0" Classes="Basic" Command="{Binding RemoveCommand}" ToolTip.Tip="{loc:Loc Common.Delete}">
                                 <mi:MaterialIcon Kind="Close" />

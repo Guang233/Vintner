@@ -2,7 +2,6 @@ using System.Collections.ObjectModel;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using SukiUI.Dialogs;
-using SukiUI.Enums;
 using SukiUI.Toasts;
 using Vintner.Core.Settings;
 using Vintner.Services;
@@ -48,9 +47,6 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         Tasks = tasks;
         ToastManager = toastManager;
         DialogManager = dialogManager;
-
-        ApplyWindowSettings(settings.Current.Appearance);
-        settings.Changed += (_, s) => Dispatcher.UIThread.Post(() => ApplyWindowSettings(s.Appearance));
     }
 
     public ObservableCollection<PageViewModel> Pages { get; }
@@ -88,32 +84,10 @@ public sealed partial class MainWindowViewModel : ViewModelBase
 
     public ISukiDialogManager DialogManager { get; }
 
-    [ObservableProperty]
-    public partial SukiBackgroundStyle BackgroundStyle { get; set; }
-
-    [ObservableProperty]
-    public partial bool BackgroundAnimationEnabled { get; set; }
-
-    [ObservableProperty]
-    public partial bool BackgroundTransitionsEnabled { get; set; }
-
     partial void OnActivePageChanged(PageViewModel oldValue, PageViewModel newValue)
     {
         oldValue?.OnDeactivated();
         newValue.OnActivated();
     }
 
-    private void ApplyWindowSettings(AppearanceSettings appearance)
-    {
-        BackgroundStyle = appearance.Background switch
-        {
-            Core.Settings.BackgroundStyle.Gradient => SukiBackgroundStyle.Gradient,
-            Core.Settings.BackgroundStyle.GradientDarker => SukiBackgroundStyle.GradientDarker,
-            Core.Settings.BackgroundStyle.Flat => SukiBackgroundStyle.Flat,
-            Core.Settings.BackgroundStyle.Bubble => SukiBackgroundStyle.Bubble,
-            _ => SukiBackgroundStyle.GradientSoft,
-        };
-        BackgroundAnimationEnabled = !appearance.ReduceMotion;
-        BackgroundTransitionsEnabled = !appearance.ReduceMotion;
-    }
 }

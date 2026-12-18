@@ -177,9 +177,7 @@ public sealed record AppearanceSettings
     /// <summary>Hex color (<c>#RRGGBB</c>) used when <see cref="Accent"/> is <see cref="AccentMode.Custom"/>.</summary>
     public string? CustomAccentColor { get; init; }
 
-    public BackgroundStyle Background { get; init; } = BackgroundStyle.GradientSoft;
-
-    /// <summary>Disables background animations and reduces transitions.</summary>
+    /// <summary>Replaces spring motion (stretching, bouncing, pulsing) with short fades.</summary>
     public bool ReduceMotion { get; init; }
 }
 
@@ -200,16 +198,6 @@ public enum AccentMode
     Red,
     Orange,
     Custom,
-}
-
-/// <summary>Mirrors the SukiUI background styles without depending on SukiUI.</summary>
-public enum BackgroundStyle
-{
-    GradientSoft,
-    Gradient,
-    GradientDarker,
-    Flat,
-    Bubble,
 }
 
 /// <summary>Logging (docs/02-architecture.md §6.2).</summary>

@@ -65,13 +65,9 @@
 
                     <Grid Classes="SettingRow" ColumnDefinitions="*,Auto" IsVisible="{Binding IsCustomAccent}">
                         <TextBlock VerticalAlignment="Center" Text="{loc:Loc Settings.Accent.CustomColor}" />
-                        <TextBox Grid.Column="1" MinWidth="220" Text="{Binding CustomAccentColor}" />
+                        <TextBox Grid.Column="1" MinWidth="220" Text="{Binding CustomAccentColor}" PlaceholderText="#8E2C48" />
                     </Grid>
 
-                    <Grid Classes="SettingRow" ColumnDefinitions="*,Auto">
-                        <TextBlock VerticalAlignment="Center" Text="{loc:Loc Settings.Background}" />
-                        <ComboBox Grid.Column="1" ItemsSource="{Binding Backgrounds}" SelectedItem="{Binding SelectedBackground}" />
-                    </Grid>
 
                     <Grid Classes="SettingRow" ColumnDefinitions="*,Auto">
                         <StackPanel VerticalAlignment="Center">
@@ -95,7 +91,7 @@
                     <TextBlock Classes="Hint" Text="{loc:Loc Profile.CommandTemplate.Hint}" Margin="0,0,0,8" />
 
                     <TextBlock Text="{loc:Loc Settings.Launch.ExtraArguments}" />
-                    <TextBox Text="{Binding GlobalExtraArguments}" FontFamily="monospace" />
+                    <TextBox Text="{Binding GlobalExtraArguments}" PlaceholderText="{loc:Loc Placeholder.Arguments}" FontFamily="monospace" />
 
                     <TextBlock Classes="Hint" Foreground="{DynamicResource SukiDangerColor}"
                                IsVisible="{Binding LaunchError, Converter={x:Static ObjectConverters.IsNotNull}}"
@@ -262,7 +258,7 @@
                                 Command="{Binding OpenUrlCommand}" CommandParameter="https://www.steamgriddb.com/profile/preferences/api" />
                         <TextBlock Text="SteamGridDB API key" />
                     </DockPanel>
-                    <TextBox Text="{Binding SteamGridDbKey}" PasswordChar="•" FontFamily="monospace" />
+                    <TextBox Text="{Binding SteamGridDbKey}" PlaceholderText="{loc:Loc Placeholder.NotSet}" PasswordChar="•" FontFamily="monospace" />
                     <TextBlock Classes="Hint" Text="{loc:Loc Settings.SteamGridDb.Hint}" />
 
                     <DockPanel Margin="0,10,0,0">
@@ -270,7 +266,7 @@
                                 Command="{Binding OpenUrlCommand}" CommandParameter="https://next.bgm.tv/demo/access-token" />
                         <TextBlock Text="Bangumi Access Token" />
                     </DockPanel>
-                    <TextBox Text="{Binding BangumiToken}" PasswordChar="•" FontFamily="monospace" />
+                    <TextBox Text="{Binding BangumiToken}" PlaceholderText="{loc:Loc Placeholder.NotSet}" PasswordChar="•" FontFamily="monospace" />
                     <TextBlock Classes="Hint" Text="{loc:Loc Settings.Bangumi.Hint}" />
 
                     <DockPanel Margin="0,10,0,0">
@@ -278,7 +274,7 @@
                                 Command="{Binding OpenUrlCommand}" CommandParameter="https://github.com/settings/personal-access-tokens" />
                         <TextBlock Text="{loc:Loc Settings.GitHubToken}" />
                     </DockPanel>
-                    <TextBox Text="{Binding GitHubToken}" PasswordChar="•" FontFamily="monospace" />
+                    <TextBox Text="{Binding GitHubToken}" PlaceholderText="{loc:Loc Placeholder.NotSet}" PasswordChar="•" FontFamily="monospace" />
                     <TextBlock Classes="Hint" Text="{loc:Loc Settings.GitHubToken.Hint}" />
 
                     <Button HorizontalAlignment="Right" Margin="0,8,0,0" Classes="Flat"

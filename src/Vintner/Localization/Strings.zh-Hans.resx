@@ -102,29 +102,11 @@
   <data name="Settings.Accent.CustomColor" xml:space="preserve">
     <value>颜色（#RRGGBB）</value>
   </data>
-  <data name="Settings.Background" xml:space="preserve">
-    <value>背景样式</value>
-  </data>
-  <data name="Settings.Background.GradientSoft" xml:space="preserve">
-    <value>柔和渐变</value>
-  </data>
-  <data name="Settings.Background.Gradient" xml:space="preserve">
-    <value>渐变</value>
-  </data>
-  <data name="Settings.Background.GradientDarker" xml:space="preserve">
-    <value>深色渐变</value>
-  </data>
-  <data name="Settings.Background.Flat" xml:space="preserve">
-    <value>纯色</value>
-  </data>
-  <data name="Settings.Background.Bubble" xml:space="preserve">
-    <value>气泡</value>
-  </data>
   <data name="Settings.ReduceMotion" xml:space="preserve">
     <value>减少动效</value>
   </data>
   <data name="Settings.ReduceMotion.Description" xml:space="preserve">
-    <value>关闭背景动画与过渡效果。</value>
+    <value>用简短的淡入淡出代替拉伸和回弹动画。</value>
   </data>
   <data name="Settings.About" xml:space="preserve">
     <value>关于</value>
@@ -2459,5 +2441,44 @@
   </data>
   <data name="TextEdit.SelectAll" xml:space="preserve">
     <value>全选</value>
+  </data>
+  <data name="Placeholder.GameTitle" xml:space="preserve">
+    <value>游戏名称</value>
+  </data>
+  <data name="Placeholder.OriginalTitle" xml:space="preserve">
+    <value>原语言标题</value>
+  </data>
+  <data name="Placeholder.SortTitle" xml:space="preserve">
+    <value>留空时按标题排序</value>
+  </data>
+  <data name="Placeholder.List" xml:space="preserve">
+    <value>多个用逗号分隔</value>
+  </data>
+  <data name="Placeholder.Description" xml:space="preserve">
+    <value>添加简介</value>
+  </data>
+  <data name="Placeholder.Notes" xml:space="preserve">
+    <value>写给自己的备注，只显示在这里</value>
+  </data>
+  <data name="Placeholder.Executable" xml:space="preserve">
+    <value>游戏主程序的路径</value>
+  </data>
+  <data name="Placeholder.Arguments" xml:space="preserve">
+    <value>例如 -windowed</value>
+  </data>
+  <data name="Placeholder.Environment" xml:space="preserve">
+    <value>每行一个，例如 DXVK_HUD=1</value>
+  </data>
+  <data name="Placeholder.Password" xml:space="preserve">
+    <value>压缩包密码</value>
+  </data>
+  <data name="Placeholder.RuleValue" xml:space="preserve">
+    <value>要匹配的文字</value>
+  </data>
+  <data name="Placeholder.PrefixName" xml:space="preserve">
+    <value>例如 视觉小说</value>
+  </data>
+  <data name="Placeholder.NotSet" xml:space="preserve">
+    <value>未设置</value>
   </data>
 </root>

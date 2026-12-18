@@ -90,6 +90,7 @@ public sealed partial class AppearanceService(ISettingsService settings, ILogger
 
         var theme = SukiTheme.GetInstance();
         theme.ChangeBaseTheme(ToVariant(current.Appearance.Theme));
+        Animation.Motion.Reduced = current.Appearance.ReduceMotion;
 
         LogBaseTheme(current.Appearance.Theme, theme.ActiveBaseTheme, Application.Current?.ActualThemeVariant);
         ApplyAccent(current.Appearance);

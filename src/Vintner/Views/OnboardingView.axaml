@@ -60,13 +60,11 @@
                 <StackPanel Spacing="16" IsVisible="{Binding IsAppearance}">
                     <TextBlock Classes="StepTitle" Text="{loc:Loc Onboarding.Appearance.Title}" />
                     <TextBlock Classes="Body" Text="{loc:Loc Onboarding.Appearance.Body}" />
-                    <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto" Margin="0,8,0,0">
+                    <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" Margin="0,8,0,0">
                         <TextBlock Classes="Label" Text="{loc:Loc Settings.Theme}" VerticalAlignment="Center" />
                         <ComboBox Grid.Column="1" ItemsSource="{Binding Settings.Themes}" SelectedItem="{Binding Settings.SelectedTheme}" />
                         <TextBlock Grid.Row="1" Classes="Label" Text="{loc:Loc Settings.Accent}" VerticalAlignment="Center" Margin="0,12,0,0" />
                         <ComboBox Grid.Row="1" Grid.Column="1" Margin="0,12,0,0" ItemsSource="{Binding Settings.Accents}" SelectedItem="{Binding Settings.SelectedAccent}" />
-                        <TextBlock Grid.Row="2" Classes="Label" Text="{loc:Loc Settings.Background}" VerticalAlignment="Center" Margin="0,12,0,0" />
-                        <ComboBox Grid.Row="2" Grid.Column="1" Margin="0,12,0,0" ItemsSource="{Binding Settings.Backgrounds}" SelectedItem="{Binding Settings.SelectedBackground}" />
                     </Grid>
                 </StackPanel>
 

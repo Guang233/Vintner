@@ -102,29 +102,11 @@
   <data name="Settings.Accent.CustomColor" xml:space="preserve">
     <value>Color (#RRGGBB)</value>
   </data>
-  <data name="Settings.Background" xml:space="preserve">
-    <value>Background style</value>
-  </data>
-  <data name="Settings.Background.GradientSoft" xml:space="preserve">
-    <value>Soft gradient</value>
-  </data>
-  <data name="Settings.Background.Gradient" xml:space="preserve">
-    <value>Gradient</value>
-  </data>
-  <data name="Settings.Background.GradientDarker" xml:space="preserve">
-    <value>Dark gradient</value>
-  </data>
-  <data name="Settings.Background.Flat" xml:space="preserve">
-    <value>Flat</value>
-  </data>
-  <data name="Settings.Background.Bubble" xml:space="preserve">
-    <value>Bubbles</value>
-  </data>
   <data name="Settings.ReduceMotion" xml:space="preserve">
     <value>Reduce motion</value>
   </data>
   <data name="Settings.ReduceMotion.Description" xml:space="preserve">
-    <value>Disables background animations and transitions.</value>
+    <value>Uses short fades instead of stretching and bouncing animations.</value>
   </data>
   <data name="Settings.About" xml:space="preserve">
     <value>About</value>
@@ -2459,5 +2441,44 @@
   </data>
   <data name="TextEdit.SelectAll" xml:space="preserve">
     <value>Select all</value>
+  </data>
+  <data name="Placeholder.GameTitle" xml:space="preserve">
+    <value>Game title</value>
+  </data>
+  <data name="Placeholder.OriginalTitle" xml:space="preserve">
+    <value>Title in the original language</value>
+  </data>
+  <data name="Placeholder.SortTitle" xml:space="preserve">
+    <value>Leave empty to sort by the title</value>
+  </data>
+  <data name="Placeholder.List" xml:space="preserve">
+    <value>Separate several with commas</value>
+  </data>
+  <data name="Placeholder.Description" xml:space="preserve">
+    <value>Add a description</value>
+  </data>
+  <data name="Placeholder.Notes" xml:space="preserve">
+    <value>Notes for yourself, only shown here</value>
+  </data>
+  <data name="Placeholder.Executable" xml:space="preserve">
+    <value>Path to the game's executable</value>
+  </data>
+  <data name="Placeholder.Arguments" xml:space="preserve">
+    <value>For example, -windowed</value>
+  </data>
+  <data name="Placeholder.Environment" xml:space="preserve">
+    <value>One per line, for example DXVK_HUD=1</value>
+  </data>
+  <data name="Placeholder.Password" xml:space="preserve">
+    <value>Archive password</value>
+  </data>
+  <data name="Placeholder.RuleValue" xml:space="preserve">
+    <value>Text to match</value>
+  </data>
+  <data name="Placeholder.PrefixName" xml:space="preserve">
+    <value>For example, Visual novels</value>
+  </data>
+  <data name="Placeholder.NotSet" xml:space="preserve">
+    <value>Not set</value>
   </data>
 </root>

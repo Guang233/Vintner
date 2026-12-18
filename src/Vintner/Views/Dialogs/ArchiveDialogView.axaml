@@ -19,7 +19,7 @@
         <StackPanel Spacing="6" IsVisible="{Binding NeedsPassword}">
             <TextBlock Text="{loc:Loc Archive.Password}" Opacity="0.7" FontSize="12" />
             <Grid ColumnDefinitions="*,Auto">
-                <TextBox Text="{Binding Password}" PasswordChar="•" />
+                <TextBox Text="{Binding Password}" PasswordChar="•" PlaceholderText="{loc:Loc Placeholder.Password}" />
                 <Button Grid.Column="1" Margin="8,0,0,0" Content="{loc:Loc Archive.Unlock}" Command="{Binding UnlockCommand}" IsDefault="True" />
             </Grid>
         </StackPanel>

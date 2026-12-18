@@ -49,12 +49,13 @@ public sealed class JsonSettingsServiceTests : IDisposable
     public async Task Enums_are_stored_as_camel_case_strings()
     {
         using var service = CreateService();
-        await service.UpdateAsync(s => s with { Appearance = s.Appearance with { Background = BackgroundStyle.GradientDarker } },
+        await service.UpdateAsync(s => s with { Library = s.Library with { ViewMode = LibraryViewMode.List } },
             TestContext.Current.CancellationToken);
 
         var json = await File.ReadAllTextAsync(_temp.Paths.SettingsPath, TestContext.Current.CancellationToken);
 
-        Assert.Contains("\"gradientDarker\"", json, StringComparison.Ordinal);
+        Assert.Contains("\"lastPlayed\"", json, StringComparison.Ordinal);
+        Assert.Contains("\"list\"", json, StringComparison.Ordinal);
     }
 
     [Fact]

@@ -16,9 +16,9 @@
                  Width="1280" Height="800"
                  MinWidth="960" MinHeight="600"
                  WindowStartupLocation="CenterScreen"
-                 BackgroundStyle="{Binding BackgroundStyle}"
-                 BackgroundAnimationEnabled="{Binding BackgroundAnimationEnabled}"
-                 BackgroundTransitionsEnabled="{Binding BackgroundTransitionsEnabled}">
+                 BackgroundStyle="Flat"
+                 BackgroundAnimationEnabled="False"
+                 BackgroundTransitionsEnabled="False">
 
     <suki:SukiWindow.Hosts>
         <suki:SukiToastHost Manager="{Binding ToastManager}" />

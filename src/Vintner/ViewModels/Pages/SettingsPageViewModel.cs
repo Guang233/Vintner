@@ -69,14 +69,13 @@ public sealed partial class SettingsPageViewModel : PageViewModel
         ];
         Themes = Enum.GetValues<ThemeMode>().Select(v => OptionItem.Localized(v, $"Settings.Theme.{v}")).ToList();
         Accents = Enum.GetValues<AccentMode>().Select(v => OptionItem.Localized(v, $"Settings.Accent.{v}")).ToList();
-        Backgrounds = Enum.GetValues<BackgroundStyle>().Select(v => OptionItem.Localized(v, $"Settings.Background.{v}")).ToList();
 
         SyncFrom(settings.Current);
         LoadFontsAsync().Forget();
         settings.Changed += (_, s) => Dispatcher.UIThread.Post(() => SyncFrom(s));
         Localizer.Instance.CultureChanged += (_, _) =>
         {
-            foreach (var option in Languages.Concat(Themes).Concat(Accents).Concat(Backgrounds).Concat(TitleLanguages).Concat(NsfwModes).Concat(PlaytimeModes))
+            foreach (var option in Languages.Concat(Themes).Concat(Accents).Concat(TitleLanguages).Concat(NsfwModes).Concat(PlaytimeModes))
             {
                 option.RefreshLabel();
             }
@@ -91,7 +90,6 @@ public sealed partial class SettingsPageViewModel : PageViewModel
 
     public IReadOnlyList<OptionItem> Accents { get; }
 
-    public IReadOnlyList<OptionItem> Backgrounds { get; }
 
     [ObservableProperty]
     public partial OptionItem? SelectedLanguage { get; set; }
@@ -106,8 +104,6 @@ public sealed partial class SettingsPageViewModel : PageViewModel
     [ObservableProperty]
     public partial string? CustomAccentColor { get; set; }
 
-    [ObservableProperty]
-    public partial OptionItem? SelectedBackground { get; set; }
 
     [ObservableProperty]
     public partial bool ReduceMotion { get; set; }
@@ -511,9 +507,6 @@ public sealed partial class SettingsPageViewModel : PageViewModel
         }
     }
 
-    partial void OnSelectedBackgroundChanged(OptionItem? value) =>
-        Save(s => value?.Value is BackgroundStyle style ? s with { Appearance = s.Appearance with { Background = style } } : s);
-
     partial void OnReduceMotionChanged(bool value) =>
         Save(s => s with { Appearance = s.Appearance with { ReduceMotion = value } });
 
@@ -588,7 +581,6 @@ public sealed partial class SettingsPageViewModel : PageViewModel
                                ?? Languages[0];
             SelectedTheme = Themes.First(o => (ThemeMode)o.Value == settings.Appearance.Theme);
             SelectedAccent = Accents.First(o => (AccentMode)o.Value == settings.Appearance.Accent);
-            SelectedBackground = Backgrounds.First(o => (BackgroundStyle)o.Value == settings.Appearance.Background);
             CustomAccentColor = settings.Appearance.CustomAccentColor ?? AccentPalette.Brand.ToHex();
             ReduceMotion = settings.Appearance.ReduceMotion;
             GlobalCommandTemplate = settings.Launch.CommandTemplate;
