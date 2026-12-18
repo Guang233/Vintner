@@ -162,6 +162,10 @@
         <Style Selector="^:pressed /template/ Border#PART_Root">
             <Setter Property="Background" Value="{DynamicResource VtFillPressed}" />
         </Style>
+        <!-- Destructive items (delete, remove) read in the danger color. -->
+        <Style Selector="^.Danger">
+            <Setter Property="Foreground" Value="{DynamicResource VtStatusDangerFg}" />
+        </Style>
         <Style Selector="^:disabled">
             <Setter Property="Opacity" Value="0.4" />
             <Setter Property="Cursor" Value="Arrow" />

@@ -747,6 +747,9 @@
   <data name="Runtime.Installed" xml:space="preserve">
     <value>已安装</value>
   </data>
+  <data name="Runtime.GetMore" xml:space="preserve">
+    <value>获取更多</value>
+  </data>
   <data name="Runtime.Locale" xml:space="preserve">
     <value>区域设置</value>
   </data>

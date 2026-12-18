@@ -1,3 +1,9 @@
+<!--
+    Runtime (Figma "Runtime v2", docs/06-ui-design.md §4.9). The tabs are a segmented island;
+    on the runners tab the default runner sits at the right of that row. Each tab is islands:
+    a list island per kind of thing, and on the runners tab a narrow "get more" island that
+    opens the downloads tab on a source. Row actions that are rare live in a "more" menu.
+-->
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:controls="using:Vintner.Controls"
@@ -9,21 +15,71 @@
              x:DataType="rt:RuntimePageViewModel">
 
     <UserControl.Styles>
+        <Style Selector="controls|Island">
+            <Setter Property="VerticalAlignment" Value="Top" />
+        </Style>
+        <Style Selector="controls|Island.List">
+            <Setter Property="Padding" Value="6,12,6,6" />
+        </Style>
+        <Style Selector="TextBlock.SectionTitle">
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="LineHeight" Value="20" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <!-- Island header: title left, actions right, aligned with the rows' content. -->
+        <Style Selector="Grid.IslandHeader">
+            <Setter Property="Margin" Value="14,0,8,6" />
+            <Setter Property="MinHeight" Value="32" />
+        </Style>
         <Style Selector="TextBlock.Hint">
-            <Setter Property="Opacity" Value="0.65" />
             <Setter Property="FontSize" Value="12" />
+            <Setter Property="LineHeight" Value="16" />
+            <Setter Property="Foreground" Value="{DynamicResource VtTextTertiary}" />
             <Setter Property="TextWrapping" Value="Wrap" />
         </Style>
+
         <Style Selector="Border.Row">
-            <Setter Property="Background" Value="{DynamicResource SukiGlassCardBackground}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource SukiBorderBrush}" />
-            <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="CornerRadius" Value="12" />
-            <Setter Property="Padding" Value="16,10" />
-            <Setter Property="Margin" Value="0,0,0,8" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="CornerRadius" Value="14" />
+            <Setter Property="Padding" Value="12,8,8,8" />
+            <Setter Property="MinHeight" Value="48" />
+            <Setter Property="Transitions">
+                <Transitions>
+                    <BrushTransition Property="Background" Duration="{StaticResource VtDurationFast}" />
+                </Transitions>
+            </Setter>
         </Style>
-        <Style Selector="Button.Icon">
-            <Setter Property="Margin" Value="4,0,0,0" />
+        <Style Selector="Border.Row:pointerover">
+            <Setter Property="Background" Value="{DynamicResource VtFillHover}" />
+        </Style>
+        <Style Selector="Border.Row TextBlock.RowTitle">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        </Style>
+        <Style Selector="Border.Row TextBlock.RowDetail">
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="LineHeight" Value="15" />
+            <Setter Property="Foreground" Value="{DynamicResource VtTextTertiary}" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        </Style>
+        <Style Selector="Border.Row mi|MaterialIcon.RowIcon">
+            <Setter Property="Width" Value="18" />
+            <Setter Property="Height" Value="18" />
+            <Setter Property="Margin" Value="0,0,12,0" />
+            <Setter Property="Foreground" Value="{DynamicResource VtTextSecondary}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Border.Row Border.Badge">
+            <Setter Property="Margin" Value="8,0,0,0" />
+        </Style>
+
+        <!-- The default runner picker: a tinted pill, like the Figma. -->
+        <Style Selector="ComboBox.Default">
+            <Setter Property="Background" Value="{DynamicResource VtAccentSubtle}" />
+            <Setter Property="Foreground" Value="{DynamicResource VtTextAccent}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
         </Style>
     </UserControl.Styles>
 
@@ -33,172 +89,231 @@
         </DataTemplate>
     </UserControl.DataTemplates>
 
-    <Grid RowDefinitions="Auto,*" Margin="32,24,32,16">
-        <TextBlock Text="{Binding Title}" FontSize="28" FontWeight="SemiBold" />
+    <DockPanel Margin="32,18,20,0">
+        <TextBlock DockPanel.Dock="Top" Classes="Title1" Text="{Binding Title}" MinHeight="50" Padding="0,9,0,0" />
 
-        <TabControl Grid.Row="1" Margin="0,12,0,0" SelectedIndex="{Binding SelectedTab}">
-            <!-- Installed runners -->
-            <TabItem Header="{loc:Loc Runtime.Tab.Runners}">
-                <ScrollViewer>
-                    <StackPanel Spacing="12" MaxWidth="1000" HorizontalAlignment="Stretch">
-                        <controls:Island>
-                            <Grid ColumnDefinitions="*,Auto">
-                                <StackPanel VerticalAlignment="Center">
-                                    <TextBlock Text="{loc:Loc Runtime.DefaultRunner}" FontWeight="SemiBold" />
-                                    <TextBlock Classes="Hint" Text="{loc:Loc Runtime.DefaultRunner.Hint}" />
-                                </StackPanel>
-                                <ComboBox Grid.Column="1" MinWidth="320" Margin="16,0,0,0"
-                                          ItemsSource="{Binding DefaultChoices}" SelectedItem="{Binding SelectedDefault}" />
-                            </Grid>
+        <!-- Tabs, and on the runners tab the default runner. -->
+        <!-- Negative margin and padding leave room for the segmented island's shadow. -->
+        <DockPanel DockPanel.Dock="Top" Margin="-16,4,-16,-12">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center" Margin="0,0,16,8"
+                        IsVisible="{Binding IsRunnersTab}" ToolTip.Tip="{loc:Loc Runtime.DefaultRunner.Hint}">
+                <TextBlock Classes="Callout Tertiary" Text="{loc:Loc Runtime.DefaultRunner}" VerticalAlignment="Center" />
+                <ComboBox Classes="Default" MinWidth="220" ItemsSource="{Binding DefaultChoices}" SelectedItem="{Binding SelectedDefault}" />
+            </StackPanel>
+            <TabStrip Classes="Segmented" SelectedIndex="{Binding SelectedTab}" HorizontalAlignment="Left" Margin="16,8,0,20">
+                <TabStripItem Content="{loc:Loc Runtime.Tab.Runners}" />
+                <TabStripItem Content="{loc:Loc Runtime.Tab.Downloads}" />
+                <TabStripItem Content="{loc:Loc Runtime.Tab.Prefixes}" />
+                <TabStripItem Content="{loc:Loc Runtime.Tab.Tools}" />
+            </TabStrip>
+        </DockPanel>
+
+        <Panel>
+            <!-- ================= Runners ================= -->
+            <ScrollViewer IsVisible="{Binding IsRunnersTab}" Margin="-16,0" Padding="16,0,16,24">
+                <Grid ColumnDefinitions="*,16,300">
+                    <StackPanel Spacing="16">
+                        <controls:Island Classes="List">
+                            <StackPanel>
+                                <Grid Classes="IslandHeader" ColumnDefinitions="*,Auto,Auto">
+                                    <TextBlock Classes="SectionTitle" Text="{loc:Loc Runtime.Installed}" />
+                                    <Button Grid.Column="1" Classes="Icon Small" Command="{Binding RefreshCommand}" ToolTip.Tip="{loc:Loc Common.Refresh}">
+                                        <mi:MaterialIcon Kind="Refresh" />
+                                    </Button>
+                                    <Button Grid.Column="2" Classes="Icon Small" Command="{Binding AddCustomCommand}" ToolTip.Tip="{loc:Loc Runtime.AddCustom}">
+                                        <mi:MaterialIcon Kind="FolderPlusOutline" />
+                                    </Button>
+                                </Grid>
+                                <controls:EmptyState IsVisible="{Binding !HasRunners}" Icon="GlassWine" MinHeight="200"
+                                                     Title="{loc:Loc Runtime.NoRunners.Title}"
+                                                     Description="{loc:Loc Runtime.NoRunners.Description}" />
+                                <ItemsControl ItemsSource="{Binding Installed}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="rt:RunnerItemViewModel">
+                                            <Border Classes="Row">
+                                                <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+                                                    <mi:MaterialIcon Classes="RowIcon" Kind="GlassWine" />
+                                                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
+                                                        <TextBlock Classes="RowTitle" Text="{Binding Name}" />
+                                                        <TextBlock Classes="RowDetail" Text="{Binding Location}" ToolTip.Tip="{Binding Location}" />
+                                                    </StackPanel>
+                                                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="8,0">
+                                                        <Border Classes="Badge">
+                                                            <TextBlock Text="{Binding TypeText}" />
+                                                        </Border>
+                                                        <Border Classes="Badge">
+                                                            <TextBlock Text="{Binding OriginText}" />
+                                                        </Border>
+                                                    </StackPanel>
+                                                    <Button Grid.Column="3" Classes="Icon Small" ToolTip.Tip="{loc:Loc Detail.More}">
+                                                        <mi:MaterialIcon Kind="DotsHorizontal" />
+                                                        <Button.Flyout>
+                                                            <MenuFlyout Placement="BottomEdgeAlignedRight">
+                                                                <MenuItem Header="{loc:Loc Common.OpenFolder}" Command="{Binding OpenFolderCommand}">
+                                                                    <MenuItem.Icon>
+                                                                        <mi:MaterialIcon Kind="FolderOpenOutline" />
+                                                                    </MenuItem.Icon>
+                                                                </MenuItem>
+                                                                <MenuItem Header="{loc:Loc Common.Delete}" Command="{Binding DeleteCommand}" IsVisible="{Binding CanDelete}" Classes="Danger">
+                                                                    <MenuItem.Icon>
+                                                                        <mi:MaterialIcon Kind="DeleteOutline" />
+                                                                    </MenuItem.Icon>
+                                                                </MenuItem>
+                                                            </MenuFlyout>
+                                                        </Button.Flyout>
+                                                    </Button>
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
                         </controls:Island>
 
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <Button Command="{Binding RefreshCommand}">
-                                <StackPanel Orientation="Horizontal" Spacing="6">
-                                    <mi:MaterialIcon Kind="Refresh" />
-                                    <TextBlock Text="{loc:Loc Common.Refresh}" />
-                                </StackPanel>
-                            </Button>
-                            <Button Command="{Binding AddCustomCommand}">
-                                <StackPanel Orientation="Horizontal" Spacing="6">
-                                    <mi:MaterialIcon Kind="FolderPlusOutline" />
-                                    <TextBlock Text="{loc:Loc Runtime.AddCustom}" />
-                                </StackPanel>
-                            </Button>
-                        </StackPanel>
-
-                        <controls:EmptyState IsVisible="{Binding !HasRunners}" Icon="GlassWine"
-                                             Title="{loc:Loc Runtime.NoRunners.Title}"
-                                             Description="{loc:Loc Runtime.NoRunners.Description}" />
-
-                        <ItemsControl ItemsSource="{Binding Installed}">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate x:DataType="rt:RunnerItemViewModel">
-                                    <Border Classes="Row">
-                                        <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto">
-                                            <Border Classes="Badge" MinWidth="56">
-                                                <TextBlock Text="{Binding TypeText}" HorizontalAlignment="Center" />
-                                            </Border>
-                                            <StackPanel Grid.Column="1" Margin="12,0" VerticalAlignment="Center">
-                                                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
-                                                <TextBlock Classes="Hint" Text="{Binding Location}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
-                                            </StackPanel>
-                                            <TextBlock Grid.Column="2" Text="{Binding OriginText}" Opacity="0.7" VerticalAlignment="Center" Margin="0,0,8,0" />
-                                            <Button Grid.Column="3" Classes="Icon" Command="{Binding OpenFolderCommand}"
-                                                    ToolTip.Tip="{loc:Loc Common.OpenFolder}">
-                                                <mi:MaterialIcon Kind="FolderOpenOutline" />
-                                            </Button>
-                                            <Button Grid.Column="4" Classes="Icon" Command="{Binding DeleteCommand}" IsVisible="{Binding CanDelete}"
-                                                    ToolTip.Tip="{loc:Loc Common.Delete}">
-                                                <mi:MaterialIcon Kind="DeleteOutline" />
-                                            </Button>
-                                        </Grid>
-                                    </Border>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-
                         <!-- Graphics components for Wine prefixes -->
-                        <StackPanel Spacing="2" Margin="0,12,0,0">
-                            <TextBlock Text="{loc:Loc Runtime.Components}" FontWeight="SemiBold" FontSize="16" />
-                            <TextBlock Classes="Hint" Text="{loc:Loc Runtime.Components.Hint}" />
-                        </StackPanel>
-                        <TextBlock Classes="Hint" IsVisible="{Binding !HasComponents}" Text="{loc:Loc Runtime.Components.None}" />
-                        <ItemsControl ItemsSource="{Binding Components}">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate x:DataType="rt:ComponentItemViewModel">
-                                    <Border Classes="Row">
-                                        <Grid ColumnDefinitions="Auto,*,Auto,Auto">
-                                            <Border Classes="Badge" MinWidth="56">
-                                                <TextBlock Text="{loc:Loc Runtime.Component}" HorizontalAlignment="Center" />
+                        <controls:Island Classes="List">
+                            <StackPanel>
+                                <StackPanel Margin="14,0,8,8" Spacing="2">
+                                    <TextBlock Classes="SectionTitle" Text="{loc:Loc Runtime.Components}" MinHeight="24" />
+                                    <TextBlock Classes="Hint" Text="{loc:Loc Runtime.Components.Hint}" />
+                                    <TextBlock Classes="Hint" IsVisible="{Binding !HasComponents}" Text="{loc:Loc Runtime.Components.None}" Margin="0,8,0,4" />
+                                </StackPanel>
+                                <ItemsControl ItemsSource="{Binding Components}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="rt:ComponentItemViewModel">
+                                            <Border Classes="Row">
+                                                <Grid ColumnDefinitions="Auto,*,Auto">
+                                                    <mi:MaterialIcon Classes="RowIcon" Kind="LayersOutline" />
+                                                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
+                                                        <TextBlock Classes="RowTitle" Text="{Binding Name}" />
+                                                        <TextBlock Classes="RowDetail" Text="{Binding Location}" ToolTip.Tip="{Binding Location}" />
+                                                    </StackPanel>
+                                                    <Button Grid.Column="2" Classes="Icon Small" ToolTip.Tip="{loc:Loc Detail.More}" Margin="8,0,0,0">
+                                                        <mi:MaterialIcon Kind="DotsHorizontal" />
+                                                        <Button.Flyout>
+                                                            <MenuFlyout Placement="BottomEdgeAlignedRight">
+                                                                <MenuItem Header="{loc:Loc Common.OpenFolder}" Command="{Binding OpenFolderCommand}">
+                                                                    <MenuItem.Icon>
+                                                                        <mi:MaterialIcon Kind="FolderOpenOutline" />
+                                                                    </MenuItem.Icon>
+                                                                </MenuItem>
+                                                                <MenuItem Header="{loc:Loc Common.Delete}" Command="{Binding DeleteCommand}" Classes="Danger">
+                                                                    <MenuItem.Icon>
+                                                                        <mi:MaterialIcon Kind="DeleteOutline" />
+                                                                    </MenuItem.Icon>
+                                                                </MenuItem>
+                                                            </MenuFlyout>
+                                                        </Button.Flyout>
+                                                    </Button>
+                                                </Grid>
                                             </Border>
-                                            <StackPanel Grid.Column="1" Margin="12,0" VerticalAlignment="Center">
-                                                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
-                                                <TextBlock Classes="Hint" Text="{Binding Location}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
-                                            </StackPanel>
-                                            <Button Grid.Column="2" Classes="Icon" Command="{Binding OpenFolderCommand}"
-                                                    ToolTip.Tip="{loc:Loc Common.OpenFolder}">
-                                                <mi:MaterialIcon Kind="FolderOpenOutline" />
-                                            </Button>
-                                            <Button Grid.Column="3" Classes="Icon" Command="{Binding DeleteCommand}"
-                                                    ToolTip.Tip="{loc:Loc Common.Delete}">
-                                                <mi:MaterialIcon Kind="DeleteOutline" />
-                                            </Button>
-                                        </Grid>
-                                    </Border>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </controls:Island>
                     </StackPanel>
-                </ScrollViewer>
-            </TabItem>
 
-            <!-- Downloads -->
-            <TabItem Header="{loc:Loc Runtime.Tab.Downloads}">
-                <Grid RowDefinitions="Auto,Auto,*" Margin="0,12,0,0" MaxWidth="1000" HorizontalAlignment="Stretch">
-                    <StackPanel Orientation="Horizontal" Spacing="8">
-                        <ComboBox MinWidth="240" ItemsSource="{Binding Sources}" SelectedItem="{Binding SelectedSource}" />
-                        <ComboBox MinWidth="220" ItemsSource="{Binding Variants}" SelectedItem="{Binding SelectedVariant}" IsVisible="{Binding HasVariantChoice}" />
-                        <Button Command="{Binding LoadReleasesCommand}" ToolTip.Tip="{loc:Loc Common.Refresh}">
-                            <mi:MaterialIcon Kind="Refresh" />
-                        </Button>
-                    </StackPanel>
-                    <StackPanel Grid.Row="1" Margin="0,8" Spacing="2">
-                        <TextBlock Text="{Binding SourceDescription}" TextWrapping="Wrap" />
-                        <Button Classes="Basic" HorizontalAlignment="Left" Padding="0" Content="{Binding SourceRepository}" Command="{Binding OpenSourceRepositoryCommand}" />
-                        <TextBlock Classes="Hint" Margin="0,4,0,0" Text="{loc:Loc Runtime.Downloads.Hint}" TextWrapping="Wrap" />
-                    </StackPanel>
-                    <Panel Grid.Row="2">
-                        <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsLoadingReleases}" VerticalAlignment="Top" />
-                        <TextBlock IsVisible="{Binding ReleasesError, Converter={x:Static ObjectConverters.IsNotNull}}"
-                                   Text="{Binding ReleasesError}" Foreground="{DynamicResource SukiDangerColor}" TextWrapping="Wrap" />
-                        <ScrollViewer IsVisible="{Binding ShowReleases}">
-                            <ItemsControl ItemsSource="{Binding Releases}">
+                    <!-- Get more: each source opens the downloads tab. -->
+                    <controls:Island Grid.Column="2" Classes="List">
+                        <StackPanel>
+                            <Grid Classes="IslandHeader">
+                                <TextBlock Classes="SectionTitle" Text="{loc:Loc Runtime.GetMore}" />
+                            </Grid>
+                            <ItemsControl ItemsSource="{Binding SourceLinks}">
                                 <ItemsControl.ItemTemplate>
-                                    <DataTemplate x:DataType="rt:ReleaseItemViewModel">
-                                        <Border Classes="Row">
-                                            <Grid ColumnDefinitions="*,Auto,Auto,Auto">
-                                                <StackPanel VerticalAlignment="Center">
-                                                    <TextBlock Text="{Binding Tag}" FontWeight="SemiBold" />
-                                                    <TextBlock Classes="Hint" Text="{Binding Published}" />
+                                    <DataTemplate x:DataType="rt:SourceLink">
+                                        <Border Classes="Row" MinHeight="44" Padding="12,6,6,6">
+                                            <Grid ColumnDefinitions="*,Auto">
+                                                <StackPanel VerticalAlignment="Center" Spacing="1">
+                                                    <TextBlock Classes="RowTitle" Text="{Binding Name}" />
+                                                    <TextBlock Classes="RowDetail" Text="{Binding Repository}" />
                                                 </StackPanel>
-                                                <TextBlock Grid.Column="1" Text="{Binding Size}" Opacity="0.7" VerticalAlignment="Center" Margin="0,0,16,0" />
-                                                <Border Grid.Column="2" Classes="Badge" IsVisible="{Binding IsInstalled}" Margin="0,0,8,0">
-                                                    <TextBlock Text="{loc:Loc Runtime.Installed}" />
-                                                </Border>
-                                                <Button Grid.Column="3" Classes="Flat" Command="{Binding InstallCommand}" IsEnabled="{Binding CanInstall}"
-                                                        IsVisible="{Binding !IsInstalled}" Content="{loc:Loc Runtime.Install}" />
+                                                <Button Grid.Column="1" Classes="Icon Small" Foreground="{DynamicResource VtTextAccent}" ToolTip.Tip="{Binding Option.Label}"
+                                                        Command="{Binding $parent[UserControl].((rt:RuntimePageViewModel)DataContext).BrowseSourceCommand}"
+                                                        CommandParameter="{Binding}">
+                                                    <mi:MaterialIcon Kind="TrayArrowDown" />
+                                                </Button>
                                             </Grid>
                                         </Border>
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
-                        </ScrollViewer>
-                    </Panel>
+                        </StackPanel>
+                    </controls:Island>
                 </Grid>
-            </TabItem>
+            </ScrollViewer>
 
-            <!-- Prefixes -->
-            <TabItem Header="{loc:Loc Runtime.Tab.Prefixes}">
-                <ScrollViewer>
-                    <StackPanel Spacing="12" MaxWidth="1000" HorizontalAlignment="Stretch">
-                        <TextBlock Classes="Hint" Text="{loc:Loc Runtime.Prefixes.Hint}" />
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <Button Classes="Flat" Command="{Binding CreateSharedPrefixCommand}">
-                                <StackPanel Orientation="Horizontal" Spacing="6">
-                                    <mi:MaterialIcon Kind="Plus" />
-                                    <TextBlock Text="{loc:Loc Runtime.CreateSharedPrefix}" />
-                                </StackPanel>
-                            </Button>
-                            <Button Command="{Binding OpenPrefixRootCommand}">
+            <!-- ================= Downloads ================= -->
+            <DockPanel IsVisible="{Binding IsDownloadsTab}">
+                <StackPanel DockPanel.Dock="Top" Spacing="10" Margin="0,0,0,16">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <ComboBox MinWidth="260" ItemsSource="{Binding Sources}" SelectedItem="{Binding SelectedSource}" />
+                        <ComboBox MinWidth="220" ItemsSource="{Binding Variants}" SelectedItem="{Binding SelectedVariant}" IsVisible="{Binding HasVariantChoice}" />
+                        <Button Classes="Icon" Command="{Binding LoadReleasesCommand}" ToolTip.Tip="{loc:Loc Common.Refresh}" VerticalAlignment="Center">
+                            <mi:MaterialIcon Kind="Refresh" />
+                        </Button>
+                    </StackPanel>
+                    <StackPanel Spacing="2" Margin="4,0">
+                        <TextBlock Classes="Callout" Text="{Binding SourceDescription}" TextWrapping="Wrap" />
+                        <Button Classes="Ghost Small" HorizontalAlignment="Left" Margin="-10,0,0,0" Content="{Binding SourceRepository}" Command="{Binding OpenSourceRepositoryCommand}" />
+                        <TextBlock Classes="Hint" Text="{loc:Loc Runtime.Downloads.Hint}" />
+                    </StackPanel>
+                </StackPanel>
+                <Panel>
+                    <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsLoadingReleases}" VerticalAlignment="Top" />
+                    <TextBlock IsVisible="{Binding ReleasesError, Converter={x:Static ObjectConverters.IsNotNull}}"
+                               Text="{Binding ReleasesError}" Foreground="{DynamicResource VtStatusDangerFg}" TextWrapping="Wrap" Margin="4,0" />
+                    <ScrollViewer IsVisible="{Binding ShowReleases}" Margin="-16,0" Padding="16,0,16,24">
+                        <controls:Island Classes="List" Padding="6">
+                            <ItemsControl ItemsSource="{Binding Releases}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="rt:ReleaseItemViewModel">
+                                        <Border Classes="Row">
+                                            <Grid ColumnDefinitions="*,Auto,Auto">
+                                                <StackPanel VerticalAlignment="Center" Spacing="1">
+                                                    <TextBlock Classes="RowTitle" Text="{Binding Tag}" />
+                                                    <TextBlock Classes="RowDetail" Text="{Binding Published}" />
+                                                </StackPanel>
+                                                <TextBlock Grid.Column="1" Classes="Caption Secondary" Text="{Binding Size}" VerticalAlignment="Center" Margin="16,0" FontFeatures="tnum" />
+                                                <Panel Grid.Column="2" MinWidth="88">
+                                                    <Border Classes="Badge Success" IsVisible="{Binding IsInstalled}" HorizontalAlignment="Right" Margin="0,0,8,0">
+                                                        <TextBlock Text="{loc:Loc Runtime.Installed}" />
+                                                    </Border>
+                                                    <Button Classes="Small" HorizontalAlignment="Right" Command="{Binding InstallCommand}" IsEnabled="{Binding CanInstall}"
+                                                            IsVisible="{Binding !IsInstalled}" Content="{loc:Loc Runtime.Install}" />
+                                                </Panel>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </controls:Island>
+                    </ScrollViewer>
+                </Panel>
+            </DockPanel>
+
+            <!-- ================= Prefixes ================= -->
+            <ScrollViewer IsVisible="{Binding IsPrefixesTab}" Margin="-16,0" Padding="16,0,16,24">
+                <controls:Island Classes="List">
+                    <StackPanel>
+                        <Grid Classes="IslandHeader" ColumnDefinitions="*,Auto,Auto">
+                            <TextBlock Classes="Hint" Text="{loc:Loc Runtime.Prefixes.Hint}" VerticalAlignment="Center" Margin="0,0,16,0" />
+                            <Button Grid.Column="1" Classes="Ghost Small" Command="{Binding OpenPrefixRootCommand}">
                                 <StackPanel Orientation="Horizontal" Spacing="6">
                                     <mi:MaterialIcon Kind="FolderOpenOutline" />
                                     <TextBlock Text="{loc:Loc Runtime.OpenPrefixRoot}" />
                                 </StackPanel>
                             </Button>
-                        </StackPanel>
+                            <Button Grid.Column="2" Classes="Primary Small" Command="{Binding CreateSharedPrefixCommand}" Margin="6,0,0,0">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <mi:MaterialIcon Kind="Plus" />
+                                    <TextBlock Text="{loc:Loc Runtime.CreateSharedPrefix}" />
+                                </StackPanel>
+                            </Button>
+                        </Grid>
 
-                        <controls:EmptyState IsVisible="{Binding !HasPrefixes}" Icon="BottleWineOutline"
+                        <controls:EmptyState IsVisible="{Binding !HasPrefixes}" Icon="BottleWineOutline" MinHeight="220"
                                              Title="{loc:Loc Runtime.NoPrefixes.Title}"
                                              Description="{loc:Loc Runtime.NoPrefixes.Description}" />
 
@@ -206,33 +321,45 @@
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="rt:PrefixItemViewModel">
                                     <Border Classes="Row">
-                                        <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto">
-                                            <StackPanel VerticalAlignment="Center" Spacing="2">
-                                                <StackPanel Orientation="Horizontal" Spacing="8">
-                                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
-                                                    <Border Classes="Badge" IsVisible="{Binding IsShared}">
+                                        <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto,Auto">
+                                            <mi:MaterialIcon Classes="RowIcon" Kind="BottleWineOutline" VerticalAlignment="Top" Margin="0,2,12,0" />
+                                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock Classes="RowTitle" Text="{Binding Name}" />
+                                                    <Border Classes="Badge Accent" IsVisible="{Binding IsShared}">
                                                         <TextBlock Text="{loc:Loc Runtime.SharedBadge}" />
                                                     </Border>
                                                     <Border Classes="Badge">
                                                         <TextBlock Text="{Binding TypeText}" />
                                                     </Border>
                                                 </StackPanel>
-                                                <TextBlock Classes="Hint" Text="{Binding RunnerText}" />
-                                                <TextBlock Classes="Hint" Text="{Binding ComponentsText}" IsVisible="{Binding HasComponents}" />
-                                                <TextBlock Classes="Hint" Text="{Binding PathText}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
+                                                <TextBlock Classes="RowDetail" Text="{Binding RunnerText}" />
+                                                <TextBlock Classes="RowDetail" Text="{Binding ComponentsText}" IsVisible="{Binding HasComponents}" />
+                                                <TextBlock Classes="RowDetail" Text="{Binding PathText}" ToolTip.Tip="{Binding PathText}" />
                                             </StackPanel>
-                                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="12,0" HorizontalAlignment="Right">
-                                                <TextBlock Text="{Binding GamesText}" Opacity="0.7" HorizontalAlignment="Right" />
-                                                <TextBlock Classes="Hint" Text="{Binding StateText}" HorizontalAlignment="Right" />
+                                            <StackPanel Grid.Column="2" VerticalAlignment="Center" Margin="16,0" Spacing="2">
+                                                <TextBlock Classes="Caption Secondary" Text="{Binding GamesText}" HorizontalAlignment="Right" />
+                                                <TextBlock Classes="Caption Tertiary" Text="{Binding StateText}" HorizontalAlignment="Right" />
                                             </StackPanel>
-                                            <Button Grid.Column="2" Classes="Icon" Command="{Binding OpenFolderCommand}" ToolTip.Tip="{loc:Loc Common.OpenFolder}">
-                                                <mi:MaterialIcon Kind="FolderOpenOutline" />
-                                            </Button>
-                                            <Button Grid.Column="3" Classes="Icon" Command="{Binding WineConfigCommand}" ToolTip.Tip="{loc:Loc Prefix.Tool.WineConfig}">
+                                            <Button Grid.Column="3" Classes="Icon Small" Command="{Binding WineConfigCommand}" ToolTip.Tip="{loc:Loc Prefix.Tool.WineConfig}" VerticalAlignment="Center">
                                                 <mi:MaterialIcon Kind="Tune" />
                                             </Button>
-                                            <Button Grid.Column="4" Classes="Icon" Command="{Binding DeleteCommand}" ToolTip.Tip="{loc:Loc Common.Delete}">
-                                                <mi:MaterialIcon Kind="DeleteOutline" />
+                                            <Button Grid.Column="4" Classes="Icon Small" ToolTip.Tip="{loc:Loc Detail.More}" VerticalAlignment="Center">
+                                                <mi:MaterialIcon Kind="DotsHorizontal" />
+                                                <Button.Flyout>
+                                                    <MenuFlyout Placement="BottomEdgeAlignedRight">
+                                                        <MenuItem Header="{loc:Loc Common.OpenFolder}" Command="{Binding OpenFolderCommand}">
+                                                            <MenuItem.Icon>
+                                                                <mi:MaterialIcon Kind="FolderOpenOutline" />
+                                                            </MenuItem.Icon>
+                                                        </MenuItem>
+                                                        <MenuItem Header="{loc:Loc Common.Delete}" Command="{Binding DeleteCommand}" Classes="Danger">
+                                                            <MenuItem.Icon>
+                                                                <mi:MaterialIcon Kind="DeleteOutline" />
+                                                            </MenuItem.Icon>
+                                                        </MenuItem>
+                                                    </MenuFlyout>
+                                                </Button.Flyout>
                                             </Button>
                                         </Grid>
                                     </Border>
@@ -240,46 +367,46 @@
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
                     </StackPanel>
-                </ScrollViewer>
-            </TabItem>
+                </controls:Island>
+            </ScrollViewer>
 
-            <!-- Tools -->
-            <TabItem Header="{loc:Loc Runtime.Tab.Tools}">
-                <ScrollViewer>
-                    <StackPanel Spacing="12" MaxWidth="1000" HorizontalAlignment="Stretch">
-                        <controls:Island>
-                            <Grid ColumnDefinitions="*,Auto">
-                                <StackPanel VerticalAlignment="Center">
-                                    <TextBlock Text="{loc:Loc Runtime.UseUmu}" FontWeight="SemiBold" />
-                                    <TextBlock Classes="Hint" Text="{loc:Loc Runtime.UseUmu.Hint}" />
-                                </StackPanel>
-                                <ToggleSwitch Grid.Column="1" IsChecked="{Binding UseUmu}" />
-                            </Grid>
-                        </controls:Island>
+            <!-- ================= Tools ================= -->
+            <ScrollViewer IsVisible="{Binding IsToolsTab}" Margin="-16,0" Padding="16,0,16,24">
+                <StackPanel Spacing="16">
+                    <controls:Island Padding="20,14">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <StackPanel VerticalAlignment="Center" Spacing="2">
+                                <TextBlock Classes="BodyStrong" Text="{loc:Loc Runtime.UseUmu}" />
+                                <TextBlock Classes="Hint" Text="{loc:Loc Runtime.UseUmu.Hint}" />
+                            </StackPanel>
+                            <ToggleSwitch Grid.Column="1" IsChecked="{Binding UseUmu}" Margin="16,0,0,0" />
+                        </Grid>
+                    </controls:Island>
 
+                    <controls:Island Classes="List" Padding="6">
                         <ItemsControl ItemsSource="{Binding Tools}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="rt:ToolItemViewModel">
                                     <Border Classes="Row">
                                         <Grid ColumnDefinitions="*,Auto,Auto">
                                             <StackPanel VerticalAlignment="Center" Spacing="2">
-                                                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontFamily="monospace" />
-                                                <TextBlock Classes="Hint" Text="{Binding Description}" />
-                                                <TextBlock Classes="Hint" Text="{Binding Location}" IsVisible="{Binding IsAvailable}" />
+                                                <TextBlock Classes="RowTitle Mono" Text="{Binding Name}" />
+                                                <TextBlock Classes="RowDetail" Text="{Binding Description}" TextWrapping="Wrap" />
+                                                <TextBlock Classes="RowDetail" Text="{Binding Location}" IsVisible="{Binding IsAvailable}" ToolTip.Tip="{Binding Location}" />
                                             </StackPanel>
-                                            <Border Grid.Column="1" Classes="Badge" Margin="12,0">
+                                            <Border Grid.Column="1" Classes="Badge" Classes.Success="{Binding IsAvailable}" Margin="12,0">
                                                 <TextBlock Text="{Binding StatusText}" />
                                             </Border>
-                                            <Button Grid.Column="2" Classes="Flat" IsVisible="{Binding CanInstall}"
+                                            <Button Grid.Column="2" Classes="Small" IsVisible="{Binding CanInstall}" VerticalAlignment="Center"
                                                     Content="{Binding InstallText}" Command="{Binding InstallCommand}" />
                                         </Grid>
                                     </Border>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
-                    </StackPanel>
-                </ScrollViewer>
-            </TabItem>
-        </TabControl>
-    </Grid>
+                    </controls:Island>
+                </StackPanel>
+            </ScrollViewer>
+        </Panel>
+    </DockPanel>
 </UserControl>

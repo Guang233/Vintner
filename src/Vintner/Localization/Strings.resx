@@ -747,6 +747,9 @@
   <data name="Runtime.Installed" xml:space="preserve">
     <value>Installed</value>
   </data>
+  <data name="Runtime.GetMore" xml:space="preserve">
+    <value>Get more</value>
+  </data>
   <data name="Runtime.Locale" xml:space="preserve">
     <value>Locale</value>
   </data>

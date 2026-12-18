@@ -147,6 +147,9 @@ public sealed partial class ToolItemViewModel(ToolStatus status, string descript
     private void Install() => install?.Invoke();
 }
 
+/// <summary>A download source in the runners tab's "get more" island.</summary>
+public sealed record SourceLink(OptionItem Option, string Name, string Repository);
+
 /// <summary>Runners, prefixes and tools (docs/06-ui-design.md §4.5). Linux only.</summary>
 [System.Diagnostics.CodeAnalysis.SuppressMessage(
     "Reliability",
@@ -173,6 +176,9 @@ public sealed partial class RuntimePageViewModel : PageViewModel
 
         Sources = RunnerSources.All.Where(s => !s.Deprecated)
             .Select(s => OptionItem.Fixed(s, $"{s.Family} ({(s.Component is null ? s.Type.ToString() : Localizer.Instance["Runtime.Component"])})"))
+            .ToList();
+        SourceLinks = Sources.Select(o => (RunnerSource)o.Value)
+            .Select((source, i) => new SourceLink(Sources[i], source.Family, source.Repo.Split('/')[0]))
             .ToList();
         _runners.Changed += (_, _) => Dispatcher.UIThread.Post(() =>
         {
@@ -202,7 +208,24 @@ public sealed partial class RuntimePageViewModel : PageViewModel
 
     /// <summary>Selected tab; release lists are fetched only once the downloads tab is opened.</summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsRunnersTab), nameof(IsDownloadsTab), nameof(IsPrefixesTab), nameof(IsToolsTab))]
     public partial int SelectedTab { get; set; }
+
+    public bool IsRunnersTab => SelectedTab == 0;
+
+    public bool IsDownloadsTab => SelectedTab == DownloadsTab;
+
+    public bool IsPrefixesTab => SelectedTab == 2;
+
+    public bool IsToolsTab => SelectedTab == 3;
+
+    /// <summary>Opens the downloads tab on <paramref name="link"/>'s source.</summary>
+    [RelayCommand]
+    private void BrowseSource(SourceLink link)
+    {
+        SelectedSource = link.Option;
+        SelectedTab = DownloadsTab;
+    }
 
     partial void OnSelectedTabChanged(int value)
     {
@@ -229,6 +252,8 @@ public sealed partial class RuntimePageViewModel : PageViewModel
 
     // ---- Downloads ----
     public IReadOnlyList<OptionItem> Sources { get; }
+
+    public IReadOnlyList<SourceLink> SourceLinks { get; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(SourceDescription), nameof(SourceRepository))]
