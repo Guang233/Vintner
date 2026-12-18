@@ -1,0 +1,157 @@
+<!--
+    Buttons (Figma "Button" and "Icon Button", docs/06-ui-design.md §2 and §5).
+    One fill per control, full pill, no stroke; press shrinks to 0.96 on the snappy spring.
+
+    Classes:
+      (none)            Secondary: tinted accent fill, accent text
+      Primary / Flat    accent fill, white text
+      Ghost / Basic     no fill until hover, accent text
+      Danger            solid danger fill, white text
+      Small             30 px high instead of 40
+      Icon              round icon-only button, neutral (40 px, 30 px with Small)
+    Flat and Basic are the SukiUI names still used by older views.
+-->
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:anim="using:Vintner.Animation">
+
+    <ControlTheme x:Key="{x:Type Button}" TargetType="Button">
+        <Setter Property="Background" Value="{DynamicResource VtAccentSubtle}" />
+        <Setter Property="Foreground" Value="{DynamicResource VtTextAccent}" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="CornerRadius" Value="{StaticResource VtRadiusFull}" />
+        <Setter Property="Padding" Value="16,0" />
+        <Setter Property="MinHeight" Value="{StaticResource VtSizeControlMd}" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Name="PART_Root"
+                        Background="{TemplateBinding Background}"
+                        CornerRadius="{TemplateBinding CornerRadius}"
+                        RenderTransformOrigin="50%,50%"
+                        RenderTransform="none">
+                    <Border.Transitions>
+                        <Transitions>
+                            <BrushTransition Property="Background" Duration="{StaticResource VtDurationFast}" />
+                            <BoxShadowsTransition Property="BoxShadow" Duration="{StaticResource VtDurationFast}" />
+                            <TransformOperationsTransition Property="RenderTransform"
+                                                           Duration="{x:Static anim:Springs.SnappyDuration}"
+                                                           Easing="{x:Static anim:Springs.Snappy}" />
+                        </Transitions>
+                    </Border.Transitions>
+                    <ContentPresenter Name="PART_ContentPresenter"
+                                      Content="{TemplateBinding Content}"
+                                      ContentTemplate="{TemplateBinding ContentTemplate}"
+                                      Padding="{TemplateBinding Padding}"
+                                      Foreground="{TemplateBinding Foreground}"
+                                      HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                      VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                                      RecognizesAccessKey="True" />
+                </Border>
+            </ControlTemplate>
+        </Setter>
+
+        <!-- Secondary (default) -->
+        <Style Selector="^:pointerover /template/ Border#PART_Root">
+            <Setter Property="Background" Value="{DynamicResource VtAccentSubtleHover}" />
+        </Style>
+        <Style Selector="^:pressed /template/ Border#PART_Root">
+            <Setter Property="Background" Value="{DynamicResource VtAccentSubtlePressed}" />
+        </Style>
+
+        <!-- Primary -->
+        <Style Selector="^.Primary, ^.Flat">
+            <Setter Property="Background" Value="{DynamicResource VtAccentDefault}" />
+            <Setter Property="Foreground" Value="{DynamicResource VtTextOnAccent}" />
+        </Style>
+        <Style Selector="^.Primary:pointerover /template/ Border#PART_Root, ^.Flat:pointerover /template/ Border#PART_Root">
+            <Setter Property="Background" Value="{DynamicResource VtAccentHover}" />
+        </Style>
+        <Style Selector="^.Primary:pressed /template/ Border#PART_Root, ^.Flat:pressed /template/ Border#PART_Root">
+            <Setter Property="Background" Value="{DynamicResource VtAccentPressed}" />
+        </Style>
+
+        <!-- Ghost -->
+        <Style Selector="^.Ghost, ^.Basic">
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
+        <Style Selector="^.Ghost:pointerover /template/ Border#PART_Root, ^.Basic:pointerover /template/ Border#PART_Root">
+            <Setter Property="Background" Value="{DynamicResource VtAccentSubtle}" />
+        </Style>
+        <Style Selector="^.Ghost:pressed /template/ Border#PART_Root, ^.Basic:pressed /template/ Border#PART_Root">
+            <Setter Property="Background" Value="{DynamicResource VtAccentSubtleHover}" />
+        </Style>
+
+        <!-- Danger -->
+        <Style Selector="^.Danger">
+            <Setter Property="Background" Value="{DynamicResource VtStatusDangerSolid}" />
+            <Setter Property="Foreground" Value="{DynamicResource VtTextOnAccent}" />
+        </Style>
+        <Style Selector="^.Danger:pointerover /template/ Border#PART_Root">
+            <Setter Property="Background" Value="{DynamicResource VtStatusDangerSolidHover}" />
+        </Style>
+        <Style Selector="^.Danger:pressed /template/ Border#PART_Root">
+            <Setter Property="Background" Value="{DynamicResource VtStatusDangerSolidPressed}" />
+        </Style>
+
+        <!-- Small -->
+        <Style Selector="^.Small">
+            <Setter Property="MinHeight" Value="{StaticResource VtSizeControlSm}" />
+            <Setter Property="Padding" Value="12,0" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontWeight" Value="Medium" />
+        </Style>
+
+        <!-- Icon-only: neutral, no fill until hover -->
+        <Style Selector="^.Icon">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{DynamicResource VtTextSecondary}" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Width" Value="{StaticResource VtSizeControlMd}" />
+            <Setter Property="Height" Value="{StaticResource VtSizeControlMd}" />
+        </Style>
+        <Style Selector="^.Icon.Small">
+            <Setter Property="Width" Value="{StaticResource VtSizeControlSm}" />
+            <Setter Property="Height" Value="{StaticResource VtSizeControlSm}" />
+        </Style>
+        <Style Selector="^.Icon:pointerover /template/ Border#PART_Root">
+            <Setter Property="Background" Value="{DynamicResource VtFillHover}" />
+        </Style>
+        <Style Selector="^.Icon:pressed /template/ Border#PART_Root">
+            <Setter Property="Background" Value="{DynamicResource VtFillPressed}" />
+        </Style>
+
+        <!-- Title bar buttons of SukiWindow: neutral, like icon buttons. -->
+        <Style Selector="^.WindowControlsButton">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{DynamicResource VtTextSecondary}" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="MinHeight" Value="0" />
+            <Setter Property="Width" Value="{StaticResource VtSizeControlSm}" />
+            <Setter Property="Height" Value="{StaticResource VtSizeControlSm}" />
+        </Style>
+        <Style Selector="^.WindowControlsButton:pointerover /template/ Border#PART_Root">
+            <Setter Property="Background" Value="{DynamicResource VtFillHover}" />
+        </Style>
+        <Style Selector="^.WindowControlsButton:pressed /template/ Border#PART_Root">
+            <Setter Property="Background" Value="{DynamicResource VtFillPressed}" />
+        </Style>
+
+        <!-- Shared states -->
+        <Style Selector="^:pressed /template/ Border#PART_Root">
+            <Setter Property="RenderTransform" Value="scale(0.96)" />
+        </Style>
+        <Style Selector="^:focus-visible /template/ Border#PART_Root">
+            <Setter Property="BoxShadow" Value="{DynamicResource VtShadowFocusHalo}" />
+        </Style>
+        <Style Selector="^:disabled">
+            <Setter Property="Opacity" Value="0.4" />
+            <Setter Property="Cursor" Value="Arrow" />
+        </Style>
+    </ControlTheme>
+</ResourceDictionary>

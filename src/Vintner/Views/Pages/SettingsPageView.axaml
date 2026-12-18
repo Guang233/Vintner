@@ -1,6 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:suki="https://github.com/kikipoulet/SukiUI"
+             xmlns:controls="using:Vintner.Controls"
              xmlns:loc="using:Vintner.Localization"
              xmlns:mi="using:Material.Icons.Avalonia"
              xmlns:vm="using:Vintner.ViewModels"
@@ -41,7 +41,7 @@
             <TextBlock Text="{Binding Title}" FontSize="28" FontWeight="SemiBold" />
 
             <!-- Appearance -->
-            <suki:GlassCard>
+            <controls:Island>
                 <StackPanel>
                     <TextBlock Classes="SectionTitle" Text="{loc:Loc Settings.Appearance}" />
 
@@ -81,10 +81,10 @@
                         <ToggleSwitch Grid.Column="1" IsChecked="{Binding ReduceMotion}" />
                     </Grid>
                 </StackPanel>
-            </suki:GlassCard>
+            </controls:Island>
 
             <!-- Launching -->
-            <suki:GlassCard>
+            <controls:Island>
                 <StackPanel Spacing="4">
                     <TextBlock Classes="SectionTitle" Text="{loc:Loc Settings.Launch}" Margin="0" />
                     <TextBlock Classes="Hint" Text="{loc:Loc Settings.Launch.Hint}" Margin="0,0,0,8" />
@@ -103,10 +103,10 @@
                     <Button HorizontalAlignment="Right" Margin="0,8,0,0" Classes="Flat"
                             Content="{loc:Loc Common.Save}" Command="{Binding SaveLaunchDefaultsCommand}" />
                 </StackPanel>
-            </suki:GlassCard>
+            </controls:Island>
 
             <!-- Metadata -->
-            <suki:GlassCard>
+            <controls:Island>
                 <StackPanel>
                     <TextBlock Classes="SectionTitle" Text="{loc:Loc Settings.Metadata}" />
                     <Grid Classes="SettingRow" ColumnDefinitions="*,Auto">
@@ -137,10 +137,10 @@
                     <Button HorizontalAlignment="Left" Margin="0,8,0,0" Content="{loc:Loc Settings.Metadata.FetchMissing}"
                             Command="{Binding FetchMissingMetadataCommand}" />
                 </StackPanel>
-            </suki:GlassCard>
+            </controls:Island>
 
             <!-- Fonts & Galgame (Linux) -->
-            <suki:GlassCard IsVisible="{Binding HasFonts}">
+            <controls:Island IsVisible="{Binding HasFonts}">
                 <StackPanel>
                     <TextBlock Classes="SectionTitle" Text="{loc:Loc Settings.Fonts}" />
                     <TextBlock Classes="Hint" Text="{loc:Loc Settings.Fonts.Hint}" Margin="0,0,0,4" />
@@ -169,10 +169,10 @@
                         <Button Content="{loc:Loc Settings.Fonts.OpenFolder}" Command="{Binding OpenFontsFolderCommand}" />
                     </StackPanel>
                 </StackPanel>
-            </suki:GlassCard>
+            </controls:Island>
 
             <!-- Installation -->
-            <suki:GlassCard>
+            <controls:Island>
                 <StackPanel>
                     <TextBlock Classes="SectionTitle" Text="{loc:Loc Settings.Install}" />
                     <Grid Classes="SettingRow" ColumnDefinitions="*,Auto">
@@ -191,10 +191,10 @@
                         <ToggleSwitch Grid.Column="1" IsChecked="{Binding DeleteArchiveAfterExtract}" />
                     </Grid>
                 </StackPanel>
-            </suki:GlassCard>
+            </controls:Island>
 
             <!-- Locale Emulator (Windows) -->
-            <suki:GlassCard IsVisible="{Binding IsWindows}">
+            <controls:Island IsVisible="{Binding IsWindows}">
                 <StackPanel>
                     <TextBlock Classes="SectionTitle" Text="Locale Emulator" />
                     <TextBlock Classes="Hint" Text="{loc:Loc Settings.LocaleEmulator.Hint}" />
@@ -209,10 +209,10 @@
                     <Button Classes="Basic" HorizontalAlignment="Left" Padding="0" Content="{loc:Loc Settings.LocaleEmulator.Download}"
                             Command="{Binding OpenUrlCommand}" CommandParameter="https://github.com/xupefei/Locale-Emulator/releases" />
                 </StackPanel>
-            </suki:GlassCard>
+            </controls:Island>
 
             <!-- Steam -->
-            <suki:GlassCard>
+            <controls:Island>
                 <StackPanel>
                     <TextBlock Classes="SectionTitle" Text="Steam" />
                     <Grid Classes="SettingRow" ColumnDefinitions="*,Auto">
@@ -248,10 +248,10 @@
                         </StackPanel>
                     </Grid>
                 </StackPanel>
-            </suki:GlassCard>
+            </controls:Island>
 
             <!-- Accounts and API keys -->
-            <suki:GlassCard>
+            <controls:Island>
                 <StackPanel Spacing="4">
                     <TextBlock Classes="SectionTitle" Text="{loc:Loc Settings.Credentials}" Margin="0" />
                     <TextBlock Classes="Hint" Text="{loc:Loc Settings.Credentials.Hint}" />
@@ -284,10 +284,10 @@
                     <Button HorizontalAlignment="Right" Margin="0,8,0,0" Classes="Flat"
                             Content="{loc:Loc Common.Save}" Command="{Binding SaveCredentialsCommand}" />
                 </StackPanel>
-            </suki:GlassCard>
+            </controls:Island>
 
             <!-- Backup and migration (FR-LIB-11) -->
-            <suki:GlassCard>
+            <controls:Island>
                 <StackPanel>
                     <TextBlock Classes="SectionTitle" Text="{loc:Loc Settings.Backup}" />
                     <TextBlock Classes="Hint" Margin="0,0,0,8" Text="{loc:Loc Settings.Backup.Hint}" />
@@ -308,10 +308,10 @@
                         <ProgressBar IsIndeterminate="True" Width="120" VerticalAlignment="Center" IsVisible="{Binding IsTransferring}" />
                     </StackPanel>
                 </StackPanel>
-            </suki:GlassCard>
+            </controls:Island>
 
             <!-- Diagnostics (docs/02-architecture.md §6.2) -->
-            <suki:GlassCard>
+            <controls:Island>
                 <StackPanel>
                     <TextBlock Classes="SectionTitle" Text="{loc:Loc Settings.Diagnostics}" />
                     <Grid Classes="SettingRow" ColumnDefinitions="*,Auto">
@@ -347,10 +347,10 @@
                         </Button>
                     </StackPanel>
                 </StackPanel>
-            </suki:GlassCard>
+            </controls:Island>
 
             <!-- About -->
-            <suki:GlassCard>
+            <controls:Island>
                 <StackPanel>
                     <TextBlock Classes="SectionTitle" Text="{loc:Loc Settings.About}" />
 
@@ -386,10 +386,10 @@
                                 Command="{Binding OpenFolderCommand}" CommandParameter="{Binding Paths.LogsDirectory}" />
                     </Grid>
                 </StackPanel>
-            </suki:GlassCard>
+            </controls:Island>
 
             <!-- Developer (debug builds only) -->
-            <suki:GlassCard IsVisible="{x:Static pages:SettingsPageViewModel.IsDeveloperMode}">
+            <controls:Island IsVisible="{x:Static pages:SettingsPageViewModel.IsDeveloperMode}">
                 <StackPanel>
                     <TextBlock Classes="SectionTitle" Text="{loc:Loc Settings.Developer}" />
                     <StackPanel Orientation="Horizontal" Spacing="8">
@@ -397,7 +397,7 @@
                         <Button Content="{loc:Loc Settings.Developer.DemoFailingTask}" Command="{Binding RunFailingDemoTaskCommand}" />
                     </StackPanel>
                 </StackPanel>
-            </suki:GlassCard>
+            </controls:Island>
         </StackPanel>
     </ScrollViewer>
 </UserControl>

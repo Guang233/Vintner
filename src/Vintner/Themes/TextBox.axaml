@@ -1,0 +1,109 @@
+<!--
+    Text field (Figma "Text Field"): one fill, no stroke. Sunken at rest, neutral on hover,
+    tinted accent while focused, danger tint on validation errors. Pill for single-line,
+    rounded rectangle for multi-line. Use InnerLeftContent for a leading icon.
+-->
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <ControlTheme x:Key="{x:Type TextBox}" TargetType="TextBox">
+        <Setter Property="Foreground" Value="{DynamicResource VtTextPrimary}" />
+        <Setter Property="Background" Value="{DynamicResource VtBgSunken}" />
+        <Setter Property="PlaceholderForeground" Value="{DynamicResource VtTextTertiary}" />
+        <Setter Property="CaretBrush" Value="{DynamicResource VtAccentDefault}" />
+        <Setter Property="SelectionBrush" Value="{DynamicResource VtAccentSubtlePressed}" />
+        <Setter Property="SelectionForegroundBrush" Value="{DynamicResource VtTextPrimary}" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="CornerRadius" Value="{StaticResource VtRadiusFull}" />
+        <Setter Property="Padding" Value="14,0,12,0" />
+        <Setter Property="MinHeight" Value="{StaticResource VtSizeControlMd}" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="ScrollViewer.IsScrollChainingEnabled" Value="True" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <DataValidationErrors>
+                    <Border Name="PART_BorderElement"
+                            Background="{TemplateBinding Background}"
+                            CornerRadius="{TemplateBinding CornerRadius}"
+                            MinHeight="{TemplateBinding MinHeight}">
+                        <Border.Transitions>
+                            <Transitions>
+                                <BrushTransition Property="Background" Duration="{StaticResource VtDurationFast}" />
+                            </Transitions>
+                        </Border.Transitions>
+                        <Grid ColumnDefinitions="Auto,*,Auto" Margin="{TemplateBinding Padding}">
+                            <ContentPresenter Grid.Column="0"
+                                              Margin="0,0,8,0"
+                                              VerticalAlignment="Center"
+                                              Foreground="{DynamicResource VtTextTertiary}"
+                                              Content="{TemplateBinding InnerLeftContent}"
+                                              IsVisible="{TemplateBinding InnerLeftContent, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                            <!-- Font bound explicitly: the global font style on templated controls would
+                                 otherwise stop the TextBox's font from reaching the text presenter. -->
+                            <ScrollViewer Name="PART_ScrollViewer"
+                                          FontFamily="{TemplateBinding FontFamily}"
+                                          Grid.Column="1"
+                                          HorizontalScrollBarVisibility="{TemplateBinding (ScrollViewer.HorizontalScrollBarVisibility)}"
+                                          VerticalScrollBarVisibility="{TemplateBinding (ScrollViewer.VerticalScrollBarVisibility)}"
+                                          IsScrollChainingEnabled="{TemplateBinding (ScrollViewer.IsScrollChainingEnabled)}"
+                                          AllowAutoHide="{TemplateBinding (ScrollViewer.AllowAutoHide)}"
+                                          VerticalAlignment="{TemplateBinding VerticalContentAlignment}">
+                                <Panel>
+                                    <TextBlock Name="PART_Placeholder"
+                                               FontFamily="{TemplateBinding FontFamily}"
+                                               FontSize="{TemplateBinding FontSize}"
+                                               FontWeight="{TemplateBinding FontWeight}"
+                                               Text="{TemplateBinding PlaceholderText}"
+                                               Foreground="{TemplateBinding PlaceholderForeground}"
+                                               TextAlignment="{TemplateBinding TextAlignment}"
+                                               TextWrapping="{TemplateBinding TextWrapping}"
+                                               IsHitTestVisible="False"
+                                               IsVisible="{TemplateBinding Text, Converter={x:Static StringConverters.IsNullOrEmpty}}" />
+                                    <TextPresenter Name="PART_TextPresenter"
+                                                   Text="{TemplateBinding Text, Mode=TwoWay}"
+                                                   CaretIndex="{TemplateBinding CaretIndex}"
+                                                   SelectionStart="{TemplateBinding SelectionStart}"
+                                                   SelectionEnd="{TemplateBinding SelectionEnd}"
+                                                   TextAlignment="{TemplateBinding TextAlignment}"
+                                                   TextWrapping="{TemplateBinding TextWrapping}"
+                                                   LineHeight="{TemplateBinding LineHeight}"
+                                                   LetterSpacing="{TemplateBinding LetterSpacing}"
+                                                   PasswordChar="{TemplateBinding PasswordChar}"
+                                                   RevealPassword="{TemplateBinding RevealPassword}"
+                                                   SelectionBrush="{TemplateBinding SelectionBrush}"
+                                                   SelectionForegroundBrush="{TemplateBinding SelectionForegroundBrush}"
+                                                   CaretBrush="{TemplateBinding CaretBrush}" />
+                                </Panel>
+                            </ScrollViewer>
+                            <ContentPresenter Grid.Column="2"
+                                              Margin="8,0,0,0"
+                                              VerticalAlignment="Center"
+                                              Foreground="{DynamicResource VtTextTertiary}"
+                                              Content="{TemplateBinding InnerRightContent}"
+                                              IsVisible="{TemplateBinding InnerRightContent, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                        </Grid>
+                    </Border>
+                </DataValidationErrors>
+            </ControlTemplate>
+        </Setter>
+
+        <Style Selector="^[AcceptsReturn=True]">
+            <Setter Property="CornerRadius" Value="{StaticResource VtRadiusLg}" />
+            <Setter Property="Padding" Value="14,10" />
+            <Setter Property="VerticalContentAlignment" Value="Top" />
+        </Style>
+        <Style Selector="^:pointerover /template/ Border#PART_BorderElement">
+            <Setter Property="Background" Value="{DynamicResource VtFillSecondary}" />
+        </Style>
+        <Style Selector="^:focus /template/ Border#PART_BorderElement">
+            <Setter Property="Background" Value="{DynamicResource VtAccentSubtle}" />
+        </Style>
+        <Style Selector="^:error /template/ Border#PART_BorderElement">
+            <Setter Property="Background" Value="{DynamicResource VtStatusDangerBg}" />
+        </Style>
+        <Style Selector="^:disabled">
+            <Setter Property="Opacity" Value="0.5" />
+        </Style>
+    </ControlTheme>
+</ResourceDictionary>

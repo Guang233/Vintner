@@ -1,6 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:suki="https://github.com/kikipoulet/SukiUI"
+             xmlns:controls="using:Vintner.Controls"
              xmlns:loc="using:Vintner.Localization"
              xmlns:mi="using:Material.Icons.Avalonia"
              xmlns:vm="using:Vintner.ViewModels"
@@ -43,7 +43,7 @@
     <Grid ColumnDefinitions="*,16,*" Margin="0,12,0,0">
         <!-- Prefix, runner, tools, winetricks (translated games only) -->
         <StackPanel Spacing="12" IsVisible="{Binding IsTranslated}">
-            <suki:GlassCard>
+            <controls:Island>
                 <StackPanel>
                     <TextBlock Classes="Section" Text="{loc:Loc Runtime.Prefix}" />
                     <ComboBox Margin="0,8,0,0" HorizontalAlignment="Stretch"
@@ -62,10 +62,10 @@
                     <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding RunnerOptions}" SelectedItem="{Binding SelectedRunner}" />
                     <TextBlock Classes="Hint" Margin="0,4,0,0" IsVisible="{Binding IsSharedPrefix}" Text="{loc:Loc Runtime.SharedRunner.Hint}" />
                 </StackPanel>
-            </suki:GlassCard>
+            </controls:Island>
 
             <!-- Template: locale, fonts, dependencies -->
-            <suki:GlassCard>
+            <controls:Island>
                 <StackPanel>
                     <TextBlock Classes="Section" Text="{loc:Loc Runtime.Template}" />
                     <Border IsVisible="{Binding ShowTemplateSuggestion}" CornerRadius="10" Padding="12,8" Margin="0,8,0,0"
@@ -85,10 +85,10 @@
                     </Grid>
                     <TextBlock Classes="Hint" Margin="0,4,0,0" Text="{loc:Loc Runtime.Template.Hint}" TextWrapping="Wrap" />
                 </StackPanel>
-            </suki:GlassCard>
+            </controls:Island>
 
             <!-- Graphics components (Wine prefixes) -->
-            <suki:GlassCard>
+            <controls:Island>
                 <StackPanel>
                     <TextBlock Classes="Section" Text="{loc:Loc Runtime.Components}" />
                     <TextBlock Classes="Hint" Margin="0,4,0,0" IsVisible="{Binding ShowProtonComponentsHint}" Text="{loc:Loc Runtime.Components.Proton}" TextWrapping="Wrap" />
@@ -108,9 +108,9 @@
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
                 </StackPanel>
-            </suki:GlassCard>
+            </controls:Island>
 
-            <suki:GlassCard>
+            <controls:Island>
                 <StackPanel>
                     <TextBlock Classes="Section" Text="{loc:Loc Runtime.PrefixTools}" Margin="0,0,0,8" />
                     <WrapPanel>
@@ -128,9 +128,9 @@
                         <Button Content="{loc:Loc Prefix.Tool.KillAll}" Command="{Binding KillAllCommand}" />
                     </WrapPanel>
                 </StackPanel>
-            </suki:GlassCard>
+            </controls:Island>
 
-            <suki:GlassCard>
+            <controls:Island>
                 <StackPanel>
                     <TextBlock Classes="Section" Text="{loc:Loc Runtime.Winetricks}" />
                     <TextBlock Classes="Hint" Text="{loc:Loc Runtime.Winetricks.Hint}" Margin="0,4,0,8" />
@@ -156,11 +156,11 @@
                     <TextBlock Classes="Label" Text="{loc:Loc Runtime.Winetricks.Installed}" />
                     <SelectableTextBlock Text="{Binding InstalledVerbsText}" TextWrapping="Wrap" FontFamily="monospace" FontSize="12" />
                 </StackPanel>
-            </suki:GlassCard>
+            </controls:Island>
         </StackPanel>
 
         <!-- Locale and launch options (all games on Linux, docs/modules/05-launch-and-tracking.md §2.3.1) -->
-        <suki:GlassCard Grid.Column="2" VerticalAlignment="Top">
+        <controls:Island Grid.Column="2" VerticalAlignment="Top">
             <StackPanel>
                 <Grid ColumnDefinitions="*,Auto">
                     <TextBlock Classes="Section" Text="{loc:Loc Runtime.Environment}" VerticalAlignment="Center" />
@@ -177,6 +177,6 @@
                 <TextBlock Classes="Label" Margin="0,16,0,2" Text="{loc:Loc Runtime.LaunchOptions}" />
                 <ContentControl Content="{Binding LaunchOptions}" />
             </StackPanel>
-        </suki:GlassCard>
+        </controls:Island>
     </Grid>
 </UserControl>

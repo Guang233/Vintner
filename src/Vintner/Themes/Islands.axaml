@@ -1,0 +1,34 @@
+<!--
+    Controls inside an island have no fill of their own except hover and selection
+    ("no fill inside a fill", docs/06-ui-design.md §2.1). Primary and Danger buttons keep
+    their fill because they are the actions of the island.
+-->
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="using:Vintner.Controls">
+
+    <!-- Secondary buttons become ghost buttons. -->
+    <Style Selector="controls|Island Button:not(.Primary):not(.Flat):not(.Danger):not(.Icon)">
+        <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="controls|Island Button:not(.Primary):not(.Flat):not(.Danger):not(.Icon):pointerover /template/ Border#PART_Root">
+        <Setter Property="Background" Value="{DynamicResource VtAccentSubtle}" />
+    </Style>
+    <Style Selector="controls|Island Button:not(.Primary):not(.Flat):not(.Danger):not(.Icon):pressed /template/ Border#PART_Root">
+        <Setter Property="Background" Value="{DynamicResource VtAccentSubtleHover}" />
+    </Style>
+
+    <!-- Text fields show a fill only while hovered or focused. -->
+    <Style Selector="controls|Island TextBox">
+        <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="controls|Island TextBox:pointerover /template/ Border#PART_BorderElement">
+        <Setter Property="Background" Value="{DynamicResource VtFillHover}" />
+    </Style>
+    <Style Selector="controls|Island TextBox:focus /template/ Border#PART_BorderElement">
+        <Setter Property="Background" Value="{DynamicResource VtAccentSubtle}" />
+    </Style>
+    <Style Selector="controls|Island TextBox:error /template/ Border#PART_BorderElement">
+        <Setter Property="Background" Value="{DynamicResource VtStatusDangerBg}" />
+    </Style>
+</Styles>

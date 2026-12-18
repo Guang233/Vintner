@@ -1,0 +1,103 @@
+<!--
+    Toggle (Figma "Toggle"): 52 x 30 track, 26 px knob. Pressing stretches the knob
+    towards the other side (the "drop"), releasing moves it with the bouncy spring.
+    The header content, if any, sits to the left of the track; On/OffContent are not shown.
+-->
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:anim="using:Vintner.Animation">
+
+    <ControlTheme x:Key="{x:Type ToggleSwitch}" TargetType="ToggleSwitch">
+        <Setter Property="Foreground" Value="{DynamicResource VtTextPrimary}" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="KnobTransitions">
+            <Transitions>
+                <DoubleTransition Property="Canvas.Left"
+                                  Duration="{x:Static anim:Springs.BouncyDuration}"
+                                  Easing="{x:Static anim:Springs.Bouncy}" />
+            </Transitions>
+        </Setter>
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Grid ColumnDefinitions="*,Auto" Background="{TemplateBinding Background}">
+                    <ContentPresenter Name="PART_ContentPresenter"
+                                      Grid.Column="0"
+                                      Margin="0,0,12,0"
+                                      VerticalAlignment="Center"
+                                      Content="{TemplateBinding Content}"
+                                      ContentTemplate="{TemplateBinding ContentTemplate}"
+                                      Foreground="{TemplateBinding Foreground}"
+                                      IsVisible="{TemplateBinding Content, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    <Border Name="Track"
+                            Grid.Column="1"
+                            Width="52" Height="30"
+                            CornerRadius="15"
+                            Background="{DynamicResource VtFillControlOff}">
+                        <Border.Transitions>
+                            <Transitions>
+                                <BrushTransition Property="Background" Duration="{StaticResource VtDurationBase}" />
+                                <BoxShadowsTransition Property="BoxShadow" Duration="{StaticResource VtDurationFast}" />
+                            </Transitions>
+                        </Border.Transitions>
+                        <Panel Margin="2">
+                            <!-- ToggleSwitch moves the knob by setting Canvas.Left to 0 or to the
+                                 width of PART_SwitchKnob, so that part is the knob's travel (52 - 2 * 2 - 26). -->
+                            <Panel Name="PART_SwitchKnob" Width="22" HorizontalAlignment="Left" IsHitTestVisible="False" />
+                            <Canvas>
+                                <Panel Name="PART_MovingKnobs" Width="26" Height="26" Background="Transparent">
+                                    <Border Name="Knob"
+                                            CornerRadius="13"
+                                            Background="{DynamicResource VtFillKnob}"
+                                            BoxShadow="0 1 3 0 #29000000, 0 2 6 0 #14000000">
+                                        <Border.Transitions>
+                                            <Transitions>
+                                                <ThicknessTransition Property="Margin"
+                                                                     Duration="{x:Static anim:Springs.SnappyDuration}"
+                                                                     Easing="{x:Static anim:Springs.Snappy}" />
+                                            </Transitions>
+                                        </Border.Transitions>
+                                    </Border>
+                                </Panel>
+                            </Canvas>
+                        </Panel>
+                    </Border>
+                    <!-- Required template parts; the design shows no on/off text. -->
+                    <ContentPresenter Name="PART_OnContentPresenter" IsVisible="False" />
+                    <ContentPresenter Name="PART_OffContentPresenter" IsVisible="False" />
+                </Grid>
+            </ControlTemplate>
+        </Setter>
+
+        <Style Selector="^:pointerover /template/ Border#Track">
+            <Setter Property="Background" Value="{DynamicResource VtFillSecondaryPressed}" />
+        </Style>
+        <Style Selector="^:checked /template/ Border#Track">
+            <Setter Property="Background" Value="{DynamicResource VtAccentDefault}" />
+        </Style>
+        <Style Selector="^:checked:pointerover /template/ Border#Track">
+            <Setter Property="Background" Value="{DynamicResource VtAccentHover}" />
+        </Style>
+
+        <!-- Pressed: the knob stretches towards the side it is about to move to. -->
+        <Style Selector="^:pressed /template/ Border#Knob">
+            <Setter Property="Margin" Value="0,0,-8,0" />
+        </Style>
+        <Style Selector="^:checked:pressed /template/ Border#Knob">
+            <Setter Property="Margin" Value="-8,0,0,0" />
+        </Style>
+        <Style Selector="^:dragging /template/ Border#Knob">
+            <Setter Property="Margin" Value="0" />
+        </Style>
+
+        <Style Selector="^:focus-visible /template/ Border#Track">
+            <Setter Property="BoxShadow" Value="{DynamicResource VtShadowFocusHalo}" />
+        </Style>
+        <Style Selector="^:disabled">
+            <Setter Property="Opacity" Value="0.4" />
+            <Setter Property="Cursor" Value="Arrow" />
+        </Style>
+    </ControlTheme>
+</ResourceDictionary>

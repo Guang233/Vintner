@@ -318,13 +318,13 @@ Figma 组件与实现的对应关系。SukiUI 控件可以作为基础，但外�
 
 | 组件 | 变体 / 要点 | 实现 |
 |---|---|---|
-| Button | Primary / Secondary（酒红浅底）/ Ghost（酒红文字）/ Danger；中 40、小 30；全胶囊 | `Button` 样式 |
-| Icon Button | Ghost（岛内，中性悬停）/ Secondary（酒红浅底）；圆形 | `Button` 样式 |
-| Toggle | 圆钮移动时先拉长再回弹 | `ToggleSwitch` 模板 |
+| Button | Primary / Secondary（酒红浅底）/ Ghost（酒红文字）/ Danger；中 40、小 30；全胶囊 | `Themes/Button.axaml`：不加类为 Secondary，类 `Primary`、`Ghost`、`Danger`、`Small`（旧名 `Flat`、`Basic` 仍可用）；岛内的 Secondary 自动变为 Ghost |
+| Icon Button | Ghost（岛内，中性悬停）/ Secondary（酒红浅底）；圆形 | `Button` 加类 `Icon`（可再加 `Small`） |
+| Toggle | 圆钮移动时先拉长再回弹 | `Themes/ToggleSwitch.axaml`（按下拉长用 snappy，移动用 bouncy） |
 | Segmented / Segment | 液滴在选项间流动；作为岛使用 | 自定义 `SegmentedControl` |
 | Chip | 选中实心酒红、未选浅底；可移除 | 自定义 |
 | Badge / Count Badge / Running Dot | 徽标必须带文字；运行中圆点低频脉动 | 自定义 |
-| Text Field | 胶囊；聚焦染酒红浅底、出错染红色浅底；岛内无底色 | `TextBox` 样式 |
+| Text Field | 胶囊；聚焦染酒红浅底、出错染红色浅底；岛内无底色 | `Themes/TextBox.axaml`（多行时为圆角矩形，前置图标用 `InnerLeftContent`）；岛内规则在 `Themes/Islands.axaml` |
 | Sidebar Item / Tab | 液滴选中；侧边栏岛可折叠 | 自定义（替代 `SukiSideMenu` 外观） |
 | List Row | 无分隔线；悬停中性浅底、选中液滴 | `ListBox` 项样式 |
 | Cover Card | 悬停抬起 + 播放按钮弹出；运行中、未安装、焦点光晕 | 自定义 `CoverCard` |
@@ -339,7 +339,7 @@ Figma 组件与实现的对应关系。SukiUI 控件可以作为基础，但外�
 |---|---|
 | `CoverGrid` | 虚拟化的自适应封面墙（需验证 Avalonia 12 下可用的虚拟化布局方案） |
 | `HeroBanner` | Hero + Logo + 底部渐暗 + 启动按钮与操作岛；缺图回退见 §2.5；切到非“概览”选项卡时收缩为 170 px |
-| `Island` | 浮岛容器（底色、圆角、`Shadow/Float`） |
+| `Island` | 浮岛容器（底色、圆角 22、`Shadow/Float`），`Vintner.Controls.Island`，已替换全部 `GlassCard` |
 | `InheritedValueIndicator` | 配置值来源/覆盖/恢复继承（写在设置行的说明里，如“跟随 Prefix：最新的 DW-Proton”） |
 | `DurationText` | 本地化时长显示 |
 

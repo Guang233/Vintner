@@ -1,6 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:suki="https://github.com/kikipoulet/SukiUI"
              xmlns:controls="using:Vintner.Controls"
              xmlns:charts="using:Vintner.Controls.Charts"
              xmlns:loc="using:Vintner.Localization"
@@ -73,7 +72,7 @@
 
             <StackPanel Spacing="16" IsVisible="{Binding ShowContent}">
                 <!-- Overview: one hero figure, then stat tiles. -->
-                <suki:GlassCard>
+                <controls:Island>
                     <StackPanel Spacing="16">
                         <StackPanel Spacing="2">
                             <TextBlock Classes="TileLabel" Text="{loc:Loc Stats.Total}" />
@@ -112,10 +111,10 @@
                             </StackPanel>
                         </WrapPanel>
                     </StackPanel>
-                </suki:GlassCard>
+                </controls:Island>
 
                 <!-- Trend -->
-                <suki:GlassCard>
+                <controls:Island>
                     <StackPanel Spacing="12">
                         <Grid ColumnDefinitions="*,Auto">
                             <TextBlock Classes="SectionTitle" Text="{loc:Loc Stats.Trend}" VerticalAlignment="Center" />
@@ -150,11 +149,11 @@
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
                     </StackPanel>
-                </suki:GlassCard>
+                </controls:Island>
 
                 <Grid ColumnDefinitions="3*,16,2*">
                     <!-- Ranking -->
-                    <suki:GlassCard>
+                    <controls:Island>
                         <StackPanel Spacing="8">
                             <TextBlock Classes="SectionTitle" Text="{loc:Loc Stats.Ranking}" />
                             <ItemsControl ItemsSource="{Binding Ranking}">
@@ -175,10 +174,10 @@
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
                         </StackPanel>
-                    </suki:GlassCard>
+                    </controls:Island>
 
                     <!-- Status and tags -->
-                    <suki:GlassCard Grid.Column="2">
+                    <controls:Island Grid.Column="2">
                         <StackPanel Spacing="12">
                             <TextBlock Classes="SectionTitle" Text="{loc:Loc Stats.ByStatus}" />
                             <charts:SegmentedBar Parts="{Binding StatusParts}" ValueFormatter="{Binding ValueFormatter}" />
@@ -203,11 +202,11 @@
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
                         </StackPanel>
-                    </suki:GlassCard>
+                    </controls:Island>
                 </Grid>
 
                 <!-- Weekday × hour -->
-                <suki:GlassCard>
+                <controls:Island>
                     <StackPanel Spacing="12">
                         <TextBlock Classes="SectionTitle" Text="{loc:Loc Stats.Hours}" />
                         <charts:HeatGrid Rows="7" MaxCellSize="36" Cells="{Binding HourCells}"
@@ -215,11 +214,11 @@
                                          LessText="{loc:Loc Stats.Less}" MoreText="{loc:Loc Stats.More}"
                                          ValueFormatter="{Binding ValueFormatter}" />
                     </StackPanel>
-                </suki:GlassCard>
+                </controls:Island>
             </StackPanel>
 
             <!-- The last year, whatever the range. -->
-            <suki:GlassCard IsVisible="{Binding HasCalendar}">
+            <controls:Island IsVisible="{Binding HasCalendar}">
                 <StackPanel Spacing="12">
                     <StackPanel Spacing="2">
                         <TextBlock Classes="SectionTitle" Text="{loc:Loc Stats.Calendar}" />
@@ -230,7 +229,7 @@
                                      LessText="{loc:Loc Stats.Less}" MoreText="{loc:Loc Stats.More}"
                                      ValueFormatter="{Binding ValueFormatter}" />
                 </StackPanel>
-            </suki:GlassCard>
+            </controls:Island>
         </StackPanel>
     </ScrollViewer>
 </UserControl>

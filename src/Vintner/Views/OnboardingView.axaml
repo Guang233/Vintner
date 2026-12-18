@@ -1,6 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:suki="https://github.com/kikipoulet/SukiUI"
+             xmlns:controls="using:Vintner.Controls"
              xmlns:loc="using:Vintner.Localization"
              xmlns:mi="using:Material.Icons.Avalonia"
              xmlns:vm="using:Vintner.ViewModels"
@@ -44,7 +44,7 @@
                     IsVisible="{Binding !IsLast}" />
         </Grid>
 
-        <suki:GlassCard Grid.Row="1" Margin="0,24" VerticalAlignment="Center" Padding="32">
+        <controls:Island Grid.Row="1" Margin="0,24" VerticalAlignment="Center" Padding="32">
             <Panel>
                 <!-- 1. Welcome and language -->
                 <StackPanel Spacing="16" IsVisible="{Binding IsWelcome}">
@@ -147,7 +147,7 @@
                     <TextBlock Classes="Body" Text="{loc:Loc Onboarding.Done.Body}" />
                 </StackPanel>
             </Panel>
-        </suki:GlassCard>
+        </controls:Island>
 
         <!-- Navigation -->
         <Grid Grid.Row="2" ColumnDefinitions="Auto,*,Auto">

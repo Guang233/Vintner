@@ -1,6 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:suki="https://github.com/kikipoulet/SukiUI"
              xmlns:controls="using:Vintner.Controls"
              xmlns:loc="using:Vintner.Localization"
              xmlns:mi="using:Material.Icons.Avalonia"
@@ -55,7 +54,7 @@
             <TabItem Header="{loc:Loc Runtime.Tab.Runners}">
                 <ScrollViewer>
                     <StackPanel Spacing="12" MaxWidth="1000" HorizontalAlignment="Stretch">
-                        <suki:GlassCard>
+                        <controls:Island>
                             <Grid ColumnDefinitions="*,Auto">
                                 <StackPanel VerticalAlignment="Center">
                                     <TextBlock Text="{loc:Loc Runtime.DefaultRunner}" FontWeight="SemiBold" />
@@ -64,7 +63,7 @@
                                 <ComboBox Grid.Column="1" MinWidth="320" Margin="16,0,0,0"
                                           ItemsSource="{Binding DefaultChoices}" SelectedItem="{Binding SelectedDefault}" />
                             </Grid>
-                        </suki:GlassCard>
+                        </controls:Island>
 
                         <StackPanel Orientation="Horizontal" Spacing="8">
                             <Button Command="{Binding RefreshCommand}">
@@ -261,7 +260,7 @@
             <TabItem Header="{loc:Loc Runtime.Tab.Tools}">
                 <ScrollViewer>
                     <StackPanel Spacing="12" MaxWidth="1000" HorizontalAlignment="Stretch">
-                        <suki:GlassCard>
+                        <controls:Island>
                             <Grid ColumnDefinitions="*,Auto">
                                 <StackPanel VerticalAlignment="Center">
                                     <TextBlock Text="{loc:Loc Runtime.UseUmu}" FontWeight="SemiBold" />
@@ -269,7 +268,7 @@
                                 </StackPanel>
                                 <ToggleSwitch Grid.Column="1" IsChecked="{Binding UseUmu}" />
                             </Grid>
-                        </suki:GlassCard>
+                        </controls:Island>
 
                         <ItemsControl ItemsSource="{Binding Tools}">
                             <ItemsControl.ItemTemplate>
