@@ -1,6 +1,11 @@
+<!--
+    Steam (Figma "Steam v2", docs/06-ui-design.md §4.8). The title row carries the count of
+    installed games and a toolbar island (search, library, more, sync). Below it the section and
+    the import filter as segmented islands, then one island listing the apps: tap a row to tick
+    it. A floating bar at the bottom imports what is ticked, or everything not imported yet.
+-->
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:suki="https://github.com/kikipoulet/SukiUI"
              xmlns:controls="using:Vintner.Controls"
              xmlns:loc="using:Vintner.Localization"
              xmlns:mi="using:Material.Icons.Avalonia"
@@ -10,27 +15,76 @@
              x:DataType="pages:SteamPageViewModel">
 
     <UserControl.Styles>
-        <Style Selector="TextBlock.Hint">
-            <Setter Property="Opacity" Value="0.65" />
-            <Setter Property="FontSize" Value="12" />
+        <Style Selector="Border.Toolbar">
+            <Setter Property="Background" Value="{DynamicResource VtBgElevated}" />
+            <Setter Property="CornerRadius" Value="25" />
+            <Setter Property="Padding" Value="5" />
+            <Setter Property="BoxShadow" Value="{DynamicResource VtShadowFloat}" />
         </Style>
-        <Style Selector="Border.Row">
-            <Setter Property="Background" Value="{DynamicResource SukiGlassCardBackground}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource SukiBorderBrush}" />
-            <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="CornerRadius" Value="12" />
-            <Setter Property="Padding" Value="10,8,16,8" />
-            <Setter Property="Margin" Value="0,0,0,8" />
+        <Style Selector="Border.Toolbar TextBox">
+            <Setter Property="Background" Value="Transparent" />
         </Style>
-        <Style Selector="Border.Badge">
+        <Style Selector="Border.Toolbar TextBox:pointerover /template/ Border#PART_BorderElement">
+            <Setter Property="Background" Value="{DynamicResource VtFillHover}" />
+        </Style>
+        <Style Selector="Border.Toolbar TextBox:focus /template/ Border#PART_BorderElement">
+            <Setter Property="Background" Value="{DynamicResource VtFillHover}" />
+        </Style>
+
+        <!-- Rows sit in one island; ticked rows take the accent tint. -->
+        <Style Selector="Border.AppRow">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="CornerRadius" Value="14" />
+            <Setter Property="Padding" Value="10,6,14,6" />
+            <Setter Property="Transitions">
+                <Transitions>
+                    <BrushTransition Property="Background" Duration="{StaticResource VtDurationFast}" />
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Border.AppRow.Selectable">
+            <Setter Property="Cursor" Value="Hand" />
+        </Style>
+        <Style Selector="Border.AppRow.Selectable:pointerover">
+            <Setter Property="Background" Value="{DynamicResource VtFillHover}" />
+        </Style>
+        <Style Selector="Border.AppRow.Selected, Border.AppRow.Selected:pointerover">
+            <Setter Property="Background" Value="{DynamicResource VtAccentSubtle}" />
+        </Style>
+        <Style Selector="Border.AppRow TextBlock.RowTitle">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        </Style>
+        <Style Selector="Border.AppRow.Selected TextBlock.RowTitle">
+            <Setter Property="Foreground" Value="{DynamicResource VtTextAccent}" />
+        </Style>
+        <Style Selector="Border.AppRow TextBlock.RowDetail">
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="Foreground" Value="{DynamicResource VtTextTertiary}" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        </Style>
+        <Style Selector="Border.AppRow Border.Badge">
             <Setter Property="Margin" Value="8,0,0,0" />
         </Style>
         <Style Selector="Border.Cover">
-            <Setter Property="Width" Value="40" />
-            <Setter Property="Height" Value="60" />
-            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="Width" Value="26" />
+            <Setter Property="Height" Value="39" />
+            <Setter Property="CornerRadius" Value="5" />
             <Setter Property="ClipToBounds" Value="True" />
-            <Setter Property="Background" Value="{DynamicResource SukiPrimaryColor10}" />
+            <Setter Property="Background" Value="{DynamicResource VtFillSecondary}" />
+            <Setter Property="Margin" Value="0,0,12,0" />
+        </Style>
+
+        <!-- The floating import bar (Figma "Steam v2"): a pill over the list. -->
+        <Style Selector="Border.ActionBar">
+            <Setter Property="Background" Value="{DynamicResource VtBgElevated}" />
+            <Setter Property="CornerRadius" Value="26" />
+            <Setter Property="Padding" Value="20,6,6,6" />
+            <Setter Property="BoxShadow" Value="{DynamicResource VtShadowLarge}" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="VerticalAlignment" Value="Bottom" />
+            <Setter Property="Margin" Value="0,0,0,24" />
         </Style>
     </UserControl.Styles>
 
@@ -40,166 +94,220 @@
         </DataTemplate>
     </UserControl.DataTemplates>
 
-    <Grid RowDefinitions="Auto,Auto,Auto,Auto,*" Margin="32,24,32,16">
-        <Grid ColumnDefinitions="*,Auto">
-            <StackPanel>
-                <TextBlock Text="{Binding Title}" FontSize="28" FontWeight="SemiBold" />
-                <TextBlock Classes="Hint" Text="{Binding StatusText}" TextWrapping="Wrap" Margin="0,4,0,0"
-                           IsVisible="{Binding IsFound}" />
-            </StackPanel>
-            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" Margin="{StaticResource VtWindowControlsInset}">
-                <Button Command="{Binding RefreshCommand}" IsEnabled="{Binding !IsBusy}">
-                    <StackPanel Orientation="Horizontal" Spacing="6">
-                        <mi:MaterialIcon Kind="Sync" />
-                        <TextBlock Text="{loc:Loc Steam.Sync}" />
+    <Panel>
+        <DockPanel Margin="32,18,20,0">
+            <!-- Title and the toolbar island. -->
+            <DockPanel DockPanel.Dock="Top">
+                <Border DockPanel.Dock="Right" Classes="Toolbar" Margin="{StaticResource VtWindowControlsInset}" IsVisible="{Binding IsFound}">
+                    <StackPanel Orientation="Horizontal" Spacing="2">
+                        <TextBox Width="240" Text="{Binding SearchText}" PlaceholderText="{loc:Loc Steam.Search}" IsVisible="{Binding IsGamesSection}">
+                            <TextBox.InnerLeftContent>
+                                <mi:MaterialIcon Kind="Magnify" Width="16" Height="16" />
+                            </TextBox.InnerLeftContent>
+                        </TextBox>
+                        <ComboBox MinWidth="180" MaxWidth="260" ItemsSource="{Binding Libraries}" SelectedItem="{Binding SelectedLibrary}">
+                            <ComboBox.IsVisible>
+                                <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                    <Binding Path="IsGamesSection" />
+                                    <Binding Path="HasManyLibraries" />
+                                </MultiBinding>
+                            </ComboBox.IsVisible>
+                        </ComboBox>
+                        <Button Classes="Icon" ToolTip.Tip="{loc:Loc Detail.More}">
+                            <mi:MaterialIcon Kind="DotsHorizontal" />
+                            <Button.Flyout>
+                                <MenuFlyout Placement="BottomEdgeAlignedRight">
+                                    <MenuItem Header="{loc:Loc Steam.ShowOther}" ToggleType="CheckBox" IsChecked="{Binding ShowOther}" />
+                                    <MenuItem Header="{loc:Loc Steam.Shortcuts.ReusePrefix}" ToggleType="CheckBox" IsChecked="{Binding ReusePrefixes}" />
+                                    <Separator />
+                                    <MenuItem Header="{loc:Loc Steam.ChooseRoot}" Command="{Binding ChooseRootCommand}">
+                                        <MenuItem.Icon>
+                                            <mi:MaterialIcon Kind="FolderSearchOutline" />
+                                        </MenuItem.Icon>
+                                    </MenuItem>
+                                    <MenuItem Header="{loc:Loc Steam.RemoveAll}" Command="{Binding RemoveAllCommand}" IsEnabled="{Binding HasImported}">
+                                        <MenuItem.Icon>
+                                            <mi:MaterialIcon Kind="DeleteSweepOutline" />
+                                        </MenuItem.Icon>
+                                    </MenuItem>
+                                </MenuFlyout>
+                            </Button.Flyout>
+                        </Button>
+                        <Button Classes="Icon" Command="{Binding RefreshCommand}" IsEnabled="{Binding !IsBusy}" ToolTip.Tip="{loc:Loc Steam.Sync}">
+                            <mi:MaterialIcon Kind="Sync" />
+                        </Button>
                     </StackPanel>
-                </Button>
-                <Button Command="{Binding RemoveAllCommand}" IsVisible="{Binding HasImported}">
-                    <StackPanel Orientation="Horizontal" Spacing="6">
-                        <mi:MaterialIcon Kind="DeleteSweepOutline" />
-                        <TextBlock Text="{loc:Loc Steam.RemoveAll}" />
-                    </StackPanel>
-                </Button>
-            </StackPanel>
-        </Grid>
-
-        <TabStrip Grid.Row="1" Margin="-8,12,0,0" SelectedIndex="{Binding Section}" IsVisible="{Binding IsFound}">
-            <TabStripItem Content="{loc:Loc Steam.Section.Games}" />
-            <TabStripItem Content="{loc:Loc Steam.Section.Shortcuts}" />
-        </TabStrip>
-
-        <!-- Toolbar -->
-        <Grid Grid.Row="2" ColumnDefinitions="*,Auto,Auto,Auto" Margin="0,8,0,8" IsVisible="{Binding IsGamesSection}">
-            <TextBox Text="{Binding SearchText}" PlaceholderText="{loc:Loc Steam.Search}" MaxWidth="360" HorizontalAlignment="Left">
-                <TextBox.InnerLeftContent>
-                    <mi:MaterialIcon Kind="Magnify" Margin="10,0,0,0" Opacity="0.6" />
-                </TextBox.InnerLeftContent>
-            </TextBox>
-            <ComboBox Grid.Column="1" MinWidth="200" Margin="8,0,0,0" ItemsSource="{Binding Libraries}" SelectedItem="{Binding SelectedLibrary}" />
-            <CheckBox Grid.Column="2" Margin="12,0,0,0" Content="{loc:Loc Steam.ShowOther}" IsChecked="{Binding ShowOther}" />
-            <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="8" Margin="12,0,0,0">
-                <Button Command="{Binding SelectAllCommand}" Content="{loc:Loc Steam.SelectAll}" />
-                <Button Command="{Binding ImportSelectedCommand}" IsVisible="{Binding HasSelection}" Classes="Flat">
-                    <TextBlock Text="{Binding ImportSelectedText}" />
-                </Button>
-                <Button Command="{Binding ImportAllCommand}" IsVisible="{Binding !HasSelection}" IsEnabled="{Binding HasNotImported}" Classes="Flat">
-                    <StackPanel Orientation="Horizontal" Spacing="6">
-                        <mi:MaterialIcon Kind="Import" />
-                        <TextBlock Text="{loc:Loc Steam.ImportAll}" />
-                    </StackPanel>
-                </Button>
-            </StackPanel>
-        </Grid>
-
-        <ProgressBar Grid.Row="3" IsIndeterminate="True" IsVisible="{Binding IsBusy}" Margin="0,0,0,8" />
-
-        <controls:EmptyState Grid.Row="4" IsVisible="{Binding ShowNotFound}" Icon="Steam"
-                             Title="{loc:Loc Steam.NotFound.Title}"
-                             Description="{loc:Loc Steam.NotFound.Description}">
-        </controls:EmptyState>
-        <Button Grid.Row="4" IsVisible="{Binding ShowNotFound}" Command="{Binding ChooseRootCommand}"
-                HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,48">
-            <StackPanel Orientation="Horizontal" Spacing="6">
-                <mi:MaterialIcon Kind="FolderSearchOutline" />
-                <TextBlock Text="{loc:Loc Steam.ChooseRoot}" />
-            </StackPanel>
-        </Button>
-        <controls:EmptyState Grid.Row="4" IsVisible="{Binding ShowEmpty}" Icon="Steam"
-                             Title="{loc:Loc Steam.Empty.Title}"
-                             Description="{loc:Loc Steam.Empty.Description}" />
-
-        <ScrollViewer Grid.Row="4" IsVisible="{Binding IsGamesSection}">
-            <ItemsControl ItemsSource="{Binding Apps}" Margin="0,0,8,0">
-                <ItemsControl.ItemTemplate>
-                    <DataTemplate x:DataType="pages:SteamAppRow">
-                        <Border Classes="Row">
-                            <Grid ColumnDefinitions="Auto,Auto,*,Auto">
-                                <CheckBox IsChecked="{Binding IsSelected}" IsEnabled="{Binding CanSelect}" VerticalAlignment="Center" />
-                                <Border Grid.Column="1" Classes="Cover" Margin="4,0,0,0">
-                                    <Panel>
-                                        <mi:MaterialIcon Kind="Steam" Width="20" Height="20" Opacity="0.4" />
-                                        <Image Source="{Binding Thumbnail}" Stretch="UniformToFill" />
-                                    </Panel>
-                                </Border>
-                                <StackPanel Grid.Column="2" Margin="14,0" VerticalAlignment="Center" Spacing="2">
-                                    <StackPanel Orientation="Horizontal">
-                                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-                                        <Border Classes="Badge" IsVisible="{Binding IsOther}">
-                                            <TextBlock Text="{Binding TypeText}" />
-                                        </Border>
-                                        <Border Classes="Badge" IsVisible="{Binding IsUpdating}">
-                                            <TextBlock Text="{loc:Loc Steam.Updating}" />
-                                        </Border>
-                                    </StackPanel>
-                                    <!-- Folder, size and app ID: separate texts apart, not joined with dots. -->
-                                    <StackPanel Orientation="Horizontal" Spacing="16">
-                                        <TextBlock Classes="Hint" Text="{Binding Details}" TextTrimming="CharacterEllipsis" MaxWidth="520" />
-                                        <TextBlock Classes="Hint" Text="{Binding SizeText}" />
-                                        <TextBlock Classes="Hint" Text="{Binding AppIdText}" />
-                                    </StackPanel>
-                                </StackPanel>
-                                <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-                                    <mi:MaterialIcon Kind="CheckCircle" Foreground="{DynamicResource SukiPrimaryColor}" IsVisible="{Binding IsImported}" />
-                                    <TextBlock Text="{loc:Loc Steam.Row.Imported}" IsVisible="{Binding IsImported}" Opacity="0.8" VerticalAlignment="Center" />
-                                </StackPanel>
-                            </Grid>
-                        </Border>
-                    </DataTemplate>
-                </ItemsControl.ItemTemplate>
-            </ItemsControl>
-        </ScrollViewer>
-
-        <!-- Non-Steam games -->
-        <Grid Grid.Row="2" ColumnDefinitions="*,Auto,Auto" Margin="0,8,0,8" IsVisible="{Binding IsShortcutsSection}">
-            <TextBlock Classes="Hint" Text="{loc:Loc Steam.Shortcuts.Hint}" TextWrapping="Wrap" VerticalAlignment="Center" />
-            <CheckBox Grid.Column="1" Margin="12,0,0,0" Content="{loc:Loc Steam.Shortcuts.ReusePrefix}" IsChecked="{Binding ReusePrefixes}" />
-            <Button Grid.Column="2" Margin="12,0,0,0" Classes="Flat" Command="{Binding ImportShortcutsCommand}">
-                <StackPanel Orientation="Horizontal" Spacing="6">
-                    <mi:MaterialIcon Kind="Import" />
-                    <TextBlock Text="{loc:Loc Steam.Shortcuts.Import}" />
+                </Border>
+                <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center" MinHeight="50">
+                    <TextBlock Classes="Title1" Text="{Binding Title}" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding GameCountText}" FontSize="14" Foreground="{DynamicResource VtTextTertiary}" VerticalAlignment="Center" Margin="0,4,0,0" />
                 </StackPanel>
-            </Button>
-        </Grid>
-        <controls:EmptyState Grid.Row="4" Icon="Steam" Title="{loc:Loc Steam.Shortcuts.Empty}"
-                             Description="{loc:Loc Steam.Shortcuts.Empty.Description}">
-            <controls:EmptyState.IsVisible>
-                <MultiBinding Converter="{x:Static BoolConverters.And}">
-                    <Binding Path="IsShortcutsSection" />
-                    <Binding Path="HasNoShortcuts" />
-                </MultiBinding>
-            </controls:EmptyState.IsVisible>
-        </controls:EmptyState>
-        <ScrollViewer Grid.Row="4" IsVisible="{Binding IsShortcutsSection}">
-            <ItemsControl ItemsSource="{Binding Shortcuts}" Margin="0,0,8,0">
-                <ItemsControl.ItemTemplate>
-                    <DataTemplate x:DataType="pages:ShortcutRow">
-                        <Border Classes="Row">
-                            <Grid ColumnDefinitions="Auto,*,Auto">
-                                <CheckBox IsChecked="{Binding IsSelected}" IsEnabled="{Binding CanSelect}" VerticalAlignment="Center" />
-                                <StackPanel Grid.Column="1" Margin="10,0" VerticalAlignment="Center" Spacing="2">
-                                    <StackPanel Orientation="Horizontal">
-                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-                                        <Border Classes="Badge" IsVisible="{Binding HasTool}">
-                                            <TextBlock Text="{Binding ToolText}" />
-                                        </Border>
-                                        <Border Classes="Badge" IsVisible="{Binding HasPrefix}">
-                                            <TextBlock Text="{loc:Loc Steam.Shortcuts.HasPrefix}" />
-                                        </Border>
-                                        <Border Classes="Badge" IsVisible="{Binding IsMissing}">
-                                            <TextBlock Text="{loc:Loc Steam.Shortcuts.Missing}" />
-                                        </Border>
-                                    </StackPanel>
-                                    <TextBlock Classes="Hint" Text="{Binding Executable}" TextTrimming="CharacterEllipsis" FontFamily="monospace" />
-                                </StackPanel>
-                                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" IsVisible="{Binding IsImported}">
-                                    <mi:MaterialIcon Kind="CheckCircle" Foreground="{DynamicResource SukiPrimaryColor}" />
-                                    <TextBlock Text="{loc:Loc Steam.Row.Imported}" Opacity="0.8" VerticalAlignment="Center" />
-                                </StackPanel>
-                            </Grid>
-                        </Border>
-                    </DataTemplate>
-                </ItemsControl.ItemTemplate>
-            </ItemsControl>
-        </ScrollViewer>
-    </Grid>
+            </DockPanel>
+
+            <!-- Section and import filter; what was found on the right. -->
+            <!-- Negative margin and padding leave room for the segmented islands' shadows. -->
+            <DockPanel DockPanel.Dock="Top" IsVisible="{Binding IsFound}" Margin="-16,4,-16,-12">
+                <TextBlock DockPanel.Dock="Right" Classes="Caption Tertiary" Text="{Binding SummaryText}" ToolTip.Tip="{Binding StatusText}"
+                           VerticalAlignment="Center" Margin="16,0,20,8" IsVisible="{Binding IsGamesSection}" />
+                <TextBlock DockPanel.Dock="Right" Classes="Caption Tertiary" Text="{loc:Loc Steam.Shortcuts.Hint}" TextTrimming="CharacterEllipsis"
+                           VerticalAlignment="Center" Margin="16,0,20,8" IsVisible="{Binding IsShortcutsSection}" />
+                <StackPanel Orientation="Horizontal" Spacing="12" Margin="16,8,0,20">
+                    <TabStrip Classes="Segmented" SelectedIndex="{Binding Section}">
+                        <TabStripItem Content="{loc:Loc Steam.Section.Games}" />
+                        <TabStripItem Content="{loc:Loc Steam.Section.Shortcuts}" />
+                    </TabStrip>
+                    <TabStrip Classes="Segmented" SelectedIndex="{Binding ImportFilter}" IsVisible="{Binding IsGamesSection}">
+                        <TabStripItem Content="{loc:Loc Steam.Filter.All}" />
+                        <TabStripItem Content="{loc:Loc Steam.Filter.NotImported}" />
+                        <TabStripItem Content="{loc:Loc Steam.Filter.Imported}" />
+                    </TabStrip>
+                </StackPanel>
+            </DockPanel>
+
+            <ProgressBar DockPanel.Dock="Top" IsIndeterminate="True" IsVisible="{Binding IsBusy}" Margin="0,0,0,12" />
+
+            <Panel>
+                <StackPanel IsVisible="{Binding ShowNotFound}" VerticalAlignment="Center" Spacing="16" Margin="0,0,0,48">
+                    <controls:EmptyState Icon="Steam" Title="{loc:Loc Steam.NotFound.Title}" Description="{loc:Loc Steam.NotFound.Description}" />
+                    <Button Command="{Binding ChooseRootCommand}" HorizontalAlignment="Center">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <mi:MaterialIcon Kind="FolderSearchOutline" />
+                            <TextBlock Text="{loc:Loc Steam.ChooseRoot}" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+                <controls:EmptyState IsVisible="{Binding ShowEmpty}" Icon="Steam"
+                                     Title="{loc:Loc Steam.Empty.Title}"
+                                     Description="{loc:Loc Steam.Empty.Description}" />
+                <controls:EmptyState Icon="Steam" Title="{loc:Loc Steam.Shortcuts.Empty}"
+                                     Description="{loc:Loc Steam.Shortcuts.Empty.Description}">
+                    <controls:EmptyState.IsVisible>
+                        <MultiBinding Converter="{x:Static BoolConverters.And}">
+                            <Binding Path="IsShortcutsSection" />
+                            <Binding Path="HasNoShortcuts" />
+                        </MultiBinding>
+                    </controls:EmptyState.IsVisible>
+                </controls:EmptyState>
+
+                <!-- Steam games -->
+                <ScrollViewer Margin="-16,0" Padding="16,0,16,96">
+                    <ScrollViewer.IsVisible>
+                        <MultiBinding Converter="{x:Static BoolConverters.And}">
+                            <Binding Path="IsGamesSection" />
+                            <Binding Path="!ShowEmpty" />
+                        </MultiBinding>
+                    </ScrollViewer.IsVisible>
+                    <controls:Island Padding="6" VerticalAlignment="Top">
+                        <ItemsControl ItemsSource="{Binding Apps}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Spacing="2" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="pages:SteamAppRow">
+                                    <Border Classes="AppRow" Classes.Selectable="{Binding CanSelect}" Classes.Selected="{Binding IsSelected}" Tapped="OnAppRowTapped">
+                                        <Grid ColumnDefinitions="32,Auto,*,Auto,Auto">
+                                            <CheckBox IsChecked="{Binding IsSelected}" IsVisible="{Binding CanSelect}" VerticalAlignment="Center" />
+                                            <Border Grid.Column="1" Classes="Cover">
+                                                <Panel>
+                                                    <mi:MaterialIcon Kind="Steam" Width="14" Height="14" Foreground="{DynamicResource VtTextTertiary}" />
+                                                    <Image Source="{Binding Thumbnail}" Stretch="UniformToFill" />
+                                                </Panel>
+                                            </Border>
+                                            <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="2">
+                                                <TextBlock Classes="RowTitle" Text="{Binding Title}" ToolTip.Tip="{Binding Title}" />
+                                                <!-- Folder and app ID: separate texts, set apart by space. -->
+                                                <StackPanel Orientation="Horizontal" Spacing="14">
+                                                    <TextBlock Classes="RowDetail" Text="{Binding Details}" MaxWidth="460" ToolTip.Tip="{Binding Details}" />
+                                                    <TextBlock Classes="RowDetail" Text="{Binding AppIdText}" />
+                                                </StackPanel>
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center">
+                                                <Border Classes="Badge" IsVisible="{Binding IsOther}">
+                                                    <TextBlock Text="{Binding TypeText}" />
+                                                </Border>
+                                                <Border Classes="Badge Warning" IsVisible="{Binding IsUpdating}">
+                                                    <TextBlock Text="{loc:Loc Steam.Updating}" />
+                                                </Border>
+                                                <Border Classes="Badge Success" IsVisible="{Binding IsImported}">
+                                                    <TextBlock Text="{loc:Loc Steam.Row.Imported}" />
+                                                </Border>
+                                            </StackPanel>
+                                            <TextBlock Grid.Column="4" Classes="Caption Secondary" Text="{Binding SizeText}" MinWidth="64" TextAlignment="Right"
+                                                       VerticalAlignment="Center" Margin="16,0,0,0" FontFeatures="tnum" />
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </controls:Island>
+                </ScrollViewer>
+
+                <!-- Non-Steam games -->
+                <ScrollViewer Margin="-16,0" Padding="16,0,16,96">
+                    <ScrollViewer.IsVisible>
+                        <MultiBinding Converter="{x:Static BoolConverters.And}">
+                            <Binding Path="IsShortcutsSection" />
+                            <Binding Path="!HasNoShortcuts" />
+                        </MultiBinding>
+                    </ScrollViewer.IsVisible>
+                    <controls:Island Padding="6" VerticalAlignment="Top">
+                        <ItemsControl ItemsSource="{Binding Shortcuts}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Spacing="2" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="pages:ShortcutRow">
+                                    <Border Classes="AppRow" Classes.Selectable="{Binding CanSelect}" Classes.Selected="{Binding IsSelected}" Tapped="OnShortcutRowTapped">
+                                        <Grid ColumnDefinitions="32,*,Auto">
+                                            <CheckBox IsChecked="{Binding IsSelected}" IsVisible="{Binding CanSelect}" VerticalAlignment="Center" />
+                                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2" Margin="0,4">
+                                                <TextBlock Classes="RowTitle" Text="{Binding Name}" ToolTip.Tip="{Binding Name}" />
+                                                <TextBlock Classes="RowDetail Mono" Text="{Binding Executable}" ToolTip.Tip="{Binding Executable}" />
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                                                <Border Classes="Badge" IsVisible="{Binding HasTool}">
+                                                    <TextBlock Text="{Binding ToolText}" />
+                                                </Border>
+                                                <Border Classes="Badge" IsVisible="{Binding HasPrefix}">
+                                                    <TextBlock Text="{loc:Loc Steam.Shortcuts.HasPrefix}" />
+                                                </Border>
+                                                <Border Classes="Badge Danger" IsVisible="{Binding IsMissing}">
+                                                    <TextBlock Text="{loc:Loc Steam.Shortcuts.Missing}" />
+                                                </Border>
+                                                <Border Classes="Badge Success" IsVisible="{Binding IsImported}">
+                                                    <TextBlock Text="{loc:Loc Steam.Row.Imported}" />
+                                                </Border>
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </controls:Island>
+                </ScrollViewer>
+            </Panel>
+        </DockPanel>
+
+        <!-- Import bar: what is ticked, or what is left. -->
+        <Border Classes="ActionBar" IsVisible="{Binding ShowsActionBar}">
+            <StackPanel Orientation="Horizontal" Spacing="4">
+                <TextBlock Classes="BodyStrong" Text="{Binding SelectionText}" IsVisible="{Binding HasSelection}" VerticalAlignment="Center" Margin="0,0,16,0" />
+                <TextBlock Classes="BodyStrong" Text="{Binding PendingText}" IsVisible="{Binding !HasSelection}" VerticalAlignment="Center" Margin="0,0,16,0" />
+                <Button Classes="Ghost" Content="{loc:Loc Steam.SelectAll}" Command="{Binding SelectAllCommand}" IsVisible="{Binding !HasSelection}" />
+                <Button Classes="Ghost" Content="{loc:Loc Steam.ImportAll}" Command="{Binding ImportAllCommand}" IsVisible="{Binding HasSelection}" IsEnabled="{Binding HasNotImported}" />
+                <Button Classes="Primary" Content="{loc:Loc Steam.ImportSelected}" Command="{Binding ImportSelectedCommand}" IsVisible="{Binding HasSelection}" />
+                <Button Classes="Primary" Content="{loc:Loc Steam.ImportAll}" Command="{Binding ImportAllCommand}" IsVisible="{Binding !HasSelection}" IsEnabled="{Binding HasNotImported}" />
+            </StackPanel>
+        </Border>
+        <Border Classes="ActionBar" IsVisible="{Binding ShowsShortcutBar}">
+            <StackPanel Orientation="Horizontal" Spacing="4">
+                <TextBlock Classes="BodyStrong" Text="{Binding ShortcutSelectionText}" VerticalAlignment="Center" Margin="0,0,16,0" />
+                <Button Classes="Primary" Content="{loc:Loc Steam.ImportSelected}" Command="{Binding ImportShortcutsCommand}" />
+            </StackPanel>
+        </Border>
+    </Panel>
 </UserControl>

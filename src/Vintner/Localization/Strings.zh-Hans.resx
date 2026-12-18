@@ -1135,7 +1135,25 @@
     <value>工具</value>
   </data>
   <data name="Steam.ImportSelected" xml:space="preserve">
-    <value>导入所选（{count}）</value>
+    <value>导入所选</value>
+  </data>
+  <data name="Steam.Filter.All" xml:space="preserve">
+    <value>全部</value>
+  </data>
+  <data name="Steam.Filter.NotImported" xml:space="preserve">
+    <value>未导入</value>
+  </data>
+  <data name="Steam.Filter.Imported" xml:space="preserve">
+    <value>已导入</value>
+  </data>
+  <data name="Steam.Selected" xml:space="preserve">
+    <value>已选择 {count} 个游戏</value>
+  </data>
+  <data name="Steam.Pending" xml:space="preserve">
+    <value>还有 {count} 个游戏未导入</value>
+  </data>
+  <data name="Steam.Summary" xml:space="preserve">
+    <value>{libraries} 个游戏库，{accounts} 个账户</value>
   </data>
   <data name="Steam.Status" xml:space="preserve">
     <value>{installs}，{accounts} 个账户，已安装 {games} 款游戏</value>
@@ -1517,9 +1535,6 @@
   </data>
   <data name="Steam.Shortcuts.ReusePrefix" xml:space="preserve">
     <value>复用 Steam 的 Proton Prefix</value>
-  </data>
-  <data name="Steam.Shortcuts.Import" xml:space="preserve">
-    <value>导入所选</value>
   </data>
   <data name="Steam.Shortcuts.Imported" xml:space="preserve">
     <value>已导入 {count} 款游戏。</value>

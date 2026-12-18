@@ -66,6 +66,17 @@ public sealed class SteamUiTests
         Assert.Equal(["Celeste", "魔法使之夜"], page.Apps.Select(a => a.Title).Order(StringComparer.Ordinal));
         Assert.Contains("导入全部游戏", AppFixture.VisibleTexts(window));
 
+        // Ticking a row turns the bar into "import selected"; the filter hides what is not imported yet.
+        page.Apps[0].IsSelected = true;
+        AppFixture.Pump();
+        AppFixture.SaveScreenshot(window, "steam-selected-dark-zh");
+        Assert.Contains("已选择 1 个游戏", AppFixture.VisibleTexts(window));
+        Assert.Contains("导入所选", AppFixture.VisibleTexts(window));
+        page.Apps[0].IsSelected = false;
+        page.ImportFilter = 2;
+        Assert.Empty(page.Apps);
+        page.ImportFilter = 0;
+
         page.ShowOther = true;
         AppFixture.Pump();
         Assert.Equal(3, page.Apps.Count);

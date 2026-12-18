@@ -1135,7 +1135,25 @@
     <value>ツール</value>
   </data>
   <data name="Steam.ImportSelected" xml:space="preserve">
-    <value>選択した {count} 件をインポート</value>
+    <value>選択したものをインポート</value>
+  </data>
+  <data name="Steam.Filter.All" xml:space="preserve">
+    <value>すべて</value>
+  </data>
+  <data name="Steam.Filter.NotImported" xml:space="preserve">
+    <value>未インポート</value>
+  </data>
+  <data name="Steam.Filter.Imported" xml:space="preserve">
+    <value>インポート済み</value>
+  </data>
+  <data name="Steam.Selected" xml:space="preserve">
+    <value>{count} 件を選択中</value>
+  </data>
+  <data name="Steam.Pending" xml:space="preserve">
+    <value>未インポートのゲーム {count} 件</value>
+  </data>
+  <data name="Steam.Summary" xml:space="preserve">
+    <value>ライブラリ {libraries} 個、アカウント {accounts} 個</value>
   </data>
   <data name="Steam.Status" xml:space="preserve">
     <value>{installs}、アカウント {accounts} 件、インストール済みゲーム {games} 本</value>
@@ -1517,9 +1535,6 @@
   </data>
   <data name="Steam.Shortcuts.ReusePrefix" xml:space="preserve">
     <value>Steam の Proton Prefix を再利用</value>
-  </data>
-  <data name="Steam.Shortcuts.Import" xml:space="preserve">
-    <value>選択したものをインポート</value>
   </data>
   <data name="Steam.Shortcuts.Imported" xml:space="preserve">
     <value>{count} 本のゲームをインポートしました。</value>

@@ -1135,7 +1135,25 @@
     <value>Tool</value>
   </data>
   <data name="Steam.ImportSelected" xml:space="preserve">
-    <value>Import {count} selected</value>
+    <value>Import selected</value>
+  </data>
+  <data name="Steam.Filter.All" xml:space="preserve">
+    <value>All</value>
+  </data>
+  <data name="Steam.Filter.NotImported" xml:space="preserve">
+    <value>Not in library</value>
+  </data>
+  <data name="Steam.Filter.Imported" xml:space="preserve">
+    <value>In library</value>
+  </data>
+  <data name="Steam.Selected" xml:space="preserve">
+    <value>Selected: {count}</value>
+  </data>
+  <data name="Steam.Pending" xml:space="preserve">
+    <value>Not in the library yet: {count}</value>
+  </data>
+  <data name="Steam.Summary" xml:space="preserve">
+    <value>Libraries: {libraries}, accounts: {accounts}</value>
   </data>
   <data name="Steam.Status" xml:space="preserve">
     <value>{installs}, {accounts} account(s), {games} installed games</value>
@@ -1517,9 +1535,6 @@
   </data>
   <data name="Steam.Shortcuts.ReusePrefix" xml:space="preserve">
     <value>Reuse Steam's Proton prefixes</value>
-  </data>
-  <data name="Steam.Shortcuts.Import" xml:space="preserve">
-    <value>Import selected</value>
   </data>
   <data name="Steam.Shortcuts.Imported" xml:space="preserve">
     <value>Imported {count} games.</value>

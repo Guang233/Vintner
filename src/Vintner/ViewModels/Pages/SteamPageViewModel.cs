@@ -116,7 +116,14 @@ public sealed partial class SteamPageViewModel : PageViewModel
 
         _steam.Scanned += (_, result) => Dispatcher.UIThread.Post(() => ShowAsync(result).Forget());
         _library.Changed += (_, change) => Dispatcher.UIThread.Post(() => OnLibraryChanged(change));
-        Localizer.Instance.CultureChanged += (_, _) => OnPropertyChanged(nameof(StatusText));
+        Localizer.Instance.CultureChanged += (_, _) =>
+        {
+            OnPropertyChanged(nameof(StatusText));
+            OnPropertyChanged(nameof(SummaryText));
+            OnPropertyChanged(nameof(SelectionText));
+            OnPropertyChanged(nameof(PendingText));
+            OnPropertyChanged(nameof(ShortcutSelectionText));
+        };
         if (_steam.LastScan is { } last)
         {
             ShowAsync(last).Forget();
@@ -131,7 +138,7 @@ public sealed partial class SteamPageViewModel : PageViewModel
 
     // ---- Non-Steam games ----
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsGamesSection), nameof(IsShortcutsSection), nameof(ShowEmpty))]
+    [NotifyPropertyChangedFor(nameof(IsGamesSection), nameof(IsShortcutsSection), nameof(ShowEmpty), nameof(ShowsActionBar), nameof(ShowsShortcutBar))]
     public partial int Section { get; set; }
 
     public bool IsGamesSection => IsFound && Section == 0;
@@ -144,6 +151,17 @@ public sealed partial class SteamPageViewModel : PageViewModel
 
     [ObservableProperty]
     public partial bool ReusePrefixes { get; set; } = true;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShortcutSelectionText), nameof(ShowsShortcutBar))]
+    public partial int ShortcutSelectedCount { get; private set; }
+
+    public string ShortcutSelectionText => Format.Text("Steam.Selected", ("count", ShortcutSelectedCount));
+
+    /// <summary>The floating import bar of the non-Steam section, while something is ticked.</summary>
+    public bool ShowsShortcutBar => IsShortcutsSection && ShortcutSelectedCount > 0;
+
+    private void UpdateShortcutSelection() => ShortcutSelectedCount = Shortcuts.Count(r => r.IsSelected && r.CanSelect);
 
     [RelayCommand]
     private async Task ImportShortcuts()
@@ -179,13 +197,23 @@ public sealed partial class SteamPageViewModel : PageViewModel
         Shortcuts.Clear();
         foreach (var shortcut in shortcuts.OrderBy(s => s.Name, StringComparer.CurrentCultureIgnoreCase))
         {
-            Shortcuts.Add(new ShortcutRow(shortcut, known.Contains(shortcut.Executable)));
+            var row = new ShortcutRow(shortcut, known.Contains(shortcut.Executable));
+            row.PropertyChanged += (_, e) =>
+            {
+                if (e.PropertyName is nameof(ShortcutRow.IsSelected) or nameof(ShortcutRow.IsImported))
+                {
+                    UpdateShortcutSelection();
+                }
+            };
+            Shortcuts.Add(row);
         }
 
+        UpdateShortcutSelection();
         OnPropertyChanged(nameof(HasNoShortcuts));
     }
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasManyLibraries))]
     public partial IReadOnlyList<OptionItem> Libraries { get; private set; }
 
     [ObservableProperty]
@@ -197,20 +225,28 @@ public sealed partial class SteamPageViewModel : PageViewModel
     [ObservableProperty]
     public partial bool ShowOther { get; set; }
 
+    /// <summary>0 all, 1 not in the library yet, 2 in the library.</summary>
+    [ObservableProperty]
+    public partial int ImportFilter { get; set; }
+
+    /// <summary>The library picker is only worth showing with more than one Steam library folder.</summary>
+    public bool HasManyLibraries => Libraries.Count > 2;
+
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowNotFound), nameof(ShowEmpty))]
     public partial bool IsBusy { get; set; } = true;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ShowNotFound), nameof(ShowEmpty), nameof(StatusText), nameof(IsFound), nameof(IsGamesSection), nameof(IsShortcutsSection))]
+    [NotifyPropertyChangedFor(nameof(ShowNotFound), nameof(ShowEmpty), nameof(StatusText), nameof(IsFound), nameof(IsGamesSection), nameof(IsShortcutsSection),
+        nameof(GameCountText), nameof(SummaryText), nameof(ShowsActionBar), nameof(ShowsShortcutBar))]
     public partial SteamScanResult? Scan { get; private set; }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasSelection), nameof(ImportSelectedText))]
+    [NotifyPropertyChangedFor(nameof(HasSelection), nameof(SelectionText), nameof(ShowsActionBar))]
     public partial int SelectedCount { get; private set; }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasNotImported))]
+    [NotifyPropertyChangedFor(nameof(HasNotImported), nameof(PendingText), nameof(ShowsActionBar))]
     public partial int NotImportedCount { get; private set; }
 
     [ObservableProperty]
@@ -229,7 +265,25 @@ public sealed partial class SteamPageViewModel : PageViewModel
 
     public bool HasSelection => SelectedCount > 0;
 
-    public string ImportSelectedText => Format.Text("Steam.ImportSelected", ("count", SelectedCount));
+    public string SelectionText => Format.Text("Steam.Selected", ("count", SelectedCount));
+
+    public string PendingText => Format.Text("Steam.Pending", ("count", NotImportedCount));
+
+    /// <summary>The floating import bar: while something is ticked or still to import.</summary>
+    public bool ShowsActionBar => IsGamesSection && (HasSelection || HasNotImported);
+
+    /// <summary>Installed games, next to the title.</summary>
+    public string GameCountText => Scan?.Apps.Count(a => a.Category == SteamAppCategory.Game) is > 0 and var count
+        ? count.ToString("N0", Localizer.Instance.Culture)
+        : string.Empty;
+
+    /// <summary>Library folders and accounts in a few words; <see cref="StatusText"/> has the paths.</summary>
+    public string SummaryText => Scan is { Installs.Count: > 0 } scan
+        ? Format.Text(
+            "Steam.Summary",
+            ("libraries", scan.Apps.Select(a => a.Manifest.LibraryFolder).Distinct(StringComparer.Ordinal).Count()),
+            ("accounts", scan.Accounts.Count))
+        : string.Empty;
 
     public string StatusText
     {
@@ -442,6 +496,8 @@ public sealed partial class SteamPageViewModel : PageViewModel
 
     partial void OnSelectedLibraryChanged(OptionItem value) => ApplyFilter();
 
+    partial void OnImportFilterChanged(int value) => ApplyFilter();
+
     private void ApplyFilter()
     {
         var library = SelectedLibrary?.Value as string;
@@ -450,6 +506,7 @@ public sealed partial class SteamPageViewModel : PageViewModel
         foreach (var row in _all)
         {
             if ((ShowOther || !row.IsOther)
+                && ImportFilter switch { 1 => !row.IsImported, 2 => row.IsImported, _ => true }
                 && (string.IsNullOrEmpty(library) || row.App.Manifest.LibraryFolder == library)
                 && (query.Length == 0 || row.Title.Contains(query, StringComparison.CurrentCultureIgnoreCase)
                                       || row.App.AppId.ToString(CultureInfo.InvariantCulture) == query))
