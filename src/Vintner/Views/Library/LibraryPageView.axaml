@@ -10,6 +10,23 @@
              x:DataType="lib:LibraryPageViewModel">
 
     <UserControl.Styles>
+        <Style Selector="Border.Toolbar">
+            <Setter Property="Background" Value="{DynamicResource VtBgElevated}" />
+            <Setter Property="CornerRadius" Value="25" />
+            <Setter Property="Padding" Value="5" />
+            <Setter Property="BoxShadow" Value="{DynamicResource VtShadowFloat}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <!-- The toolbar is an island: its field has no fill of its own until hovered or focused. -->
+        <Style Selector="Border.Toolbar TextBox">
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
+        <Style Selector="Border.Toolbar TextBox:pointerover /template/ Border#PART_BorderElement">
+            <Setter Property="Background" Value="{DynamicResource VtFillHover}" />
+        </Style>
+        <Style Selector="Border.Toolbar TextBox:focus /template/ Border#PART_BorderElement">
+            <Setter Property="Background" Value="{DynamicResource VtAccentSubtle}" />
+        </Style>
         <!-- List rows (Figma "List Row"): no separators, a neutral fill on hover. -->
         <Style Selector="Border.Row">
             <Setter Property="Background" Value="Transparent" />
@@ -54,47 +71,43 @@
 
     <Panel>
         <!-- ================= Library ================= -->
-        <Grid RowDefinitions="Auto,Auto,*" Margin="32,24,32,0" IsVisible="{Binding !HasDetail}">
+        <Grid RowDefinitions="Auto,Auto,*" Margin="32,18,20,0" IsVisible="{Binding !HasDetail}">
+            <!-- Title and the toolbar island (Figma "Library v2"): search, sort, view and add. -->
             <DockPanel>
-                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" Margin="{StaticResource VtWindowControlsInset}">
-                    <TextBox Width="240" Text="{Binding SearchText}" PlaceholderText="{loc:Loc Library.Search.Placeholder}">
-                        <TextBox.InnerLeftContent>
-                            <mi:MaterialIcon Kind="Magnify" Margin="8,0,0,0" Opacity="0.6" />
-                        </TextBox.InnerLeftContent>
-                    </TextBox>
-                    <ComboBox MinWidth="140" ItemsSource="{Binding SortOptions}" SelectedItem="{Binding SelectedSort}">
-                        <ComboBox.ItemTemplate>
-                            <DataTemplate x:DataType="vm:OptionItem">
-                                <TextBlock Text="{Binding Label}" />
-                            </DataTemplate>
-                        </ComboBox.ItemTemplate>
-                    </ComboBox>
-                    <Button Classes="Basic" ToolTip.Tip="{loc:Loc Library.View.Grid}" Command="{Binding SetGridViewCommand}">
-                        <mi:MaterialIcon Kind="ViewGridOutline" />
-                    </Button>
-                    <Button Classes="Basic" ToolTip.Tip="{loc:Loc Library.View.List}" Command="{Binding SetListViewCommand}">
-                        <mi:MaterialIcon Kind="ViewList" />
-                    </Button>
-                    <SplitButton Classes="Flat" Command="{Binding AddFileCommand}">
-                        <StackPanel Orientation="Horizontal" Spacing="6">
-                            <mi:MaterialIcon Kind="Plus" />
-                            <TextBlock Text="{loc:Loc Library.Add}" />
-                        </StackPanel>
-                        <SplitButton.Flyout>
-                            <MenuFlyout Placement="BottomEdgeAlignedRight">
-                                <MenuItem Header="{loc:Loc Library.AddFile}" Command="{Binding AddFileCommand}" />
-                                <MenuItem Header="{loc:Loc Library.AddFolder}" Command="{Binding AddFolderCommand}" />
-                                <MenuItem Header="{loc:Loc Library.ScanFolder}" Command="{Binding ScanFolderCommand}" />
-                                <Separator />
-                                <MenuItem Header="{loc:Loc Library.Install}" Command="{Binding InstallCommand}" />
-                                <MenuItem Header="{loc:Loc Library.ImportArchive}" Command="{Binding ImportArchiveCommand}" />
-                            </MenuFlyout>
-                        </SplitButton.Flyout>
-                    </SplitButton>
-                </StackPanel>
-                <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
-                    <TextBlock Text="{Binding Title}" FontSize="28" FontWeight="SemiBold" VerticalAlignment="Center" />
-                    <TextBlock Text="{Binding TotalCount}" FontSize="16" Opacity="0.5" VerticalAlignment="Center" Margin="0,6,0,0" />
+                <Border DockPanel.Dock="Right" Classes="Toolbar" Margin="{StaticResource VtWindowControlsInset}">
+                    <StackPanel Orientation="Horizontal" Spacing="2">
+                        <TextBox x:Name="SearchBox" Width="220" Text="{Binding SearchText}" PlaceholderText="{loc:Loc Library.Search.Placeholder}">
+                            <TextBox.InnerLeftContent>
+                                <mi:MaterialIcon Kind="Magnify" Width="16" Height="16" />
+                            </TextBox.InnerLeftContent>
+                        </TextBox>
+                        <Button x:Name="SortButton" Classes="Icon" ToolTip.Tip="{Binding SortTooltip}">
+                            <mi:MaterialIcon Kind="SortVariant" />
+                        </Button>
+                        <Button Classes="Icon" ToolTip.Tip="{Binding ViewToggleTooltip}" Command="{Binding ToggleViewCommand}">
+                            <mi:MaterialIcon Kind="{Binding ViewToggleIcon}" />
+                        </Button>
+                        <SplitButton Command="{Binding AddFileCommand}" Margin="4,0,0,0">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <mi:MaterialIcon Kind="Plus" />
+                                <TextBlock Text="{loc:Loc Library.Add}" />
+                            </StackPanel>
+                            <SplitButton.Flyout>
+                                <MenuFlyout Placement="BottomEdgeAlignedRight">
+                                    <MenuItem Header="{loc:Loc Library.AddFile}" Command="{Binding AddFileCommand}" />
+                                    <MenuItem Header="{loc:Loc Library.AddFolder}" Command="{Binding AddFolderCommand}" />
+                                    <MenuItem Header="{loc:Loc Library.ScanFolder}" Command="{Binding ScanFolderCommand}" />
+                                    <Separator />
+                                    <MenuItem Header="{loc:Loc Library.Install}" Command="{Binding InstallCommand}" />
+                                    <MenuItem Header="{loc:Loc Library.ImportArchive}" Command="{Binding ImportArchiveCommand}" />
+                                </MenuFlyout>
+                            </SplitButton.Flyout>
+                        </SplitButton>
+                    </StackPanel>
+                </Border>
+                <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                    <TextBlock Classes="Title1" Text="{Binding Title}" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding TotalCount}" FontSize="14" Foreground="{DynamicResource VtTextTertiary}" VerticalAlignment="Center" Margin="0,4,0,0" />
                 </StackPanel>
             </DockPanel>
 

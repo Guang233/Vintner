@@ -252,6 +252,7 @@ public sealed partial class LibraryPageViewModel : PageViewModel
 
     partial void OnSelectedSortChanged(OptionItem value)
     {
+        OnPropertyChanged(nameof(SortTooltip));
         Refilter();
         if (!_syncing)
         {
@@ -261,6 +262,8 @@ public sealed partial class LibraryPageViewModel : PageViewModel
 
     partial void OnIsListViewChanged(bool value)
     {
+        OnPropertyChanged(nameof(ViewToggleIcon));
+        OnPropertyChanged(nameof(ViewToggleTooltip));
         if (!_syncing)
         {
             _settings.UpdateAsync(s => s with { Library = s.Library with { ViewMode = value ? LibraryViewMode.List : LibraryViewMode.Grid } }).Forget();
@@ -340,6 +343,17 @@ public sealed partial class LibraryPageViewModel : PageViewModel
 
     [RelayCommand]
     private void SetGridView() => IsListView = false;
+
+    [RelayCommand]
+    private void ToggleView() => IsListView = !IsListView;
+
+    /// <summary>The view button shows the view it switches to.</summary>
+    public MaterialIconKind ViewToggleIcon =>
+        IsListView ? MaterialIconKind.ViewGridOutline : MaterialIconKind.ViewList;
+
+    public string ViewToggleTooltip => Localizer.Instance[IsListView ? "Library.View.Grid" : "Library.View.List"];
+
+    public string SortTooltip => Format.Text("Library.Sort.Current", ("order", SelectedSort.Label));
 
     [RelayCommand]
     private void SetListView() => IsListView = true;

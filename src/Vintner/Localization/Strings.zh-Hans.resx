@@ -2532,4 +2532,7 @@
   <data name="Common.DateRange" xml:space="preserve">
     <value>{from} 至 {to}</value>
   </data>
+  <data name="Library.Sort.Current" xml:space="preserve">
+    <value>排序：{order}</value>
+  </data>
 </root>
