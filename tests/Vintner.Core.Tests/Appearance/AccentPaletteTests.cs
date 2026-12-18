@@ -58,3 +58,70 @@ public class AccentPaletteTests
         Assert.Equal("#8E2C48", RgbColor.FromHex("#8e2c48").ToHex());
     }
 }
+
+public class AccentRampTests
+{
+    private static Dictionary<string, string[]> FigmaColors()
+    {
+        for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir is not null; dir = dir.Parent)
+        {
+            var path = Path.Combine(dir.FullName, "design", "tokens.json");
+            if (File.Exists(path))
+            {
+                var colors = System.Text.Json.JsonElement.Parse(File.ReadAllText(path)).GetProperty("color");
+                return colors.EnumerateObject().ToDictionary(p => p.Name, p => p.Value.EnumerateArray().Select(v => v.GetString()!).ToArray());
+            }
+        }
+
+        throw new FileNotFoundException("design/tokens.json not found.");
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Brand_ramp_reproduces_the_figma_accent_tokens(bool dark)
+    {
+        var figma = FigmaColors();
+        var tokens = AccentPalette.CreateTokens(AccentPalette.CreateRamp(AccentPalette.Brand), dark);
+
+        Assert.Equal(8, tokens.Count);
+        foreach (var token in tokens)
+        {
+            var expected = figma[token.Name][dark ? 1 : 0];
+            var actual = token.Alpha == 0xFF ? token.Color.ToHex() : token.Color.ToHex() + token.Alpha.ToString("X2", System.Globalization.CultureInfo.InvariantCulture);
+            Assert.Equal(expected, actual);
+        }
+    }
+
+    [Theory]
+    [InlineData("#3584E4")] // GNOME blue
+    [InlineData("#3DAEE9")] // KDE Breeze blue
+    [InlineData("#0078D7")] // Windows blue
+    [InlineData("#F5C211")] // GNOME yellow (light)
+    [InlineData("#2E7D32")] // dark green
+    public void Ramp_keeps_the_source_hue_and_the_brand_lightness(string hex)
+    {
+        var source = RgbColor.FromHex(hex);
+        var (sourceHue, _, _) = AccentPalette.ToHsl(source);
+        var ramp = AccentPalette.CreateRamp(source);
+        var brand = AccentPalette.CreateRamp(AccentPalette.Brand);
+
+        Assert.Equal(9, ramp.Count);
+        for (var i = 0; i < ramp.Count; i++)
+        {
+            var (h, _, l) = AccentPalette.ToHsl(ramp[i]);
+            var (_, _, brandL) = AccentPalette.ToHsl(brand[i]);
+            Assert.Equal(brandL, l, 0.01);
+            var hueDistance = Math.Abs(((h - sourceHue + 540) % 360) - 180);
+            Assert.True(hueDistance < 6, $"step {(i + 1) * 100}: hue {h:F1} vs source {sourceHue:F1}");
+        }
+    }
+
+    [Fact]
+    public void Gray_accent_gives_a_gray_ramp()
+    {
+        var ramp = AccentPalette.CreateRamp(RgbColor.FromHex("#808080"));
+
+        Assert.All(ramp, c => Assert.True(c.R == c.G && c.G == c.B, c.ToHex()));
+    }
+}

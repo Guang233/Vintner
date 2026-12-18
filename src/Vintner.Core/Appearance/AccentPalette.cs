@@ -38,8 +38,11 @@ public readonly record struct RgbColor(byte R, byte G, byte B)
     public override string ToString() => ToHex();
 }
 
+/// <summary>An accent-dependent color token, e.g. "accent/default", with its opacity.</summary>
+public readonly record struct AccentToken(string Name, RgbColor Color, byte Alpha = 0xFF);
+
 /// <summary>
-/// Derives the theme palette from an accent color (docs/06-ui-design.md §2.1).
+/// Derives the theme palette from an accent color (docs/06-ui-design.md §2.2).
 /// System accent colors can be very light or very dark; they are normalized so
 /// that text on and around them stays readable in both light and dark themes.
 /// </summary>
@@ -63,6 +66,70 @@ public static class AccentPalette
     {
         var (h, s, l) = ToHsl(primary);
         return FromHsl((h + 35) % 360, s, Math.Clamp(l + 0.06, 0, MaxLightness + 0.08));
+    }
+
+    /// <summary>
+    /// The brand ramp from the Figma "wine" primitives, lightest first (100 to 900).
+    /// Every accent ramp reuses these lightness steps so that text on accent fills keeps
+    /// the contrast of the design in both themes; only hue and saturation follow the source.
+    /// </summary>
+    private static readonly RgbColor[] BrandRamp =
+    [
+        new(0xF6, 0xDF, 0xE6), new(0xED, 0xBA, 0xCB), new(0xE0, 0x8F, 0xA9),
+        new(0xCF, 0x61, 0x85), new(0xB8, 0x3F, 0x66), new(0x9E, 0x2F, 0x53),
+        new(0x8E, 0x2C, 0x48), new(0x6E, 0x22, 0x39), new(0x4D, 0x18, 0x28),
+    ];
+
+    /// <summary>
+    /// Nine steps (100 to 900) with the hue and saturation of <paramref name="source"/>
+    /// and the lightness of the brand ramp. The brand color yields the brand ramp itself.
+    /// </summary>
+    public static IReadOnlyList<RgbColor> CreateRamp(RgbColor source)
+    {
+        var (sourceHue, sourceSaturation, _) = ToHsl(source);
+        var (brandHue, brandSaturation, _) = ToHsl(Brand);
+        return
+        [
+            .. BrandRamp.Select(step =>
+            {
+                var (h, s, l) = ToHsl(step);
+                var hue = (sourceHue + h - brandHue + 360) % 360;
+                return FromHsl(hue, Math.Clamp(sourceSaturation * s / brandSaturation, 0, 1), l);
+            }),
+        ];
+    }
+
+    /// <summary>
+    /// The accent color tokens (names as in design/tokens.json) for one theme, from a ramp
+    /// made by <see cref="CreateRamp"/>.
+    /// </summary>
+    public static IReadOnlyList<AccentToken> CreateTokens(IReadOnlyList<RgbColor> ramp, bool dark)
+    {
+        RgbColor Step(int step) => ramp[(step / 100) - 1];
+
+        return dark
+            ?
+            [
+                new("accent/default", Step(500)),
+                new("accent/hover", Step(400)),
+                new("accent/pressed", Step(600)),
+                new("accent/subtle", Step(900)),
+                new("accent/subtle-hover", Step(800)),
+                new("accent/subtle-pressed", Step(700)),
+                new("text/accent", Step(300)),
+                new("effect/focus-glow", Step(300), 0x52),
+            ]
+            :
+            [
+                new("accent/default", Step(700)),
+                new("accent/hover", Step(800)),
+                new("accent/pressed", Step(900)),
+                new("accent/subtle", Step(100)),
+                new("accent/subtle-hover", Step(200)),
+                new("accent/subtle-pressed", Step(300)),
+                new("text/accent", Step(700)),
+                new("effect/focus-glow", Step(500), 0x3D),
+            ];
     }
 
     public static (double H, double S, double L) ToHsl(RgbColor color)

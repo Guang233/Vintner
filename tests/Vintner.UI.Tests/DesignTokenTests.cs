@@ -1,8 +1,13 @@
 using System.Text.Json;
 using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Markup.Xaml;
 using Avalonia.Media;
 using Avalonia.Styling;
+using Microsoft.Extensions.DependencyInjection;
 using Vintner.Animation;
+using Vintner.Core.Appearance;
+using Vintner.Core.Settings;
 
 namespace Vintner.UI.Tests;
 
@@ -31,7 +36,8 @@ public sealed class DesignTokenTests
     [Fact]
     public Task Theme_resources_match_tokens_in_light_and_dark() => Ui.Run(() =>
     {
-        var app = Application.Current!;
+        // The generated dictionary itself: the app-level accent tokens may have been replaced by other tests.
+        var app = (ResourceDictionary)AvaloniaXamlLoader.Load(new Uri("avares://Vintner/Themes/Tokens.axaml"));
         var mismatches = new List<string>();
         foreach (var (theme, mode) in new[] { (ThemeVariant.Light, 0), (ThemeVariant.Dark, 1) })
         {
@@ -52,6 +58,30 @@ public sealed class DesignTokenTests
         Assert.True(app.TryGetResource("VtRadiusMd", null, out var radius) && radius is CornerRadius { TopLeft: 12 });
         Assert.True(app.TryGetResource("VtDurationFast", null, out var fast) && fast is TimeSpan { TotalMilliseconds: 160 });
         return Task.CompletedTask;
+    });
+
+    [Fact]
+    public Task Accent_tokens_follow_the_chosen_accent_in_both_themes() => Ui.Run(async () =>
+    {
+        using var app = new AppFixture();
+        await app.ApplySettingsAsync(s => s with { Appearance = s.Appearance with { Accent = AccentMode.Custom, CustomAccentColor = "#3584E4" } });
+        app.InitializeAppearance();
+
+        var ramp = AccentPalette.CreateRamp(RgbColor.FromHex("#3584E4"));
+        AssertAccent(ThemeVariant.Light, ramp[6]);
+        AssertAccent(ThemeVariant.Dark, ramp[4]);
+
+        await app.ApplySettingsAsync(s => s with { Appearance = s.Appearance with { Accent = AccentMode.Brand } });
+        AppFixture.Pump();
+        AssertAccent(ThemeVariant.Light, AccentPalette.Brand);
+        AssertAccent(ThemeVariant.Dark, RgbColor.FromHex("#B83F66"));
+
+        static void AssertAccent(ThemeVariant theme, RgbColor expected)
+        {
+            Assert.True(Application.Current!.TryGetResource("VtAccentDefault", theme, out var brush));
+            var color = Assert.IsAssignableFrom<ISolidColorBrush>(brush).Color;
+            Assert.Equal(expected.ToHex(), new RgbColor(color.R, color.G, color.B).ToHex());
+        }
     });
 
     [Theory]

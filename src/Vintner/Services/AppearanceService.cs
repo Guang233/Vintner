@@ -1,4 +1,5 @@
 using Avalonia;
+using Avalonia.Controls;
 using Avalonia.Media;
 using Avalonia.Platform;
 using Avalonia.Styling;
@@ -17,7 +18,7 @@ namespace Vintner.Services;
 /// <summary>
 /// Applies language, base theme and accent color from settings, and follows the
 /// OS accent color when <see cref="AccentMode.System"/> is selected
-/// (docs/06-ui-design.md §2.1).
+/// (docs/06-ui-design.md §2.2).
 /// </summary>
 public sealed partial class AppearanceService(ISettingsService settings, ILogger<AppearanceService> logger) : IDisposable
 {
@@ -97,20 +98,23 @@ public sealed partial class AppearanceService(ISettingsService settings, ILogger
     private void ApplyAccent(AppearanceSettings appearance)
     {
         var theme = SukiTheme.GetInstance();
-        switch (appearance.Accent)
+        SukiColor? named = appearance.Accent switch
         {
-            case AccentMode.Blue:
-                theme.ChangeColorTheme(SukiColor.Blue);
-                return;
-            case AccentMode.Green:
-                theme.ChangeColorTheme(SukiColor.Green);
-                return;
-            case AccentMode.Red:
-                theme.ChangeColorTheme(SukiColor.Red);
-                return;
-            case AccentMode.Orange:
-                theme.ChangeColorTheme(SukiColor.Orange);
-                return;
+            AccentMode.Blue => SukiColor.Blue,
+            AccentMode.Green => SukiColor.Green,
+            AccentMode.Red => SukiColor.Red,
+            AccentMode.Orange => SukiColor.Orange,
+            _ => null,
+        };
+        if (named is { } color)
+        {
+            theme.ChangeColorTheme(color);
+            var primaryColor = theme.ActiveColorTheme?.Primary ?? ToColor(AccentPalette.Brand);
+            var namedSource = new RgbColor(primaryColor.R, primaryColor.G, primaryColor.B);
+            ApplyAccentTokens(namedSource);
+            var namedHex = namedSource.ToHex();
+            LogAccentApplied(appearance.Accent, namedHex);
+            return;
         }
 
         var source = appearance.Accent switch
@@ -132,9 +136,42 @@ public sealed partial class AppearanceService(ISettingsService settings, ILogger
         }
 
         theme.ChangeColorTheme(existing);
-        var hex = primary.ToHex();
+        ApplyAccentTokens(source);
+        var hex = source.ToHex();
         LogAccentApplied(appearance.Accent, hex);
     }
+
+    /// <summary>
+    /// Replaces the accent-dependent design tokens (Themes/Tokens.axaml) of both themes
+    /// with a ramp in the hue of <paramref name="source"/> (docs/06-ui-design.md §2.2).
+    /// </summary>
+    private static void ApplyAccentTokens(RgbColor source)
+    {
+        if (Application.Current is not { } app)
+        {
+            return;
+        }
+
+        var ramp = AccentPalette.CreateRamp(source);
+        foreach (var (variant, dark) in new[] { (ThemeVariant.Light, false), (ThemeVariant.Dark, true) })
+        {
+            var resources = new ResourceDictionary();
+            foreach (var token in AccentPalette.CreateTokens(ramp, dark))
+            {
+                var key = TokenKey(token.Name);
+                var value = Color.FromArgb(token.Alpha, token.Color.R, token.Color.G, token.Color.B);
+                resources[key + "Color"] = value;
+                resources[key] = new SolidColorBrush(value);
+            }
+
+            // Own theme dictionaries take precedence over the merged Tokens.axaml.
+            app.Resources.ThemeDictionaries[variant] = resources;
+        }
+    }
+
+    /// <summary>"accent/subtle-hover" becomes "VtAccentSubtleHover", as in design/generate-tokens.cs.</summary>
+    internal static string TokenKey(string name) =>
+        "Vt" + string.Concat(name.Split('/', '-').Select(part => char.ToUpperInvariant(part[0]) + part[1..]));
 
     private RgbColor? GetSystemAccent()
     {
