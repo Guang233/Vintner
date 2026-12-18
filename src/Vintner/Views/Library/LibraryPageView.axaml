@@ -90,7 +90,7 @@
         <!-- ================= Library ================= -->
         <Grid RowDefinitions="Auto,Auto,*" Margin="32,24,32,0" IsVisible="{Binding !HasDetail}">
             <DockPanel>
-                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" Margin="{StaticResource VtWindowControlsInset}">
                     <TextBox Width="240" Text="{Binding SearchText}" PlaceholderText="{loc:Loc Library.Search.Placeholder}">
                         <TextBox.InnerLeftContent>
                             <mi:MaterialIcon Kind="Magnify" Margin="8,0,0,0" Opacity="0.6" />

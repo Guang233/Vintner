@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using SukiUI.Dialogs;
 using SukiUI.Toasts;
 using Vintner.Core.Settings;
@@ -83,6 +84,17 @@ public sealed partial class MainWindowViewModel : ViewModelBase
     public ISukiToastManager ToastManager { get; }
 
     public ISukiDialogManager DialogManager { get; }
+
+    /// <summary>The sidebar shows icons only.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(SidebarToggleIcon))]
+    public partial bool IsSidebarCollapsed { get; set; }
+
+    public Material.Icons.MaterialIconKind SidebarToggleIcon =>
+        IsSidebarCollapsed ? Material.Icons.MaterialIconKind.Menu : Material.Icons.MaterialIconKind.MenuOpen;
+
+    [RelayCommand]
+    private void ToggleSidebar() => IsSidebarCollapsed = !IsSidebarCollapsed;
 
     partial void OnActivePageChanged(PageViewModel oldValue, PageViewModel newValue)
     {

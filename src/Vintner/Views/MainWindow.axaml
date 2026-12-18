@@ -1,77 +1,148 @@
-<suki:SukiWindow xmlns="https://github.com/avaloniaui"
-                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-                 xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-                 xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-                 xmlns:suki="https://github.com/kikipoulet/SukiUI"
-                 xmlns:mi="using:Material.Icons.Avalonia"
-                 xmlns:vm="using:Vintner.ViewModels"
-                 xmlns:tasks="using:Vintner.Views.Tasks"
-                 xmlns:views="using:Vintner.Views"
-                 xmlns:loc="using:Vintner.Localization"
-                 mc:Ignorable="d" d:DesignWidth="1280" d:DesignHeight="800"
-                 x:Class="Vintner.Views.MainWindow"
-                 x:DataType="vm:MainWindowViewModel"
-                 Title="Vintner"
-                 Icon="/Assets/avalonia-logo.ico"
-                 Width="1280" Height="800"
-                 MinWidth="960" MinHeight="600"
-                 WindowStartupLocation="CenterScreen"
-                 BackgroundStyle="Flat"
-                 BackgroundAnimationEnabled="False"
-                 BackgroundTransitionsEnabled="False">
+<!--
+    Main window (Figma "Library v2" and the other v2 screens): a flat bg/app window that draws its
+    own frame. The sidebar is a floating island; the window controls float at the top right of
+    the content; the empty top of the content and the sidebar's brand row move the window.
+-->
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:suki="https://github.com/kikipoulet/SukiUI"
+        xmlns:mi="using:Material.Icons.Avalonia"
+        xmlns:vm="using:Vintner.ViewModels"
+        xmlns:tasks="using:Vintner.Views.Tasks"
+        xmlns:views="using:Vintner.Views"
+        xmlns:controls="using:Vintner.Controls"
+        xmlns:anim="using:Vintner.Animation"
+        xmlns:loc="using:Vintner.Localization"
+        mc:Ignorable="d" d:DesignWidth="1280" d:DesignHeight="800"
+        x:Class="Vintner.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="Vintner"
+        Icon="/Assets/avalonia-logo.ico"
+        Width="1280" Height="800"
+        MinWidth="960" MinHeight="600"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource VtBgApp}"
+        ExtendClientAreaToDecorationsHint="True"
+        ExtendClientAreaTitleBarHeightHint="-1"
+        WindowDecorations="{OnPlatform Default=BorderOnly, Windows=Full, Linux=None}">
 
-    <suki:SukiWindow.Hosts>
-        <suki:SukiToastHost Manager="{Binding ToastManager}" />
-        <suki:SukiDialogHost Manager="{Binding DialogManager}" />
-    </suki:SukiWindow.Hosts>
-
-    <suki:SukiWindow.LogoContent>
-        <mi:MaterialIcon Width="20" Height="20"
-                         VerticalAlignment="Center"
-                         Kind="GlassWine"
-                         Foreground="{DynamicResource SukiPrimaryColor}" />
-    </suki:SukiWindow.LogoContent>
-
-    <suki:SukiWindow.RightWindowTitleBarControls>
-        <Button Classes="WindowControlsButton" ToolTip.Tip="{loc:Loc Tasks.Title}">
-            <Panel>
-                <mi:MaterialIcon Kind="ProgressClock" Foreground="{DynamicResource SukiText}" />
-                <Border IsVisible="{Binding Tasks.HasActive}"
-                        MinWidth="14" Height="14" Padding="3,0"
-                        Margin="0,-6,-8,0"
-                        HorizontalAlignment="Right" VerticalAlignment="Top"
-                        CornerRadius="7"
-                        Background="{DynamicResource SukiPrimaryColor}">
-                    <TextBlock Text="{Binding Tasks.ActiveCount}"
-                               FontSize="9" FontWeight="Bold"
-                               Foreground="White"
-                               HorizontalAlignment="Center" VerticalAlignment="Center" />
-                </Border>
-            </Panel>
-            <Button.Flyout>
-                <Flyout Placement="BottomEdgeAlignedRight">
-                    <tasks:TaskPanelView DataContext="{Binding Tasks}" />
-                </Flyout>
-            </Button.Flyout>
-        </Button>
-    </suki:SukiWindow.RightWindowTitleBarControls>
+    <Window.Styles>
+        <Style Selector="Border.DragArea">
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
+        <!-- Collapsed sidebar: icons only. -->
+        <!-- size/sidebar (232) includes the 12 px margin; collapsed, the island fits one 40 px item. -->
+        <Style Selector="controls|Island#Sidebar">
+            <Setter Property="Width" Value="220" />
+            <Setter Property="Transitions">
+                <Transitions>
+                    <DoubleTransition Property="Width"
+                                      Duration="{x:Static anim:Springs.SmoothDuration}"
+                                      Easing="{x:Static anim:Springs.Smooth}" />
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="controls|Island#Sidebar.Collapsed">
+            <Setter Property="Width" Value="60" />
+        </Style>
+        <Style Selector="controls|Island#Sidebar.Collapsed :is(TextBlock).SidebarLabel">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="controls|Island#Sidebar.Collapsed StackPanel#Brand">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+    </Window.Styles>
 
     <Panel>
-    <suki:SukiSideMenu ItemsSource="{Binding Pages}" IsVisible="{Binding !HasOnboarding}"
-                       SelectedItem="{Binding ActivePage}"
-                       IsSearchEnabled="False">
-        <suki:SukiSideMenu.ItemTemplate>
-            <DataTemplate x:DataType="vm:PageViewModel">
-                <suki:SukiSideMenuItem Header="{Binding Title}">
-                    <suki:SukiSideMenuItem.Icon>
-                        <mi:MaterialIcon Kind="{Binding Icon}" />
-                    </suki:SukiSideMenuItem.Icon>
-                </suki:SukiSideMenuItem>
-            </DataTemplate>
-        </suki:SukiSideMenu.ItemTemplate>
-    </suki:SukiSideMenu>
+        <Grid ColumnDefinitions="Auto,*" IsVisible="{Binding !HasOnboarding}">
+            <!-- Sidebar island -->
+            <controls:Island x:Name="Sidebar"
+                             Classes.Collapsed="{Binding IsSidebarCollapsed}"
+                             Margin="12"
+                             Padding="10,14,10,10"
+                             ClipToBounds="True">
+                <DockPanel>
+                    <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Height="42" Margin="0,0,0,2">
+                        <Border Classes="DragArea" Grid.ColumnSpan="2" x:Name="BrandDragArea" />
+                        <StackPanel x:Name="Brand" Orientation="Horizontal" Spacing="10" Margin="8,0,0,0"
+                                    VerticalAlignment="Center" IsHitTestVisible="False">
+                            <mi:MaterialIcon Kind="GlassWine" Width="22" Height="22" Foreground="{DynamicResource VtTextAccent}" />
+                            <TextBlock Text="Vintner" FontSize="17" FontWeight="Bold" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <Button Grid.Column="1" Classes="Icon Small"
+                                HorizontalAlignment="Right" Margin="0,0,4,0"
+                                ToolTip.Tip="{loc:Loc Shell.ToggleSidebar}"
+                                Command="{Binding ToggleSidebarCommand}">
+                            <mi:MaterialIcon Kind="{Binding SidebarToggleIcon}" />
+                        </Button>
+                    </Grid>
+                    <ListBox Classes="Sidebar"
+                             ItemsSource="{Binding Pages}"
+                             SelectedItem="{Binding ActivePage}">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="vm:PageViewModel">
+                                <StackPanel Orientation="Horizontal" Spacing="10" ToolTip.Tip="{Binding Title}">
+                                    <mi:MaterialIcon Kind="{Binding Icon}" Width="20" Height="20" />
+                                    <TextBlock Classes="SidebarLabel" Text="{Binding Title}" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </DockPanel>
+            </controls:Island>
 
-    <!-- First-run wizard over everything (docs/06-ui-design.md §4.12). -->
-    <views:OnboardingView DataContext="{Binding Onboarding}" IsVisible="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).HasOnboarding}" />
+            <!-- Pages. The strip behind them moves the window wherever a page leaves its top empty. -->
+            <Panel Grid.Column="1">
+                <Border Classes="DragArea" x:Name="ContentDragArea" Height="74" VerticalAlignment="Top" />
+                <ContentControl Content="{Binding ActivePage}" Margin="-12,0,0,0" />
+            </Panel>
+        </Grid>
+
+        <!-- First-run wizard over everything (docs/06-ui-design.md §4.12). -->
+        <views:OnboardingView DataContext="{Binding Onboarding}" IsVisible="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).HasOnboarding}" />
+
+        <!-- Window controls: tasks, minimize, maximize, close. -->
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,28,20,0">
+            <Button Classes="Icon Small" ToolTip.Tip="{loc:Loc Tasks.Title}" IsVisible="{Binding !HasOnboarding}">
+                <Panel>
+                    <mi:MaterialIcon Kind="ProgressClock" />
+                    <Border Classes="Count" IsVisible="{Binding Tasks.HasActive}"
+                            Margin="0,-8,-10,0" HorizontalAlignment="Right" VerticalAlignment="Top">
+                        <TextBlock Text="{Binding Tasks.ActiveCount}" />
+                    </Border>
+                </Panel>
+                <Button.Flyout>
+                    <Flyout Placement="BottomEdgeAlignedRight">
+                        <tasks:TaskPanelView DataContext="{Binding Tasks}" />
+                    </Flyout>
+                </Button.Flyout>
+            </Button>
+            <Button x:Name="MinimizeButton" Classes="Icon Small WindowControl" ToolTip.Tip="{loc:Loc Shell.Minimize}">
+                <mi:MaterialIcon Kind="WindowMinimize" />
+            </Button>
+            <Button x:Name="MaximizeButton" Classes="Icon Small WindowControl">
+                <mi:MaterialIcon x:Name="MaximizeIcon" Kind="WindowMaximize" />
+            </Button>
+            <Button x:Name="CloseButton" Classes="Icon Small WindowControl" ToolTip.Tip="{loc:Loc Common.Close}">
+                <mi:MaterialIcon Kind="WindowClose" />
+            </Button>
+        </StackPanel>
+
+        <!-- Resize grips, for platforms where the window has no system frame (Linux). -->
+        <Panel x:Name="ResizeGrips" IsVisible="False">
+            <Border Tag="North" Height="5" VerticalAlignment="Top" Margin="8,0" Background="Transparent" Cursor="TopSide" />
+            <Border Tag="South" Height="5" VerticalAlignment="Bottom" Margin="8,0" Background="Transparent" Cursor="BottomSide" />
+            <Border Tag="West" Width="5" HorizontalAlignment="Left" Margin="0,8" Background="Transparent" Cursor="LeftSide" />
+            <Border Tag="East" Width="5" HorizontalAlignment="Right" Margin="0,8" Background="Transparent" Cursor="RightSide" />
+            <Border Tag="NorthWest" Width="8" Height="8" HorizontalAlignment="Left" VerticalAlignment="Top" Background="Transparent" Cursor="TopLeftCorner" />
+            <Border Tag="NorthEast" Width="8" Height="8" HorizontalAlignment="Right" VerticalAlignment="Top" Background="Transparent" Cursor="TopRightCorner" />
+            <Border Tag="SouthWest" Width="8" Height="8" HorizontalAlignment="Left" VerticalAlignment="Bottom" Background="Transparent" Cursor="BottomLeftCorner" />
+            <Border Tag="SouthEast" Width="8" Height="8" HorizontalAlignment="Right" VerticalAlignment="Bottom" Background="Transparent" Cursor="BottomRightCorner" />
+        </Panel>
+
+        <suki:SukiToastHost Manager="{Binding ToastManager}" />
+        <suki:SukiDialogHost Manager="{Binding DialogManager}" />
     </Panel>
-</suki:SukiWindow>
+</Window>

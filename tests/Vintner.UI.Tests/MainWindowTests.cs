@@ -1,5 +1,7 @@
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Styling;
+using Avalonia.VisualTree;
 using Microsoft.Extensions.DependencyInjection;
 using Vintner.Core.Settings;
 using Vintner.Core.Tasks;
@@ -55,6 +57,40 @@ public sealed class MainWindowTests
 
         Assert.Equal(ThemeVariant.Dark, window.ActualThemeVariant);
         Assert.Contains("还没有游戏", AppFixture.VisibleTexts(window));
+    });
+
+    [Fact]
+    public Task Sidebar_navigates_and_collapses_to_icons() => Ui.Run(async () =>
+    {
+        using var app = new AppFixture();
+        await app.ApplySettingsAsync(s => s with
+        {
+            Language = "zh-Hans",
+            Appearance = s.Appearance with { Theme = ThemeMode.Light, Accent = AccentMode.Brand },
+        });
+        app.InitializeAppearance();
+        var window = ShowMainWindow(app);
+        var vm = (MainWindowViewModel)window.DataContext!;
+
+        // The last page (settings) sits at the bottom of the sidebar island.
+        var sidebar = window.GetVisualDescendants().OfType<ListBox>().Single(l => l.Classes.Contains("Sidebar"));
+        var settingsItem = (Control)sidebar.ContainerFromIndex(vm.Pages.Count - 1)!;
+        var island = window.GetVisualDescendants().OfType<Vintner.Controls.Island>().Single(i => i.Name == "Sidebar");
+        Assert.True(settingsItem.TranslatePoint(default, island)!.Value.Y > island.Bounds.Height - 80);
+
+        sidebar.SelectedIndex = vm.Pages.Count - 1;
+        AppFixture.Pump();
+        Assert.IsType<SettingsPageViewModel>(vm.ActivePage);
+        Assert.Contains(window.GetVisualDescendants(), v => v is Vintner.Views.Pages.SettingsPageView);
+        AppFixture.SaveScreenshot(window, "shell-settings-light-zh");
+
+        vm.ToggleSidebarCommand.Execute(null);
+        await Task.Delay(800, TestContext.Current.CancellationToken); // smooth spring, about 660 ms
+        Avalonia.Headless.AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+        AppFixture.Pump();
+        Assert.Equal(60, island.Bounds.Width);
+        Assert.DoesNotContain(window.GetVisualDescendants().OfType<TextBlock>(), t => t.Classes.Contains("SidebarLabel") && t.IsEffectivelyVisible);
+        AppFixture.SaveScreenshot(window, "shell-collapsed-light-zh");
     });
 
     [Fact]

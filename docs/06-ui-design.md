@@ -90,8 +90,8 @@
 ## 3. 信息架构
 
 ```
-窗口（自定义标题栏：返回 / 任务指示器 / 窗口按钮；搜索在各页工具栏岛中）
-└─ SukiSideMenu（可折叠为图标栏）
+窗口（无单独标题栏：任务指示器与窗口按钮浮在内容右上角；搜索在各页工具栏岛中）
+└─ 侧边栏岛（可折叠为图标栏）
    ├─ 游戏库            ← 首页
    ├─ 统计
    ├─ Steam             ← 检测到 Steam 时显示
@@ -325,7 +325,7 @@ Figma 组件与实现的对应关系。SukiUI 控件可以作为基础，但外�
 | Chip | 选中实心酒红、未选浅底；可移除 | `ListBox` 加类 `Chips`（可移除的筛选条件待做） |
 | Badge / Count Badge / Running Dot | 徽标必须带文字；运行中圆点低频脉动 | `Border.Badge` 包一个 `TextBlock`，色调类 `Accent`、`Success`、`Warning`、`Danger`、`Info`、`Solid`；计数用 `Border.Count`（`Themes/Badges.axaml`）；运行中圆点随封面卡片实现 |
 | Text Field | 胶囊；聚焦染酒红浅底、出错染红色浅底；岛内无底色 | `Themes/TextBox.axaml`（多行时为圆角矩形，前置图标用 `InnerLeftContent`）；岛内规则在 `Themes/Islands.axaml` |
-| Sidebar Item / Tab | 液滴选中；侧边栏岛可折叠 | 选项卡：`TabStrip`、`TabControl`（`Themes/Tabs.axaml`）；侧边栏：自定义（替代 `SukiSideMenu` 外观） |
+| Sidebar Item / Tab | 液滴选中；侧边栏岛可折叠 | 选项卡：`TabStrip`、`TabControl`（`Themes/Tabs.axaml`）；侧边栏：`ListBox` 加类 `Sidebar`，最后一项（设置）由 `Controls/SidebarPanel` 放到底部，整列共用一块液滴；折叠时岛宽用 smooth 弹簧从 220 收到 60 |
 | List Row | 无分隔线；悬停中性浅底、选中液滴 | `ListBox` 默认项样式（`Themes/Lists.axaml`） |
 | Cover Card | 悬停抬起 + 播放按钮弹出；运行中、未安装、焦点光晕 | 自定义 `CoverCard` |
 | Launch Button | 可启动 / 准备中（自身即进度条）/ 等待 Steam / 运行中 / 未安装，同一位置变形 | 自定义 `LaunchButton` |
@@ -389,7 +389,7 @@ SukiUI 用普通样式（而不是控件主题）画列表、下拉框、复选�
 
 ## 8. 窗口与平台
 
-- 自定义标题栏；Linux（含 Wayland）与 Windows 行为一致；
+- 窗口自绘外框（`Views/MainWindow`）：背景是纯色 `bg/app`；侧边栏岛的品牌行与内容区顶部 74 px 的空白处可拖动窗口、双击最大化；窗口按钮浮在右上角，页面标题栏右侧用 `VtWindowControlsInset` 给它们留位；Linux 上没有系统边框，四边和四角有细的缩放区；Linux（含 Wayland）与 Windows 行为一致；
 - 最小窗口尺寸约 960×600；窄宽度下侧边栏自动折叠为图标栏，详情页右侧信息栏移到内容下方；
 - 记住窗口大小、位置、侧边栏状态。
 

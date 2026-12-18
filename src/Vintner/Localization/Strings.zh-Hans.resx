@@ -2481,4 +2481,16 @@
   <data name="Placeholder.NotSet" xml:space="preserve">
     <value>未设置</value>
   </data>
+  <data name="Shell.ToggleSidebar" xml:space="preserve">
+    <value>收起或展开侧边栏</value>
+  </data>
+  <data name="Shell.Minimize" xml:space="preserve">
+    <value>最小化</value>
+  </data>
+  <data name="Shell.Maximize" xml:space="preserve">
+    <value>最大化</value>
+  </data>
+  <data name="Shell.Restore" xml:space="preserve">
+    <value>还原</value>
+  </data>
 </root>

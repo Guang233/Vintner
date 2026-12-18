@@ -71,8 +71,9 @@
                                           AllowAutoHide="{TemplateBinding (ScrollViewer.AllowAutoHide)}"
                                           VerticalAlignment="{TemplateBinding VerticalContentAlignment}">
                                 <Panel>
+                                    <!-- Placeholders are prose, so they keep the interface font in monospace fields. -->
                                     <TextBlock Name="PART_Placeholder"
-                                               FontFamily="{TemplateBinding FontFamily}"
+                                               FontFamily="{x:Static loc:UiFonts.InterFamily}"
                                                FontSize="{TemplateBinding FontSize}"
                                                FontWeight="{TemplateBinding FontWeight}"
                                                Text="{TemplateBinding PlaceholderText}"

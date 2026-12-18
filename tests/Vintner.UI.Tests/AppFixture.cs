@@ -188,7 +188,7 @@ internal sealed class AppFixture : IDisposable
 
     public static string SaveScreenshot(TopLevel topLevel, string name)
     {
-        Pump();
+        SettleDrops(topLevel);
         Directory.CreateDirectory(ScreenshotDirectory);
         var path = Path.Combine(ScreenshotDirectory, name + ".png");
         using var frame = topLevel.CaptureRenderedFrame() ?? throw new InvalidOperationException("No frame rendered.");
@@ -202,13 +202,26 @@ internal sealed class AppFixture : IDisposable
     /// </summary>
     public static string SaveDialogScreenshot(TopLevel topLevel, string name)
     {
-        Pump();
+        SettleDrops(topLevel);
         Directory.CreateDirectory(ScreenshotDirectory);
         var path = Path.Combine(ScreenshotDirectory, name + ".png");
         using var bitmap = new Avalonia.Media.Imaging.RenderTargetBitmap(new PixelSize((int)topLevel.Bounds.Width, (int)topLevel.Bounds.Height));
         bitmap.Render(topLevel);
         bitmap.Save(path, Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
         return path;
+    }
+
+    /// <summary>Selection drops move frame by frame; settles them so screenshots show where they end.</summary>
+    private static void SettleDrops(TopLevel topLevel)
+    {
+        Pump();
+        foreach (var drop in topLevel.GetVisualDescendants().OfType<Vintner.Controls.SelectionDrop>())
+        {
+            drop.Advance(2);
+            drop.InvalidateVisual();
+        }
+
+        Pump();
     }
 
     public static IEnumerable<string> VisibleTexts(Visual root) =>

@@ -2481,4 +2481,16 @@
   <data name="Placeholder.NotSet" xml:space="preserve">
     <value>Not set</value>
   </data>
+  <data name="Shell.ToggleSidebar" xml:space="preserve">
+    <value>Collapse or expand the sidebar</value>
+  </data>
+  <data name="Shell.Minimize" xml:space="preserve">
+    <value>Minimize</value>
+  </data>
+  <data name="Shell.Maximize" xml:space="preserve">
+    <value>Maximize</value>
+  </data>
+  <data name="Shell.Restore" xml:space="preserve">
+    <value>Restore</value>
+  </data>
 </root>

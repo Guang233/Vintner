@@ -37,6 +37,32 @@
         </Setter>
     </ControlTheme>
 
+    <!-- Plain flyouts (the task panel): an island around the content. -->
+    <ControlTheme x:Key="{x:Type FlyoutPresenter}" TargetType="FlyoutPresenter">
+        <Setter Property="Background" Value="{DynamicResource VtBgElevated}" />
+        <Setter Property="Foreground" Value="{DynamicResource VtTextPrimary}" />
+        <Setter Property="CornerRadius" Value="22" />
+        <Setter Property="Padding" Value="16" />
+        <Setter Property="MaxWidth" Value="560" />
+        <Setter Property="MaxHeight" Value="640" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Margin="{StaticResource VtPopupShadowMargin}"
+                        Background="{TemplateBinding Background}"
+                        CornerRadius="{TemplateBinding CornerRadius}"
+                        BoxShadow="{DynamicResource VtShadowFloat}"
+                        Padding="{TemplateBinding Padding}">
+                    <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                        <ContentPresenter Content="{TemplateBinding Content}"
+                                          ContentTemplate="{TemplateBinding ContentTemplate}"
+                                          HorizontalContentAlignment="Stretch"
+                                          VerticalContentAlignment="Stretch" />
+                    </ScrollViewer>
+                </Border>
+            </ControlTemplate>
+        </Setter>
+    </ControlTheme>
+
     <ControlTheme x:Key="{x:Type MenuFlyoutPresenter}" TargetType="MenuFlyoutPresenter" BasedOn="{StaticResource VtMenuPresenterBase}" />
     <ControlTheme x:Key="{x:Type ContextMenu}" TargetType="ContextMenu" BasedOn="{StaticResource VtMenuPresenterBase}" />
 

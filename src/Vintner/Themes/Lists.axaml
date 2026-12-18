@@ -109,6 +109,23 @@
         </Style>
     </ControlTheme>
 
+    <!-- Figma "Sidebar Item": 38 px rows, secondary icon and label, accent and semibold when selected. -->
+    <ControlTheme x:Key="VtSidebarItem" TargetType="ListBoxItem" BasedOn="{StaticResource VtListRow}">
+        <Setter Property="Foreground" Value="{DynamicResource VtTextSecondary}" />
+        <Setter Property="CornerRadius" Value="{StaticResource VtRadiusMd}" />
+        <Setter Property="Padding" Value="10,0" />
+        <Setter Property="MinHeight" Value="38" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Style Selector="^:pointerover">
+            <Setter Property="Foreground" Value="{DynamicResource VtTextPrimary}" />
+        </Style>
+        <Style Selector="^:selected">
+            <Setter Property="Foreground" Value="{DynamicResource VtTextAccent}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+    </ControlTheme>
+
     <ControlTheme x:Key="{x:Type ListBoxItem}" TargetType="ListBoxItem" BasedOn="{StaticResource VtListRow}" />
 
     <ControlTheme x:Key="{x:Type ListBox}" TargetType="ListBox">
@@ -168,6 +185,17 @@
         </Style>
         <Style Selector="^.Chips /template/ controls|SelectionDrop">
             <Setter Property="IsVisible" Value="False" />
+        </Style>
+
+        <!-- Sidebar navigation: the last item (settings) sits at the bottom. -->
+        <Style Selector="^.Sidebar">
+            <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Disabled" />
+            <Setter Property="ItemContainerTheme" Value="{StaticResource VtSidebarItem}" />
+            <Setter Property="ItemsPanel">
+                <ItemsPanelTemplate>
+                    <controls:SidebarPanel Spacing="2" BottomCount="1" />
+                </ItemsPanelTemplate>
+            </Setter>
         </Style>
     </ControlTheme>
 </ResourceDictionary>
