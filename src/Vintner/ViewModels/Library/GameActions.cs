@@ -95,6 +95,9 @@ public sealed class GameActions
 
     public Task LaunchAsync(GameItemViewModel item, Guid? profileId) => LaunchAsync(item.Id, profileId);
 
+    /// <summary>A game's launch is waiting on a preparation task (installing umu and its runtime), or no longer is (null).</summary>
+    public event EventHandler<(Guid GameId, BackgroundTask? Task)>? PreparationChanged;
+
     /// <summary>Opens the game's detail page on its launch logs.</summary>
     public event EventHandler<Guid>? LogsRequested;
 
@@ -103,7 +106,11 @@ public sealed class GameActions
     /// <param name="debug">Debug launch: detailed Wine/DXVK/VKD3D logging in the launch log.</param>
     public async Task LaunchAsync(Guid gameId, Guid? profileId, bool debug = false)
     {
-        await PrepareUmuAsync(gameId);
+        if (!await PrepareUmuAsync(gameId))
+        {
+            return; // the user canceled the preparation
+        }
+
         try
         {
             var session = await _sessions.LaunchAsync(gameId, profileId, debug);
@@ -125,13 +132,15 @@ public sealed class GameActions
 
     /// <summary>
     /// Before the first Proton launch: install umu and its runtime as a visible task, then start the
-    /// game (docs/modules/02-runners.md §7.1). If that fails the game still starts, without umu.
+    /// game (docs/modules/02-runners.md §7.1). If that fails the game still starts, without umu;
+    /// if the user cancels it (from the launch button or the task panel), the game does not start.
     /// </summary>
-    private async Task PrepareUmuAsync(Guid gameId)
+    /// <returns>False when the user canceled.</returns>
+    private async Task<bool> PrepareUmuAsync(Guid gameId)
     {
         if (_umu is null || _prefixes is null || await _library.GetAsync(gameId) is not { Kind: GameKind.Translated } game)
         {
-            return;
+            return true;
         }
 
         RunnerLaunchContext? context;
@@ -141,19 +150,35 @@ public sealed class GameActions
         }
         catch (LaunchException)
         {
-            return; // reported by the launch itself
+            return true; // reported by the launch itself
         }
 
         if (context is null || !_umu.IsNeeded(context.Runner))
         {
-            return;
+            return true;
         }
 
         _shell.Info(Localizer.Instance["Launch.Umu.Preparing"]);
         var task = _umu.Enqueue(context.Runner);
-        if (await task.Completion != BackgroundTaskState.Succeeded)
+        PreparationChanged?.Invoke(this, (gameId, task));
+        try
         {
-            _shell.Warning(Localizer.Instance["Launch.Umu.Failed"], UiShell.Describe(task.Error));
+            var state = await task.Completion;
+            if (state == BackgroundTaskState.Canceled)
+            {
+                return false;
+            }
+
+            if (state != BackgroundTaskState.Succeeded)
+            {
+                _shell.Warning(Localizer.Instance["Launch.Umu.Failed"], UiShell.Describe(task.Error));
+            }
+
+            return true;
+        }
+        finally
+        {
+            PreparationChanged?.Invoke(this, (gameId, null));
         }
     }
 

@@ -17,6 +17,9 @@ namespace Vintner.ViewModels.Library;
 public enum RunState
 {
     Idle,
+
+    /// <summary>Waiting on a task the launch needs first (installing umu and its runtime).</summary>
+    Preparing,
     Launching,
     Running,
 }
@@ -118,6 +121,7 @@ public sealed partial class GameItemViewModel : ViewModelBase
     public string Subtitle => State switch
     {
         RunState.Running => RunningClock,
+        RunState.Preparing => Localizer.Instance["Launch.Preparing"],
         RunState.Launching => LaunchingText,
         _ => PlaytimeText,
     };
@@ -127,6 +131,7 @@ public sealed partial class GameItemViewModel : ViewModelBase
 
     public RunState State => _session switch
     {
+        null when Preparation is not null => RunState.Preparing,
         null => RunState.Idle,
         { Phase: MonitorPhase.Running } => RunState.Running,
         { Phase: MonitorPhase.Launching } => RunState.Launching,
@@ -134,6 +139,46 @@ public sealed partial class GameItemViewModel : ViewModelBase
     };
 
     public bool IsIdle => State == RunState.Idle;
+
+    public bool IsPreparing => State == RunState.Preparing;
+
+    /// <summary>The task the launch waits on; set by the library page from <see cref="GameActions.PreparationChanged"/>.</summary>
+    public Core.Tasks.BackgroundTask? Preparation
+    {
+        get;
+        set
+        {
+            if (field == value)
+            {
+                return;
+            }
+
+            field?.Changed -= OnPreparationChanged;
+            field = value;
+            field?.Changed += OnPreparationChanged;
+            OnPropertyChanged(string.Empty);
+        }
+    }
+
+    /// <summary>0 to 100; the launch button fills as the preparation goes.</summary>
+    public double PreparationPercent => (Preparation?.Progress ?? 0) * 100;
+
+    public bool IsPreparationIndeterminate => Preparation is { Progress: null };
+
+    public string PreparationPercentText => Preparation?.Progress is { } progress
+        ? progress.ToString("P0", Localizer.Instance.Culture)
+        : string.Empty;
+
+    private void OnPreparationChanged(object? sender, EventArgs e) => Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+    {
+        OnPropertyChanged(nameof(PreparationPercent));
+        OnPropertyChanged(nameof(IsPreparationIndeterminate));
+        OnPropertyChanged(nameof(PreparationPercentText));
+    });
+
+    /// <summary>Cancels the preparation; the game then does not start.</summary>
+    [RelayCommand]
+    private void CancelPreparation() => Preparation?.Cancel();
 
     public bool IsLaunching => State == RunState.Launching;
 

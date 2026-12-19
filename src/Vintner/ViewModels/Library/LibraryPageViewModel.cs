@@ -121,6 +121,13 @@ public sealed partial class LibraryPageViewModel : PageViewModel
         LoadCollectionsAsync().Forget();
         _sessions.SessionChanged += (_, session) => Dispatcher.UIThread.Post(() => OnSessionChanged(session));
         _actions.DetailsRequested += (_, id) => OpenDetails(id);
+        _actions.PreparationChanged += (_, e) => Dispatcher.UIThread.Post(() =>
+        {
+            if (_items.TryGetValue(e.GameId, out var item))
+            {
+                item.Preparation = e.Task;
+            }
+        });
         _actions.LogsRequested += (_, id) =>
         {
             OpenDetails(id);

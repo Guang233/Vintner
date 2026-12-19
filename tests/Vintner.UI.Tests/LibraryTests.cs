@@ -174,6 +174,46 @@ public sealed class LibraryTests
     });
 
     [Fact]
+    public Task Launch_button_shows_the_preparation_and_can_cancel_it() => Ui.Run(async () =>
+    {
+        var (app, window, library) = await StartAsync();
+        using var _ = app;
+        await app.AddScriptGameAsync("Proton Game");
+        await AppFixture.WaitUntil(() => library.Visible.Count == 1);
+        var item = library.Visible[0];
+
+        // What GameActions does before a first Proton launch: a cancellable task the launch waits on.
+        var queue = app.Services.GetRequiredService<Vintner.Core.Tasks.ITaskQueue>();
+        var task = queue.Enqueue(new Vintner.Core.Tasks.BackgroundTaskRequest
+        {
+            Title = Vintner.Core.Localization.LocalizableText.Of("Task.Demo.Title"),
+            Work = async ctx =>
+            {
+                ctx.ReportProgress(0.42, null);
+                await Task.Delay(Timeout.Infinite, ctx.CancellationToken);
+            },
+        });
+        item.Preparation = task;
+        await AppFixture.WaitUntil(() => item.PreparationPercent > 40);
+        Assert.True(item.IsPreparing);
+        Assert.False(item.CanLaunch);
+
+        item.ShowDetailsCommand.Execute(null);
+        await AppFixture.WaitUntil(() => window.GetVisualDescendants().OfType<Vintner.Views.Library.LaunchButtonView>().Any());
+        AppFixture.Pump();
+        var launch = window.GetVisualDescendants().OfType<Vintner.Views.Library.LaunchButtonView>().Single();
+        var texts = AppFixture.VisibleTexts(launch).ToList();
+        Assert.Contains("正在准备…", texts);
+        Assert.Contains("42%", texts);
+        AppFixture.SaveScreenshot(window, "detail-preparing-dark-zh");
+
+        item.CancelPreparationCommand.Execute(null);
+        Assert.Equal(Vintner.Core.Tasks.BackgroundTaskState.Canceled, await task.Completion);
+        item.Preparation = null;
+        Assert.True(item.IsIdle);
+    });
+
+    [Fact]
     public Task Launching_a_native_game_records_a_session() => Ui.Run(async () =>
     {
         Assert.SkipUnless(OperatingSystem.IsLinux(), "End-to-end launch uses a shell script.");

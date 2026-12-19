@@ -2,6 +2,7 @@
     Launch button (Figma "Launch Button", docs/06-ui-design.md §4.2): one 48 px pill in the same
     place for every state, so the user never has to look for it.
       Ready          accent fill, "Play", a chevron for other launch items
+      Preparing      tinted, filling as the runtime installs, the percentage, "Cancel"
       Launching      tinted, a band gliding across it (the button is the progress), "Cancel"
       Running        green tint, "Running" and the clock as two texts, a stop button
       Not installed  tinted, "Install" (Steam games open Steam)
@@ -100,6 +101,25 @@
                     <mi:MaterialIcon Kind="ChevronDown" Width="18" Height="18" />
                 </Button>
             </StackPanel>
+        </Border>
+
+        <!-- Preparing: the pill fills as the runtime installs; cancel stops the launch. -->
+        <Border Classes="Pill Tinted" IsVisible="{Binding Item.IsPreparing}"
+                Background="{DynamicResource VtAccentSubtle}" TextElement.Foreground="{DynamicResource VtTextAccent}">
+            <Panel>
+                <ProgressBar Height="48" CornerRadius="0" Background="Transparent" Foreground="{DynamicResource VtAccentSubtleHover}"
+                             Value="{Binding Item.PreparationPercent}" IsIndeterminate="{Binding Item.IsPreparationIndeterminate}"
+                             IsHitTestVisible="False" />
+                <StackPanel Orientation="Horizontal" Margin="20,0,0,0">
+                    <mi:MaterialIcon Kind="TrayArrowDown" Width="20" Height="20" VerticalAlignment="Center" />
+                    <TextBlock Text="{loc:Loc Launch.Preparing}" FontSize="15" Margin="10,0,0,0" VerticalAlignment="Center" />
+                    <TextBlock Classes="LaunchValue" Text="{Binding Item.PreparationPercentText}" Margin="8,0,14,0" />
+                    <Border Classes="Divider" />
+                    <Button Padding="14,0,18,0" Command="{Binding Item.CancelPreparationCommand}">
+                        <TextBlock Text="{loc:Loc Common.Cancel}" FontSize="14" FontWeight="Medium" />
+                    </Button>
+                </StackPanel>
+            </Panel>
         </Border>
 
         <!-- Launching -->

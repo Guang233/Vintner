@@ -139,6 +139,12 @@
                             <TextBlock Text="{loc:Loc Launch.Running}" />
                         </StackPanel>
                     </Border>
+                    <Border Classes="CoverLabel" HorizontalAlignment="Left" VerticalAlignment="Top" IsVisible="{Binding IsPreparing}">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <TextBlock Text="{loc:Loc Launch.Preparing}" />
+                            <TextBlock Text="{Binding PreparationPercentText}" FontFeatures="tnum" />
+                        </StackPanel>
+                    </Border>
                     <Border Classes="CoverLabel" HorizontalAlignment="Left" VerticalAlignment="Top" IsVisible="{Binding IsLaunching}">
                         <TextBlock Text="{Binding LaunchingText}" />
                     </Border>
