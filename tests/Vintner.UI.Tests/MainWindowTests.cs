@@ -114,6 +114,22 @@ public sealed class MainWindowTests
         Assert.Equal(60, island.Bounds.Width);
         Assert.DoesNotContain(window.GetVisualDescendants().OfType<TextBlock>(), t => t.Classes.Contains("SidebarLabel") && t.IsEffectivelyVisible);
         AppFixture.SaveScreenshot(window, "shell-collapsed-light-zh");
+
+        // The choice is saved; a narrow window collapses the sidebar whatever was chosen.
+        await AppFixture.WaitUntil(() => app.Settings.Current.Appearance.SidebarCollapsed);
+        vm.ToggleSidebarCommand.Execute(null);
+        Assert.False(vm.IsSidebarCollapsed);
+        window.Width = 900;
+        AppFixture.Pump();
+        Assert.True(vm.IsNarrow);
+        Assert.True(vm.IsSidebarCollapsed);
+        vm.ToggleSidebarCommand.Execute(null);
+        Assert.False(vm.IsSidebarCollapsed);
+        await AppFixture.WaitUntil(() => !app.Settings.Current.Appearance.SidebarCollapsed);
+        window.Width = 1280;
+        AppFixture.Pump();
+        Assert.False(vm.IsNarrow);
+        Assert.False(vm.IsSidebarCollapsed);
     });
 
     [Fact]

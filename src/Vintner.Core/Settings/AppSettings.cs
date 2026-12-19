@@ -179,6 +179,9 @@ public sealed record AppearanceSettings
 
     /// <summary>Replaces spring motion (stretching, bouncing, pulsing) with short fades.</summary>
     public bool ReduceMotion { get; init; }
+
+    /// <summary>The sidebar shows icons only (the user's choice; narrow windows collapse it anyway).</summary>
+    public bool SidebarCollapsed { get; init; }
 }
 
 public enum ThemeMode

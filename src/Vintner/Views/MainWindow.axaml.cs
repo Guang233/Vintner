@@ -4,6 +4,7 @@ using Avalonia.Controls.Chrome;
 using Avalonia.Input;
 using Material.Icons;
 using Vintner.Localization;
+using Vintner.ViewModels;
 
 namespace Vintner.Views;
 
@@ -51,6 +52,19 @@ public partial class MainWindow : Window
         else if (change.Property == WindowDecorationsProperty && ResizeGrips is not null)
         {
             ResizeGrips.IsVisible = WindowDecorations == WindowDecorations.None;
+        }
+        else if (change.Property == ClientSizeProperty || change.Property == DataContextProperty)
+        {
+            UpdateNarrow();
+        }
+    }
+
+    // Narrow windows collapse the sidebar to icons (the user's own choice is kept for later).
+    private void UpdateNarrow()
+    {
+        if (DataContext is MainWindowViewModel vm)
+        {
+            vm.IsNarrow = ClientSize.Width < MainWindowViewModel.NarrowWidth;
         }
     }
 

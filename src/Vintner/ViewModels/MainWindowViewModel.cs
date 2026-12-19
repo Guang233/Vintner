@@ -44,10 +44,14 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         };
         ShowOnboardingIfNewAsync(settings, libraryService, onboarding).Forget();
 
+        _settings = settings;
+        _collapsedByUser = settings.Current.Appearance.SidebarCollapsed;
         Tasks = tasks;
         ToastManager = toastManager;
         DialogManager = dialogManager;
     }
+
+    private readonly ISettingsService _settings;
 
     public ObservableCollection<PageViewModel> Pages { get; }
 
@@ -84,16 +88,60 @@ public sealed partial class MainWindowViewModel : ViewModelBase
 
     public DialogManager DialogManager { get; }
 
-    /// <summary>The sidebar shows icons only.</summary>
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(SidebarToggleIcon))]
-    public partial bool IsSidebarCollapsed { get; set; }
+    /// <summary>Below this window width the sidebar shows icons only, whatever the user chose.</summary>
+    public const double NarrowWidth = 1000;
+
+    private bool _collapsedByUser;
+    private bool _expandedWhileNarrow;
+
+    /// <summary>The window is narrower than <see cref="NarrowWidth"/>; set by the window.</summary>
+    public bool IsNarrow
+    {
+        get;
+        set
+        {
+            if (field == value)
+            {
+                return;
+            }
+
+            field = value;
+            _expandedWhileNarrow = false;
+            OnSidebarChanged();
+        }
+    }
+
+    /// <summary>
+    /// The sidebar shows icons only: the user's saved choice, or because the window is narrow
+    /// (then the toggle expands it until the window is resized past the threshold).
+    /// </summary>
+    public bool IsSidebarCollapsed => IsNarrow ? !_expandedWhileNarrow : _collapsedByUser;
 
     public Material.Icons.MaterialIconKind SidebarToggleIcon =>
         IsSidebarCollapsed ? Material.Icons.MaterialIconKind.Menu : Material.Icons.MaterialIconKind.MenuOpen;
 
     [RelayCommand]
-    private void ToggleSidebar() => IsSidebarCollapsed = !IsSidebarCollapsed;
+    private void ToggleSidebar()
+    {
+        if (IsNarrow)
+        {
+            _expandedWhileNarrow = !_expandedWhileNarrow;
+        }
+        else
+        {
+            _collapsedByUser = !_collapsedByUser;
+            var collapsed = _collapsedByUser;
+            _settings.UpdateAsync(s => s with { Appearance = s.Appearance with { SidebarCollapsed = collapsed } }).Forget();
+        }
+
+        OnSidebarChanged();
+    }
+
+    private void OnSidebarChanged()
+    {
+        OnPropertyChanged(nameof(IsSidebarCollapsed));
+        OnPropertyChanged(nameof(SidebarToggleIcon));
+    }
 
     partial void OnActivePageChanged(PageViewModel oldValue, PageViewModel newValue)
     {
