@@ -6,6 +6,7 @@
 -->
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:anim="using:Vintner.Animation"
              xmlns:controls="using:Vintner.Controls"
              xmlns:charts="using:Vintner.Controls.Charts"
              xmlns:loc="using:Vintner.Localization"
@@ -97,7 +98,7 @@
         </DockPanel>
 
         <ScrollViewer Padding="32,16,20,32">
-            <StackPanel Spacing="16">
+            <StackPanel Spacing="16" anim:Reveal.Key="{Binding Range}">
                 <controls:EmptyState IsVisible="{Binding ShowEmpty}" Icon="ChartBar" MinHeight="320"
                                      Title="{loc:Loc Stats.Empty.Title}"
                                      Description="{loc:Loc Stats.Empty.Description}" />

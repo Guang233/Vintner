@@ -85,7 +85,7 @@
 
     <Panel>
         <!-- Ready -->
-        <Border Classes="Pill" IsVisible="{Binding ShowsPlay}"
+        <Border Classes="Pill" IsVisible="{Binding ShowsPlay}" anim:Reveal.Appear="LaunchMorph"
                 Background="{DynamicResource VtAccentDefault}" TextElement.Foreground="{DynamicResource VtTextOnAccent}"
                 ToolTip.Tip="{Binding Item.LaunchBlockedReason}" ToolTip.ShowOnDisabled="True">
             <StackPanel Orientation="Horizontal">
@@ -104,7 +104,7 @@
         </Border>
 
         <!-- Preparing: the pill fills as the runtime installs; cancel stops the launch. -->
-        <Border Classes="Pill Tinted" IsVisible="{Binding Item.IsPreparing}"
+        <Border Classes="Pill Tinted" IsVisible="{Binding Item.IsPreparing}" anim:Reveal.Appear="LaunchMorph"
                 Background="{DynamicResource VtAccentSubtle}" TextElement.Foreground="{DynamicResource VtTextAccent}">
             <Panel>
                 <ProgressBar Height="48" CornerRadius="0" Background="Transparent" Foreground="{DynamicResource VtAccentSubtleHover}"
@@ -123,7 +123,7 @@
         </Border>
 
         <!-- Launching -->
-        <Border Classes="Pill Tinted" IsVisible="{Binding Item.IsLaunching}"
+        <Border Classes="Pill Tinted" IsVisible="{Binding Item.IsLaunching}" anim:Reveal.Appear="LaunchMorph"
                 Background="{DynamicResource VtAccentSubtle}" TextElement.Foreground="{DynamicResource VtTextAccent}">
             <Panel>
                 <Border Name="Band" Width="140" HorizontalAlignment="Left" IsHitTestVisible="False"
@@ -144,7 +144,7 @@
         </Border>
 
         <!-- Running -->
-        <Border Classes="Pill Tinted" IsVisible="{Binding Item.IsRunning}"
+        <Border Classes="Pill Tinted" IsVisible="{Binding Item.IsRunning}" anim:Reveal.Appear="LaunchMorph"
                 Background="{DynamicResource VtStatusSuccessBg}" TextElement.Foreground="{DynamicResource VtStatusSuccessFg}">
             <StackPanel Orientation="Horizontal" Margin="20,0,0,0">
                 <controls:RunningDot VerticalAlignment="Center" />
@@ -158,7 +158,7 @@
         </Border>
 
         <!-- Not installed -->
-        <Border Classes="Pill Tinted" IsVisible="{Binding ShowsInstall}"
+        <Border Classes="Pill Tinted" IsVisible="{Binding ShowsInstall}" anim:Reveal.Appear="LaunchMorph"
                 Background="{DynamicResource VtAccentSubtle}" TextElement.Foreground="{DynamicResource VtTextAccent}">
             <Button Padding="20,0,20,0" Command="{Binding InstallInSteamCommand}">
                 <StackPanel Orientation="Horizontal" Spacing="10">

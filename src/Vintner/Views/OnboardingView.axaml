@@ -6,6 +6,7 @@
 -->
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:anim="using:Vintner.Animation"
              xmlns:controls="using:Vintner.Controls"
              xmlns:loc="using:Vintner.Localization"
              xmlns:mi="using:Material.Icons.Avalonia"
@@ -107,7 +108,7 @@
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
 
-                <Panel>
+                <Panel anim:Reveal.Kind="Step" anim:Reveal.Key="{Binding StepIndex}">
                     <!-- 1. Welcome and language -->
                     <StackPanel Spacing="10" IsVisible="{Binding IsWelcome}">
                         <TextBlock Classes="StepTitle" Text="{loc:Loc Onboarding.Welcome.Title}" />

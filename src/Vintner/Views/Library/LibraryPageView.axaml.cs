@@ -2,16 +2,79 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.VisualTree;
+using Vintner.Animation;
 using Vintner.ViewModels.Library;
 
 namespace Vintner.Views.Library;
 
 public partial class LibraryPageView : UserControl
 {
+    /// <summary>Cards prepared before this moment are dealt in; later ones (scrolling) just appear.</summary>
+    private DateTime _dealUntil;
+    private LibraryPageViewModel? _library;
+
     public LibraryPageView()
     {
         InitializeComponent();
         SortButton.Click += (_, _) => ShowSortMenu();
+        GridRepeater.ElementPrepared += (_, e) => Deal(e.Element, e.Index, Moves.CardDeal, Moves.CardStagger);
+        ListRepeater.ElementPrepared += (_, e) => Deal(e.Element, e.Index, Moves.RowDeal, Moves.RowStagger);
+        DataContextChanged += (_, _) => Attach(DataContext as LibraryPageViewModel);
+    }
+
+    private void Attach(LibraryPageViewModel? library)
+    {
+        if (_library is not null)
+        {
+            _library.Dealt -= OnDealt;
+            _library.PropertyChanged -= OnLibraryChanged;
+        }
+
+        _library = library;
+        if (library is not null)
+        {
+            library.Dealt += OnDealt;
+            library.PropertyChanged += OnLibraryChanged;
+        }
+    }
+
+    // The next round of prepared elements (the new filter's games) is dealt in.
+    private void OnDealt(object? sender, EventArgs e)
+    {
+        _dealUntil = DateTime.UtcNow + TimeSpan.FromMilliseconds(450);
+    }
+
+    private void Deal(Control element, int index, Entrance move, TimeSpan step)
+    {
+        if (DateTime.UtcNow < _dealUntil)
+        {
+            Choreo.Enter(element, move, Choreo.Stagger(index, step, max: 14));
+        }
+        else
+        {
+            // A recycled element may still carry a dealt state; scrolling shows it as is.
+            element.Transitions = null;
+            element.Opacity = 1;
+            element.RenderTransform = null;
+        }
+    }
+
+    // Opening a game brings its page forward; going back settles the library into place.
+    private void OnLibraryChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName != nameof(LibraryPageViewModel.HasDetail) || _library is null || !IsLoaded)
+        {
+            return;
+        }
+
+        if (_library.HasDetail)
+        {
+            Choreo.Enter(DetailHost, Moves.DetailOpen);
+        }
+        else
+        {
+            Choreo.Enter(LibraryRoot, Moves.LibraryReturn);
+        }
     }
 
     // The sort orders as a menu with the current one checked.

@@ -27,6 +27,8 @@ internal sealed class AppFixture : IDisposable
     /// <param name="onboarding">Show the first-run wizard (otherwise it is marked as done).</param>
     public AppFixture(Action<IServiceCollection>? configure = null, bool onboarding = false)
     {
+        // Screenshots show finished layouts, not a frame of an entrance.
+        Vintner.Animation.Choreo.Instant = true;
         _root = Path.Combine(Path.GetTempPath(), "vintner-ui-tests-" + Guid.NewGuid().ToString("N"));
         Paths = new AppPaths(
             Path.Combine(_root, "config"),

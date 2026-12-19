@@ -143,10 +143,14 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         OnPropertyChanged(nameof(SidebarToggleIcon));
     }
 
+    /// <summary>Position of the active page in the sidebar; the page switch moves according to it.</summary>
+    public int ActivePageIndex => Pages.IndexOf(ActivePage);
+
     partial void OnActivePageChanged(PageViewModel oldValue, PageViewModel newValue)
     {
         oldValue?.OnDeactivated();
         newValue.OnActivated();
+        OnPropertyChanged(nameof(ActivePageIndex));
     }
 
 }

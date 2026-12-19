@@ -1,10 +1,13 @@
 using System.Globalization;
 using Avalonia;
+using Avalonia.Animation;
 using Avalonia.Controls;
 using Avalonia.Controls.Documents;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Styling;
+using Vintner.Animation;
 
 namespace Vintner.Controls.Charts;
 
@@ -57,10 +60,61 @@ public abstract class ChartControl : Control
     public static readonly StyledProperty<Func<double, string>?> ValueFormatterProperty =
         AvaloniaProperty.Register<ChartControl, Func<double, string>?>(nameof(ValueFormatter));
 
+    /// <summary>How far the chart has grown in (0 to 1), replayed when it loads and when its data changes.</summary>
+    public static readonly StyledProperty<double> GrowthProperty =
+        AvaloniaProperty.Register<ChartControl, double>(nameof(Growth), 1);
+
+    static ChartControl() => AffectsRender<ChartControl>(GrowthProperty);
+
     protected ChartControl()
     {
         ClipToBounds = false;
         ActualThemeVariantChanged += (_, _) => InvalidateVisual();
+    }
+
+    /// <summary>Linear time of the entrance; each chart eases its own marks (see <see cref="Phase"/>).</summary>
+    public double Growth
+    {
+        get => GetValue(GrowthProperty);
+        set => SetValue(GrowthProperty, value);
+    }
+
+    /// <summary>How long this chart's entrance runs.</summary>
+    protected virtual TimeSpan GrowthDuration => TimeSpan.FromMilliseconds(600);
+
+    protected override void OnLoaded(RoutedEventArgs e)
+    {
+        base.OnLoaded(e);
+        Replay();
+    }
+
+    /// <summary>Grows the chart in again (a subclass calls this when its data changes).</summary>
+    protected void Replay()
+    {
+        if (!IsLoaded || Choreo.Instant || Motion.Reduced)
+        {
+            return;
+        }
+
+        Transitions = null;
+        Growth = 0;
+        Transitions = [new DoubleTransition { Property = GrowthProperty, Duration = GrowthDuration }];
+        Growth = 1;
+    }
+
+    /// <summary>
+    /// The local time (0 to 1) of mark <paramref name="index"/> of <paramref name="count"/> in a
+    /// cascade: the marks start one after another across the first <paramref name="spread"/> of the entrance.
+    /// </summary>
+    protected static double Phase(double growth, int index, int count, double spread)
+    {
+        if (growth >= 1)
+        {
+            return 1;
+        }
+
+        var start = count <= 1 ? 0 : spread * index / (count - 1);
+        return Math.Clamp((growth - start) / (1 - spread), 0, 1);
     }
 
     /// <summary>Formats a tick value on the value axis (e.g. "2h").</summary>

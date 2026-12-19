@@ -6,6 +6,7 @@
 -->
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:anim="using:Vintner.Animation"
              xmlns:controls="using:Vintner.Controls"
              xmlns:loc="using:Vintner.Localization"
              xmlns:mi="using:Material.Icons.Avalonia"
@@ -157,7 +158,7 @@
 
             <ProgressBar DockPanel.Dock="Top" IsIndeterminate="True" IsVisible="{Binding IsBusy}" Margin="0,0,0,12" />
 
-            <Panel>
+            <Panel anim:Reveal.Key="{Binding Section}">
                 <StackPanel IsVisible="{Binding ShowNotFound}" VerticalAlignment="Center" Spacing="16" Margin="0,0,0,48">
                     <controls:EmptyState Icon="Steam" Title="{loc:Loc Steam.NotFound.Title}" Description="{loc:Loc Steam.NotFound.Description}" />
                     <Button Command="{Binding ChooseRootCommand}" HorizontalAlignment="Center">
@@ -188,7 +189,7 @@
                             <Binding Path="!ShowEmpty" />
                         </MultiBinding>
                     </ScrollViewer.IsVisible>
-                    <controls:Island Padding="6" VerticalAlignment="Top">
+                    <controls:Island Padding="6" VerticalAlignment="Top" anim:Reveal.Key="{Binding ImportFilter}">
                         <ItemsControl ItemsSource="{Binding Apps}">
                             <ItemsControl.ItemsPanel>
                                 <ItemsPanelTemplate>
@@ -284,7 +285,7 @@
         </DockPanel>
 
         <!-- Import bar: what is ticked, or what is left. -->
-        <Border Classes="ActionBar" IsVisible="{Binding ShowsActionBar}">
+        <Border Classes="ActionBar" IsVisible="{Binding ShowsActionBar}" anim:Reveal.Appear="ActionBar">
             <StackPanel Orientation="Horizontal" Spacing="4">
                 <TextBlock Classes="BodyStrong" Text="{Binding SelectionText}" IsVisible="{Binding HasSelection}" VerticalAlignment="Center" Margin="0,0,16,0" />
                 <TextBlock Classes="BodyStrong" Text="{Binding PendingText}" IsVisible="{Binding !HasSelection}" VerticalAlignment="Center" Margin="0,0,16,0" />
@@ -294,7 +295,7 @@
                 <Button Classes="Primary" Content="{loc:Loc Steam.ImportAll}" Command="{Binding ImportAllCommand}" IsVisible="{Binding !HasSelection}" IsEnabled="{Binding HasNotImported}" />
             </StackPanel>
         </Border>
-        <Border Classes="ActionBar" IsVisible="{Binding ShowsShortcutBar}">
+        <Border Classes="ActionBar" IsVisible="{Binding ShowsShortcutBar}" anim:Reveal.Appear="ActionBar">
             <StackPanel Orientation="Horizontal" Spacing="4">
                 <TextBlock Classes="BodyStrong" Text="{Binding ShortcutSelectionText}" VerticalAlignment="Center" Margin="0,0,16,0" />
                 <Button Classes="Primary" Content="{loc:Loc Steam.ImportSelected}" Command="{Binding ImportShortcutsCommand}" />

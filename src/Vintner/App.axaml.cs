@@ -28,6 +28,7 @@ public partial class App : Application
     public override void Initialize()
     {
         AvaloniaXamlLoader.Load(this);
+        Animation.PopupMotion.Register();
 
         var removed = Styles.OfType<SukiUI.SukiTheme>().Sum(Themes.SukiStyleFilter.Apply);
         Serilog.Log.Debug("Removed {Count} SukiUI styles of controls drawn by Vintner's themes", removed);

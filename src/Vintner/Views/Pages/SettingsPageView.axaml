@@ -6,6 +6,7 @@
 -->
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:anim="using:Vintner.Animation"
              xmlns:controls="using:Vintner.Controls"
              xmlns:loc="using:Vintner.Localization"
              xmlns:mi="using:Material.Icons.Avalonia"
@@ -83,11 +84,12 @@
         <Grid ColumnDefinitions="200,16,*" Margin="0,4,0,0">
             <!-- Categories -->
             <controls:Island Padding="6" VerticalAlignment="Top">
-                <ListBox Classes="Nav" ItemsSource="{Binding Categories}" SelectedItem="{Binding SelectedCategory}" />
+                <ListBox x:Name="CategoryList" Classes="Nav" ItemsSource="{Binding Categories}" SelectedItem="{Binding SelectedCategory}" />
             </controls:Island>
 
             <ScrollViewer Grid.Column="2" Margin="-16,-16,-16,0" Padding="16,16,16,32">
-                <StackPanel MaxWidth="760" HorizontalAlignment="Stretch">
+                <StackPanel MaxWidth="760" HorizontalAlignment="Stretch"
+                            anim:Reveal.Kind="Category" anim:Reveal.Key="{Binding #CategoryList.SelectedIndex}">
 
                     <!-- ================= Appearance ================= -->
                     <StackPanel IsVisible="{Binding SelectedCategory, Converter={x:Static views:SettingsPageView.IsCategory}, ConverterParameter=appearance}">

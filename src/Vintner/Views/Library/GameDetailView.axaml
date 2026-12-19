@@ -106,7 +106,7 @@
             <!-- Hero (Figma "Detail v2"): artwork, logo or title, the launch button and the action island. -->
             <Border Height="330" CornerRadius="22" ClipToBounds="True" Background="{Binding Item.HeroBrush}">
                 <Grid>
-                    <Image Source="{Binding HeroImage}" Stretch="UniformToFill" IsVisible="{Binding HasHeroImage}"
+                    <Image x:Name="HeroArt" Source="{Binding HeroImage}" Stretch="UniformToFill" IsVisible="{Binding HasHeroImage}"
                            Classes.Blurred="{Binding IsHeroBlurred}" />
                     <Border IsHitTestVisible="False">
                         <Border.Background>
@@ -119,7 +119,7 @@
                     <TextBlock Text="{Binding Item.Initials}" FontSize="160" FontWeight="Black" Foreground="White" Opacity="0.12"
                                HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-16,40,0" IsVisible="{Binding !HasHeroImage}" />
                     <Grid Margin="36,0,24,24" VerticalAlignment="Bottom" ColumnDefinitions="*,Auto">
-                        <Panel VerticalAlignment="Bottom" Margin="0,0,24,0">
+                        <Panel x:Name="HeroTitle" VerticalAlignment="Bottom" Margin="0,0,24,0">
                             <Image Source="{Binding LogoImage}" IsVisible="{Binding HasLogoImage}" MaxHeight="140" MaxWidth="420"
                                    HorizontalAlignment="Left" Stretch="Uniform" ToolTip.Tip="{Binding Item.Title}" />
                             <TextBlock Text="{Binding Item.Title}" FontSize="40" FontWeight="Bold" Foreground="White" LetterSpacing="-0.6"
@@ -130,7 +130,7 @@
                             <Border Classes="ActionIsland">
                                 <StackPanel Orientation="Horizontal" Spacing="2">
                                     <Button Classes="Icon" Command="{Binding Item.ToggleFavoriteCommand}" ToolTip.Tip="{Binding Item.FavoriteMenuText}">
-                                        <mi:MaterialIcon Kind="{Binding Item.IsFavorite, Converter={x:Static lib:DetailIcons.Favorite}}" />
+                                        <mi:MaterialIcon x:Name="FavoriteIcon" Kind="{Binding Item.IsFavorite, Converter={x:Static lib:DetailIcons.Favorite}}" />
                                     </Button>
                                     <Button Classes="Icon" Command="{Binding EditInfoCommand}" ToolTip.Tip="{loc:Loc Detail.EditInfo}">
                                         <mi:MaterialIcon Kind="PencilOutline" />

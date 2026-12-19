@@ -94,7 +94,9 @@
             <!-- Pages. The strip behind them moves the window wherever a page leaves its top empty. -->
             <Panel Grid.Column="1">
                 <Border Classes="DragArea" x:Name="ContentDragArea" Height="74" VerticalAlignment="Top" />
-                <ContentControl Content="{Binding ActivePage}" Margin="-12,0,0,0" />
+                <!-- A page rises into place from the side of the sidebar item that was chosen (Moves.PageDown / PageUp). -->
+                <ContentControl Content="{Binding ActivePage}" Margin="-12,0,0,0"
+                                anim:Reveal.Kind="Page" anim:Reveal.Key="{Binding ActivePageIndex}" />
             </Panel>
         </Grid>
 

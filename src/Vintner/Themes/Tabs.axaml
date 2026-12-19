@@ -6,6 +6,7 @@
 -->
 <ResourceDictionary xmlns="https://github.com/avaloniaui"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:anim="using:Vintner.Animation"
                     xmlns:controls="using:Vintner.Controls">
 
     <ControlTheme x:Key="VtTabItemBase" TargetType="TemplatedControl">
@@ -149,6 +150,7 @@
                     </Panel>
                     <!-- TabControl sets the selected content on the host itself. -->
                     <ContentPresenter Name="PART_SelectedContentHost"
+                                      anim:Reveal.Key="{TemplateBinding SelectedIndex}"
                                       Margin="{TemplateBinding Padding}"
                                       HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
                                       VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />

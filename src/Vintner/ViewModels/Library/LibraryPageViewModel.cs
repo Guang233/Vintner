@@ -226,7 +226,7 @@ public sealed partial class LibraryPageViewModel : PageViewModel
     {
         if (e.PropertyName == nameof(TagChip.IsSelected))
         {
-            Refilter();
+            Refilter(deal: true);
         }
     }
 
@@ -259,7 +259,10 @@ public sealed partial class LibraryPageViewModel : PageViewModel
 
     public bool HasNoResults => IsLoaded && _items.Count > 0 && Visible.Count == 0;
 
-    partial void OnSelectedFilterChanged(LibraryChip value) => Refilter();
+    partial void OnSelectedFilterChanged(LibraryChip value) => Refilter(deal: true);
+
+    /// <summary>Raised when the user changed what the grid shows (filter, tags, sort, view); the view deals the cards in.</summary>
+    public event EventHandler? Dealt;
 
     /// <summary>Rebuilds the collection chips, keeping the selected one.</summary>
     private async Task LoadCollectionsAsync()
@@ -329,7 +332,7 @@ public sealed partial class LibraryPageViewModel : PageViewModel
     partial void OnSelectedSortChanged(OptionItem value)
     {
         OnPropertyChanged(nameof(SortTooltip));
-        Refilter();
+        Refilter(deal: true);
         if (!_syncing)
         {
             _settings.UpdateAsync(s => s with { Library = s.Library with { SortOrder = (LibrarySortOrder)value.Value } }).Forget();
@@ -338,6 +341,7 @@ public sealed partial class LibraryPageViewModel : PageViewModel
 
     partial void OnIsListViewChanged(bool value)
     {
+        Dealt?.Invoke(this, EventArgs.Empty);
         OnPropertyChanged(nameof(ViewToggleIcon));
         OnPropertyChanged(nameof(ViewToggleTooltip));
         if (!_syncing)
@@ -503,7 +507,7 @@ public sealed partial class LibraryPageViewModel : PageViewModel
 
         IsLoaded = true;
         RebuildTagChips();
-        Refilter();
+        Refilter(deal: true);
         UpdateClock();
     }
 
@@ -585,11 +589,16 @@ public sealed partial class LibraryPageViewModel : PageViewModel
         }
     }
 
-    private void Refilter()
+    private void Refilter(bool deal = false)
     {
         if (!IsLoaded)
         {
             return;
+        }
+
+        if (deal)
+        {
+            Dealt?.Invoke(this, EventArgs.Empty);
         }
 
         var collection = SelectedFilter.Collection;

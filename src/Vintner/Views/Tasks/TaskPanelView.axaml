@@ -41,7 +41,7 @@
         </StackPanel>
 
         <ScrollViewer Grid.Row="1" MaxHeight="460" IsVisible="{Binding !IsEmpty}">
-            <ItemsControl ItemsSource="{Binding Items}">
+            <ItemsControl x:Name="TaskList" ItemsSource="{Binding Items}">
                 <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>
                         <StackPanel Spacing="16" />

@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Media;
+using Vintner.Animation;
 
 namespace Vintner.Controls.Charts;
 
@@ -46,6 +47,17 @@ public sealed class ColumnChart : ChartControl
         set => SetValue(TickUnitProperty, value);
     }
 
+    protected override TimeSpan GrowthDuration => Moves.ColumnsDuration;
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == ColumnsProperty)
+        {
+            Replay();
+        }
+    }
+
     public override void Render(DrawingContext context)
     {
         DrawHitArea(context);
@@ -85,6 +97,8 @@ public sealed class ColumnChart : ChartControl
         for (var i = 0; i < columns.Count; i++)
         {
             var x = plot.Left + (i * slot) + ((slot - barWidth) / 2);
+            // Columns rise from the baseline one after another, left to right, with a little bounce.
+            var grow = Moves.ColumnGrow.Ease(Phase(Growth, i, columns.Count, Moves.ColumnsSpread));
             var baseValue = 0.0;
             var topIndex = LastNonZero(columns[i].Values);
             for (var s = 0; s < columns[i].Values.Count; s++)
@@ -95,8 +109,8 @@ public sealed class ColumnChart : ChartControl
                     continue;
                 }
 
-                var y0 = Y(baseValue);
-                var y1 = Y(baseValue + value);
+                var y0 = Y(baseValue * grow);
+                var y1 = Y((baseValue + value) * grow);
                 baseValue += value;
 
                 // A 2px surface gap separates stacked segments.

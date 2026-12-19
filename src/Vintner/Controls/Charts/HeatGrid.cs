@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Media;
+using Vintner.Animation;
 
 namespace Vintner.Controls.Charts;
 
@@ -38,6 +39,17 @@ public sealed class HeatGrid : ChartControl
     {
         AffectsRender<HeatGrid>(CellsProperty, RowsProperty, RowLabelsProperty, ColumnLabelsProperty, LessTextProperty, MoreTextProperty);
         AffectsMeasure<HeatGrid>(CellsProperty, RowsProperty, RowLabelsProperty, ColumnLabelsProperty, MaxCellSizeProperty);
+    }
+
+    protected override TimeSpan GrowthDuration => Moves.HeatDuration;
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == CellsProperty)
+        {
+            Replay();
+        }
     }
 
     public IReadOnlyList<HeatCell>? Cells
@@ -136,6 +148,7 @@ public sealed class HeatGrid : ChartControl
         }
 
         var hovered = -1;
+        var columns = (cells.Count + Rows - 1) / Rows;
         for (var i = 0; i < cells.Count; i++)
         {
             if (cells[i].Value is not { } value)
@@ -144,7 +157,11 @@ public sealed class HeatGrid : ChartControl
             }
 
             var rect = new Rect(left + (i / Rows * pitch), top + (i % Rows * pitch), cell, cell);
-            context.DrawRectangle(new SolidColorBrush(ColorFor(value, max)), null, rect, 2, 2);
+            // Cells ripple in column by column (week by week, hour by hour), each popping from 40 %.
+            var local = Phase(Growth, i / Rows, columns, Moves.HeatSpread);
+            var size = cell * (0.4 + (0.6 * Moves.HeatCellPop.Ease(local)));
+            var shown = new Rect(rect.Center.X - (size / 2), rect.Center.Y - (size / 2), size, size);
+            context.DrawRectangle(new SolidColorBrush(ColorFor(value, max), Math.Clamp(local * 2.5, 0, 1)), null, shown, 2, 2);
             if (HoverPoint is { } p && rect.Inflate(Gap / 2).Contains(p))
             {
                 hovered = i;

@@ -133,24 +133,24 @@
                     </Border>
 
                     <!-- Top left: running or launching. -->
-                    <Border Classes="CoverLabel" HorizontalAlignment="Left" VerticalAlignment="Top" IsVisible="{Binding IsRunning}">
+                    <Border Classes="CoverLabel" HorizontalAlignment="Left" VerticalAlignment="Top" IsVisible="{Binding IsRunning}" anim:Reveal.Appear="Badge">
                         <StackPanel Orientation="Horizontal" Spacing="6">
                             <controls:RunningDot />
                             <TextBlock Text="{loc:Loc Launch.Running}" />
                         </StackPanel>
                     </Border>
-                    <Border Classes="CoverLabel" HorizontalAlignment="Left" VerticalAlignment="Top" IsVisible="{Binding IsPreparing}">
+                    <Border Classes="CoverLabel" HorizontalAlignment="Left" VerticalAlignment="Top" IsVisible="{Binding IsPreparing}" anim:Reveal.Appear="Badge">
                         <StackPanel Orientation="Horizontal" Spacing="6">
                             <TextBlock Text="{loc:Loc Launch.Preparing}" />
                             <TextBlock Text="{Binding PreparationPercentText}" FontFeatures="tnum" />
                         </StackPanel>
                     </Border>
-                    <Border Classes="CoverLabel" HorizontalAlignment="Left" VerticalAlignment="Top" IsVisible="{Binding IsLaunching}">
+                    <Border Classes="CoverLabel" HorizontalAlignment="Left" VerticalAlignment="Top" IsVisible="{Binding IsLaunching}" anim:Reveal.Appear="Badge">
                         <TextBlock Text="{Binding LaunchingText}" />
                     </Border>
 
                     <!-- Top right: favorite. Bottom left: where the game comes from, and unconfirmed metadata. -->
-                    <mi:MaterialIcon Kind="Heart" IsVisible="{Binding IsFavorite}" Foreground="White"
+                    <mi:MaterialIcon Kind="Heart" IsVisible="{Binding IsFavorite}" Foreground="White" anim:Reveal.Appear="Heart"
                                      Width="18" Height="18" Margin="10" HorizontalAlignment="Right" VerticalAlignment="Top" />
                     <StackPanel Orientation="Horizontal" Spacing="4" Margin="0" HorizontalAlignment="Left" VerticalAlignment="Bottom">
                         <Border Classes="CoverLabel" Padding="6" Margin="8,8,0,8" IsVisible="{Binding IsTranslated}" ToolTip.Tip="{Binding KindText}">

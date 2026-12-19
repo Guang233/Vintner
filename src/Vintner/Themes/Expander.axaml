@@ -68,6 +68,7 @@
                     </ToggleButton>
                     <ContentPresenter Name="PART_ContentPresenter"
                                       IsVisible="{TemplateBinding IsExpanded}"
+                                      anim:Reveal.Appear="Disclose"
                                       Content="{TemplateBinding Content}"
                                       ContentTemplate="{TemplateBinding ContentTemplate}"
                                       Padding="{TemplateBinding Padding}"

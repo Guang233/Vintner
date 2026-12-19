@@ -1,0 +1,148 @@
+using Avalonia;
+
+namespace Vintner.Animation;
+
+/// <summary>
+/// Every entrance in the app, each designed for its place (docs/06-ui-design.md §6.1). The
+/// numbers are chosen per case: how far a thing travels says where it comes from, the spring
+/// says how heavy it is, the fade is always shorter than the movement so nothing looks ghostly.
+/// </summary>
+public static class Moves
+{
+    // ---- Navigation ----
+
+    /// <summary>
+    /// A page from the sidebar: rises 14 px, as if the sidebar item below (or above) pushed it
+    /// into place; critically damped, no bounce, because pages are large.
+    /// </summary>
+    public static Entrance PageDown { get; } = new(new SpringCurve(0.42, 1.0), TimeSpan.FromMilliseconds(200), Y: 14);
+
+    /// <summary>Going to a page higher in the sidebar: the same move from above.</summary>
+    public static Entrance PageUp { get; } = PageDown.Mirrored;
+
+    /// <summary>
+    /// A game's detail page opening over the library: grows from 98.5 % at the top centre (where
+    /// the hero is) while it fades in, like a card being brought forward.
+    /// </summary>
+    public static Entrance DetailOpen { get; } = new(new SpringCurve(0.46, 0.96), TimeSpan.FromMilliseconds(220),
+        Y: 8, Scale: 0.985, Origin: new RelativePoint(0.5, 0, RelativeUnit.Relative));
+
+    /// <summary>Back to the library: the grid settles back from slightly closer (101.2 %), the reverse of opening.</summary>
+    public static Entrance LibraryReturn { get; } = new(new SpringCurve(0.40, 1.0), TimeSpan.FromMilliseconds(180),
+        Scale: 1.012, Origin: new RelativePoint(0.5, 0, RelativeUnit.Relative));
+
+    /// <summary>Tab content (detail, runtime, Steam sections): slides 18 px in the direction of the tab, a quick, light spring.</summary>
+    public static Entrance TabForward { get; } = new(new SpringCurve(0.34, 0.92), TimeSpan.FromMilliseconds(160), X: 18);
+
+    public static Entrance TabBack { get; } = TabForward.Mirrored;
+
+    /// <summary>A settings category: the list is vertical, so the content moves 10 px vertically, shorter than a page.</summary>
+    public static Entrance CategoryDown { get; } = new(new SpringCurve(0.32, 1.0), TimeSpan.FromMilliseconds(150), Y: 10);
+
+    public static Entrance CategoryUp { get; } = CategoryDown.Mirrored;
+
+    /// <summary>A wizard step: travels further (28 px) and a touch springier, like turning a page of a booklet.</summary>
+    public static Entrance StepForward { get; } = new(new SpringCurve(0.44, 0.88), TimeSpan.FromMilliseconds(200), X: 28);
+
+    public static Entrance StepBack { get; } = StepForward.Mirrored;
+
+    // ---- Content ----
+
+    /// <summary>
+    /// Cover cards after a filter or search: each rises 12 px from 96 % with a soft bounce, one
+    /// after another (see <see cref="CardStagger"/>), so the grid "deals" itself in reading order.
+    /// </summary>
+    public static Entrance CardDeal { get; } = new(new SpringCurve(0.48, 0.82), TimeSpan.FromMilliseconds(220), Y: 12, Scale: 0.96);
+
+    /// <summary>Between two dealt cards.</summary>
+    public static TimeSpan CardStagger { get; } = TimeSpan.FromMilliseconds(22);
+
+    /// <summary>List rows after a filter: a shorter, flatter deal (6 px, no scale) for dense rows.</summary>
+    public static Entrance RowDeal { get; } = new(new SpringCurve(0.36, 1.0), TimeSpan.FromMilliseconds(160), Y: 6);
+
+    public static TimeSpan RowStagger { get; } = TimeSpan.FromMilliseconds(14);
+
+    /// <summary>An empty state's icon: floats up and pops from 80 % with a visible bounce, drawing the eye.</summary>
+    public static Entrance EmptyIcon { get; } = new(new SpringCurve(0.55, 0.62), TimeSpan.FromMilliseconds(200), Y: 10, Scale: 0.8);
+
+    /// <summary>An empty state's text, after its icon.</summary>
+    public static Entrance EmptyText { get; } = new(new SpringCurve(0.40, 1.0), TimeSpan.FromMilliseconds(200), Y: 8);
+
+    /// <summary>Between the empty state's badge, its text and its actions.</summary>
+    public static TimeSpan EmptyTextDelay { get; } = TimeSpan.FromMilliseconds(70);
+
+    /// <summary>A new task in the task panel: drops in from 8 px above, where new things appear.</summary>
+    public static Entrance TaskRow { get; } = new(new SpringCurve(0.38, 0.9), TimeSpan.FromMilliseconds(180), Y: -8);
+
+    /// <summary>The Steam import bar: rises 28 px from the bottom edge with a bounce, like an iOS toolbar.</summary>
+    public static Entrance ActionBar { get; } = new(new SpringCurve(0.50, 0.74), TimeSpan.FromMilliseconds(180), Y: 28, Scale: 0.96,
+        Origin: new RelativePoint(0.5, 1, RelativeUnit.Relative));
+
+    /// <summary>The launch button changing state: the new pill swells from 92 % with a bounce; the morph is the feedback.</summary>
+    public static Entrance LaunchMorph { get; } = new(new SpringCurve(0.46, 0.68), TimeSpan.FromMilliseconds(140), Scale: 0.92,
+        Origin: new RelativePoint(1, 0.5, RelativeUnit.Relative));
+
+    /// <summary>The favorite heart: pops from nothing with a big overshoot and a small turn, like a "like".</summary>
+    public static Entrance HeartPop { get; } = new(new SpringCurve(0.42, 0.5), TimeSpan.FromMilliseconds(120), Scale: 0.2, Rotate: -18);
+
+    /// <summary>Badges on the cover (running, preparing): pop from 70 % at their corner.</summary>
+    public static Entrance BadgePop { get; } = new(new SpringCurve(0.40, 0.66), TimeSpan.FromMilliseconds(140), Scale: 0.7,
+        Origin: new RelativePoint(0, 0, RelativeUnit.Relative));
+
+    /// <summary>An expanded section's content: slides down 6 px from under its header.</summary>
+    public static Entrance Disclose { get; } = new(new SpringCurve(0.34, 1.0), TimeSpan.FromMilliseconds(160), Y: -6);
+
+    /// <summary>The detail hero's artwork: settles from 106 % over a long, decelerating spring (a slow "Ken Burns").</summary>
+    public static Entrance HeroSettle { get; } = new(new SpringCurve(1.1, 1.0), TimeSpan.FromMilliseconds(260), Scale: 1.06);
+
+    /// <summary>The hero's logo or title: rises 12 px a beat after the artwork starts settling.</summary>
+    public static Entrance HeroTitle { get; } = new(new SpringCurve(0.50, 0.9), TimeSpan.FromMilliseconds(240), Y: 12);
+
+    /// <summary>How long the hero title waits for the artwork.</summary>
+    public static TimeSpan HeroTitleDelay { get; } = TimeSpan.FromMilliseconds(90);
+
+    // ---- Charts (driven by ChartControl.Growth, linear time eased per mark) ----
+
+    /// <summary>Columns rise from the baseline with a small bounce (about 3 % overshoot)...</summary>
+    public static SpringCurve ColumnGrow { get; } = new(0.50, 0.78);
+
+    /// <summary>...one after another: the last column starts 45 % into the entrance, a left-to-right sweep.</summary>
+    public const double ColumnsSpread = 0.45;
+
+    public static TimeSpan ColumnsDuration { get; } = TimeSpan.FromMilliseconds(760);
+
+    /// <summary>Share capsules (ranking, segmented bars) extend from the left and settle without bouncing.</summary>
+    public static SpringCurve ShareGrow { get; } = new(0.55, 0.92);
+
+    public static TimeSpan ShareDuration { get; } = TimeSpan.FromMilliseconds(640);
+
+    /// <summary>The trend line is drawn left to right (ease in-out, like a pen) and its end marker pops when it arrives.</summary>
+    public static TimeSpan LineDuration { get; } = TimeSpan.FromMilliseconds(700);
+
+    public static SpringCurve MarkerPop { get; } = new(0.30, 0.55);
+
+    /// <summary>Heat cells ripple in column by column across 55 % of the entrance, each popping with a bounce.</summary>
+    public const double HeatSpread = 0.55;
+
+    public static SpringCurve HeatCellPop { get; } = new(0.34, 0.66);
+
+    public static TimeSpan HeatDuration { get; } = TimeSpan.FromMilliseconds(680);
+
+    /// <summary>A headline figure counting to its value, quickly at first, slowing as it arrives (quintic ease-out).</summary>
+    public static TimeSpan CountDuration { get; } = TimeSpan.FromMilliseconds(720);
+
+    // ---- Popups ----
+
+    /// <summary>A select's list: unfolds downward from its top edge, quick and without bounce.</summary>
+    public static Entrance DropDown { get; } = new(new SpringCurve(0.30, 1.0), TimeSpan.FromMilliseconds(120), Y: -6, Scale: 0.96,
+        Origin: new RelativePoint(0.5, 0, RelativeUnit.Relative));
+
+    /// <summary>A menu: grows from the corner it is anchored to with a slight spring.</summary>
+    public static Entrance Menu { get; } = new(new SpringCurve(0.30, 0.86), TimeSpan.FromMilliseconds(110), Scale: 0.92);
+
+    /// <summary>A flyout panel (tasks): larger, so it grows less (96 %) and drops 6 px.</summary>
+    public static Entrance Flyout { get; } = new(new SpringCurve(0.36, 0.9), TimeSpan.FromMilliseconds(140), Y: -6, Scale: 0.96);
+
+    /// <summary>A tooltip: only rises 4 px while fading; tooltips should never draw attention.</summary>
+    public static Entrance Tooltip { get; } = new(new SpringCurve(0.25, 1.0), TimeSpan.FromMilliseconds(110), Y: 4);
+}

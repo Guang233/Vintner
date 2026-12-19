@@ -9,25 +9,26 @@
         <Setter Property="Template">
             <ControlTemplate>
                 <StackPanel MaxWidth="440" Spacing="12" HorizontalAlignment="Center">
-                    <Border Width="88" Height="88" CornerRadius="44" HorizontalAlignment="Center"
+                    <Border Name="PART_Badge" Width="88" Height="88" CornerRadius="44" HorizontalAlignment="Center"
                             Background="{DynamicResource VtAccentSubtle}">
                         <mi:MaterialIcon Width="44" Height="44"
                                          Kind="{TemplateBinding Icon}"
                                          Foreground="{DynamicResource VtTextAccent}" />
                     </Border>
-                    <TextBlock Margin="0,8,0,0"
-                               HorizontalAlignment="Center"
-                               FontSize="20"
-                               FontWeight="SemiBold"
-                               TextAlignment="Center"
-                               TextWrapping="Wrap"
-                               Text="{TemplateBinding Title}" />
-                    <TextBlock HorizontalAlignment="Center"
-                               Opacity="0.7"
-                               TextAlignment="Center"
-                               TextWrapping="Wrap"
-                               Text="{TemplateBinding Description}" />
-                    <ContentPresenter Margin="0,8,0,0"
+                    <StackPanel Name="PART_Text" Margin="0,8,0,0" Spacing="12">
+                        <TextBlock HorizontalAlignment="Center"
+                                   FontSize="20"
+                                   FontWeight="SemiBold"
+                                   TextAlignment="Center"
+                                   TextWrapping="Wrap"
+                                   Text="{TemplateBinding Title}" />
+                        <TextBlock HorizontalAlignment="Center"
+                                   Foreground="{DynamicResource VtTextSecondary}"
+                                   TextAlignment="Center"
+                                   TextWrapping="Wrap"
+                                   Text="{TemplateBinding Description}" />
+                    </StackPanel>
+                    <ContentPresenter Name="PART_Actions" Margin="0,8,0,0"
                                       HorizontalAlignment="Center"
                                       Content="{TemplateBinding Content}"
                                       ContentTemplate="{TemplateBinding ContentTemplate}" />

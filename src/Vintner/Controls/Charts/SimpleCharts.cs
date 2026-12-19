@@ -1,6 +1,8 @@
 using System.Globalization;
 using Avalonia;
+using Avalonia.Animation.Easings;
 using Avalonia.Media;
+using Vintner.Animation;
 
 namespace Vintner.Controls.Charts;
 
@@ -20,6 +22,15 @@ public sealed class SegmentedBar : ChartControl
 
     static SegmentedBar() => AffectsRender<SegmentedBar>(PartsProperty);
 
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == PartsProperty)
+        {
+            Replay();
+        }
+    }
+
     public IReadOnlyList<ChartPart>? Parts
     {
         get => GetValue(PartsProperty);
@@ -37,6 +48,8 @@ public sealed class SegmentedBar : ChartControl
             return;
         }
 
+        // The bar is uncovered from the left, so the shares appear in order.
+        using var wipe = context.PushClip(new Rect(0, 0, Bounds.Width * Moves.ShareGrow.Ease(Growth), Bounds.Height));
         var total = parts.Sum(p => p.Value);
         var available = Bounds.Width - (Gap * (parts.Count - 1));
         var x = 0.0;
@@ -79,6 +92,17 @@ public sealed class ShareBar : ChartControl
 
     static ShareBar() => AffectsRender<ShareBar>(FractionProperty);
 
+    protected override TimeSpan GrowthDuration => Moves.ShareDuration;
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == FractionProperty)
+        {
+            Replay();
+        }
+    }
+
     /// <summary>0 to 1 of the available width.</summary>
     public double Fraction
     {
@@ -91,7 +115,8 @@ public sealed class ShareBar : ChartControl
     public override void Render(DrawingContext context)
     {
         DrawHitArea(context);
-        var width = Math.Clamp(Fraction, 0, 1) * Bounds.Width;
+        // The capsule extends from the left and settles at its length.
+        var width = Math.Clamp(Fraction, 0, 1) * Bounds.Width * Moves.ShareGrow.Ease(Growth);
         if (width < 1)
         {
             return;
@@ -116,6 +141,19 @@ public sealed class LineChart : ChartControl
     private const double AxisGap = 8, LabelHeight = 20, TopPadding = 10, EndLabelRoom = 8;
 
     static LineChart() => AffectsRender<LineChart>(PointsProperty, TickUnitProperty);
+
+    private static readonly CubicEaseInOut LineDraw = new();
+
+    protected override TimeSpan GrowthDuration => Moves.LineDuration;
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == PointsProperty)
+        {
+            Replay();
+        }
+    }
 
     public IReadOnlyList<LinePoint>? Points
     {
@@ -175,14 +213,26 @@ public sealed class LineChart : ChartControl
             a.EndFigure(true);
         }
 
-        context.DrawGeometry(new SolidColorBrush(color, 0.10), null, area);
-        context.DrawGeometry(null, new Pen(new SolidColorBrush(color), 2, lineCap: PenLineCap.Round, lineJoin: PenLineJoin.Round), line);
+        // The line draws itself from the left; the end marker pops once the pen arrives.
+        var drawn = LineDraw.Ease(Growth);
+        using (context.PushClip(new Rect(0, 0, plot.Left + (plot.Width * drawn) + 4, Bounds.Height)))
+        {
+            context.DrawGeometry(new SolidColorBrush(color, 0.10), null, area);
+            context.DrawGeometry(null, new Pen(new SolidColorBrush(color), 2, lineCap: PenLineCap.Round, lineJoin: PenLineJoin.Round), line);
+        }
 
         // End marker with a 2px surface ring, and the end value as the one direct label.
         var end = At(points[^1]);
-        context.DrawEllipse(new SolidColorBrush(color), new Pen(Surface, 2), end, 5, 5);
-        var endText = Text(FormatValue(points[^1].Y), 12, Ink, FontWeight.SemiBold);
-        context.DrawText(endText, new Point(Math.Max(plot.Left, end.X - endText.Width - 8), Math.Max(0, end.Y - endText.Height - 6)));
+        var arrived = Moves.MarkerPop.Ease(Math.Clamp((Growth - 0.7) / 0.3, 0, 1));
+        if (arrived > 0)
+        {
+            context.DrawEllipse(new SolidColorBrush(color), new Pen(Surface, 2), end, 5 * arrived, 5 * arrived);
+            using (context.PushOpacity(Math.Clamp(arrived, 0, 1)))
+            {
+                var endText = Text(FormatValue(points[^1].Y), 12, Ink, FontWeight.SemiBold);
+                context.DrawText(endText, new Point(Math.Max(plot.Left, end.X - endText.Width - 8), Math.Max(0, end.Y - endText.Height - 6)));
+            }
+        }
 
         var firstLabel = Text(points[0].Title, 11, MutedInk);
         var lastLabel = Text(points[^1].Title, 11, MutedInk);
