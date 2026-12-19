@@ -1,0 +1,101 @@
+<!--
+    Scroll bar: a thin rounded thumb with no track, like iOS. It thickens under the pointer and
+    darkens while dragged; the page areas on either side are invisible but still page on click.
+-->
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <ControlTheme x:Key="VtScrollBarPage" TargetType="RepeatButton">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Background="{TemplateBinding Background}" />
+            </ControlTemplate>
+        </Setter>
+    </ControlTheme>
+
+    <ControlTheme x:Key="VtScrollBarThumb" TargetType="Thumb">
+        <Setter Property="Background" Value="{DynamicResource VtTextTertiary}" />
+        <Setter Property="Opacity" Value="0.45" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Name="PART_Bar" Background="{TemplateBinding Background}" CornerRadius="{StaticResource VtRadiusFull}" />
+            </ControlTemplate>
+        </Setter>
+        <Setter Property="Transitions">
+            <Transitions>
+                <DoubleTransition Property="Opacity" Duration="{StaticResource VtDurationFast}" />
+            </Transitions>
+        </Setter>
+        <Style Selector="^:pointerover">
+            <Setter Property="Opacity" Value="0.7" />
+        </Style>
+        <Style Selector="^:pressed">
+            <Setter Property="Opacity" Value="0.9" />
+        </Style>
+    </ControlTheme>
+
+    <ControlTheme x:Key="{x:Type ScrollBar}" TargetType="ScrollBar">
+        <Setter Property="Cursor" Value="Arrow" />
+        <Setter Property="Background" Value="Transparent" />
+
+        <Style Selector="^:vertical">
+            <Setter Property="Width" Value="12" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border Background="{TemplateBinding Background}" Padding="0,4">
+                        <Track Name="PART_Track"
+                               Minimum="{TemplateBinding Minimum}"
+                               Maximum="{TemplateBinding Maximum}"
+                               Value="{TemplateBinding Value, Mode=TwoWay}"
+                               DeferThumbDrag="{TemplateBinding ScrollViewer.IsDeferredScrollingEnabled}"
+                               ViewportSize="{TemplateBinding ViewportSize}"
+                               Orientation="{TemplateBinding Orientation}"
+                               IsDirectionReversed="True">
+                            <Track.DecreaseButton>
+                                <RepeatButton Name="PART_PageUpButton" Theme="{StaticResource VtScrollBarPage}" />
+                            </Track.DecreaseButton>
+                            <Track.IncreaseButton>
+                                <RepeatButton Name="PART_PageDownButton" Theme="{StaticResource VtScrollBarPage}" />
+                            </Track.IncreaseButton>
+                            <Thumb Name="PART_Thumb" Theme="{StaticResource VtScrollBarThumb}" Width="4" HorizontalAlignment="Center" MinHeight="24" />
+                        </Track>
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+        </Style>
+        <Style Selector="^:horizontal">
+            <Setter Property="Height" Value="12" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border Background="{TemplateBinding Background}" Padding="4,0">
+                        <Track Name="PART_Track"
+                               Minimum="{TemplateBinding Minimum}"
+                               Maximum="{TemplateBinding Maximum}"
+                               Value="{TemplateBinding Value, Mode=TwoWay}"
+                               DeferThumbDrag="{TemplateBinding ScrollViewer.IsDeferredScrollingEnabled}"
+                               ViewportSize="{TemplateBinding ViewportSize}"
+                               Orientation="{TemplateBinding Orientation}">
+                            <Track.DecreaseButton>
+                                <RepeatButton Name="PART_PageUpButton" Theme="{StaticResource VtScrollBarPage}" />
+                            </Track.DecreaseButton>
+                            <Track.IncreaseButton>
+                                <RepeatButton Name="PART_PageDownButton" Theme="{StaticResource VtScrollBarPage}" />
+                            </Track.IncreaseButton>
+                            <Thumb Name="PART_Thumb" Theme="{StaticResource VtScrollBarThumb}" Height="4" VerticalAlignment="Center" MinWidth="24" />
+                        </Track>
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+        </Style>
+
+        <!-- Under the pointer the thumb thickens. -->
+        <Style Selector="^:vertical:pointerover /template/ Thumb#PART_Thumb">
+            <Setter Property="Width" Value="8" />
+        </Style>
+        <Style Selector="^:horizontal:pointerover /template/ Thumb#PART_Thumb">
+            <Setter Property="Height" Value="8" />
+        </Style>
+    </ControlTheme>
+</ResourceDictionary>
