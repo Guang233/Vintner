@@ -18,7 +18,7 @@ namespace Vintner.ViewModels.Library;
 /// Game commands shared by the library grid, list and detail page, plus user-facing
 /// notifications when sessions end.
 /// </summary>
-public sealed class GameActions
+public sealed partial class GameActions
 {
     private readonly LibraryService _library;
     private readonly GameSessionService _sessions;
@@ -29,6 +29,7 @@ public sealed class GameActions
     private readonly CollectionService _collections;
     private readonly Core.Platform.DesktopShortcuts _shortcuts;
     private readonly Core.Platform.IAppPaths _paths;
+    private readonly Microsoft.Extensions.Logging.ILogger<GameActions> _logger;
 
     public GameActions(
         LibraryService library,
@@ -40,8 +41,10 @@ public sealed class GameActions
         Core.Platform.DesktopShortcuts shortcuts,
         Core.Platform.IAppPaths paths,
         PrefixService? prefixes = null,
-        UmuSetup? umu = null)
+        UmuSetup? umu = null,
+        Microsoft.Extensions.Logging.ILogger<GameActions>? logger = null)
     {
+        _logger = logger ?? Microsoft.Extensions.Logging.Abstractions.NullLogger<GameActions>.Instance;
         _umu = umu;
         _shortcuts = shortcuts;
         _paths = paths;
@@ -166,6 +169,7 @@ public sealed class GameActions
             var state = await task.Completion;
             if (state == BackgroundTaskState.Canceled)
             {
+                LogPreparationCanceled(game.Title);
                 return false;
             }
 
@@ -262,4 +266,7 @@ public sealed class GameActions
         // Play time and last-played changed in the database.
         await _library.RefreshAsync(e.GameId);
     }
+
+    [Microsoft.Extensions.Logging.LoggerMessage(Level = Microsoft.Extensions.Logging.LogLevel.Information, Message = "「{Title}」 not started: the runtime preparation was canceled")]
+    private partial void LogPreparationCanceled(string title);
 }
