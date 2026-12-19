@@ -114,7 +114,7 @@
                 </Border>
                 <StackPanel Orientation="Horizontal" Margin="20,0,0,0">
                     <mi:MaterialIcon Kind="ProgressClock" Width="20" Height="20" VerticalAlignment="Center" />
-                    <TextBlock Text="{loc:Loc Launch.Launching}" FontSize="15" Margin="10,0,14,0" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding Item.LaunchingText}" FontSize="15" Margin="10,0,14,0" VerticalAlignment="Center" />
                     <Border Classes="Divider" />
                     <Button Padding="14,0,18,0" Command="{Binding Item.StopCommand}">
                         <TextBlock Text="{loc:Loc Common.Cancel}" FontSize="14" FontWeight="Medium" />

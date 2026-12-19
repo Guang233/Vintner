@@ -330,6 +330,9 @@
   <data name="Launch.Launching" xml:space="preserve">
     <value>启动中…</value>
   </data>
+  <data name="Launch.WaitingForSteam" xml:space="preserve">
+    <value>正在等待 Steam…</value>
+  </data>
   <data name="Launch.Running" xml:space="preserve">
     <value>运行中</value>
   </data>

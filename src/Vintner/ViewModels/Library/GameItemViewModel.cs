@@ -118,9 +118,12 @@ public sealed partial class GameItemViewModel : ViewModelBase
     public string Subtitle => State switch
     {
         RunState.Running => RunningClock,
-        RunState.Launching => Localizer.Instance["Launch.Launching"],
+        RunState.Launching => LaunchingText,
         _ => PlaytimeText,
     };
+
+    /// <summary>While launching: Steam games wait for Steam to start them, others are starting.</summary>
+    public string LaunchingText => Localizer.Instance[IsSteam ? "Launch.WaitingForSteam" : "Launch.Launching"];
 
     public RunState State => _session switch
     {

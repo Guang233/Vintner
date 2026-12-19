@@ -330,6 +330,9 @@
   <data name="Launch.Launching" xml:space="preserve">
     <value>Starting…</value>
   </data>
+  <data name="Launch.WaitingForSteam" xml:space="preserve">
+    <value>Waiting for Steam…</value>
+  </data>
   <data name="Launch.Running" xml:space="preserve">
     <value>Running</value>
   </data>
