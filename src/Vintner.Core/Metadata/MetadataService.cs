@@ -594,6 +594,16 @@ public sealed partial class MetadataService : IDisposable
             await _downloader.DownloadAsync(new Uri(source), target, null, cancellationToken).ConfigureAwait(false);
         }
 
+        // Name the file after what it contains: a ".jpg" URL may well serve WebP or PNG.
+        if (ImageFormat.ExtensionOf(target) is { } actual && actual != extension &&
+            !(actual == ".jpg" && extension == ".jpeg"))
+        {
+            var renamed = Path.ChangeExtension(target, actual);
+            File.Move(target, renamed, overwrite: true);
+            LogImageRenamed(target, actual);
+            target = renamed;
+        }
+
         foreach (var old in Directory.GetFiles(dir, kind.ToString().ToLowerInvariant() + "-*"))
         {
             if (old != target)
@@ -706,6 +716,9 @@ public sealed partial class MetadataService : IDisposable
             return null;
         }
     }
+
+    [LoggerMessage(Level = LogLevel.Debug, Message = "Artwork {File} is {Format}; stored with that extension")]
+    private partial void LogImageRenamed(string file, string format);
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Applied metadata to {GameId} from {Provider} {ExternalId}")]
     private partial void LogApplied(Guid gameId, MetadataProviderId provider, string externalId);
