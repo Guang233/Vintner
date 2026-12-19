@@ -23,6 +23,9 @@ public enum OnboardingStep
     Done,
 }
 
+/// <summary>A dot of the wizard's step indicator: done, current or still to come.</summary>
+public sealed record StepDot(bool IsDone, bool IsCurrent);
+
 /// <param name="OpenSettings">The user chose to fill in metadata credentials now.</param>
 public sealed record OnboardingResult(bool OpenSettings);
 
@@ -69,8 +72,11 @@ public sealed partial class OnboardingViewModel : ViewModelBase
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(Step), nameof(IsWelcome), nameof(IsAppearance), nameof(IsSteam), nameof(IsRuntime), nameof(IsMetadata), nameof(IsDone),
-        nameof(CanGoBack), nameof(IsLast), nameof(ProgressText), nameof(Progress))]
+        nameof(CanGoBack), nameof(IsLast), nameof(ProgressText), nameof(Progress), nameof(Dots))]
     public partial int StepIndex { get; set; }
+
+    /// <summary>The step indicator above the card (Figma "Onboarding"): the current step is a pill.</summary>
+    public IReadOnlyList<StepDot> Dots => Steps.Select((_, i) => new StepDot(i < StepIndex, i == StepIndex)).ToList();
 
     public OnboardingStep Step => Steps[StepIndex];
 

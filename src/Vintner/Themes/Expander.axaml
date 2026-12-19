@@ -1,0 +1,86 @@
+<!--
+    Expander: a quiet disclosure row (a chevron that turns, then the header text) and the content
+    below it. No fill or border of its own, so it sits inside an island like any other row.
+-->
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:mi="using:Material.Icons.Avalonia"
+                    xmlns:anim="using:Vintner.Animation">
+
+    <ControlTheme x:Key="{x:Type Expander}" TargetType="Expander">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource VtTextPrimary}" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <!-- Explicit sizes on the header text: SukiUI styles text inside expanders. -->
+        <Setter Property="HeaderTemplate">
+            <DataTemplate>
+                <TextBlock Text="{Binding}" FontSize="12" FontWeight="Medium" Foreground="{DynamicResource VtTextSecondary}" />
+            </DataTemplate>
+        </Setter>
+        <Setter Property="Template">
+            <ControlTemplate>
+                <StackPanel>
+                    <ToggleButton Name="ExpanderHeader"
+                                  IsChecked="{TemplateBinding IsExpanded, Mode=TwoWay}"
+                                  HorizontalAlignment="Left"
+                                  Margin="-4,0,0,0"
+                                  Cursor="Hand"
+                                  FontSize="12"
+                                  FontWeight="Medium"
+                                  Foreground="{DynamicResource VtTextSecondary}"
+                                  Focusable="True">
+                        <ToggleButton.Styles>
+                            <Style Selector="ToggleButton:pointerover /template/ Border#PART_Root">
+                                <Setter Property="Background" Value="{DynamicResource VtFillHover}" />
+                            </Style>
+                            <Style Selector="ToggleButton:focus-visible /template/ Border#PART_Root">
+                                <Setter Property="BoxShadow" Value="{DynamicResource VtShadowFocusHalo}" />
+                            </Style>
+                        </ToggleButton.Styles>
+                        <ToggleButton.Template>
+                            <ControlTemplate>
+                                <Border Name="PART_Root" Background="Transparent" CornerRadius="{StaticResource VtRadiusSm}" Padding="4,4,8,4">
+                                    <Border.Transitions>
+                                        <Transitions>
+                                            <BrushTransition Property="Background" Duration="{StaticResource VtDurationFast}" />
+                                        </Transitions>
+                                    </Border.Transitions>
+                                    <ContentPresenter Content="{TemplateBinding Content}" FontSize="{TemplateBinding FontSize}"
+                                                      FontWeight="{TemplateBinding FontWeight}" Foreground="{TemplateBinding Foreground}" />
+                                </Border>
+                            </ControlTemplate>
+                        </ToggleButton.Template>
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <mi:MaterialIcon Name="Chevron" Kind="ChevronRight" Width="16" Height="16"
+                                             Foreground="{DynamicResource VtTextTertiary}" RenderTransformOrigin="50%,50%">
+                                <mi:MaterialIcon.Transitions>
+                                    <Transitions>
+                                        <TransformOperationsTransition Property="RenderTransform"
+                                                                       Duration="{x:Static anim:Springs.SmoothDuration}"
+                                                                       Easing="{x:Static anim:Springs.Smooth}" />
+                                    </Transitions>
+                                </mi:MaterialIcon.Transitions>
+                            </mi:MaterialIcon>
+                            <ContentPresenter Content="{TemplateBinding Header}"
+                                              ContentTemplate="{TemplateBinding HeaderTemplate}"
+                                              VerticalAlignment="Center" />
+                        </StackPanel>
+                    </ToggleButton>
+                    <ContentPresenter Name="PART_ContentPresenter"
+                                      IsVisible="{TemplateBinding IsExpanded}"
+                                      Content="{TemplateBinding Content}"
+                                      ContentTemplate="{TemplateBinding ContentTemplate}"
+                                      Padding="{TemplateBinding Padding}"
+                                      Margin="0,4,0,0" />
+                </StackPanel>
+            </ControlTemplate>
+        </Setter>
+
+        <Style Selector="^ /template/ mi|MaterialIcon#Chevron">
+            <Setter Property="RenderTransform" Value="none" />
+        </Style>
+        <Style Selector="^:expanded /template/ mi|MaterialIcon#Chevron">
+            <Setter Property="RenderTransform" Value="rotate(90deg)" />
+        </Style>
+    </ControlTheme>
+</ResourceDictionary>

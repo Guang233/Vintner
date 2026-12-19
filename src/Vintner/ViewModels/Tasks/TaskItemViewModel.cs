@@ -43,6 +43,8 @@ public sealed partial class TaskItemViewModel : ViewModelBase
 
     public bool IsFailed => _task.State == BackgroundTaskState.Failed;
 
+    public bool IsSucceeded => _task.State == BackgroundTaskState.Succeeded;
+
     public bool CanCancel => _task.IsCancellable && !_task.IsFinished;
 
     public bool IsIndeterminate => _task.State == BackgroundTaskState.Running && _task.Progress is null;

@@ -17,7 +17,7 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
 
-        foreach (var area in new[] { BrandDragArea, ContentDragArea })
+        foreach (var area in new[] { BrandDragArea, ContentDragArea, OnboardingDragArea })
         {
             WindowDecorationProperties.SetElementRole(area, WindowDecorationsElementRole.TitleBar);
             area.PointerPressed += OnDragAreaPressed;

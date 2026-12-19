@@ -175,7 +175,20 @@ public sealed class MainWindowTests
         await failing.Completion;
         await WaitUntil(() => panelVm.Items.Count == 2 && panelVm.Items.Any(i => i.IsRunning) && panelVm.Items.Any(i => i.IsFailed));
 
-        var window = new Window { Width = 480, Height = 520, Content = new TaskPanelView { DataContext = panelVm, Margin = new Avalonia.Thickness(16) } };
+        // As in the flyout: the panel on an island over the window background.
+        var window = new Window
+        {
+            Width = 480,
+            Height = 420,
+            Background = Avalonia.Application.Current!.TryFindResource("VtBgApp", Avalonia.Styling.ThemeVariant.Dark, out var bg) ? (Avalonia.Media.IBrush?)bg : null,
+            Content = new Vintner.Controls.Island
+            {
+                Margin = new Avalonia.Thickness(24),
+                Padding = new Avalonia.Thickness(16),
+                VerticalAlignment = Avalonia.Layout.VerticalAlignment.Top,
+                Content = new TaskPanelView { DataContext = panelVm },
+            },
+        };
         window.Show();
         AppFixture.SaveScreenshot(window, "task-panel-dark-zh");
 

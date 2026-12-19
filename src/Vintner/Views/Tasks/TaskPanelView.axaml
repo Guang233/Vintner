@@ -1,3 +1,9 @@
+<!--
+    Background tasks (Figma "Task panel"), shown in the flyout island under the tasks button.
+    A header with "clear finished", then one row per task without a fill of its own: the title
+    and a cancel button, a line of status, the progress bar while it runs. Finished tasks say so
+    in green; failed ones show the reason in red and can open their log.
+-->
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:loc="using:Vintner.Localization"
@@ -5,65 +11,70 @@
              xmlns:tasks="using:Vintner.ViewModels.Tasks"
              x:Class="Vintner.Views.Tasks.TaskPanelView"
              x:DataType="tasks:TaskPanelViewModel"
-             Width="400"
-             Foreground="{DynamicResource SukiText}">
+             Width="380"
+             Foreground="{DynamicResource VtTextPrimary}">
 
-    <Grid RowDefinitions="Auto,*" Margin="4">
-        <DockPanel Margin="4,0,4,8">
-            <Button DockPanel.Dock="Right" Classes="Basic"
+    <UserControl.Styles>
+        <Style Selector="TextBlock.TaskStatus">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="LineHeight" Value="16" />
+            <Setter Property="Foreground" Value="{DynamicResource VtTextTertiary}" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        </Style>
+        <Style Selector="TextBlock.TaskStatus.Succeeded">
+            <Setter Property="Foreground" Value="{DynamicResource VtStatusSuccessFg}" />
+        </Style>
+    </UserControl.Styles>
+
+    <Grid RowDefinitions="Auto,*">
+        <DockPanel Margin="0,0,0,10" MinHeight="28">
+            <Button DockPanel.Dock="Right" Classes="Ghost Small" Margin="0,-4,-10,-4"
                     IsVisible="{Binding HasFinished}"
                     Content="{loc:Loc Tasks.ClearFinished}"
                     Command="{Binding ClearFinishedCommand}" />
-            <TextBlock Text="{loc:Loc Tasks.Title}" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" />
+            <TextBlock Text="{loc:Loc Tasks.Title}" FontSize="15" FontWeight="Bold" VerticalAlignment="Center" />
         </DockPanel>
 
-        <TextBlock Grid.Row="1" IsVisible="{Binding IsEmpty}"
-                   Margin="4,12" Opacity="0.6" HorizontalAlignment="Center"
-                   Text="{loc:Loc Tasks.Empty}" />
+        <StackPanel Grid.Row="1" IsVisible="{Binding IsEmpty}" Spacing="8" Margin="0,16,0,20" HorizontalAlignment="Center">
+            <mi:MaterialIcon Kind="CheckAll" Width="24" Height="24" Foreground="{DynamicResource VtTextTertiary}" />
+            <TextBlock Classes="Callout Tertiary" Text="{loc:Loc Tasks.Empty}" HorizontalAlignment="Center" />
+        </StackPanel>
 
         <ScrollViewer Grid.Row="1" MaxHeight="460" IsVisible="{Binding !IsEmpty}">
             <ItemsControl ItemsSource="{Binding Items}">
                 <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>
-                        <StackPanel Spacing="8" />
+                        <StackPanel Spacing="16" />
                     </ItemsPanelTemplate>
                 </ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="tasks:TaskItemViewModel">
-                        <Border Padding="12" CornerRadius="10"
-                                Background="{DynamicResource SukiCardBackground}"
-                                BorderBrush="{DynamicResource SukiLightBorderBrush}"
-                                BorderThickness="1">
-                            <StackPanel Spacing="6">
-                                <DockPanel>
-                                    <Button DockPanel.Dock="Right" Classes="Basic"
-                                            IsVisible="{Binding CanCancel}"
-                                            ToolTip.Tip="{loc:Loc Tasks.Cancel}"
-                                            Command="{Binding CancelCommand}">
-                                        <mi:MaterialIcon Kind="Close" />
-                                    </Button>
-                                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold"
-                                               TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                                </DockPanel>
-                                <ProgressBar IsVisible="{Binding !IsFinished}"
-                                             Value="{Binding ProgressPercent}"
-                                             IsIndeterminate="{Binding IsIndeterminate}" />
-                                <DockPanel>
-                                    <TextBlock DockPanel.Dock="Right" FontSize="12" Opacity="0.7" Text="{Binding StateText}" />
-                                    <TextBlock FontSize="12" Opacity="0.7" TextTrimming="CharacterEllipsis"
-                                               Text="{Binding StatusText}" />
-                                </DockPanel>
-                                <TextBlock IsVisible="{Binding IsFailed}" FontSize="12" TextWrapping="Wrap"
-                                           Foreground="{DynamicResource SukiDangerColor}"
-                                           Text="{Binding ErrorMessage}" />
-                                <Expander IsVisible="{Binding HasLog}" Header="{loc:Loc Tasks.ShowLog}">
-                                    <ScrollViewer MaxHeight="160">
-                                        <SelectableTextBlock FontFamily="monospace" FontSize="11"
-                                                             TextWrapping="Wrap" Text="{Binding LogText}" />
-                                    </ScrollViewer>
-                                </Expander>
-                            </StackPanel>
-                        </Border>
+                        <StackPanel Spacing="4">
+                            <DockPanel>
+                                <Button DockPanel.Dock="Right" Classes="Icon Small" Margin="8,-4,-6,-4"
+                                        IsVisible="{Binding CanCancel}"
+                                        ToolTip.Tip="{loc:Loc Tasks.Cancel}"
+                                        Command="{Binding CancelCommand}">
+                                    <mi:MaterialIcon Kind="Close" />
+                                </Button>
+                                <TextBlock DockPanel.Dock="Right" Classes="Caption Tertiary" Text="{Binding StateText}" VerticalAlignment="Center" Margin="12,0,0,0" />
+                                <TextBlock Text="{Binding Title}" FontSize="13" FontWeight="SemiBold"
+                                           TextTrimming="CharacterEllipsis" VerticalAlignment="Center" ToolTip.Tip="{Binding Title}" />
+                            </DockPanel>
+                            <TextBlock Classes="TaskStatus" Classes.Succeeded="{Binding IsSucceeded}" Text="{Binding StatusText}"
+                                       IsVisible="{Binding StatusText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                            <ProgressBar IsVisible="{Binding !IsFinished}" Margin="0,4,0,0"
+                                         Value="{Binding ProgressPercent}"
+                                         IsIndeterminate="{Binding IsIndeterminate}" />
+                            <TextBlock IsVisible="{Binding IsFailed}" FontSize="12" LineHeight="16" TextWrapping="Wrap"
+                                       Foreground="{DynamicResource VtStatusDangerFg}"
+                                       Text="{Binding ErrorMessage}" />
+                            <Expander IsVisible="{Binding HasLog}" Header="{loc:Loc Tasks.ShowLog}" Margin="0,2,0,0">
+                                <ScrollViewer MaxHeight="160">
+                                    <SelectableTextBlock Classes="Mono" FontSize="11" TextWrapping="Wrap" Text="{Binding LogText}" />
+                                </ScrollViewer>
+                            </Expander>
+                        </StackPanel>
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>

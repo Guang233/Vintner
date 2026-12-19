@@ -100,6 +100,7 @@
 
         <!-- First-run wizard over everything (docs/06-ui-design.md §4.12). -->
         <views:OnboardingView DataContext="{Binding Onboarding}" IsVisible="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).HasOnboarding}" />
+        <Border Classes="DragArea" x:Name="OnboardingDragArea" Height="74" VerticalAlignment="Top" IsVisible="{Binding HasOnboarding}" />
 
         <!-- Window controls: tasks, minimize, maximize, close. -->
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,23,20,0">

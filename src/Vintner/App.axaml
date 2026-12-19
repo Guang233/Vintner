@@ -25,6 +25,7 @@
                 <ResourceInclude Source="avares://Vintner/Themes/Tabs.axaml" />
                 <ResourceInclude Source="avares://Vintner/Themes/ProgressBar.axaml" />
                 <ResourceInclude Source="avares://Vintner/Themes/SplitButton.axaml" />
+                <ResourceInclude Source="avares://Vintner/Themes/Expander.axaml" />
                 <ResourceInclude Source="avares://Vintner/Controls/Island.axaml" />
                 <ResourceInclude Source="avares://Vintner/Controls/RunningDot.axaml" />
                 <ResourceInclude Source="avares://Vintner/Controls/EmptyState.axaml" />
