@@ -32,6 +32,20 @@ public static class LibraryChipIcons
         new Avalonia.Data.Converters.FuncValueConverter<bool, MaterialIconKind>(smart => smart ? MaterialIconKind.FilterVariant : MaterialIconKind.FolderStarOutline);
 }
 
+/// <summary>A tag of the library as a toggle chip; ticked tags narrow the grid to games with all of them.</summary>
+public sealed partial class TagChip(string name, int count) : ViewModelBase
+{
+    public string Name { get; } = name;
+
+    /// <summary>Games with this tag.</summary>
+    public int Count { get; } = count;
+
+    public string CountText => Format.Text("Library.Tag.Count", ("n", Count));
+
+    [ObservableProperty]
+    public partial bool IsSelected { get; set; }
+}
+
 /// <summary>A filter chip: a built-in filter or a collection.</summary>
 public sealed class LibraryChip : ViewModelBase
 {
@@ -153,6 +167,61 @@ public sealed partial class LibraryPageViewModel : PageViewModel
 
     /// <summary>Built-in filters followed by collections.</summary>
     public ObservableCollection<LibraryChip> Filters { get; }
+
+    /// <summary>Most used tags, as chips after the filters (Figma "Library v2").</summary>
+    public ObservableCollection<TagChip> TagChips { get; } = [];
+
+    public bool HasTagChips => TagChips.Count > 0;
+
+    /// <summary>How many tags are offered as chips; the rest are reachable through search.</summary>
+    public const int TagChipCount = 8;
+
+    /// <summary>Rebuilds the tag chips from the library, keeping the ticked ones.</summary>
+    private void RebuildTagChips()
+    {
+        var selected = TagChips.Where(c => c.IsSelected).Select(c => c.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var tags = _items.Values.Where(i => !i.IsHidden)
+            .SelectMany(i => i.Game.Tags.Distinct(StringComparer.OrdinalIgnoreCase))
+            .GroupBy(t => t, StringComparer.OrdinalIgnoreCase)
+            .Select(g => (Name: g.First(), Count: g.Count()))
+            .OrderByDescending(t => t.Count).ThenBy(t => t.Name, StringComparer.CurrentCultureIgnoreCase)
+            .Take(TagChipCount)
+            .ToList();
+
+        // Ticked tags stay even when they drop out of the top, so a filter never vanishes under the user.
+        foreach (var name in selected.Where(n => !tags.Any(t => string.Equals(t.Name, n, StringComparison.OrdinalIgnoreCase))))
+        {
+            tags.Add((name, _items.Values.Count(i => i.Game.Tags.Contains(name, StringComparer.OrdinalIgnoreCase))));
+        }
+
+        if (tags.Select(t => t.Name).SequenceEqual(TagChips.Select(c => c.Name)))
+        {
+            return;
+        }
+
+        foreach (var chip in TagChips)
+        {
+            chip.PropertyChanged -= OnTagChipChanged;
+        }
+
+        TagChips.Clear();
+        foreach (var (name, count) in tags)
+        {
+            var chip = new TagChip(name, count) { IsSelected = selected.Contains(name) };
+            chip.PropertyChanged += OnTagChipChanged;
+            TagChips.Add(chip);
+        }
+
+        OnPropertyChanged(nameof(HasTagChips));
+    }
+
+    private void OnTagChipChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(TagChip.IsSelected))
+        {
+            Refilter();
+        }
+    }
 
     public IReadOnlyList<OptionItem> SortOptions { get; }
 
@@ -426,6 +495,7 @@ public sealed partial class LibraryPageViewModel : PageViewModel
         }
 
         IsLoaded = true;
+        RebuildTagChips();
         Refilter();
         UpdateClock();
     }
@@ -459,6 +529,7 @@ public sealed partial class LibraryPageViewModel : PageViewModel
                 break;
         }
 
+        RebuildTagChips();
         Refilter();
     }
 
@@ -530,6 +601,12 @@ public sealed partial class LibraryPageViewModel : PageViewModel
         if (collection is not null)
         {
             items = items.Where(i => _collections.Contains(collection, i.Game));
+        }
+
+        var tags = TagChips.Where(c => c.IsSelected).Select(c => c.Name).ToList();
+        if (tags.Count > 0)
+        {
+            items = items.Where(i => tags.All(t => i.Game.Tags.Contains(t, StringComparer.OrdinalIgnoreCase)));
         }
 
         if (query.Length > 0)

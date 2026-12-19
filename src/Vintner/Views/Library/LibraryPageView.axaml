@@ -113,9 +113,10 @@
 
             <!-- Filters and collections (FR-LIB-07) -->
             <!-- Negative margin and padding leave room for the segmented island's shadow. -->
-            <ScrollViewer Grid.Row="1" Margin="-16,8,-16,-4" Padding="16,8,16,20" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled"
+            <!-- The room is a margin on the content: the scroll viewer clips its own padding. -->
+            <ScrollViewer Grid.Row="1" Margin="-16,8,-16,-4" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled"
                           IsVisible="{Binding !IsLibraryEmpty}">
-                <StackPanel Orientation="Horizontal" Spacing="8">
+                <StackPanel Orientation="Horizontal" Spacing="8" Margin="16,8,16,20">
                     <ListBox Classes="Segmented" ItemsSource="{Binding Filters}" SelectedItem="{Binding SelectedFilter}">
                         <ListBox.ItemTemplate>
                             <DataTemplate x:DataType="lib:LibraryChip">
@@ -146,6 +147,26 @@
                             </MenuFlyout>
                         </Button.Flyout>
                     </Button>
+                    <!-- Tags: toggle chips; ticked ones narrow the grid to games with all of them. -->
+                    <ListBox Classes="Chips Tags" ItemsSource="{Binding TagChips}" SelectionMode="Multiple,Toggle"
+                             IsVisible="{Binding HasTagChips}" VerticalAlignment="Center" Margin="8,0,0,0">
+                        <ListBox.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Orientation="Horizontal" Spacing="6" />
+                            </ItemsPanelTemplate>
+                        </ListBox.ItemsPanel>
+                        <ListBox.Styles>
+                            <Style Selector="ListBoxItem" x:DataType="lib:TagChip">
+                                <Setter Property="IsSelected" Value="{Binding IsSelected, Mode=TwoWay}" />
+                                <Setter Property="ToolTip.Tip" Value="{Binding CountText}" />
+                            </Style>
+                        </ListBox.Styles>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="lib:TagChip">
+                                <TextBlock Text="{Binding Name}" />
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
                 </StackPanel>
             </ScrollViewer>
 

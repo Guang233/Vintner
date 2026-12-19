@@ -197,6 +197,9 @@
         </Setter>
 
         <Style Selector="^.Segmented">
+            <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
+            <!-- The island's shadow reaches past the list's bounds. -->
+            <Setter Property="ClipToBounds" Value="False" />
             <Setter Property="Background" Value="{DynamicResource VtBgElevated}" />
             <Setter Property="CornerRadius" Value="{StaticResource VtRadiusFull}" />
             <Setter Property="Padding" Value="4" />
@@ -214,6 +217,7 @@
         </Style>
 
         <Style Selector="^.Chips">
+            <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
             <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Disabled" />
             <Setter Property="ItemContainerTheme" Value="{StaticResource VtChip}" />
             <Setter Property="ItemsPanel">

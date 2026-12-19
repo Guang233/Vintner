@@ -34,6 +34,36 @@ public sealed class LibraryTests
     }
 
     [Fact]
+    public Task Tag_chips_narrow_the_grid_to_games_with_every_ticked_tag() => Ui.Run(async () =>
+    {
+        var (app, window, library) = await StartAsync(theme: ThemeMode.Light);
+        using var _ = app;
+        var service = app.Services.GetRequiredService<LibraryService>();
+        await app.AddScriptGameAsync("Plain");
+        await AppFixture.WaitUntil(() => library.Visible.Count == 1);
+        foreach (var (title, tags) in new (string Title, List<string> Tags)[] { ("サクラノ詩", ["ADV", "Galgame"]), ("魔法使之夜", ["ADV"]), ("Celeste", ["Platformer"]) })
+        {
+            var game = await app.AddScriptGameAsync(title);
+            game.Tags = [.. tags];
+            await service.UpdateAsync(game);
+        }
+
+        await AppFixture.WaitUntil(() => library.TagChips.Count == 3);
+        Assert.Equal("ADV", library.TagChips[0].Name); // most used first
+        library.TagChips[0].IsSelected = true;
+        await AppFixture.WaitUntil(() => library.Visible.Count == 2);
+        library.TagChips.Single(c => c.Name == "Galgame").IsSelected = true;
+        await AppFixture.WaitUntil(() => library.Visible.Count == 1);
+        Assert.Equal("サクラノ詩", library.Visible[0].Title);
+        AppFixture.Pump();
+        AppFixture.SaveScreenshot(window, "library-tags-light-zh");
+
+        library.TagChips[0].IsSelected = false;
+        library.TagChips.Single(c => c.Name == "Galgame").IsSelected = false;
+        await AppFixture.WaitUntil(() => library.Visible.Count == 4);
+    });
+
+    [Fact]
     public Task Grid_and_list_views_show_games() => Ui.Run(async () =>
     {
         var (app, window, library) = await StartAsync();

@@ -2562,4 +2562,7 @@
   <data name="Library.Sort.Current" xml:space="preserve">
     <value>Sort: {order}</value>
   </data>
+  <data name="Library.Tag.Count" xml:space="preserve">
+    <value>Games: {n}</value>
+  </data>
 </root>

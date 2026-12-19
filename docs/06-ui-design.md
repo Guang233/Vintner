@@ -339,7 +339,7 @@ Figma 组件与实现的对应关系。SukiUI 控件可以作为基础，但外�
 | Icon Button | Ghost（岛内，中性悬停）/ Secondary（酒红浅底）；圆形 | `Button` 加类 `Icon`（可再加 `Small`） |
 | Toggle | 圆钮移动时先拉长再回弹 | `Themes/ToggleSwitch.axaml`（按下拉长用 snappy，移动用 bouncy） |
 | Segmented / Segment | 液滴在选项间流动；作为岛使用 | `ListBox` 或 `TabStrip` 加类 `Segmented`（`Themes/Lists.axaml`、`Themes/Tabs.axaml`）；岛内去掉自身底色与投影 |
-| Chip | 选中实心酒红、未选浅底；可移除 | `ListBox` 加类 `Chips`（可移除的筛选条件待做） |
+| Chip | 选中实心酒红、未选浅底；可移除 | `ListBox` 加类 `Chips`；游戏库筛选行末尾是最常用的 8 个标签，可多选（`SelectionMode="Multiple,Toggle"`），勾选后只显示同时带有这些标签的游戏 |
 | Badge / Count Badge / Running Dot | 徽标必须带文字；运行中圆点低频脉动 | `Border.Badge` 包一个 `TextBlock`，色调类 `Accent`、`Success`、`Warning`、`Danger`、`Info`、`Solid`；计数用 `Border.Count`（`Themes/Badges.axaml`）；运行中圆点随封面卡片实现 |
 | Text Field | 胶囊；聚焦染酒红浅底、出错染红色浅底；岛内无底色 | `Themes/TextBox.axaml`（多行时为圆角矩形，前置图标用 `InnerLeftContent`）；岛内规则在 `Themes/Islands.axaml` |
 | Sidebar Item / Tab | 液滴选中；侧边栏岛可折叠 | 选项卡：`TabStrip`、`TabControl`（`Themes/Tabs.axaml`）；侧边栏：`ListBox` 加类 `Sidebar`，最后一项（设置）由 `Controls/SidebarPanel` 放到底部，整列共用一块液滴；折叠时岛宽用 smooth 弹簧从 220 收到 60 |
