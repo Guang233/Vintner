@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Headless;
 using Avalonia.Styling;
 using Avalonia.VisualTree;
 using Microsoft.Extensions.DependencyInjection;
@@ -22,6 +23,28 @@ public sealed class MainWindowTests
         AppFixture.Pump();
         return window;
     }
+
+    [Fact]
+    public Task Escape_cancels_the_newest_dialog() => Ui.Run(async () =>
+    {
+        using var app = new AppFixture();
+        await app.ApplySettingsAsync(s => s with { Language = "zh-Hans" });
+        app.InitializeAppearance();
+        var window = ShowMainWindow(app);
+        var dialogs = app.Services.GetRequiredService<Vintner.Services.Shell.DialogManager>();
+        var confirmed = false;
+        dialogs.Show(d => new Vintner.ViewModels.Dialogs.ConfirmDialogViewModel(d, "First", "Below", "OK", _ => { confirmed = true; return Task.CompletedTask; }));
+        dialogs.Show(d => new Vintner.ViewModels.Dialogs.ConfirmDialogViewModel(d, "Second", "On top", "OK", _ => { confirmed = true; return Task.CompletedTask; }));
+        AppFixture.Pump();
+        Assert.Contains("Second", AppFixture.VisibleTexts(window));
+        Assert.DoesNotContain("First", AppFixture.VisibleTexts(window));
+
+        window.KeyPress(Avalonia.Input.Key.Escape, Avalonia.Input.RawInputModifiers.None, Avalonia.Input.PhysicalKey.Escape, null);
+        AppFixture.Pump();
+        Assert.Single(dialogs.Open);
+        await AppFixture.WaitUntil(() => AppFixture.VisibleTexts(window).Contains("First"));
+        Assert.False(confirmed);
+    });
 
     [Fact]
     public Task Light_theme_and_japanese_are_applied() => Ui.Run(async () =>

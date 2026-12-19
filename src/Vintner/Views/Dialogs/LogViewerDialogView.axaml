@@ -107,7 +107,7 @@
                     <TextBlock Text="{loc:Loc Log.Export}" />
                 </StackPanel>
             </Button>
-            <Button Grid.Column="2" Classes="Primary" Content="{loc:Loc Common.Close}" Command="{Binding CloseCommand}" />
+            <Button IsCancel="True" Grid.Column="2" Classes="Primary" Content="{loc:Loc Common.Close}" Command="{Binding CloseCommand}" />
         </Grid>
     </StackPanel>
 </UserControl>

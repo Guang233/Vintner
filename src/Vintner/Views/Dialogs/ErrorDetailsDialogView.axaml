@@ -23,7 +23,7 @@
                 </StackPanel>
             </Button>
             <Button Command="{Binding ViewLogCommand}" Content="{loc:Loc Log.View}" />
-            <Button Classes="Primary" Content="{loc:Loc Common.Close}" Command="{Binding CloseCommand}" />
+            <Button IsCancel="True" Classes="Primary" Content="{loc:Loc Common.Close}" Command="{Binding CloseCommand}" />
         </StackPanel>
     </StackPanel>
 </UserControl>

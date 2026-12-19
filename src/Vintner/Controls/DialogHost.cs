@@ -13,8 +13,9 @@ namespace Vintner.Controls;
 
 /// <summary>
 /// Shows the dialogs of a <see cref="DialogManager"/> (Figma "Dialog"): each one a floating
-/// island over a scrim, centred in the window. Dialogs grow in on the smooth spring from 96 %;
-/// with reduced motion they only fade.
+/// island over a scrim, centred in the window. Dialogs grow in on the smooth spring from 96 %
+/// and fade out slightly shrinking; with reduced motion they only fade. Escape presses the
+/// dialog's cancel button (Button.IsCancel).
 /// </summary>
 public sealed class DialogHost : Panel
 {
@@ -22,6 +23,9 @@ public sealed class DialogHost : Panel
         AvaloniaProperty.Register<DialogHost, DialogManager?>(nameof(Manager));
 
     private static readonly TimeSpan FadeDuration = TimeSpan.FromMilliseconds(160);
+
+    /// <summary>How long a closing dialog stays while it fades.</summary>
+    private static readonly TimeSpan ExitDuration = TimeSpan.FromMilliseconds(140);
 
     private readonly Border _scrim = new()
     {
@@ -138,12 +142,26 @@ public sealed class DialogHost : Panel
             return;
         }
 
-        // Closing is instant: the next dialog or the page is what the user acts on next.
-        Children.Remove(island);
+        // A quick fade (and a slight shrink) out; the island no longer takes input meanwhile.
+        island.IsHitTestVisible = false;
+        island.Opacity = 0;
+        if (!Motion.Reduced)
+        {
+            island.RenderTransform = TransformOperations.Parse("scale(0.96)");
+        }
+
+        DispatcherTimer.RunOnce(() => Children.Remove(island), ExitDuration);
     }
 
     private void UpdateScrim()
     {
+        // Only the newest dialog is shown: it is the one Escape and Enter act on.
+        var top = Manager is { Open.Count: > 0 } manager && _islands.TryGetValue(manager.Open[^1], out var newest) ? newest : null;
+        foreach (var island in _islands.Values)
+        {
+            island.IsVisible = island == top;
+        }
+
         var open = _islands.Count > 0;
         if (open)
         {
