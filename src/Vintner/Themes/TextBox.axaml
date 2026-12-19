@@ -1,7 +1,9 @@
 <!--
-    Text field (Figma "Text Field"): one fill, no stroke. Sunken at rest, neutral on hover,
-    tinted accent while focused, danger tint on validation errors. Pill for single-line,
-    rounded rectangle for multi-line. Use InnerLeftContent for a leading icon.
+    Text field (Figma "Text Field"): one fill, no stroke. Sunken at rest, neutral on hover.
+    Focused, the field lifts instead of tinting: it takes the elevated surface with a thin accent
+    ring and a soft accent glow, and its leading icon turns accent. Danger tint on validation
+    errors. Pill for single-line, rounded rectangle for multi-line. Use InnerLeftContent for a
+    leading icon.
 -->
 <ResourceDictionary xmlns="https://github.com/avaloniaui"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -51,10 +53,12 @@
                         <Border.Transitions>
                             <Transitions>
                                 <BrushTransition Property="Background" Duration="{StaticResource VtDurationFast}" />
+                                <BoxShadowsTransition Property="BoxShadow" Duration="{StaticResource VtDurationBase}" Easing="CubicEaseOut" />
                             </Transitions>
                         </Border.Transitions>
                         <Grid ColumnDefinitions="Auto,*,Auto" Margin="{TemplateBinding Padding}">
                             <ContentPresenter Grid.Column="0"
+                                              Name="PART_LeftContent"
                                               Margin="0,0,8,0"
                                               VerticalAlignment="Center"
                                               Foreground="{DynamicResource VtTextTertiary}"
@@ -118,8 +122,12 @@
         <Style Selector="^:pointerover /template/ Border#PART_BorderElement">
             <Setter Property="Background" Value="{DynamicResource VtFillSecondary}" />
         </Style>
-        <Style Selector="^:focus /template/ Border#PART_BorderElement">
-            <Setter Property="Background" Value="{DynamicResource VtAccentSubtle}" />
+        <Style Selector="^:focus-within /template/ Border#PART_BorderElement">
+            <Setter Property="Background" Value="{DynamicResource VtBgElevated}" />
+            <Setter Property="BoxShadow" Value="{DynamicResource VtShadowFieldFocus}" />
+        </Style>
+        <Style Selector="^:focus-within /template/ ContentPresenter#PART_LeftContent">
+            <Setter Property="Foreground" Value="{DynamicResource VtTextAccent}" />
         </Style>
         <Style Selector="^:error /template/ Border#PART_BorderElement">
             <Setter Property="Background" Value="{DynamicResource VtStatusDangerBg}" />

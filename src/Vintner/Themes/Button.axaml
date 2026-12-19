@@ -80,11 +80,12 @@
         <Style Selector="^.Ghost, ^.Basic">
             <Setter Property="Background" Value="Transparent" />
         </Style>
+        <!-- Ghost buttons keep their accent text; hover and press are neutral washes, not tints. -->
         <Style Selector="^.Ghost:pointerover /template/ Border#PART_Root, ^.Basic:pointerover /template/ Border#PART_Root">
-            <Setter Property="Background" Value="{DynamicResource VtAccentSubtle}" />
+            <Setter Property="Background" Value="{DynamicResource VtFillHover}" />
         </Style>
         <Style Selector="^.Ghost:pressed /template/ Border#PART_Root, ^.Basic:pressed /template/ Border#PART_Root">
-            <Setter Property="Background" Value="{DynamicResource VtAccentSubtleHover}" />
+            <Setter Property="Background" Value="{DynamicResource VtFillPressed}" />
         </Style>
 
         <!-- Danger -->

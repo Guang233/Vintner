@@ -341,7 +341,7 @@ Figma 组件与实现的对应关系。SukiUI 控件可以作为基础，但外�
 | Segmented / Segment | 液滴在选项间流动；作为岛使用 | `ListBox` 或 `TabStrip` 加类 `Segmented`（`Themes/Lists.axaml`、`Themes/Tabs.axaml`）；岛内去掉自身底色与投影 |
 | Chip | 选中实心酒红、未选浅底；可移除 | `ListBox` 加类 `Chips`；游戏库筛选行末尾是最常用的 8 个标签，可多选（`SelectionMode="Multiple,Toggle"`），勾选后只显示同时带有这些标签的游戏 |
 | Badge / Count Badge / Running Dot | 徽标必须带文字；运行中圆点低频脉动 | `Border.Badge` 包一个 `TextBlock`，色调类 `Accent`、`Success`、`Warning`、`Danger`、`Info`、`Solid`；计数用 `Border.Count`（`Themes/Badges.axaml`）；运行中圆点随封面卡片实现 |
-| Text Field | 胶囊；聚焦染酒红浅底、出错染红色浅底；岛内无底色 | `Themes/TextBox.axaml`（多行时为圆角矩形，前置图标用 `InnerLeftContent`）；岛内规则在 `Themes/Islands.axaml` |
+| Text Field | 胶囊；聚焦时不染色而是“浮起”：换成浮层底色，外加 2 px 强调色细描边和柔和光晕，前置图标变强调色；出错染红色浅底；岛内无底色，聚焦只显示描边与光晕；打开的下拉框同样处理 | `Themes/TextBox.axaml`（多行时为圆角矩形，前置图标用 `InnerLeftContent`）；岛内规则在 `Themes/Islands.axaml` |
 | Sidebar Item / Tab | 液滴选中；侧边栏岛可折叠 | 选项卡：`TabStrip`、`TabControl`（`Themes/Tabs.axaml`）；侧边栏：`ListBox` 加类 `Sidebar`，最后一项（设置）由 `Controls/SidebarPanel` 放到底部，整列共用一块液滴；折叠时岛宽用 smooth 弹簧从 220 收到 60 |
 | List Row | 无分隔线；悬停中性浅底、选中液滴 | `ListBox` 默认项样式（`Themes/Lists.axaml`） |
 | Cover Card | 悬停抬起 + 播放按钮弹出；运行中、未安装、焦点光晕 | `Views/Library/CoverCardView`：悬停时封面用 bouncy 放大到 1.03、投影加深、底部渐暗、44 px 播放按钮从 60% 弹出；运行中左上角“运行中”标记（`Controls/RunningDot` 低频脉动）、停止按钮、绿色计时；未安装封面 45% 不透明度 |
@@ -349,6 +349,8 @@ Figma 组件与实现的对应关系。SukiUI 控件可以作为基础，但外�
 | Toast | 胶囊岛、叠放、错误可展开 | `Services/Shell/ToastManager` + `Controls/ToastHost`：窗口底部居中叠放，最新的在前，后面的上移 12 px、缩小 6%；进入和重排用 bouncy；紧凑态只显示第一个操作，警告和错误点一下展开为卡片，显示完整说明和全部操作；悬停或展开时暂停计时 |
 | Dialog | 悬浮岛 + 遮罩 | `Services/Shell/DialogManager` + `Controls/DialogHost`：遮罩淡入，岛（圆角 28、`Shadow/Large`）用 smooth 从 96% 放大，关闭时淡出并略微缩小；从对话框里再开的对话框叠在上面，只显示最上面的一个；Esc 等于点“取消”或“关闭” |
 | Progress | 线性（确定/不确定）、圆环 | `ProgressBar`（`Themes/ProgressBar.axaml`，线性；圆环待做） |
+
+**裁剪**：Avalonia 默认把所有模板控件裁到自身边界内，阴影、聚焦光圈、悬停放大和液滴回弹都会被切掉。`Themes/Overflow.axaml` 全局关闭了模板控件的裁剪，需要裁剪的表面（滚动视口、圆角图片、进度条轨道）各自显式开启；页面滚动区用负外边距加等量内边距给岛的阴影留出空间。岛内与工具栏内的悬停、按下都是中性浅灰，不再用强调色浅底。
 
 设计稿没有单独画出的控件，按同一套规则实现：
 

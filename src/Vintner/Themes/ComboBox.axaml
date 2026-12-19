@@ -81,7 +81,7 @@
                             <Border.Transitions>
                                 <Transitions>
                                     <BrushTransition Property="Background" Duration="{StaticResource VtDurationFast}" />
-                                    <BoxShadowsTransition Property="BoxShadow" Duration="{StaticResource VtDurationFast}" />
+                                    <BoxShadowsTransition Property="BoxShadow" Duration="{StaticResource VtDurationBase}" Easing="CubicEaseOut" />
                                 </Transitions>
                             </Border.Transitions>
                             <Grid ColumnDefinitions="*,Auto">
@@ -147,8 +147,10 @@
         <Style Selector="^:pointerover /template/ Border#PART_Root">
             <Setter Property="Background" Value="{DynamicResource VtFillSecondary}" />
         </Style>
+        <!-- Open, the select lifts like a focused text field: elevated surface, accent ring and glow. -->
         <Style Selector="^:dropdownopen /template/ Border#PART_Root">
-            <Setter Property="Background" Value="{DynamicResource VtAccentSubtle}" />
+            <Setter Property="Background" Value="{DynamicResource VtBgElevated}" />
+            <Setter Property="BoxShadow" Value="{DynamicResource VtShadowFieldFocus}" />
         </Style>
         <Style Selector="^:dropdownopen /template/ mi|MaterialIcon#Chevron">
             <Setter Property="RenderTransform" Value="rotate(180deg)" />

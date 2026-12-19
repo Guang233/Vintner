@@ -42,5 +42,6 @@
         <StyleInclude Source="avares://Vintner/Themes/Typography.axaml" />
         <StyleInclude Source="avares://Vintner/Themes/Badges.axaml" />
         <StyleInclude Source="avares://Vintner/Themes/Islands.axaml" />
+        <StyleInclude Source="avares://Vintner/Themes/Overflow.axaml" />
     </Application.Styles>
 </Application>

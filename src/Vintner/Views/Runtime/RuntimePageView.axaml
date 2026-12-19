@@ -110,7 +110,7 @@
 
         <Panel>
             <!-- ================= Runners ================= -->
-            <ScrollViewer IsVisible="{Binding IsRunnersTab}" Margin="-16,0" Padding="16,0,16,24">
+            <ScrollViewer IsVisible="{Binding IsRunnersTab}" Margin="-16,-12,-16,0" Padding="16,12,16,24">
                 <Grid ColumnDefinitions="*,16,300">
                     <StackPanel Spacing="16">
                         <controls:Island Classes="List">
@@ -264,7 +264,7 @@
                     <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsLoadingReleases}" VerticalAlignment="Top" />
                     <TextBlock IsVisible="{Binding ReleasesError, Converter={x:Static ObjectConverters.IsNotNull}}"
                                Text="{Binding ReleasesError}" Foreground="{DynamicResource VtStatusDangerFg}" TextWrapping="Wrap" Margin="4,0" />
-                    <ScrollViewer IsVisible="{Binding ShowReleases}" Margin="-16,0" Padding="16,0,16,24">
+                    <ScrollViewer IsVisible="{Binding ShowReleases}" Margin="-16,-12,-16,0" Padding="16,12,16,24">
                         <controls:Island Classes="List" Padding="6">
                             <ItemsControl ItemsSource="{Binding Releases}">
                                 <ItemsControl.ItemTemplate>
@@ -294,7 +294,7 @@
             </DockPanel>
 
             <!-- ================= Prefixes ================= -->
-            <ScrollViewer IsVisible="{Binding IsPrefixesTab}" Margin="-16,0" Padding="16,0,16,24">
+            <ScrollViewer IsVisible="{Binding IsPrefixesTab}" Margin="-16,-12,-16,0" Padding="16,12,16,24">
                 <controls:Island Classes="List">
                     <StackPanel>
                         <Grid Classes="IslandHeader" ColumnDefinitions="*,Auto,Auto">
@@ -371,7 +371,7 @@
             </ScrollViewer>
 
             <!-- ================= Tools ================= -->
-            <ScrollViewer IsVisible="{Binding IsToolsTab}" Margin="-16,0" Padding="16,0,16,24">
+            <ScrollViewer IsVisible="{Binding IsToolsTab}" Margin="-16,-12,-16,0" Padding="16,12,16,24">
                 <StackPanel Spacing="16">
                     <controls:Island Padding="20,14">
                         <Grid ColumnDefinitions="*,Auto">

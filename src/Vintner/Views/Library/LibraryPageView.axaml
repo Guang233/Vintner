@@ -17,16 +17,6 @@
             <Setter Property="BoxShadow" Value="{DynamicResource VtShadowFloat}" />
             <Setter Property="VerticalAlignment" Value="Center" />
         </Style>
-        <!-- The toolbar is an island: its field has no fill of its own until hovered or focused. -->
-        <Style Selector="Border.Toolbar TextBox">
-            <Setter Property="Background" Value="Transparent" />
-        </Style>
-        <Style Selector="Border.Toolbar TextBox:pointerover /template/ Border#PART_BorderElement">
-            <Setter Property="Background" Value="{DynamicResource VtFillHover}" />
-        </Style>
-        <Style Selector="Border.Toolbar TextBox:focus /template/ Border#PART_BorderElement">
-            <Setter Property="Background" Value="{DynamicResource VtAccentSubtle}" />
-        </Style>
         <!-- List rows (Figma "List Row"): no separators, a neutral fill on hover. -->
         <Style Selector="Border.Row">
             <Setter Property="Background" Value="Transparent" />
@@ -185,7 +175,7 @@
                            Opacity="0.6" HorizontalAlignment="Center" Margin="0,48,0,0" />
 
                 <!-- Grid view -->
-                <ScrollViewer IsVisible="{Binding !IsListView}" Padding="0,4,0,32">
+                <ScrollViewer IsVisible="{Binding !IsListView}" Margin="-16,-12,-16,0" Padding="16,16,16,32">
                     <ItemsRepeater ItemsSource="{Binding Visible}">
                         <ItemsRepeater.Layout>
                             <UniformGridLayout MinItemWidth="168" MinColumnSpacing="28" MinRowSpacing="28" ItemsJustification="Start" />
@@ -199,7 +189,7 @@
                 </ScrollViewer>
 
                 <!-- List view -->
-                <ScrollViewer IsVisible="{Binding IsListView}" Padding="0,4,0,32">
+                <ScrollViewer IsVisible="{Binding IsListView}" Margin="-16,-12,-16,0" Padding="16,16,16,32">
                     <ItemsRepeater ItemsSource="{Binding Visible}">
                         <ItemsRepeater.Layout>
                             <StackLayout Spacing="2" />

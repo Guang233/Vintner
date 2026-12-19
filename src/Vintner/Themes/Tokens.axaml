@@ -87,6 +87,7 @@
             <BoxShadows x:Key="VtShadowFloat">0 8 28 0 #14000000, 0 1 3 0 #14000000</BoxShadows>
             <BoxShadows x:Key="VtShadowLarge">0 16 40 0 #29000000, 0 4 12 0 #14000000</BoxShadows>
             <BoxShadows x:Key="VtShadowFocusHalo">0 0 0 4 #3DB83F66</BoxShadows>
+            <BoxShadows x:Key="VtShadowFieldFocus">0 0 0 2 #3DB83F66, 0 4 14 0 #3DB83F66</BoxShadows>
         </ResourceDictionary>
         <ResourceDictionary x:Key="Dark">
             <Color x:Key="VtBgAppColor">#111113</Color>
@@ -172,6 +173,7 @@
             <BoxShadows x:Key="VtShadowFloat">0 8 28 0 #66000000, 0 1 3 0 #66000000</BoxShadows>
             <BoxShadows x:Key="VtShadowLarge">0 16 40 0 #99000000, 0 4 12 0 #66000000</BoxShadows>
             <BoxShadows x:Key="VtShadowFocusHalo">0 0 0 4 #52E08FA9</BoxShadows>
+            <BoxShadows x:Key="VtShadowFieldFocus">0 0 0 2 #52E08FA9, 0 4 14 0 #52E08FA9</BoxShadows>
         </ResourceDictionary>
     </ResourceDictionary.ThemeDictionaries>
 

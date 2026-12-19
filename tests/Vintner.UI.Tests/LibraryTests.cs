@@ -1,4 +1,5 @@
 using Avalonia.Controls;
+using Avalonia.Headless;
 using Avalonia.VisualTree;
 using Microsoft.Extensions.DependencyInjection;
 using Vintner.Core.Detection;
@@ -55,6 +56,10 @@ public sealed class LibraryTests
         library.TagChips.Single(c => c.Name == "Galgame").IsSelected = true;
         await AppFixture.WaitUntil(() => library.Visible.Count == 1);
         Assert.Equal("サクラノ詩", library.Visible[0].Title);
+        window.GetVisualDescendants().OfType<TextBox>().Single(t => t.Name == "SearchBox").Focus();
+        AppFixture.Pump();
+        await Task.Delay(300, TestContext.Current.CancellationToken); // the ring's transition
+        AvaloniaHeadlessPlatform.ForceRenderTimerTick();
         AppFixture.Pump();
         AppFixture.SaveScreenshot(window, "library-tags-light-zh");
 

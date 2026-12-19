@@ -24,7 +24,7 @@
             <Setter Property="Background" Value="Transparent" />
         </Style>
         <Style Selector="Border.Result:pointerover">
-            <Setter Property="Background" Value="{DynamicResource VtAccentSubtle}" />
+            <Setter Property="Background" Value="{DynamicResource VtFillHover}" />
         </Style>
     </UserControl.Styles>
     <Grid RowDefinitions="Auto,Auto,Auto,*,Auto" Height="560">

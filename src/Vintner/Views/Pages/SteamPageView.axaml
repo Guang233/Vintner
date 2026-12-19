@@ -21,15 +21,6 @@
             <Setter Property="Padding" Value="5" />
             <Setter Property="BoxShadow" Value="{DynamicResource VtShadowFloat}" />
         </Style>
-        <Style Selector="Border.Toolbar TextBox">
-            <Setter Property="Background" Value="Transparent" />
-        </Style>
-        <Style Selector="Border.Toolbar TextBox:pointerover /template/ Border#PART_BorderElement">
-            <Setter Property="Background" Value="{DynamicResource VtFillHover}" />
-        </Style>
-        <Style Selector="Border.Toolbar TextBox:focus /template/ Border#PART_BorderElement">
-            <Setter Property="Background" Value="{DynamicResource VtFillHover}" />
-        </Style>
 
         <!-- Rows sit in one island; ticked rows take the accent tint. -->
         <Style Selector="Border.AppRow">
@@ -190,7 +181,7 @@
                 </controls:EmptyState>
 
                 <!-- Steam games -->
-                <ScrollViewer Margin="-16,0" Padding="16,0,16,96">
+                <ScrollViewer Margin="-16,-12,-16,0" Padding="16,12,16,96">
                     <ScrollViewer.IsVisible>
                         <MultiBinding Converter="{x:Static BoolConverters.And}">
                             <Binding Path="IsGamesSection" />
@@ -245,7 +236,7 @@
                 </ScrollViewer>
 
                 <!-- Non-Steam games -->
-                <ScrollViewer Margin="-16,0" Padding="16,0,16,96">
+                <ScrollViewer Margin="-16,-12,-16,0" Padding="16,12,16,96">
                     <ScrollViewer.IsVisible>
                         <MultiBinding Converter="{x:Static BoolConverters.And}">
                             <Binding Path="IsShortcutsSection" />

@@ -1,0 +1,17 @@
+<!--
+    Avalonia clips every templated control to its bounds by default. Nearly everything in this
+    design draws past its bounds on purpose: island and button shadows, focus halos, hover lifts
+    (cover cards grow by 3 %), press springs and the liquid drop's overshoot. Clipping cut their
+    bottoms and edges off, so templated controls draw freely; the few surfaces that must clip
+    (scroll viewports, rounded artwork, progress tracks) say so explicitly.
+-->
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Style Selector=":is(TemplatedControl)">
+        <Setter Property="ClipToBounds" Value="False" />
+    </Style>
+    <!-- Scroll viewports clip through their content presenter; animated page switches clip themselves. -->
+    <Style Selector="TransitioningContentControl">
+        <Setter Property="ClipToBounds" Value="True" />
+    </Style>
+</Styles>

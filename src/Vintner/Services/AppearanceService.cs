@@ -165,6 +165,15 @@ public sealed partial class AppearanceService(ISettingsService settings, ILogger
                 resources[key] = new SolidColorBrush(value);
             }
 
+            // Shadows drawn in the accent follow it too (design/tokens.json "focus-halo", "field-focus").
+            if (resources.TryGetValue("VtEffectFocusGlowColor", out var glowValue) && glowValue is Color glow)
+            {
+                resources["VtShadowFocusHalo"] = new BoxShadows(new BoxShadow { Spread = 4, Color = glow });
+                resources["VtShadowFieldFocus"] = new BoxShadows(
+                    new BoxShadow { Spread = 2, Color = glow },
+                    [new BoxShadow { OffsetY = 4, Blur = 14, Color = glow }]);
+            }
+
             // Own theme dictionaries take precedence over the merged Tokens.axaml.
             app.Resources.ThemeDictionaries[variant] = resources;
         }
