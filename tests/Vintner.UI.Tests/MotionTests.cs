@@ -1,8 +1,10 @@
 using Avalonia;
 using Avalonia.Animation;
 using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
 using Avalonia.Media;
+using Avalonia.Styling;
 using Vintner.Animation;
 using Vintner.Controls;
 using Vintner.Controls.Charts;
@@ -10,14 +12,14 @@ using Vintner.Controls.Charts;
 namespace Vintner.UI.Tests;
 
 /// <summary>
-/// The designed entrances (docs/06-ui-design.md §6.1) start where they should and come to rest.
-/// Every test runs without awaiting, so no other UI test can take a screenshot while entrances
-/// are switched on.
+/// The designed entrances (docs/06-ui-design.md §6.1) start where they should, come to rest and
+/// hand the element back to its styles. Entrances stay instant for every other test (so their
+/// screenshots show finished layouts); these switch them on for their own window only.
 /// </summary>
 public sealed class MotionTests
 {
     [Fact]
-    public Task An_entrance_starts_away_comes_to_rest_and_keeps_other_transitions() => Ui.Run(() =>
+    public Task An_entrance_starts_away_comes_to_rest_and_keeps_other_transitions() => Ui.Run(async () =>
     {
         var border = new Border
         {
@@ -27,60 +29,85 @@ public sealed class MotionTests
         };
         var window = Show(border);
 
-        Animated(() =>
-        {
-            Choreo.Enter(border, Moves.CardDeal);
-            Assert.Equal(0, border.Opacity);
-            Assert.InRange(border.RenderTransform!.Value.M32, 11, 12); // 12 px below, at 96 %
+        Choreo.Enter(border, Moves.CardDeal);
+        Assert.Equal(0, border.Opacity);
+        Assert.InRange(border.RenderTransform!.Value.M32, 11, 12); // 12 px below, at 96 %
 
-            Settle(() => border.Opacity == 1 && border.RenderTransform!.Value.IsIdentity);
-            Assert.Contains(border.Transitions!, t => t is BrushTransition);
-        });
+        await Settle(() => border.Opacity == 1 && IsAtRest(border));
+        Assert.Contains(border.Transitions!, t => t is BrushTransition);
+
+        // Once over, the element's own transitions are back as they were.
+        await Settle(() => border.RenderTransform is null);
+        Assert.Single(border.Transitions!);
         window.Close();
-        return Task.CompletedTask;
     });
 
     [Fact]
-    public Task Switched_content_comes_from_the_side_of_the_switch() => Ui.Run(() =>
+    public Task A_finished_entrance_hands_opacity_back_to_the_styles() => Ui.Run(async () =>
+    {
+        var border = new Border { Width = 40, Height = 40, Classes = { "Dim" } };
+        var window = Show(border);
+        window.Styles.Add(new Style(x => x.OfType<Border>().Class("Dim"))
+        {
+            Setters = { new Setter(Visual.OpacityProperty, 0.4) },
+        });
+        AppFixture.Pump();
+        Assert.Equal(0.4, border.Opacity);
+
+        Choreo.Enter(border, Moves.RowDeal);
+        await Settle(() => border.Opacity == 0.4);
+        window.Close();
+    });
+
+    [Fact]
+    public Task Switched_content_comes_from_the_side_of_the_switch() => Ui.Run(async () =>
     {
         var content = new Border { Width = 40, Height = 40 };
         Reveal.SetKey(content, 1);
         var window = Show(content);
 
-        Animated(() =>
-        {
-            Reveal.SetKey(content, 2);
-            Assert.Equal(Moves.TabForward.X, content.RenderTransform!.Value.M31, 3);
+        Reveal.SetKey(content, 2);
+        Assert.Equal(Moves.TabForward.X, content.RenderTransform!.Value.M31, 3);
 
-            Reveal.SetKey(content, 0);
-            Assert.Equal(-Moves.TabForward.X, content.RenderTransform!.Value.M31, 3);
+        Reveal.SetKey(content, 0);
+        Assert.Equal(-Moves.TabForward.X, content.RenderTransform!.Value.M31, 3);
 
-            Reveal.SetKind(content, RevealKind.Step);
-            Reveal.SetKey(content, 1);
-            Assert.Equal(Moves.StepForward.X, content.RenderTransform!.Value.M31, 3);
-            Settle(() => content.Opacity == 1);
-        });
+        Reveal.SetKind(content, RevealKind.Step);
+        Reveal.SetKey(content, 1);
+        Assert.Equal(Moves.StepForward.X, content.RenderTransform!.Value.M31, 3);
+        await Settle(() => content.Opacity == 1);
         window.Close();
-        return Task.CompletedTask;
     });
 
     [Fact]
-    public Task Shown_elements_play_their_appearance() => Ui.Run(() =>
+    public Task Counts_roll_up_as_they_grow_and_down_as_they_shrink() => Ui.Run(async () =>
+    {
+        var text = new TextBlock { Text = "1" };
+        Reveal.SetKind(text, RevealKind.Roll);
+        Reveal.SetKey(text, 1);
+        var window = Show(text);
+
+        Reveal.SetKey(text, 2);
+        Assert.Equal(Moves.RollUp.Y, text.RenderTransform!.Value.M32, 3);
+        Reveal.SetKey(text, 1);
+        Assert.Equal(-Moves.RollUp.Y, text.RenderTransform!.Value.M32, 3);
+        await Settle(() => text.Opacity == 1);
+        window.Close();
+    });
+
+    [Fact]
+    public Task Shown_elements_play_their_appearance() => Ui.Run(async () =>
     {
         var badge = new Border { Width = 40, Height = 20, IsVisible = false };
         Reveal.SetAppear(badge, AppearKind.Badge);
         var window = Show(badge);
 
-        Animated(() =>
-        {
-            badge.IsVisible = true;
-            Assert.Equal(0, badge.Opacity);
-            Assert.Equal(Moves.BadgePop.Scale, badge.RenderTransform!.Value.M11, 3);
-            Assert.Equal(new RelativePoint(0, 0, RelativeUnit.Relative), badge.RenderTransformOrigin);
-            Settle(() => badge.Opacity == 1 && badge.RenderTransform!.Value.IsIdentity);
-        });
+        badge.IsVisible = true;
+        Assert.Equal(0, badge.Opacity);
+        Assert.Equal(Moves.BadgePop.Scale, badge.RenderTransform!.Value.M11, 3);
+        Assert.Equal(new RelativePoint(0, 0, RelativeUnit.Relative), badge.RenderTransformOrigin);
+        await Settle(() => badge.Opacity == 1 && IsAtRest(badge));
         window.Close();
-        return Task.CompletedTask;
     });
 
     [Fact]
@@ -114,67 +141,92 @@ public sealed class MotionTests
     }
 
     [Fact]
-    public Task Figures_count_up_when_their_value_changes() => Ui.Run(() =>
+    public Task Figures_count_up_when_their_value_changes() => Ui.Run(async () =>
     {
         var figure = new StatFigure { Value = "—" };
         var window = Show(figure);
 
-        Animated(() =>
-        {
-            figure.Value = "100 h";
-            Assert.Equal("0", FirstRun(figure));
-            Settle(() => FirstRun(figure) == "100");
-        });
+        figure.Value = "100 h";
+        Assert.Equal("0", FirstRun(figure));
+        await Settle(() => FirstRun(figure) == "100");
         window.Close();
-        return Task.CompletedTask;
     });
 
     [Fact]
-    public Task Charts_grow_in_when_their_data_changes() => Ui.Run(() =>
+    public Task Charts_grow_in_when_their_data_changes() => Ui.Run(async () =>
     {
         var chart = new ColumnChart { Width = 200, Height = 120 };
         var window = Show(chart);
 
-        Animated(() =>
-        {
-            chart.Columns = [new ChartColumn("a", "A", [1]), new ChartColumn("b", "B", [2])];
-            Assert.True(chart.Growth < 1);
-            Settle(() => chart.Growth == 1);
-        });
+        chart.Columns = [new ChartColumn("a", "A", [1]), new ChartColumn("b", "B", [2])];
+        Assert.True(chart.Growth < 1);
+        await Settle(() => chart.Growth == 1);
         window.Close();
-        return Task.CompletedTask;
+    });
+
+    [Fact]
+    public Task A_morph_box_stretches_to_its_new_content() => Ui.Run(async () =>
+    {
+        var content = new Border { Width = 100, Height = 20 };
+        var box = new MorphBox { Child = content, HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left };
+        var window = Show(box);
+        Assert.Equal(100, box.Bounds.Width);
+
+        content.Width = 200;
+        AppFixture.Pump();
+        Assert.True(box.Bounds.Width < 200);
+        await Settle(() => box.Bounds.Width == 200);
+        window.Close();
+    });
+
+    [Fact]
+    public void Scroll_edges_fade_only_where_there_is_more()
+    {
+        Assert.Null(ScrollFade.MaskFor(0, 100, 100));
+        var below = (LinearGradientBrush)ScrollFade.MaskFor(0, 100, 300)!;
+        Assert.Equal(Colors.Black, below.GradientStops[0].Color);
+        Assert.Equal(Colors.Transparent, below.GradientStops[^1].Color);
+        var both = (LinearGradientBrush)ScrollFade.MaskFor(50, 100, 300)!;
+        Assert.Equal(Colors.Transparent, both.GradientStops[0].Color);
+    }
+
+    [Fact]
+    public Task Scroll_bars_show_while_scrolling_and_float_over_the_content() => Ui.Run(async () =>
+    {
+        var content = new Border { Height = 400 };
+        var viewer = new ScrollViewer { Height = 100, Content = content };
+        var window = Show(viewer);
+        var bar = Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(viewer).OfType<ScrollBar>().First(b => b.Orientation == Avalonia.Layout.Orientation.Vertical);
+        Assert.Equal(viewer.Bounds.Width, content.Bounds.Width);
+        Assert.Equal(0, bar.Opacity);
+
+        viewer.Offset = new Vector(0, 50);
+        AppFixture.Pump();
+        Assert.Contains("Scrolling", viewer.Classes);
+        await Settle(() => !viewer.Classes.Contains("Scrolling"));
+        window.Close();
     });
 
     private static Window Show(Control content)
     {
         var window = new Window { Width = 320, Height = 240, Content = content };
+        MotionScope.SetForce(window, true);
         window.Show();
         AppFixture.Pump();
         return window;
     }
 
+    private static bool IsAtRest(Visual visual) => visual.RenderTransform?.Value.IsIdentity ?? true;
+
     private static string? FirstRun(StatFigure figure) => (figure.Inlines?.FirstOrDefault() as Avalonia.Controls.Documents.Run)?.Text;
 
-    private static void Animated(Action body)
-    {
-        Choreo.Instant = false;
-        try
-        {
-            body();
-        }
-        finally
-        {
-            Choreo.Instant = true;
-        }
-    }
-
-    private static void Settle(Func<bool> done)
+    private static async Task Settle(Func<bool> done)
     {
         var deadline = DateTime.UtcNow.AddSeconds(5);
         while (!done())
         {
             Assert.True(DateTime.UtcNow < deadline, "The entrance did not come to rest.");
-            Thread.Sleep(16);
+            await Task.Delay(16);
             AppFixture.Pump();
         }
     }

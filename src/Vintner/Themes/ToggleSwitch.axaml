@@ -1,6 +1,7 @@
 <!--
     Toggle (Figma "Toggle"): 52 x 30 track, 26 px knob. Pressing stretches the knob
-    towards the other side (the "drop"), releasing moves it with the bouncy spring.
+    towards the other side (the "drop"); releasing flicks it across with a quick spring that only
+    just overshoots (Moves.ToggleKnob), and the track's color follows as fast.
     The header content, if any, sits to the left of the track; On/OffContent are not shown.
 -->
 <ResourceDictionary xmlns="https://github.com/avaloniaui"
@@ -16,8 +17,8 @@
         <Setter Property="KnobTransitions">
             <Transitions>
                 <DoubleTransition Property="Canvas.Left"
-                                  Duration="{x:Static anim:Springs.BouncyDuration}"
-                                  Easing="{x:Static anim:Springs.Bouncy}" />
+                                  Duration="{x:Static anim:Moves.ToggleKnobDuration}"
+                                  Easing="{x:Static anim:Moves.ToggleKnob}" />
             </Transitions>
         </Setter>
         <Setter Property="Template">
@@ -38,7 +39,7 @@
                             Background="{DynamicResource VtFillControlOff}">
                         <Border.Transitions>
                             <Transitions>
-                                <BrushTransition Property="Background" Duration="{StaticResource VtDurationBase}" />
+                                <BrushTransition Property="Background" Duration="{StaticResource VtDurationFast}" />
                                 <BoxShadowsTransition Property="BoxShadow" Duration="{StaticResource VtDurationFast}" />
                             </Transitions>
                         </Border.Transitions>
@@ -55,8 +56,8 @@
                                         <Border.Transitions>
                                             <Transitions>
                                                 <ThicknessTransition Property="Margin"
-                                                                     Duration="{x:Static anim:Springs.SnappyDuration}"
-                                                                     Easing="{x:Static anim:Springs.Snappy}" />
+                                                                     Duration="{x:Static anim:Moves.ToggleStretchDuration}"
+                                                                     Easing="{x:Static anim:Moves.ToggleStretch}" />
                                             </Transitions>
                                         </Border.Transitions>
                                     </Border>

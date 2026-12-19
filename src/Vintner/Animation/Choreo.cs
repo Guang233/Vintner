@@ -1,6 +1,9 @@
+using System.Runtime.CompilerServices;
 using Avalonia;
 using Avalonia.Animation;
 using Avalonia.Animation.Easings;
+using Avalonia.Data;
+using Avalonia.Diagnostics;
 using Avalonia.Media.Transformation;
 using Avalonia.Threading;
 
@@ -45,37 +48,43 @@ public static class Choreo
     /// <summary>Entrances finish at once (UI tests set this so screenshots show finished layouts).</summary>
     public static bool Instant { get; set; }
 
+    /// <summary>Whether entrances on <paramref name="visual"/> finish at once (see <see cref="MotionScope"/>).</summary>
+    public static bool IsInstant(Visual visual) => Instant && !MotionScope.GetForce(visual);
+
     private static readonly CubicEaseOut FadeEasing = new();
 
     /// <summary>Plays <paramref name="entrance"/> on <paramref name="visual"/> after <paramref name="delay"/>.</summary>
     /// <remarks>
-    /// Takes over the visual's opacity and render transform; its other transitions (a pill's
-    /// background, a row's hover) are kept.
+    /// Takes over the visual's opacity and render transform while it plays and hands them back to
+    /// its styles when it is over (so a pressed button still shrinks, a disabled one still dims);
+    /// its other transitions (a pill's background, a row's hover) keep working throughout.
     /// </remarks>
     public static void Enter(Visual visual, Entrance entrance, TimeSpan delay = default)
     {
         ArgumentNullException.ThrowIfNull(visual);
         ArgumentNullException.ThrowIfNull(entrance);
-        var own = Others(visual);
-        visual.Transitions = own;
-        if (Instant)
+        var state = States.GetValue(visual, Capture);
+        state.Timer?.Dispose();
+        if (IsInstant(visual))
         {
-            visual.Opacity = 1;
-            visual.RenderTransform = TransformOperations.Identity;
+            Finish(visual, state);
             return;
         }
 
+        var own = Others(visual);
+        visual.Transitions = own;
         var reduced = Motion.Reduced;
+        var fade = reduced ? ReducedFade : entrance.Fade;
         var transitions = new Transitions();
         transitions.AddRange(own);
-        transitions.Add(
-            new DoubleTransition
-            {
-                Property = Visual.OpacityProperty,
-                Duration = reduced ? ReducedFade : entrance.Fade,
-                Delay = reduced ? TimeSpan.Zero : delay,
-                Easing = FadeEasing,
-            });
+        transitions.Add(new DoubleTransition
+        {
+            Property = Visual.OpacityProperty,
+            Duration = fade,
+            Delay = reduced ? TimeSpan.Zero : delay,
+            Easing = FadeEasing,
+        });
+        var length = (reduced ? TimeSpan.Zero : delay) + fade;
         if (!reduced && entrance.Moves)
         {
             transitions.Add(new TransformOperationsTransition
@@ -85,6 +94,7 @@ public static class Choreo
                 Delay = delay,
                 Easing = entrance.Spring,
             });
+            length = TimeSpan.FromTicks(Math.Max(length.Ticks, (delay + entrance.Spring.Duration).Ticks));
         }
 
         visual.Opacity = entrance.Opacity;
@@ -98,41 +108,44 @@ public static class Choreo
             visual.Opacity = 1;
             visual.RenderTransform = TransformOperations.Identity;
         }, DispatcherPriority.Render);
+        state.Timer = DispatcherTimer.RunOnce(() => Finish(visual, state), length + TimeSpan.FromMilliseconds(50));
     }
 
-    /// <summary>Plays <paramref name="exit"/> backwards from rest (to its start state), then calls <paramref name="done"/>.</summary>
-    public static void Leave(Visual visual, Entrance exit, Action? done = null)
+    /// <summary>What a visual had before its first entrance, to give back when the last one ends.</summary>
+    private sealed class State
     {
-        ArgumentNullException.ThrowIfNull(visual);
-        ArgumentNullException.ThrowIfNull(exit);
-        if (Instant)
+        public required Transitions? LocalTransitions { get; init; }
+
+        public required bool HadLocalTransitions { get; init; }
+
+        public IDisposable? Timer { get; set; }
+    }
+
+    private static readonly ConditionalWeakTable<Visual, State> States = [];
+
+    private static State Capture(Visual visual)
+    {
+        var local = visual.GetDiagnostic(Visual.TransitionsProperty).Priority == BindingPriority.LocalValue;
+        return new State { HadLocalTransitions = local, LocalTransitions = local ? visual.Transitions : null };
+    }
+
+    /// <summary>Hands opacity, transform and transitions back to the visual's own values and styles.</summary>
+    private static void Finish(Visual visual, State state)
+    {
+        state.Timer?.Dispose();
+        States.Remove(visual);
+        if (state.HadLocalTransitions)
         {
-            visual.Opacity = exit.Opacity;
-            done?.Invoke();
-            return;
+            visual.Transitions = state.LocalTransitions;
+        }
+        else
+        {
+            visual.ClearValue(Visual.TransitionsProperty);
         }
 
-        var reduced = Motion.Reduced;
-        var fade = reduced ? ReducedFade : exit.Fade;
-        visual.RenderTransformOrigin = exit.Origin ?? RelativePoint.Center;
-        var transitions = Others(visual);
-        transitions.Add(new DoubleTransition { Property = Visual.OpacityProperty, Duration = fade, Easing = FadeEasing });
-        if (!reduced && exit.Moves)
-        {
-            transitions.Add(new TransformOperationsTransition { Property = Visual.RenderTransformProperty, Duration = fade, Easing = FadeEasing });
-        }
-
-        visual.Transitions = transitions;
-        visual.Opacity = exit.Opacity;
-        if (!reduced && exit.Moves)
-        {
-            visual.RenderTransform = TransformOperations.Parse(exit.StartTransform);
-        }
-
-        if (done is not null)
-        {
-            DispatcherTimer.RunOnce(done, fade);
-        }
+        visual.ClearValue(Visual.OpacityProperty);
+        visual.ClearValue(Visual.RenderTransformProperty);
+        visual.ClearValue(Visual.RenderTransformOriginProperty);
     }
 
     /// <summary>The visual's current transitions (local or from its style) for anything but opacity and transform.</summary>

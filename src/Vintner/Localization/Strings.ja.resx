@@ -1218,6 +1218,9 @@
   <data name="Steam.ShowOther" xml:space="preserve">
     <value>アプリとサウンドトラックを表示</value>
   </data>
+  <data name="Steam.SelectNone" xml:space="preserve">
+    <value>選択解除</value>
+  </data>
   <data name="Steam.SelectAll" xml:space="preserve">
     <value>すべて選択</value>
   </data>

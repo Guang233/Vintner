@@ -1,11 +1,13 @@
 <!--
     Select (ComboBox). Not in the Figma library; built like the text field (docs/06-ui-design.md
-    §2.1, §5): a pill with one fill, a chevron that turns while the list is open, and the list as a
-    floating island. Inside an island the field has no fill at rest (Themes/Islands.axaml).
+    §2.1, §5): a pill with the field fill, a chevron that turns and the field's focus ring while
+    the list is open, and the list as a floating island. The field is as wide as its widest item,
+    so choosing another one does not change its width.
 -->
 <ResourceDictionary xmlns="https://github.com/avaloniaui"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:anim="using:Vintner.Animation"
+                    xmlns:controls="using:Vintner.Controls"
                     xmlns:mi="using:Material.Icons.Avalonia">
 
     <ControlTheme x:Key="{x:Type ComboBoxItem}" TargetType="ComboBoxItem">
@@ -54,7 +56,7 @@
     </ControlTheme>
 
     <ControlTheme x:Key="{x:Type ComboBox}" TargetType="ComboBox">
-        <Setter Property="Background" Value="{DynamicResource VtBgSunken}" />
+        <Setter Property="Background" Value="{DynamicResource VtFillField}" />
         <Setter Property="Foreground" Value="{DynamicResource VtTextPrimary}" />
         <Setter Property="PlaceholderForeground" Value="{DynamicResource VtTextTertiary}" />
         <Setter Property="BorderThickness" Value="0" />
@@ -73,6 +75,7 @@
             <ControlTemplate>
                 <DataValidationErrors>
                     <Panel>
+                        <Border Name="PART_FocusRing" Theme="{DynamicResource VtFocusRing}" />
                         <Border Name="PART_Root"
                                 Background="{TemplateBinding Background}"
                                 CornerRadius="{TemplateBinding CornerRadius}"
@@ -81,10 +84,25 @@
                             <Border.Transitions>
                                 <Transitions>
                                     <BrushTransition Property="Background" Duration="{StaticResource VtDurationFast}" />
-                                    <BoxShadowsTransition Property="BoxShadow" Duration="{StaticResource VtDurationBase}" Easing="CubicEaseOut" />
+                                    <BoxShadowsTransition Property="BoxShadow" Duration="{StaticResource VtDurationFast}" />
                                 </Transitions>
                             </Border.Transitions>
                             <Grid ColumnDefinitions="*,Auto">
+                                <!-- Invisible copies of every item: the field takes the widest one's width. -->
+                                <ItemsControl Name="PART_Sizer"
+                                              ItemsSource="{TemplateBinding ItemsSource}"
+                                              ItemTemplate="{TemplateBinding ItemTemplate}"
+                                              Height="0"
+                                              Opacity="0"
+                                              IsHitTestVisible="False"
+                                              Focusable="False"
+                                              ClipToBounds="True">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <Panel />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                </ItemsControl>
                                 <TextBlock Name="Placeholder"
                                            VerticalAlignment="Center"
                                            TextTrimming="CharacterEllipsis"
@@ -131,7 +149,8 @@
                                     CornerRadius="{StaticResource VtRadiusLg}"
                                     BoxShadow="{DynamicResource VtShadowFloat}"
                                     Padding="6">
-                                <ScrollViewer HorizontalScrollBarVisibility="{TemplateBinding (ScrollViewer.HorizontalScrollBarVisibility)}"
+                                <ScrollViewer controls:ScrollFade.IsEnabled="True"
+                                              HorizontalScrollBarVisibility="{TemplateBinding (ScrollViewer.HorizontalScrollBarVisibility)}"
                                               VerticalScrollBarVisibility="{TemplateBinding (ScrollViewer.VerticalScrollBarVisibility)}"
                                               IsDeferredScrollingEnabled="{TemplateBinding (ScrollViewer.IsDeferredScrollingEnabled)}">
                                     <ItemsPresenter Name="PART_ItemsPresenter"
@@ -145,12 +164,15 @@
         </Setter>
 
         <Style Selector="^:pointerover /template/ Border#PART_Root">
-            <Setter Property="Background" Value="{DynamicResource VtFillSecondary}" />
+            <Setter Property="Background" Value="{DynamicResource VtFillFieldHover}" />
         </Style>
-        <!-- Open, the select lifts like a focused text field: elevated surface, accent ring and glow. -->
+        <!-- Open, the select takes the focus ring of a focused text field. -->
         <Style Selector="^:dropdownopen /template/ Border#PART_Root">
-            <Setter Property="Background" Value="{DynamicResource VtBgElevated}" />
-            <Setter Property="BoxShadow" Value="{DynamicResource VtShadowFieldFocus}" />
+            <Setter Property="Background" Value="{DynamicResource VtFillField}" />
+        </Style>
+        <Style Selector="^:dropdownopen /template/ Border#PART_FocusRing">
+            <Setter Property="Opacity" Value="1" />
+            <Setter Property="Margin" Value="-4" />
         </Style>
         <Style Selector="^:dropdownopen /template/ mi|MaterialIcon#Chevron">
             <Setter Property="RenderTransform" Value="rotate(180deg)" />

@@ -16,10 +16,11 @@
              x:DataType="pages:SteamPageViewModel">
 
     <UserControl.Styles>
+        <!-- 7 px of padding leave room for a field's focus ring (2 px out, 2 px thick) inside the island. -->
         <Style Selector="Border.Toolbar">
             <Setter Property="Background" Value="{DynamicResource VtBgElevated}" />
-            <Setter Property="CornerRadius" Value="25" />
-            <Setter Property="Padding" Value="5" />
+            <Setter Property="CornerRadius" Value="27" />
+            <Setter Property="Padding" Value="7" />
             <Setter Property="BoxShadow" Value="{DynamicResource VtShadowFloat}" />
         </Style>
 
@@ -284,22 +285,37 @@
             </Panel>
         </DockPanel>
 
-        <!-- Import bar: what is ticked, or what is left. -->
+        <!--
+            Import bar: what is ticked (or what is left), select all or none, and the import. When
+            its content switches the pill stretches to its new width and the changed parts roll
+            in, upwards as the count grows and downwards as it shrinks.
+        -->
         <Border Classes="ActionBar" IsVisible="{Binding ShowsActionBar}" anim:Reveal.Appear="ActionBar">
-            <StackPanel Orientation="Horizontal" Spacing="4">
-                <TextBlock Classes="BodyStrong" Text="{Binding SelectionText}" IsVisible="{Binding HasSelection}" VerticalAlignment="Center" Margin="0,0,16,0" />
-                <TextBlock Classes="BodyStrong" Text="{Binding PendingText}" IsVisible="{Binding !HasSelection}" VerticalAlignment="Center" Margin="0,0,16,0" />
-                <Button Classes="Ghost" Content="{loc:Loc Steam.SelectAll}" Command="{Binding SelectAllCommand}" IsVisible="{Binding !HasSelection}" />
-                <Button Classes="Ghost" Content="{loc:Loc Steam.ImportAll}" Command="{Binding ImportAllCommand}" IsVisible="{Binding HasSelection}" IsEnabled="{Binding HasNotImported}" />
-                <Button Classes="Primary" Content="{loc:Loc Steam.ImportSelected}" Command="{Binding ImportSelectedCommand}" IsVisible="{Binding HasSelection}" />
-                <Button Classes="Primary" Content="{loc:Loc Steam.ImportAll}" Command="{Binding ImportAllCommand}" IsVisible="{Binding !HasSelection}" IsEnabled="{Binding HasNotImported}" />
-            </StackPanel>
+            <controls:MorphBox>
+                <StackPanel Orientation="Horizontal" Spacing="4">
+                    <TextBlock Classes="BodyStrong" Text="{Binding BarText}" VerticalAlignment="Center" Margin="0,0,16,0"
+                               anim:Reveal.Kind="Roll" anim:Reveal.Key="{Binding SelectedCount}" />
+                    <Button Classes="Ghost" Command="{Binding SelectAllCommand}">
+                        <TextBlock Text="{Binding SelectAllText}" anim:Reveal.Kind="Roll" anim:Reveal.Key="{Binding IsAllSelected}" />
+                    </Button>
+                    <Panel anim:Reveal.Kind="Roll" anim:Reveal.Key="{Binding HasSelection}">
+                        <Button Classes="Primary" Content="{loc:Loc Steam.ImportSelected}" Command="{Binding ImportSelectedCommand}" IsVisible="{Binding HasSelection}" />
+                        <Button Classes="Primary" Content="{loc:Loc Steam.ImportAll}" Command="{Binding ImportAllCommand}" IsVisible="{Binding !HasSelection}" IsEnabled="{Binding HasNotImported}" />
+                    </Panel>
+                </StackPanel>
+            </controls:MorphBox>
         </Border>
         <Border Classes="ActionBar" IsVisible="{Binding ShowsShortcutBar}" anim:Reveal.Appear="ActionBar">
-            <StackPanel Orientation="Horizontal" Spacing="4">
-                <TextBlock Classes="BodyStrong" Text="{Binding ShortcutSelectionText}" VerticalAlignment="Center" Margin="0,0,16,0" />
-                <Button Classes="Primary" Content="{loc:Loc Steam.ImportSelected}" Command="{Binding ImportShortcutsCommand}" />
-            </StackPanel>
+            <controls:MorphBox>
+                <StackPanel Orientation="Horizontal" Spacing="4">
+                    <TextBlock Classes="BodyStrong" Text="{Binding ShortcutSelectionText}" VerticalAlignment="Center" Margin="0,0,16,0"
+                               anim:Reveal.Kind="Roll" anim:Reveal.Key="{Binding ShortcutSelectedCount}" />
+                    <Button Classes="Ghost" Command="{Binding SelectAllShortcutsCommand}">
+                        <TextBlock Text="{Binding ShortcutSelectAllText}" anim:Reveal.Kind="Roll" anim:Reveal.Key="{Binding IsAllShortcutsSelected}" />
+                    </Button>
+                    <Button Classes="Primary" Content="{loc:Loc Steam.ImportSelected}" Command="{Binding ImportShortcutsCommand}" />
+                </StackPanel>
+            </controls:MorphBox>
         </Border>
     </Panel>
 </UserControl>

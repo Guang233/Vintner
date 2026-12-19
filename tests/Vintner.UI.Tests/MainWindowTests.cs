@@ -240,6 +240,51 @@ public sealed class MainWindowTests
         gate.SetResult();
     });
 
+    [Fact]
+    public Task Task_log_expands_inside_the_flyout() => Ui.Run(async () =>
+    {
+        using var app = new AppFixture();
+        await app.ApplySettingsAsync(s => s with { Language = "zh-Hans", Appearance = s.Appearance with { Theme = ThemeMode.Light } });
+        app.InitializeAppearance();
+        var window = ShowMainWindow(app);
+        var queue = app.Services.GetRequiredService<ITaskQueue>();
+        var failing = queue.Enqueue(new BackgroundTaskRequest
+        {
+            Title = Core.Localization.LocalizableText.Of("Task.DemoFailing.Title"),
+            Work = ctx =>
+            {
+                for (var line = 1; line <= 30; line++)
+                {
+                    ctx.Log($"Step {line} of 30");
+                }
+
+                throw new InvalidOperationException("Intentional failure");
+            },
+        });
+        await failing.Completion;
+        AppFixture.Pump();
+
+        var button = window.GetVisualDescendants().OfType<Button>().First(b => b.Flyout is Flyout);
+        var flyout = (Flyout)button.Flyout!;
+        flyout.ShowAt(button);
+        AppFixture.Pump();
+        var panel = (TaskPanelView)flyout.Content!;
+        var popup = TopLevel.GetTopLevel(panel)!;
+        var expander = panel.GetVisualDescendants().OfType<Expander>().First(e => e.IsVisible);
+        expander.IsExpanded = true;
+        AppFixture.Pump();
+        AppFixture.SaveScreenshot(popup, "task-log-light-zh");
+
+        // The log fits in the flyout; where it continues, it fades out instead of being cut off.
+        var log = expander.GetVisualDescendants().OfType<ScrollViewer>().First();
+        var bottom = log.TranslatePoint(new Point(0, log.Bounds.Height), popup)!.Value.Y;
+        Assert.True(bottom <= popup.ClientSize.Height, $"log ends at {bottom}, popup is {popup.ClientSize.Height}");
+        Assert.True(log.Extent.Height > log.Viewport.Height);
+        var viewport = log.GetVisualDescendants().OfType<Avalonia.Controls.Presenters.ScrollContentPresenter>().First();
+        Assert.NotNull(viewport.OpacityMask);
+        flyout.Hide();
+    });
+
     private static async Task WaitUntil(Func<bool> condition)
     {
         var deadline = DateTime.UtcNow.AddSeconds(10);

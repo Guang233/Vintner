@@ -1,9 +1,13 @@
 <!--
-    Scroll bar: a thin rounded thumb with no track, like iOS. It thickens under the pointer and
-    darkens while dragged; the page areas on either side are invisible but still page on click.
+    Scroll bars float over the content like macOS and iOS overlay scrollers (docs/06-ui-design.md
+    §5): no track, no arrows, no room taken from the content. The thumb is a 6 px capsule 3 px from
+    the edge, hidden at rest; it fades in while the content scrolls (Animation/ScrollIndicator) or
+    when the pointer comes near the edge, grows to 9 px under the pointer and darkens while dragged.
+    The page areas on either side of the thumb are invisible but still page on click.
 -->
 <ResourceDictionary xmlns="https://github.com/avaloniaui"
-                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:anim="using:Vintner.Animation">
 
     <ControlTheme x:Key="VtScrollBarPage" TargetType="RepeatButton">
         <Setter Property="Background" Value="Transparent" />
@@ -16,35 +20,44 @@
     </ControlTheme>
 
     <ControlTheme x:Key="VtScrollBarThumb" TargetType="Thumb">
-        <Setter Property="Background" Value="{DynamicResource VtTextTertiary}" />
-        <Setter Property="Opacity" Value="0.45" />
+        <Setter Property="Background" Value="{DynamicResource VtTextPrimary}" />
+        <Setter Property="Opacity" Value="0.28" />
         <Setter Property="Template">
             <ControlTemplate>
-                <Border Name="PART_Bar" Background="{TemplateBinding Background}" CornerRadius="{StaticResource VtRadiusFull}" />
+                <Border Background="{TemplateBinding Background}" CornerRadius="{StaticResource VtRadiusFull}" />
             </ControlTemplate>
         </Setter>
         <Setter Property="Transitions">
             <Transitions>
                 <DoubleTransition Property="Opacity" Duration="{StaticResource VtDurationFast}" />
+                <DoubleTransition Property="Width" Duration="{x:Static anim:Springs.SnappyDuration}" Easing="{x:Static anim:Springs.Snappy}" />
+                <DoubleTransition Property="Height" Duration="{x:Static anim:Springs.SnappyDuration}" Easing="{x:Static anim:Springs.Snappy}" />
             </Transitions>
         </Setter>
         <Style Selector="^:pointerover">
-            <Setter Property="Opacity" Value="0.7" />
+            <Setter Property="Opacity" Value="0.42" />
         </Style>
         <Style Selector="^:pressed">
-            <Setter Property="Opacity" Value="0.9" />
+            <Setter Property="Opacity" Value="0.56" />
         </Style>
     </ControlTheme>
 
     <ControlTheme x:Key="{x:Type ScrollBar}" TargetType="ScrollBar">
         <Setter Property="Cursor" Value="Arrow" />
         <Setter Property="Background" Value="Transparent" />
+        <!-- Hidden at rest; it fades out slowly after scrolling stops, and in quickly. -->
+        <Setter Property="Opacity" Value="0" />
+        <Setter Property="Transitions">
+            <Transitions>
+                <DoubleTransition Property="Opacity" Duration="0:0:0.32" Easing="CubicEaseInOut" />
+            </Transitions>
+        </Setter>
 
         <Style Selector="^:vertical">
-            <Setter Property="Width" Value="12" />
+            <Setter Property="Width" Value="14" />
             <Setter Property="Template">
                 <ControlTemplate>
-                    <Border Background="{TemplateBinding Background}" Padding="0,4">
+                    <Border Background="{TemplateBinding Background}" Padding="0,3">
                         <Track Name="PART_Track"
                                Minimum="{TemplateBinding Minimum}"
                                Maximum="{TemplateBinding Maximum}"
@@ -59,17 +72,18 @@
                             <Track.IncreaseButton>
                                 <RepeatButton Name="PART_PageDownButton" Theme="{StaticResource VtScrollBarPage}" />
                             </Track.IncreaseButton>
-                            <Thumb Name="PART_Thumb" Theme="{StaticResource VtScrollBarThumb}" Width="4" HorizontalAlignment="Center" MinHeight="24" />
+                            <Thumb Name="PART_Thumb" Theme="{StaticResource VtScrollBarThumb}"
+                                   Width="6" Margin="0,0,3,0" HorizontalAlignment="Right" MinHeight="32" />
                         </Track>
                     </Border>
                 </ControlTemplate>
             </Setter>
         </Style>
         <Style Selector="^:horizontal">
-            <Setter Property="Height" Value="12" />
+            <Setter Property="Height" Value="14" />
             <Setter Property="Template">
                 <ControlTemplate>
-                    <Border Background="{TemplateBinding Background}" Padding="4,0">
+                    <Border Background="{TemplateBinding Background}" Padding="3,0">
                         <Track Name="PART_Track"
                                Minimum="{TemplateBinding Minimum}"
                                Maximum="{TemplateBinding Maximum}"
@@ -83,19 +97,52 @@
                             <Track.IncreaseButton>
                                 <RepeatButton Name="PART_PageDownButton" Theme="{StaticResource VtScrollBarPage}" />
                             </Track.IncreaseButton>
-                            <Thumb Name="PART_Thumb" Theme="{StaticResource VtScrollBarThumb}" Height="4" VerticalAlignment="Center" MinWidth="24" />
+                            <Thumb Name="PART_Thumb" Theme="{StaticResource VtScrollBarThumb}"
+                                   Height="6" Margin="0,0,0,3" VerticalAlignment="Bottom" MinWidth="32" />
                         </Track>
                     </Border>
                 </ControlTemplate>
             </Setter>
         </Style>
 
-        <!-- Under the pointer the thumb thickens. -->
+        <!-- Near the edge the bar shows up and the thumb grows to a comfortable grip. -->
+        <Style Selector="^:pointerover">
+            <Setter Property="Opacity" Value="1" />
+        </Style>
         <Style Selector="^:vertical:pointerover /template/ Thumb#PART_Thumb">
-            <Setter Property="Width" Value="8" />
+            <Setter Property="Width" Value="9" />
         </Style>
         <Style Selector="^:horizontal:pointerover /template/ Thumb#PART_Thumb">
-            <Setter Property="Height" Value="8" />
+            <Setter Property="Height" Value="9" />
         </Style>
+    </ControlTheme>
+
+    <!-- The scroll bars lie over the content; the content keeps the full width. -->
+    <ControlTheme x:Key="{x:Type ScrollViewer}" TargetType="ScrollViewer">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Grid ColumnDefinitions="*,Auto" RowDefinitions="*,Auto">
+                    <ScrollContentPresenter Name="PART_ContentPresenter"
+                                            Grid.RowSpan="2"
+                                            Grid.ColumnSpan="2"
+                                            Background="{TemplateBinding Background}"
+                                            Padding="{TemplateBinding Padding}"
+                                            HorizontalSnapPointsType="{TemplateBinding HorizontalSnapPointsType}"
+                                            VerticalSnapPointsType="{TemplateBinding VerticalSnapPointsType}"
+                                            HorizontalSnapPointsAlignment="{TemplateBinding HorizontalSnapPointsAlignment}"
+                                            VerticalSnapPointsAlignment="{TemplateBinding VerticalSnapPointsAlignment}"
+                                            IsScrollChainingEnabled="{TemplateBinding IsScrollChainingEnabled}">
+                        <ScrollContentPresenter.GestureRecognizers>
+                            <ScrollGestureRecognizer CanHorizontallyScroll="{Binding CanHorizontallyScroll, ElementName=PART_ContentPresenter}"
+                                                     CanVerticallyScroll="{Binding CanVerticallyScroll, ElementName=PART_ContentPresenter}"
+                                                     IsScrollInertiaEnabled="{Binding IsScrollInertiaEnabled, RelativeSource={RelativeSource TemplatedParent}}" />
+                        </ScrollContentPresenter.GestureRecognizers>
+                    </ScrollContentPresenter>
+                    <ScrollBar Name="PART_HorizontalScrollBar" Grid.Row="1" Grid.ColumnSpan="2" Orientation="Horizontal" />
+                    <ScrollBar Name="PART_VerticalScrollBar" Grid.Column="1" Grid.RowSpan="2" Orientation="Vertical" />
+                </Grid>
+            </ControlTemplate>
+        </Setter>
     </ControlTheme>
 </ResourceDictionary>

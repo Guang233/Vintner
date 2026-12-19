@@ -91,7 +91,7 @@ public abstract class ChartControl : Control
     /// <summary>Grows the chart in again (a subclass calls this when its data changes).</summary>
     protected void Replay()
     {
-        if (!IsLoaded || Choreo.Instant || Motion.Reduced)
+        if (!IsLoaded || Choreo.IsInstant(this) || Motion.Reduced)
         {
             return;
         }

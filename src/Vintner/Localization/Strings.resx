@@ -1218,6 +1218,9 @@
   <data name="Steam.ShowOther" xml:space="preserve">
     <value>Show apps and soundtracks</value>
   </data>
+  <data name="Steam.SelectNone" xml:space="preserve">
+    <value>Select none</value>
+  </data>
   <data name="Steam.SelectAll" xml:space="preserve">
     <value>Select all</value>
   </data>

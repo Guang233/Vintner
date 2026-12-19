@@ -83,7 +83,7 @@ public sealed partial class StatFigure : TextBlock
     private void Count()
     {
         Transitions = null;
-        if (!IsLoaded || Choreo.Instant || Motion.Reduced)
+        if (!IsLoaded || Choreo.IsInstant(this) || Motion.Reduced)
         {
             SetValue(CountProperty, 1.0);
             Rebuild();

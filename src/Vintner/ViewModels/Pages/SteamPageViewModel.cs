@@ -123,6 +123,9 @@ public sealed partial class SteamPageViewModel : PageViewModel
             OnPropertyChanged(nameof(SelectionText));
             OnPropertyChanged(nameof(PendingText));
             OnPropertyChanged(nameof(ShortcutSelectionText));
+            OnPropertyChanged(nameof(BarText));
+            OnPropertyChanged(nameof(SelectAllText));
+            OnPropertyChanged(nameof(ShortcutSelectAllText));
         };
         if (_steam.LastScan is { } last)
         {
@@ -158,10 +161,31 @@ public sealed partial class SteamPageViewModel : PageViewModel
 
     public string ShortcutSelectionText => Format.Text("Steam.Selected", ("count", ShortcutSelectedCount));
 
+    /// <summary>Every shortcut that can be imported is ticked.</summary>
+    public bool IsAllShortcutsSelected => Shortcuts.Any(r => r.CanSelect) && Shortcuts.All(r => !r.CanSelect || r.IsSelected);
+
+    /// <summary>"Select all", or "Select none" once every shortcut that can be imported is ticked.</summary>
+    public string ShortcutSelectAllText => Localizer.Instance[IsAllShortcutsSelected ? "Steam.SelectNone" : "Steam.SelectAll"];
+
+    [RelayCommand]
+    private void SelectAllShortcuts()
+    {
+        var select = Shortcuts.Any(r => r.CanSelect && !r.IsSelected);
+        foreach (var row in Shortcuts.Where(r => r.CanSelect))
+        {
+            row.IsSelected = select;
+        }
+    }
+
     /// <summary>The floating import bar of the non-Steam section, while something is ticked.</summary>
     public bool ShowsShortcutBar => IsShortcutsSection && ShortcutSelectedCount > 0;
 
-    private void UpdateShortcutSelection() => ShortcutSelectedCount = Shortcuts.Count(r => r.IsSelected && r.CanSelect);
+    private void UpdateShortcutSelection()
+    {
+        ShortcutSelectedCount = Shortcuts.Count(r => r.IsSelected && r.CanSelect);
+        OnPropertyChanged(nameof(IsAllShortcutsSelected));
+        OnPropertyChanged(nameof(ShortcutSelectAllText));
+    }
 
     [RelayCommand]
     private async Task ImportShortcuts()
@@ -268,6 +292,15 @@ public sealed partial class SteamPageViewModel : PageViewModel
     public string SelectionText => Format.Text("Steam.Selected", ("count", SelectedCount));
 
     public string PendingText => Format.Text("Steam.Pending", ("count", NotImportedCount));
+
+    /// <summary>The import bar's text: what is ticked, or else what is left to import.</summary>
+    public string BarText => HasSelection ? SelectionText : PendingText;
+
+    /// <summary>Every row in the list that can be ticked is ticked, so the toggle clears them instead.</summary>
+    public bool IsAllSelected => Apps.Any(r => r.CanSelect) && Apps.All(r => !r.CanSelect || r.IsSelected);
+
+    /// <summary>"Select all", or "Select none" once everything in the list is ticked.</summary>
+    public string SelectAllText => Localizer.Instance[IsAllSelected ? "Steam.SelectNone" : "Steam.SelectAll"];
 
     /// <summary>The floating import bar: while something is ticked or still to import.</summary>
     public bool ShowsActionBar => IsGamesSection && (HasSelection || HasNotImported);
@@ -488,6 +521,9 @@ public sealed partial class SteamPageViewModel : PageViewModel
         SelectedCount = _all.Count(r => r.IsSelected && !r.IsImported);
         NotImportedCount = _all.Count(r => !r.IsImported && !r.IsOther);
         ImportedCount = _all.Count(r => r.IsImported);
+        OnPropertyChanged(nameof(BarText));
+        OnPropertyChanged(nameof(IsAllSelected));
+        OnPropertyChanged(nameof(SelectAllText));
     }
 
     partial void OnSearchTextChanged(string value) => ApplyFilter();

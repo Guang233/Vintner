@@ -7,6 +7,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:loc="using:Vintner.Localization"
+             xmlns:controls="using:Vintner.Controls"
              xmlns:mi="using:Material.Icons.Avalonia"
              xmlns:tasks="using:Vintner.ViewModels.Tasks"
              x:Class="Vintner.Views.Tasks.TaskPanelView"
@@ -40,7 +41,7 @@
             <TextBlock Classes="Callout Tertiary" Text="{loc:Loc Tasks.Empty}" HorizontalAlignment="Center" />
         </StackPanel>
 
-        <ScrollViewer Grid.Row="1" MaxHeight="460" IsVisible="{Binding !IsEmpty}">
+        <ScrollViewer Grid.Row="1" MaxHeight="460" IsVisible="{Binding !IsEmpty}" controls:ScrollFade.IsEnabled="True">
             <ItemsControl x:Name="TaskList" ItemsSource="{Binding Items}">
                 <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>
@@ -70,7 +71,7 @@
                                        Foreground="{DynamicResource VtStatusDangerFg}"
                                        Text="{Binding ErrorMessage}" />
                             <Expander IsVisible="{Binding HasLog}" Header="{loc:Loc Tasks.ShowLog}" Margin="0,2,0,0">
-                                <ScrollViewer MaxHeight="160">
+                                <ScrollViewer MaxHeight="200" controls:ScrollFade.IsEnabled="True">
                                     <SelectableTextBlock Classes="Mono" FontSize="11" TextWrapping="Wrap" Text="{Binding LogText}" />
                                 </ScrollViewer>
                             </Expander>

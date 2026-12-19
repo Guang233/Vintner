@@ -1,7 +1,8 @@
 <!--
     Controls inside an island have no fill of their own except hover and selection
     ("no fill inside a fill", docs/06-ui-design.md §2.1). Primary and Danger buttons keep
-    their fill because they are the actions of the island.
+    their fill because they are the actions of the island; fields keep their translucent
+    field fill so they still read as fields.
 -->
 <Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -9,8 +10,7 @@
 
     <!--
         The toolbar (Border.Toolbar) is an island too. Hover and press inside an island are neutral
-        washes; an active field (focused text, open select) shows the accent ring on the island's
-        own surface instead of a fill of its own.
+        washes.
     -->
 
     <!-- Secondary buttons become ghost buttons. -->
@@ -22,31 +22,6 @@
     </Style>
     <Style Selector="controls|Island Button:not(.Primary):not(.Flat):not(.Danger):not(.Icon):pressed /template/ Border#PART_Root, Border.Toolbar Button:not(.Primary):not(.Flat):not(.Danger):not(.Icon):pressed /template/ Border#PART_Root">
         <Setter Property="Background" Value="{DynamicResource VtFillPressed}" />
-    </Style>
-
-    <!-- Text fields: no fill at rest, a neutral wash on hover, the accent ring while focused. -->
-    <Style Selector="controls|Island TextBox, Border.Toolbar TextBox">
-        <Setter Property="Background" Value="Transparent" />
-    </Style>
-    <Style Selector="controls|Island TextBox:pointerover /template/ Border#PART_BorderElement, Border.Toolbar TextBox:pointerover /template/ Border#PART_BorderElement">
-        <Setter Property="Background" Value="{DynamicResource VtFillHover}" />
-    </Style>
-    <Style Selector="controls|Island TextBox:focus-within /template/ Border#PART_BorderElement, Border.Toolbar TextBox:focus-within /template/ Border#PART_BorderElement">
-        <Setter Property="Background" Value="Transparent" />
-    </Style>
-    <Style Selector="controls|Island TextBox:error /template/ Border#PART_BorderElement, Border.Toolbar TextBox:error /template/ Border#PART_BorderElement">
-        <Setter Property="Background" Value="{DynamicResource VtStatusDangerBg}" />
-    </Style>
-
-    <!-- Selects show their value and chevron; a wash on hover, the ring while open. -->
-    <Style Selector="controls|Island ComboBox, Border.Toolbar ComboBox">
-        <Setter Property="Background" Value="Transparent" />
-    </Style>
-    <Style Selector="controls|Island ComboBox:pointerover /template/ Border#PART_Root, Border.Toolbar ComboBox:pointerover /template/ Border#PART_Root">
-        <Setter Property="Background" Value="{DynamicResource VtFillHover}" />
-    </Style>
-    <Style Selector="controls|Island ComboBox:dropdownopen /template/ Border#PART_Root, Border.Toolbar ComboBox:dropdownopen /template/ Border#PART_Root">
-        <Setter Property="Background" Value="Transparent" />
     </Style>
 
     <!-- A segmented control is an island of its own; inside an island it keeps only its segments. -->

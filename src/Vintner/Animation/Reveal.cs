@@ -11,6 +11,7 @@ public enum RevealKind
     Category,
     Step,
     Disclose,
+    Roll,
 }
 
 /// <summary>What <see cref="Reveal.AppearProperty"/> plays when an element is shown (see <see cref="Moves"/>).</summary>
@@ -91,6 +92,7 @@ public sealed class Reveal : AvaloniaObject
             RevealKind.Category => back ? Moves.CategoryUp : Moves.CategoryDown,
             RevealKind.Step => back ? Moves.StepBack : Moves.StepForward,
             RevealKind.Disclose => Moves.Disclose,
+            RevealKind.Roll => back ? Moves.RollDown : Moves.RollUp,
             _ => back ? Moves.TabBack : Moves.TabForward,
         };
         Choreo.Enter(visual, move);

@@ -17,7 +17,7 @@ internal static class SukiStyleFilter
     internal static readonly IReadOnlySet<string> ReplacedControls = new HashSet<string>(StringComparer.Ordinal)
     {
         "ListBox", "ListBoxItem", "ComboBox", "ComboBoxItem", "CheckBox", "RadioButton", "ToolTip",
-        "TabControl", "TabItem", "TabStrip", "TabStripItem",
+        "TabControl", "TabItem", "TabStrip", "TabStripItem", "ScrollViewer", "ScrollBar",
     };
 
     /// <summary>Removes styles whose selector starts at a replaced control; returns how many.</summary>

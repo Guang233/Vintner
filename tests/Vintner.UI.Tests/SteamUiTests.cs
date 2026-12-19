@@ -72,6 +72,17 @@ public sealed class SteamUiTests
         AppFixture.SaveScreenshot(window, "steam-selected-dark-zh");
         Assert.Contains("已选择 1 个游戏", AppFixture.VisibleTexts(window));
         Assert.Contains("导入所选", AppFixture.VisibleTexts(window));
+
+        // Select all, then the same button selects none.
+        page.SelectAllCommand.Execute(null);
+        AppFixture.Pump();
+        Assert.All(page.Apps, a => Assert.True(a.IsSelected));
+        Assert.Contains("全不选", AppFixture.VisibleTexts(window));
+        page.SelectAllCommand.Execute(null);
+        AppFixture.Pump();
+        Assert.Equal(0, page.SelectedCount);
+        Assert.Contains("全选", AppFixture.VisibleTexts(window));
+        page.Apps[0].IsSelected = true;
         page.Apps[0].IsSelected = false;
         page.ImportFilter = 2;
         Assert.Empty(page.Apps);

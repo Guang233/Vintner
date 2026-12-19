@@ -1218,6 +1218,9 @@
   <data name="Steam.ShowOther" xml:space="preserve">
     <value>显示应用与原声音乐</value>
   </data>
+  <data name="Steam.SelectNone" xml:space="preserve">
+    <value>全不选</value>
+  </data>
   <data name="Steam.SelectAll" xml:space="preserve">
     <value>全选</value>
   </data>

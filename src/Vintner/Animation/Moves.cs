@@ -101,6 +101,33 @@ public static class Moves
     /// <summary>How long the hero title waits for the artwork.</summary>
     public static TimeSpan HeroTitleDelay { get; } = TimeSpan.FromMilliseconds(90);
 
+    // ---- Bars ----
+
+    /// <summary>A floating bar taking its new width when its content switches: a quick stretch with a little give.</summary>
+    public static SpringCurve BarMorph { get; } = new(0.36, 0.82);
+
+    public static TimeSpan BarMorphDuration => BarMorph.Duration;
+
+    /// <summary>
+    /// Text and buttons switching in place (a count, a label): the new one rolls in from 10 px
+    /// below when a number grows (from above when it shrinks), like a counter wheel.
+    /// </summary>
+    public static Entrance RollUp { get; } = new(new SpringCurve(0.30, 0.86), TimeSpan.FromMilliseconds(130), Y: 10);
+
+    public static Entrance RollDown { get; } = RollUp.Mirrored;
+
+    // ---- Controls ----
+
+    /// <summary>The toggle's knob: flicked across quickly, overshooting only just (about 1.5 %).</summary>
+    public static SpringCurve ToggleKnob { get; } = new(0.26, 0.8);
+
+    public static TimeSpan ToggleKnobDuration => ToggleKnob.Duration;
+
+    /// <summary>The knob stretching under the pointer and back.</summary>
+    public static SpringCurve ToggleStretch { get; } = new(0.20, 0.9);
+
+    public static TimeSpan ToggleStretchDuration => ToggleStretch.Duration;
+
     // ---- Charts (driven by ChartControl.Growth, linear time eased per mark) ----
 
     /// <summary>Columns rise from the baseline with a small bounce (about 3 % overshoot)...</summary>

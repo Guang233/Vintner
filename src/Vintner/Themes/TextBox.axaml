@@ -1,13 +1,14 @@
 <!--
-    Text field (Figma "Text Field"): one fill, no stroke. Sunken at rest, neutral on hover.
-    Focused, the field lifts instead of tinting: it takes the elevated surface with a thin accent
-    ring and a soft accent glow, and its leading icon turns accent. Danger tint on validation
-    errors. Pill for single-line, rounded rectangle for multi-line. Use InnerLeftContent for a
-    leading icon.
+    Text field (Figma "Text Field"): one translucent fill (fill/field), so a field reads as a
+    field on the window and inside islands alike; a step stronger on hover. Focused, a 2 px
+    accent ring appears 2 px outside the field, closing in from further out, with no glow; the
+    leading icon turns accent. Danger tint (and a danger ring) on validation errors. Pill for
+    single-line, rounded rectangle for multi-line. Use InnerLeftContent for a leading icon.
 -->
 <ResourceDictionary xmlns="https://github.com/avaloniaui"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-                    xmlns:loc="using:Vintner.Localization">
+                    xmlns:loc="using:Vintner.Localization"
+                    xmlns:anim="using:Vintner.Animation">
 
     <!-- One menu for all text fields; a flyout attaches to whichever field opens it. -->
     <MenuFlyout x:Key="VtTextBoxContextFlyout" Placement="Pointer">
@@ -28,10 +29,29 @@
                   Command="{Binding $parent[TextBox].SelectAll}" />
     </MenuFlyout>
 
+    <!--
+        The focus ring of fields (text fields, selects): 2 px of accent, 2 px outside the field.
+        At rest it waits 4 px further out, invisible, and closes in when the field takes focus.
+    -->
+    <ControlTheme x:Key="VtFocusRing" TargetType="Border">
+        <Setter Property="IsHitTestVisible" Value="False" />
+        <Setter Property="BorderThickness" Value="2" />
+        <Setter Property="BorderBrush" Value="{DynamicResource VtAccentDefault}" />
+        <Setter Property="CornerRadius" Value="{StaticResource VtRadiusFull}" />
+        <Setter Property="Opacity" Value="0" />
+        <Setter Property="Margin" Value="-8" />
+        <Setter Property="Transitions">
+            <Transitions>
+                <DoubleTransition Property="Opacity" Duration="{StaticResource VtDurationFast}" Easing="CubicEaseOut" />
+                <ThicknessTransition Property="Margin" Duration="{x:Static anim:Springs.SnappyDuration}" Easing="{x:Static anim:Springs.Snappy}" />
+            </Transitions>
+        </Setter>
+    </ControlTheme>
+
     <ControlTheme x:Key="{x:Type TextBox}" TargetType="TextBox">
         <Setter Property="ContextFlyout" Value="{StaticResource VtTextBoxContextFlyout}" />
         <Setter Property="Foreground" Value="{DynamicResource VtTextPrimary}" />
-        <Setter Property="Background" Value="{DynamicResource VtBgSunken}" />
+        <Setter Property="Background" Value="{DynamicResource VtFillField}" />
         <Setter Property="PlaceholderForeground" Value="{DynamicResource VtTextTertiary}" />
         <Setter Property="CaretBrush" Value="{DynamicResource VtAccentDefault}" />
         <Setter Property="SelectionBrush" Value="{DynamicResource VtAccentSubtlePressed}" />
@@ -46,6 +66,8 @@
         <Setter Property="Template">
             <ControlTemplate>
                 <DataValidationErrors>
+                    <Panel>
+                    <Border Name="PART_FocusRing" Theme="{StaticResource VtFocusRing}" />
                     <Border Name="PART_BorderElement"
                             Background="{TemplateBinding Background}"
                             CornerRadius="{TemplateBinding CornerRadius}"
@@ -53,7 +75,6 @@
                         <Border.Transitions>
                             <Transitions>
                                 <BrushTransition Property="Background" Duration="{StaticResource VtDurationFast}" />
-                                <BoxShadowsTransition Property="BoxShadow" Duration="{StaticResource VtDurationBase}" Easing="CubicEaseOut" />
                             </Transitions>
                         </Border.Transitions>
                         <Grid ColumnDefinitions="Auto,*,Auto" Margin="{TemplateBinding Padding}">
@@ -110,21 +131,31 @@
                                               IsVisible="{TemplateBinding InnerRightContent, Converter={x:Static ObjectConverters.IsNotNull}}" />
                         </Grid>
                     </Border>
+                    </Panel>
                 </DataValidationErrors>
             </ControlTemplate>
         </Setter>
 
+        <Style Selector="^[AcceptsReturn=True] /template/ Border#PART_FocusRing">
+            <Setter Property="CornerRadius" Value="20" />
+        </Style>
         <Style Selector="^[AcceptsReturn=True]">
             <Setter Property="CornerRadius" Value="{StaticResource VtRadiusLg}" />
             <Setter Property="Padding" Value="14,10" />
             <Setter Property="VerticalContentAlignment" Value="Top" />
         </Style>
         <Style Selector="^:pointerover /template/ Border#PART_BorderElement">
-            <Setter Property="Background" Value="{DynamicResource VtFillSecondary}" />
+            <Setter Property="Background" Value="{DynamicResource VtFillFieldHover}" />
         </Style>
         <Style Selector="^:focus-within /template/ Border#PART_BorderElement">
-            <Setter Property="Background" Value="{DynamicResource VtBgElevated}" />
-            <Setter Property="BoxShadow" Value="{DynamicResource VtShadowFieldFocus}" />
+            <Setter Property="Background" Value="{DynamicResource VtFillField}" />
+        </Style>
+        <Style Selector="^:focus-within /template/ Border#PART_FocusRing">
+            <Setter Property="Opacity" Value="1" />
+            <Setter Property="Margin" Value="-4" />
+        </Style>
+        <Style Selector="^:error /template/ Border#PART_FocusRing">
+            <Setter Property="BorderBrush" Value="{DynamicResource VtStatusDangerFg}" />
         </Style>
         <Style Selector="^:focus-within /template/ ContentPresenter#PART_LeftContent">
             <Setter Property="Foreground" Value="{DynamicResource VtTextAccent}" />
