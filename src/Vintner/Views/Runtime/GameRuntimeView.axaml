@@ -21,7 +21,7 @@
             <Setter Property="TextWrapping" Value="Wrap" />
         </Style>
         <Style Selector="TextBlock.Warning">
-            <Setter Property="Foreground" Value="{DynamicResource SukiWarningColor}" />
+            <Setter Property="Foreground" Value="{DynamicResource VtStatusWarningFg}" />
             <Setter Property="FontSize" Value="12" />
             <Setter Property="TextWrapping" Value="Wrap" />
         </Style>
@@ -69,11 +69,11 @@
                 <StackPanel>
                     <TextBlock Classes="Section" Text="{loc:Loc Runtime.Template}" />
                     <Border IsVisible="{Binding ShowTemplateSuggestion}" CornerRadius="10" Padding="12,8" Margin="0,8,0,0"
-                            Background="{DynamicResource SukiPrimaryColor10}">
+                            Background="{DynamicResource VtAccentSubtle}">
                         <Grid ColumnDefinitions="Auto,*,Auto">
-                            <mi:MaterialIcon Kind="AutoFix" Foreground="{DynamicResource SukiPrimaryColor}" VerticalAlignment="Center" />
+                            <mi:MaterialIcon Kind="AutoFix" Foreground="{DynamicResource VtTextAccent}" VerticalAlignment="Center" />
                             <TextBlock Grid.Column="1" Margin="10,0" Text="{loc:Loc Runtime.Template.Suggestion}" TextWrapping="Wrap" VerticalAlignment="Center" />
-                            <Button Grid.Column="2" Classes="Flat" Content="{loc:Loc Runtime.Template.ApplySuggested}" Command="{Binding ApplySuggestedTemplateCommand}" />
+                            <Button Grid.Column="2" Classes="Primary" Content="{loc:Loc Runtime.Template.ApplySuggested}" Command="{Binding ApplySuggestedTemplateCommand}" />
                         </Grid>
                     </Border>
                     <TextBlock Classes="Hint" Margin="0,8,0,0" Text="{Binding TemplateText}" />
@@ -136,7 +136,7 @@
                     <TextBlock Classes="Hint" Text="{loc:Loc Runtime.Winetricks.Hint}" Margin="0,4,0,8" />
                     <Grid ColumnDefinitions="*,Auto">
                         <TextBox Text="{Binding VerbsText}" FontFamily="monospace" PlaceholderText="vcrun2022 d3dx9" />
-                        <Button Grid.Column="1" Classes="Flat" Margin="8,0,0,0" Content="{loc:Loc Runtime.Install}"
+                        <Button Grid.Column="1" Classes="Primary" Margin="8,0,0,0" Content="{loc:Loc Runtime.Install}"
                                 Command="{Binding InstallVerbsCommand}" />
                     </Grid>
                     <ItemsControl ItemsSource="{x:Static rt:GameRuntimeViewModel.SuggestedVerbs}" Margin="0,8,0,0">
@@ -164,7 +164,7 @@
             <StackPanel>
                 <Grid ColumnDefinitions="*,Auto">
                     <TextBlock Classes="Section" Text="{loc:Loc Runtime.Environment}" VerticalAlignment="Center" />
-                    <Button Grid.Column="1" Classes="Flat" IsEnabled="{Binding CanSave}"
+                    <Button Grid.Column="1" Classes="Primary" IsEnabled="{Binding CanSave}"
                             Content="{loc:Loc Common.Save}" Command="{Binding SaveWrappersCommand}" />
                 </Grid>
 

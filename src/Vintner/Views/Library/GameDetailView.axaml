@@ -422,7 +422,7 @@
                                         <TextBlock Classes="Label" Margin="0" Text="{loc:Loc Metadata.Locked}" />
                                     </StackPanel>
                                     <TextBlock Text="{Binding LockedFieldsText}" FontSize="12" TextWrapping="Wrap" />
-                                    <Button Classes="Basic" HorizontalAlignment="Left" Padding="0,2" Content="{loc:Loc Metadata.Unlock}"
+                                    <Button Classes="Ghost Small" HorizontalAlignment="Left" Padding="0,2" Content="{loc:Loc Metadata.Unlock}"
                                             Command="{Binding UnlockFieldsCommand}" />
                                 </StackPanel>
                             </StackPanel>
@@ -500,7 +500,7 @@
                                         <DataTemplate x:DataType="lib:ProfileEditorViewModel">
                                             <DockPanel>
                                                 <Border DockPanel.Dock="Right" IsVisible="{Binding IsDefault}" CornerRadius="6" Padding="6,1"
-                                                        Background="{DynamicResource SukiPrimaryColor10}">
+                                                        Background="{DynamicResource VtAccentSubtle}">
                                                     <TextBlock Text="{loc:Loc Profile.Default}" FontSize="11" />
                                                 </Border>
                                                 <TextBlock Text="{Binding DisplayName}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
@@ -509,13 +509,13 @@
                                     </ListBox.ItemTemplate>
                                 </ListBox>
                                 <WrapPanel>
-                                    <Button Classes="Basic" Command="{Binding AddProfileCommand}" ToolTip.Tip="{loc:Loc Profile.Add}">
+                                    <Button Classes="Icon Small" Command="{Binding AddProfileCommand}" ToolTip.Tip="{loc:Loc Profile.Add}">
                                         <mi:MaterialIcon Kind="Plus" />
                                     </Button>
-                                    <Button Classes="Basic" Command="{Binding DeleteProfileCommand}" ToolTip.Tip="{loc:Loc Profile.Delete}">
+                                    <Button Classes="Icon Small" Command="{Binding DeleteProfileCommand}" ToolTip.Tip="{loc:Loc Profile.Delete}">
                                         <mi:MaterialIcon Kind="DeleteOutline" />
                                     </Button>
-                                    <Button Classes="Basic" Command="{Binding SetDefaultProfileCommand}" ToolTip.Tip="{loc:Loc Profile.SetDefault}">
+                                    <Button Classes="Icon Small" Command="{Binding SetDefaultProfileCommand}" ToolTip.Tip="{loc:Loc Profile.SetDefault}">
                                         <mi:MaterialIcon Kind="StarOutline" />
                                     </Button>
                                 </WrapPanel>
@@ -546,12 +546,12 @@
                         </controls:Island>
                     </Grid>
         <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Margin="0,12,0,0">
-                        <TextBlock Text="{Binding ProfileError}" Foreground="{DynamicResource SukiDangerColor}" VerticalAlignment="Center"
+                        <TextBlock Text="{Binding ProfileError}" Foreground="{DynamicResource VtStatusDangerFg}" VerticalAlignment="Center"
                                    IsVisible="{Binding ProfileError, Converter={x:Static ObjectConverters.IsNotNull}}" />
                         <Button Content="{loc:Loc Detail.Preview}" Command="{Binding PreviewCommand}" />
                         <Button Content="{loc:Loc Profile.Launch}" Command="{Binding LaunchProfileCommand}"
                                 CommandParameter="{Binding SelectedProfile}" IsEnabled="{Binding Item.CanLaunch}" />
-                        <Button Classes="Flat" Content="{loc:Loc Common.Save}" Command="{Binding SaveProfilesCommand}" />
+                        <Button Classes="Primary" Content="{loc:Loc Common.Save}" Command="{Binding SaveProfilesCommand}" />
                     </StackPanel>
                     </StackPanel>
                 </TabItem>
@@ -574,13 +574,13 @@
                                 </ListBox.ItemTemplate>
                             </ListBox>
                             <StackPanel Orientation="Horizontal" Spacing="4">
-                                <Button Classes="Basic" Command="{Binding RefreshLogsCommand}" ToolTip.Tip="{loc:Loc Log.Refresh}">
+                                <Button Classes="Icon Small" Command="{Binding RefreshLogsCommand}" ToolTip.Tip="{loc:Loc Log.Refresh}">
                                     <mi:MaterialIcon Kind="Refresh" />
                                 </Button>
-                                <Button Classes="Basic" Command="{Binding CopyLogCommand}" ToolTip.Tip="{loc:Loc Log.Copy}" IsEnabled="{Binding HasLogs}">
+                                <Button Classes="Icon Small" Command="{Binding CopyLogCommand}" ToolTip.Tip="{loc:Loc Log.Copy}" IsEnabled="{Binding HasLogs}">
                                     <mi:MaterialIcon Kind="ContentCopy" />
                                 </Button>
-                                <Button Classes="Basic" Command="{Binding OpenLogFolderCommand}" ToolTip.Tip="{loc:Loc Logs.OpenFolder}">
+                                <Button Classes="Icon Small" Command="{Binding OpenLogFolderCommand}" ToolTip.Tip="{loc:Loc Logs.OpenFolder}">
                                     <mi:MaterialIcon Kind="FolderOpenOutline" />
                                 </Button>
                             </StackPanel>
@@ -612,8 +612,8 @@
                                         <controls:Island Padding="12">
                                             <StackPanel Spacing="6">
                                                 <StackPanel Orientation="Horizontal" Spacing="8">
-                                                    <mi:MaterialIcon Kind="AlertCircleOutline" Foreground="{DynamicResource SukiDangerColor}" IsVisible="{Binding IsCrash}" />
-                                                    <mi:MaterialIcon Kind="InformationOutline" Foreground="{DynamicResource SukiWarningColor}" IsVisible="{Binding !IsCrash}" />
+                                                    <mi:MaterialIcon Kind="AlertCircleOutline" Foreground="{DynamicResource VtStatusDangerFg}" IsVisible="{Binding IsCrash}" />
+                                                    <mi:MaterialIcon Kind="InformationOutline" Foreground="{DynamicResource VtStatusWarningFg}" IsVisible="{Binding !IsCrash}" />
                                                     <SelectableTextBlock Text="{Binding Message}" TextWrapping="Wrap" MaxWidth="640" />
                                                 </StackPanel>
                                                 <Expander Header="{loc:Loc Logs.Evidence}" IsVisible="{Binding HasEvidence}" HorizontalAlignment="Stretch">

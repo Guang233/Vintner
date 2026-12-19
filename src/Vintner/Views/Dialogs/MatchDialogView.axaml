@@ -24,7 +24,7 @@
             <Setter Property="Background" Value="Transparent" />
         </Style>
         <Style Selector="Border.Result:pointerover">
-            <Setter Property="Background" Value="{DynamicResource SukiPrimaryColor10}" />
+            <Setter Property="Background" Value="{DynamicResource VtAccentSubtle}" />
         </Style>
     </UserControl.Styles>
     <Grid RowDefinitions="Auto,Auto,Auto,*,Auto" Height="560">
@@ -37,7 +37,7 @@
                 </TextBox.KeyBindings>
             </TextBox>
             <ComboBox Grid.Column="2" HorizontalAlignment="Stretch" ItemsSource="{Binding Providers}" SelectedItem="{Binding SelectedProvider}" />
-            <Button Grid.Column="4" Classes="Flat" Command="{Binding SearchCommand}">
+            <Button Grid.Column="4" Classes="Primary" Command="{Binding SearchCommand}">
                 <mi:MaterialIcon Kind="Magnify" />
             </Button>
         </Grid>
@@ -65,11 +65,11 @@
                                         </StackPanel>
                                     </StackPanel>
                                     <TextBlock Grid.Column="2" Text="{Binding ConfidenceText}" Opacity="0.6" VerticalAlignment="Center" Margin="0,0,8,0" />
-                                    <Button Grid.Column="3" Classes="Basic" VerticalAlignment="Center" ToolTip.Tip="{loc:Loc Metadata.Match.Open}"
+                                    <Button Grid.Column="3" Classes="Icon Small" VerticalAlignment="Center" ToolTip.Tip="{loc:Loc Metadata.Match.Open}"
                                             Command="{Binding $parent[UserControl].((d:MatchDialogViewModel)DataContext).OpenCommand}" CommandParameter="{Binding}">
                                         <mi:MaterialIcon Kind="OpenInNew" />
                                     </Button>
-                                    <Button Grid.Column="4" Classes="Flat" VerticalAlignment="Center" Content="{loc:Loc Metadata.Match.Use}"
+                                    <Button Grid.Column="4" Classes="Primary" VerticalAlignment="Center" Content="{loc:Loc Metadata.Match.Use}"
                                             Command="{Binding $parent[UserControl].((d:MatchDialogViewModel)DataContext).ChooseCommand}" CommandParameter="{Binding}" />
                                 </Grid>
                             </Border>

@@ -35,17 +35,17 @@
                             <TextBox Text="{Binding From}" PlaceholderText="{loc:Loc Backup.Import.From}" />
                             <mi:MaterialIcon Grid.Column="1" Kind="ArrowRight" Margin="8,0" Opacity="0.6" />
                             <TextBox Grid.Column="2" Text="{Binding To}" PlaceholderText="{loc:Loc Backup.Import.To}" />
-                            <Button Grid.Column="3" Margin="6,0,0,0" Classes="Basic" Command="{Binding BrowseCommand}" ToolTip.Tip="{loc:Loc Common.Browse}">
+                            <Button Grid.Column="3" Margin="6,0,0,0" Classes="Icon Small" Command="{Binding BrowseCommand}" ToolTip.Tip="{loc:Loc Common.Browse}">
                                 <mi:MaterialIcon Kind="FolderOpenOutline" />
                             </Button>
-                            <Button Grid.Column="4" Classes="Basic" Command="{Binding RemoveCommand}" ToolTip.Tip="{loc:Loc Common.Delete}">
+                            <Button Grid.Column="4" Classes="Icon Small" Command="{Binding RemoveCommand}" ToolTip.Tip="{loc:Loc Common.Delete}">
                                 <mi:MaterialIcon Kind="Close" />
                             </Button>
                         </Grid>
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
-            <Button HorizontalAlignment="Left" Classes="Basic" Command="{Binding AddMappingCommand}">
+            <Button HorizontalAlignment="Left" Classes="Ghost Small" Command="{Binding AddMappingCommand}">
                 <StackPanel Orientation="Horizontal" Spacing="6">
                     <mi:MaterialIcon Kind="Plus" />
                     <TextBlock Text="{loc:Loc Backup.Import.AddPath}" />
@@ -57,7 +57,7 @@
 
         <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Margin="0,8,0,0">
             <Button Content="{loc:Loc Common.Cancel}" Command="{Binding CancelCommand}" />
-            <Button Classes="Flat" Content="{loc:Loc Backup.Import.Run}" Command="{Binding ImportCommand}" />
+            <Button Classes="Primary" Content="{loc:Loc Backup.Import.Run}" Command="{Binding ImportCommand}" />
         </StackPanel>
     </StackPanel>
 </UserControl>

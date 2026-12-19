@@ -21,13 +21,13 @@
         <Style Selector="Border.Level">
             <Setter Property="Width" Value="18" />
             <Setter Property="CornerRadius" Value="3" />
-            <Setter Property="Background" Value="{DynamicResource SukiControlBorderBrush}" />
+            <Setter Property="Background" Value="{DynamicResource VtFillControlOff}" />
         </Style>
         <Style Selector="Border.Level.Warning">
-            <Setter Property="Background" Value="{DynamicResource SukiWarningColor}" />
+            <Setter Property="Background" Value="{DynamicResource VtStatusWarningFg}" />
         </Style>
         <Style Selector="Border.Level.Error">
-            <Setter Property="Background" Value="{DynamicResource SukiDangerColor}" />
+            <Setter Property="Background" Value="{DynamicResource VtStatusDangerSolid}" />
         </Style>
         <Style Selector="Border.Level.Warning TextBlock, Border.Level.Error TextBlock">
             <Setter Property="Foreground" Value="White" />
@@ -36,7 +36,7 @@
             <Setter Property="Opacity" Value="0.6" />
         </Style>
         <Style Selector="SelectableTextBlock.Message.Error">
-            <Setter Property="Foreground" Value="{DynamicResource SukiDangerColor}" />
+            <Setter Property="Foreground" Value="{DynamicResource VtStatusDangerFg}" />
         </Style>
     </UserControl.Styles>
     <StackPanel Spacing="12">
@@ -51,13 +51,13 @@
                 </Border>
             </StackPanel>
             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4">
-                <Button Classes="Basic" Command="{Binding RefreshCommand}" ToolTip.Tip="{loc:Loc Log.Refresh}">
+                <Button Classes="Icon Small" Command="{Binding RefreshCommand}" ToolTip.Tip="{loc:Loc Log.Refresh}">
                     <mi:MaterialIcon Kind="Refresh" />
                 </Button>
-                <Button Classes="Basic" Command="{Binding CopyCommand}" ToolTip.Tip="{loc:Loc Log.Copy}">
+                <Button Classes="Icon Small" Command="{Binding CopyCommand}" ToolTip.Tip="{loc:Loc Log.Copy}">
                     <mi:MaterialIcon Kind="ContentCopy" />
                 </Button>
-                <Button Classes="Basic" Command="{Binding OpenFolderCommand}" ToolTip.Tip="{loc:Loc Log.OpenFolder}">
+                <Button Classes="Icon Small" Command="{Binding OpenFolderCommand}" ToolTip.Tip="{loc:Loc Log.OpenFolder}">
                     <mi:MaterialIcon Kind="FolderOpenOutline" />
                 </Button>
             </StackPanel>
@@ -71,7 +71,7 @@
             <TextBox Grid.Column="3" Margin="8,0,0,0" Text="{Binding SearchText}" PlaceholderText="{loc:Loc Log.Search}" />
         </Grid>
         <Border IsVisible="{Binding HasFiles}" Height="460" CornerRadius="6" BorderThickness="1"
-                BorderBrush="{DynamicResource SukiControlBorderBrush}">
+                BorderBrush="{DynamicResource VtBorderDefault}">
             <ListBox x:Name="EntryList" ItemsSource="{Binding Entries}" Background="Transparent" Padding="4">
                 <ListBox.Styles>
                     <Style Selector="ListBoxItem">
@@ -107,7 +107,7 @@
                     <TextBlock Text="{loc:Loc Log.Export}" />
                 </StackPanel>
             </Button>
-            <Button Grid.Column="2" Classes="Flat" Content="{loc:Loc Common.Close}" Command="{Binding CloseCommand}" />
+            <Button Grid.Column="2" Classes="Primary" Content="{loc:Loc Common.Close}" Command="{Binding CloseCommand}" />
         </Grid>
     </StackPanel>
 </UserControl>

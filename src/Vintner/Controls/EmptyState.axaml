@@ -10,10 +10,10 @@
             <ControlTemplate>
                 <StackPanel MaxWidth="440" Spacing="12" HorizontalAlignment="Center">
                     <Border Width="88" Height="88" CornerRadius="44" HorizontalAlignment="Center"
-                            Background="{DynamicResource SukiPrimaryColor10}">
+                            Background="{DynamicResource VtAccentSubtle}">
                         <mi:MaterialIcon Width="44" Height="44"
                                          Kind="{TemplateBinding Icon}"
-                                         Foreground="{DynamicResource SukiPrimaryColor}" />
+                                         Foreground="{DynamicResource VtTextAccent}" />
                     </Border>
                     <TextBlock Margin="0,8,0,0"
                                HorizontalAlignment="Center"
