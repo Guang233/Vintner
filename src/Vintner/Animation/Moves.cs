@@ -21,6 +21,16 @@ public static class Moves
     public static Entrance PageUp { get; } = PageDown.Mirrored;
 
     /// <summary>
+    /// The sidebar's selection handed over to the group below (settings): the drop grows in from
+    /// 90 % and 8 px above, just enough to say where it came from, while the old one shrinks away
+    /// by the same numbers. Crossing the empty space between the groups would take far too long.
+    /// </summary>
+    public static Entrance SelectionDown { get; } = new(Springs.Snappy, TimeSpan.FromMilliseconds(120), Y: -8, Scale: 0.9);
+
+    /// <summary>Back to the group above: the same hand-over from below.</summary>
+    public static Entrance SelectionUp { get; } = SelectionDown.Mirrored;
+
+    /// <summary>
     /// A game's detail page opening over the library: grows from 98.5 % at the top centre (where
     /// the hero is) while it fades in, like a card being brought forward.
     /// </summary>

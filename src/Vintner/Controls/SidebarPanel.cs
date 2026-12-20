@@ -5,10 +5,10 @@ namespace Vintner.Controls;
 
 /// <summary>
 /// Items panel of the sidebar: stacks the items from the top and keeps the last
-/// <see cref="BottomCount"/> items (settings) at the bottom, so one list, and one selection drop,
+/// <see cref="BottomCount"/> items (settings) at the bottom, so one list, and one selection,
 /// covers both groups (Figma "Sidebar island").
 /// </summary>
-public sealed class SidebarPanel : Panel
+public sealed class SidebarPanel : Panel, IItemGroups
 {
     public static readonly StyledProperty<int> BottomCountProperty =
         AvaloniaProperty.Register<SidebarPanel, int>(nameof(BottomCount), 1);
@@ -32,6 +32,10 @@ public sealed class SidebarPanel : Panel
         get => GetValue(SpacingProperty);
         set => SetValue(SpacingProperty, value);
     }
+
+    private int BottomStart => Math.Max(0, Children.Count - BottomCount);
+
+    public bool InSameGroup(int firstIndex, int secondIndex) => (firstIndex < BottomStart) == (secondIndex < BottomStart);
 
     protected override Size MeasureOverride(Size availableSize)
     {
@@ -57,7 +61,7 @@ public sealed class SidebarPanel : Panel
 
     protected override Size ArrangeOverride(Size finalSize)
     {
-        var bottomStart = Math.Max(0, Children.Count - BottomCount);
+        var bottomStart = BottomStart;
 
         var y = 0.0;
         for (var i = 0; i < bottomStart; i++)

@@ -17,7 +17,9 @@ namespace Vintner.Controls;
 /// Each edge is a spring of its own. The edge on the side the drop moves to uses the snappy
 /// spring and the other edge the bouncy one, so the drop first stretches over the new item and
 /// then contracts onto it. The springs are integrated frame by frame, so a new selection during
-/// a move continues from the current position and velocity.
+/// a move continues from the current position and velocity. When the items panel has groups
+/// (<see cref="IItemGroups"/>), the drop does not cross the space between them: it fades out in
+/// one group while a new one enters the other.
 /// </remarks>
 public sealed class SelectionDrop : Control
 {
@@ -28,10 +30,11 @@ public sealed class SelectionDrop : Control
     private const double RestDistance = 0.05;
     private const double RestVelocity = 0.5;
 
-    private readonly Edge[] _edges = [new(), new(), new(), new()]; // left, top, right, bottom
     private SelectingItemsControl? _owner;
+    private Shape? _shape; // null while nothing is selected
+    private Shape? _leaving; // fading out in the group the selection left
+    private int _index; // of the item the shape belongs to
     private CornerRadius _radius;
-    private bool _visible;
     private bool _animateNext;
     private bool _frameRequested;
     private TimeSpan? _lastFrame;
@@ -49,7 +52,7 @@ public sealed class SelectionDrop : Control
     }
 
     /// <summary>The drop's current rectangle, or null while nothing is selected.</summary>
-    public Rect? Current => _visible ? new Rect(new Point(_edges[0].X, _edges[1].X), new Point(_edges[2].X, _edges[3].X)) : null;
+    public Rect? Current => _shape?.Current;
 
     /// <summary>True while the drop is moving to the selected item.</summary>
     public bool IsMoving => _frameRequested;
@@ -65,7 +68,7 @@ public sealed class SelectionDrop : Control
 
         _owner.SelectionChanged += OnSelectionChanged;
         LayoutUpdated += OnLayoutUpdated;
-        _visible = false;
+        Clear();
     }
 
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
@@ -82,33 +85,33 @@ public sealed class SelectionDrop : Control
         _lastFrame = null;
     }
 
-    private void OnSelectionChanged(object? sender, SelectionChangedEventArgs e) => _animateNext = _visible;
+    private void OnSelectionChanged(object? sender, SelectionChangedEventArgs e) => _animateNext = _shape is not null;
 
     // Runs after every layout pass, so the drop also follows items that resize or move.
     private void OnLayoutUpdated(object? sender, EventArgs e)
     {
-        var target = FindTarget(out var radius);
-        if (target is null)
+        if (FindTarget(out var radius) is not { } rect)
         {
-            if (_visible)
+            if (_shape is not null)
             {
-                _visible = false;
+                Clear();
                 InvalidateVisual();
             }
 
             return;
         }
 
+        var index = _owner!.SelectedIndex;
+        var changesGroup = _owner.ItemsPanelRoot is IItemGroups groups && !groups.InSameGroup(_index, index);
+        _index = index;
         _radius = radius;
-        var rect = target.Value;
-        if (!_visible)
+        if (_shape is null)
         {
             Snap(rect);
             return;
         }
 
-        if (_edges[0].Target.Equals(rect.Left) && _edges[1].Target.Equals(rect.Top) &&
-            _edges[2].Target.Equals(rect.Right) && _edges[3].Target.Equals(rect.Bottom))
+        if (_shape.Target == rect)
         {
             return;
         }
@@ -120,7 +123,16 @@ public sealed class SelectionDrop : Control
         else if (_animateNext || _frameRequested)
         {
             _animateNext = false;
-            MoveTo(rect);
+            if (changesGroup)
+            {
+                HandOver(_shape, rect);
+            }
+            else
+            {
+                _shape.FlowTo(rect);
+            }
+
+            RequestFrame();
         }
         else
         {
@@ -150,41 +162,28 @@ public sealed class SelectionDrop : Control
         return new Rect(origin, container.Bounds.Size);
     }
 
+    private void Clear()
+    {
+        _shape = null;
+        _leaving = null;
+    }
+
     private void Snap(Rect rect)
     {
-        _edges[0].Reset(rect.Left);
-        _edges[1].Reset(rect.Top);
-        _edges[2].Reset(rect.Right);
-        _edges[3].Reset(rect.Bottom);
-        _visible = true;
+        _shape = new Shape(rect);
+        _leaving = null;
         _frameRequested = false;
         _lastFrame = null;
         _animateNext = false;
         InvalidateVisual();
     }
 
-    private void MoveTo(Rect rect)
+    private void HandOver(Shape shape, Rect rect)
     {
-        var current = Current!.Value;
-        SetAxis(_edges[0], _edges[2], rect.Left, rect.Right, rect.Center.X - current.Center.X);
-        SetAxis(_edges[1], _edges[3], rect.Top, rect.Bottom, rect.Center.Y - current.Center.Y);
-        RequestFrame();
-    }
-
-    // The edge on the side of the movement leads on the snappy spring; the other trails on the bouncy one.
-    private static void SetAxis(Edge start, Edge end, double startTarget, double endTarget, double movement)
-    {
-        start.Target = startTarget;
-        end.Target = endTarget;
-        if (Math.Abs(movement) < 0.5)
-        {
-            start.Spring = Springs.Snappy;
-            end.Spring = Springs.Snappy;
-            return;
-        }
-
-        start.Spring = movement > 0 ? Springs.Bouncy : Springs.Snappy;
-        end.Spring = movement > 0 ? Springs.Snappy : Springs.Bouncy;
+        var entrance = rect.Y > shape.Current.Y ? Moves.SelectionDown : Moves.SelectionUp;
+        shape.Leave(entrance);
+        _leaving = shape;
+        _shape = Shape.Enter(rect, entrance);
     }
 
     private void RequestFrame()
@@ -196,7 +195,7 @@ public sealed class SelectionDrop : Control
 
         if (TopLevel.GetTopLevel(this) is not { } topLevel)
         {
-            Snap(new Rect(new Point(_edges[0].Target, _edges[1].Target), new Point(_edges[2].Target, _edges[3].Target)));
+            Snap(_shape!.Target);
             return;
         }
 
@@ -219,13 +218,9 @@ public sealed class SelectionDrop : Control
         Advance(elapsed);
         InvalidateVisual();
 
-        if (_edges.All(edge => edge.AtRest))
+        if (_leaving is null && _shape is null or { AtRest: true })
         {
-            foreach (var edge in _edges)
-            {
-                edge.Reset(edge.Target);
-            }
-
+            _shape?.Settle();
             _lastFrame = null;
             return;
         }
@@ -239,52 +234,166 @@ public sealed class SelectionDrop : Control
         while (seconds > 0)
         {
             var step = Math.Min(seconds, MaxStep);
-            foreach (var edge in _edges)
-            {
-                edge.Step(step);
-            }
-
+            _shape?.Step(step);
+            _leaving?.Step(step);
             seconds -= step;
+        }
+
+        if (_leaving is { Opacity: <= 0 })
+        {
+            _leaving = null;
         }
     }
 
     public override void Render(DrawingContext context)
     {
-        if (!_visible || Fill is not { } fill || Current is not { } rect || rect.Width <= 0 || rect.Height <= 0)
+        if (Fill is { } fill)
         {
-            return;
+            _leaving?.Render(context, fill, _radius);
+            _shape?.Render(context, fill, _radius);
+        }
+    }
+
+    /// <summary>A rectangle with each edge on a spring, and a fade.</summary>
+    private sealed class Shape
+    {
+        private readonly Edge _left = new();
+        private readonly Edge _top = new();
+        private readonly Edge _right = new();
+        private readonly Edge _bottom = new();
+        private readonly Edge[] _edges;
+        private double _fadePerSecond;
+
+        public Shape(Rect rect)
+        {
+            _edges = [_left, _top, _right, _bottom];
+            Target = rect;
+            Settle();
         }
 
-        // Corner radii of pills (9999) are limited to half the shorter side.
-        var max = Math.Min(rect.Width, rect.Height) / 2;
-        var radius = new CornerRadius(
-            Math.Min(_radius.TopLeft, max), Math.Min(_radius.TopRight, max),
-            Math.Min(_radius.BottomRight, max), Math.Min(_radius.BottomLeft, max));
-        context.DrawRectangle(fill, null, new RoundedRect(rect, radius));
+        public Rect Current => new(new Point(_left.X, _top.X), new Point(_right.X, _bottom.X));
+
+        public Rect Target { get; private set; }
+
+        public double Opacity { get; private set; } = 1;
+
+        public bool AtRest => Opacity >= 1 && _edges.All(edge => edge.AtRest);
+
+        /// <summary>A new shape that plays <paramref name="entrance"/> onto <paramref name="rect"/>.</summary>
+        public static Shape Enter(Rect rect, Entrance entrance)
+        {
+            var start = Scale(rect, entrance.Scale).Translate(new Vector(entrance.X, entrance.Y));
+            var shape = new Shape(start) { Opacity = entrance.Opacity, _fadePerSecond = 1 / entrance.Fade.TotalSeconds };
+            shape.MoveTo(rect, entrance.Spring);
+            return shape;
+        }
+
+        /// <summary>The counterpart of <see cref="Enter"/>: shrinks and fades out in place.</summary>
+        public void Leave(Entrance entrance)
+        {
+            _fadePerSecond = -1 / entrance.Fade.TotalSeconds;
+            MoveTo(Scale(Current, entrance.Scale), entrance.Spring);
+        }
+
+        /// <summary>Stretches towards <paramref name="rect"/>, then contracts onto it.</summary>
+        public void FlowTo(Rect rect)
+        {
+            var movement = rect.Center - Current.Center;
+            MoveTo(rect, Springs.Snappy);
+
+            // The edge on the side of the movement leads on the snappy spring; the other trails on the bouncy one.
+            Trail(_left, _right, movement.X);
+            Trail(_top, _bottom, movement.Y);
+        }
+
+        /// <summary>Ends the movement exactly on the target.</summary>
+        public void Settle()
+        {
+            _left.Reset(Target.Left);
+            _top.Reset(Target.Top);
+            _right.Reset(Target.Right);
+            _bottom.Reset(Target.Bottom);
+        }
+
+        public void Step(double dt)
+        {
+            foreach (var edge in _edges)
+            {
+                edge.Step(dt);
+            }
+
+            Opacity = Math.Clamp(Opacity + _fadePerSecond * dt, 0, 1);
+        }
+
+        public void Render(DrawingContext context, IBrush fill, CornerRadius radius)
+        {
+            var rect = Current;
+            if (rect.Width <= 0 || rect.Height <= 0)
+            {
+                return;
+            }
+
+            // Corner radii of pills (9999) are limited to half the shorter side.
+            var max = Math.Min(rect.Width, rect.Height) / 2;
+            var limited = new CornerRadius(
+                Math.Min(radius.TopLeft, max), Math.Min(radius.TopRight, max),
+                Math.Min(radius.BottomRight, max), Math.Min(radius.BottomLeft, max));
+            using (context.PushOpacity(Opacity))
+            {
+                context.DrawRectangle(fill, null, new RoundedRect(rect, limited));
+            }
+        }
+
+        private static Rect Scale(Rect rect, double scale) => rect.CenterRect(new Rect(rect.Size * scale));
+
+        private static void Trail(Edge start, Edge end, double movement)
+        {
+            if (Math.Abs(movement) >= 0.5)
+            {
+                (movement > 0 ? start : end).Spring = Springs.Bouncy;
+            }
+        }
+
+        private void MoveTo(Rect rect, SpringCurve spring)
+        {
+            Target = rect;
+            _left.Aim(rect.Left, spring);
+            _top.Aim(rect.Top, spring);
+            _right.Aim(rect.Right, spring);
+            _bottom.Aim(rect.Bottom, spring);
+        }
     }
 
     private sealed class Edge
     {
-        public double X;
-        public double Velocity;
-        public double Target;
-        public SpringCurve Spring = Springs.Snappy;
+        private double _velocity;
+        private double _target;
 
-        public bool AtRest => Math.Abs(X - Target) < RestDistance && Math.Abs(Velocity) < RestVelocity;
+        public double X { get; private set; }
+
+        public SpringCurve Spring { get; set; } = Springs.Snappy;
+
+        public bool AtRest => Math.Abs(X - _target) < RestDistance && Math.Abs(_velocity) < RestVelocity;
 
         public void Reset(double value)
         {
             X = value;
-            Target = value;
-            Velocity = 0;
+            _target = value;
+            _velocity = 0;
+        }
+
+        public void Aim(double target, SpringCurve spring)
+        {
+            _target = target;
+            Spring = spring;
         }
 
         // Semi-implicit Euler on a unit mass: stable for these stiffnesses at 240 steps per second.
         public void Step(double dt)
         {
-            var acceleration = -Spring.Stiffness * (X - Target) - Spring.Damping * Velocity;
-            Velocity += acceleration * dt;
-            X += Velocity * dt;
+            var acceleration = -Spring.Stiffness * (X - _target) - Spring.Damping * _velocity;
+            _velocity += acceleration * dt;
+            X += _velocity * dt;
         }
     }
 }
