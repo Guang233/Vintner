@@ -81,6 +81,7 @@ public sealed class LayoutSweepTests
             main.ActivePage = libraryPage;
             libraryPage.IsListView = false;
             await Shot(window, $"layout-{name}-library");
+            AssertOneHeaderLine(window, "library");
             AssertCoversFillTheRow(window, name);
             if (name == "min")
             {
@@ -103,6 +104,7 @@ public sealed class LayoutSweepTests
             libraryPage.Visible.Single(v => v.Title == games[0].Title).ShowDetailsCommand.Execute(null);
             await AppFixture.WaitUntil(() => libraryPage.Detail?.HasHeroImage == true);
             await Shot(window, $"layout-{name}-detail");
+            AssertOneHeaderLine(window, "detail");
             var hero = Shown(window).OfType<Border>().Single(b => b.Name == "Hero");
             Assert.InRange(hero.Bounds.Height, 220, Math.Max(220, height * 0.45) + 1);
             AssertColumnsStackWhenNarrow(window, name);
@@ -113,6 +115,7 @@ public sealed class LayoutSweepTests
             stats.Range = 3;
             await AppFixture.WaitUntil(() => stats.Report?.Period.Days > 300);
             await Shot(window, $"layout-{name}-stats");
+            AssertOneHeaderLine(window, "stats");
             AssertColumnsStackWhenNarrow(window, name);
             foreach (var figure in Shown(window).OfType<StatFigure>())
             {
@@ -125,14 +128,17 @@ public sealed class LayoutSweepTests
             main.ActivePage = steam;
             await AppFixture.WaitUntil(() => steam.Apps.Count == 2);
             await Shot(window, $"layout-{name}-steam");
+            AssertOneHeaderLine(window, "steam");
 
             main.ActivePage = runtime;
             await AppFixture.WaitUntil(() => runtime.Installed.Count > 0);
             await Shot(window, $"layout-{name}-runtime");
+            AssertOneHeaderLine(window, "runtime");
             AssertColumnsStackWhenNarrow(window, name);
 
             main.ActivePage = settings;
             await Shot(window, $"layout-{name}-settings");
+            AssertOneHeaderLine(window, "settings");
             var categories = Shown(window).OfType<ListBox>().Single(l => l.Name == "CategoryList");
             var group = Shown(window).OfType<Island>().First(i => i.Classes.Contains("Group"));
             var gap = group.TranslatePoint(default, window)!.Value.X - categories.TranslatePoint(new Avalonia.Point(categories.Bounds.Width, 0), window)!.Value.X;
@@ -220,6 +226,20 @@ public sealed class LayoutSweepTests
         var repeater = Shown(window).OfType<ItemsRepeater>().Single(r => r.Name == "GridRepeater");
         var right = repeater.GetVisualChildren().OfType<Control>().Where(c => c.IsVisible).Max(c => c.Bounds.Right);
         Assert.True(repeater.Bounds.Width - right < 8, $"{name}: {repeater.Bounds.Width - right:0} px left over to the right of the covers");
+    }
+
+    /// <summary>The page title, its toolbar and the window controls share one centre line.</summary>
+    private static void AssertOneHeaderLine(Window window, string page)
+    {
+        double Middle(Visual v) => v.TranslatePoint(new Point(0, v.Bounds.Height / 2), window)!.Value.Y;
+        var line = Middle(Shown(window).OfType<Button>().Single(b => b.Name == "CloseButton"));
+        var header = Shown(window).OfType<Control>().Where(c =>
+            c.Classes.Contains("Title1") || c.Classes.Contains("Toolbar") || c.Classes.Contains("Back")
+            || (c is Avalonia.Controls.Primitives.TabStrip && c.Classes.Contains("Segmented") && c.TranslatePoint(default, window)!.Value.Y < 40));
+        foreach (var part in header)
+        {
+            Assert.True(Math.Abs(Middle(part) - line) < 1.5, $"{page}: {part.GetType().Name} centred at {Middle(part):0.0}, the window controls at {line:0.0}");
+        }
     }
 
     /// <summary>Content columns sit side by side when there is room and stack when there is not.</summary>

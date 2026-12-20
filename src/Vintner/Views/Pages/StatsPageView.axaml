@@ -83,8 +83,8 @@
 
     <DockPanel>
         <!-- Title, the period it covers, and the range. -->
-        <DockPanel DockPanel.Dock="Top" Margin="32,18,20,0">
-            <TabStrip DockPanel.Dock="Right" Classes="Segmented" SelectedIndex="{Binding Range}" Margin="{StaticResource VtWindowControlsInset}">
+        <DockPanel DockPanel.Dock="Top" Margin="32,18,20,0" MinHeight="{StaticResource VtHeaderHeight}">
+            <TabStrip DockPanel.Dock="Right" Classes="Segmented" SelectedIndex="{Binding Range}" Margin="{StaticResource VtWindowControlsInset}" VerticalAlignment="Center">
                 <TabStripItem Content="{loc:Loc Stats.Range.Week}" />
                 <TabStripItem Content="{loc:Loc Stats.Range.Month}" />
                 <TabStripItem Content="{loc:Loc Stats.Range.Year}" />

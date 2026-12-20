@@ -31,8 +31,14 @@
                 <ResourceInclude Source="avares://Vintner/Controls/RunningDot.axaml" />
                 <ResourceInclude Source="avares://Vintner/Controls/EmptyState.axaml" />
             </ResourceDictionary.MergedDictionaries>
-            <!-- Room a page header leaves on its right for the window controls floating there. -->
-            <Thickness x:Key="VtWindowControlsInset">0,0,132,0</Thickness>
+            <!--
+                Every page header is one row this tall, 18 px from the top of the window, so titles,
+                toolbars and the window controls share one centre line (47 px down, level with the
+                sidebar's brand).
+            -->
+            <x:Double x:Key="VtHeaderHeight">58</x:Double>
+            <!-- Room a page header leaves on its right for the window controls floating there (4 × 40 px, and a gap). -->
+            <Thickness x:Key="VtWindowControlsInset">0,0,172,0</Thickness>
         </ResourceDictionary>
     </Application.Resources>
 

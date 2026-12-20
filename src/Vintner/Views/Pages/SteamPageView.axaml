@@ -16,13 +16,6 @@
              x:DataType="pages:SteamPageViewModel">
 
     <UserControl.Styles>
-        <!-- 7 px of padding leave room for a field's focus ring (2 px out, 2 px thick) inside the island. -->
-        <Style Selector="Border.Toolbar">
-            <Setter Property="Background" Value="{DynamicResource VtBgElevated}" />
-            <Setter Property="CornerRadius" Value="27" />
-            <Setter Property="Padding" Value="7" />
-            <Setter Property="BoxShadow" Value="{DynamicResource VtShadowFloat}" />
-        </Style>
 
         <!-- Rows sit in one island; ticked rows take the accent tint. -->
         <Style Selector="Border.AppRow">
@@ -90,7 +83,7 @@
     <Panel>
         <DockPanel Margin="32,18,20,0">
             <!-- Title and the toolbar island. -->
-            <DockPanel DockPanel.Dock="Top">
+            <DockPanel DockPanel.Dock="Top" MinHeight="{StaticResource VtHeaderHeight}">
                 <Border DockPanel.Dock="Right" Classes="Toolbar" Margin="{StaticResource VtWindowControlsInset}" IsVisible="{Binding IsFound}">
                     <StackPanel Orientation="Horizontal" Spacing="2">
                         <TextBox Width="240" Text="{Binding SearchText}" PlaceholderText="{loc:Loc Steam.Search}" IsVisible="{Binding IsGamesSection}">

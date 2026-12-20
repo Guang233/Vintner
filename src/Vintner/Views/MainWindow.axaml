@@ -28,6 +28,10 @@
         WindowDecorations="{OnPlatform Default=BorderOnly, Windows=Full, Linux=None}">
 
     <Window.Styles>
+        <Style Selector="Button.WindowControl mi|MaterialIcon">
+            <Setter Property="Width" Value="18" />
+            <Setter Property="Height" Value="18" />
+        </Style>
         <Style Selector="Border.DragArea">
             <Setter Property="Background" Value="Transparent" />
         </Style>
@@ -104,9 +108,12 @@
         <views:OnboardingView DataContext="{Binding Onboarding}" IsVisible="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).HasOnboarding}" />
         <Border Classes="DragArea" x:Name="OnboardingDragArea" Height="74" VerticalAlignment="Top" IsVisible="{Binding HasOnboarding}" />
 
-        <!-- Window controls: tasks, minimize, maximize, close. -->
-        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,23,20,0">
-            <Button Classes="Icon Small" ToolTip.Tip="{loc:Loc Tasks.Title}" IsVisible="{Binding !HasOnboarding}">
+        <!--
+            Window controls: tasks, minimize, maximize, close. 40 px like the toolbar's own buttons,
+            centred on the page header line: 18 px down plus half of what the header (58) has over them.
+        -->
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,27,20,0">
+            <Button Classes="Icon WindowControl" ToolTip.Tip="{loc:Loc Tasks.Title}" IsVisible="{Binding !HasOnboarding}">
                 <Panel>
                     <mi:MaterialIcon Kind="ProgressClock" />
                     <Border Classes="Count" IsVisible="{Binding Tasks.HasActive}"
@@ -120,13 +127,13 @@
                     </Flyout>
                 </Button.Flyout>
             </Button>
-            <Button x:Name="MinimizeButton" Classes="Icon Small WindowControl" ToolTip.Tip="{loc:Loc Shell.Minimize}">
+            <Button x:Name="MinimizeButton" Classes="Icon WindowControl" ToolTip.Tip="{loc:Loc Shell.Minimize}">
                 <mi:MaterialIcon Kind="WindowMinimize" />
             </Button>
-            <Button x:Name="MaximizeButton" Classes="Icon Small WindowControl">
+            <Button x:Name="MaximizeButton" Classes="Icon WindowControl">
                 <mi:MaterialIcon x:Name="MaximizeIcon" Kind="WindowMaximize" />
             </Button>
-            <Button x:Name="CloseButton" Classes="Icon Small WindowControl" ToolTip.Tip="{loc:Loc Common.Close}">
+            <Button x:Name="CloseButton" Classes="Icon WindowControl" ToolTip.Tip="{loc:Loc Common.Close}">
                 <mi:MaterialIcon Kind="WindowClose" />
             </Button>
         </StackPanel>

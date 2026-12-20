@@ -285,6 +285,49 @@ public sealed class MainWindowTests
         flyout.Hide();
     });
 
+    [Fact]
+    public Task Clearing_finished_tasks_keeps_the_flyout_whole() => Ui.Run(async () =>
+    {
+        using var app = new AppFixture();
+        await app.ApplySettingsAsync(s => s with { Language = "zh-Hans", Appearance = s.Appearance with { Theme = ThemeMode.Light } });
+        app.InitializeAppearance();
+        var window = ShowMainWindow(app);
+        var queue = app.Services.GetRequiredService<ITaskQueue>();
+        var panelVm = app.Services.GetRequiredService<TaskPanelViewModel>();
+        await queue.Enqueue(new BackgroundTaskRequest { Title = Core.Localization.LocalizableText.Of("Task.Demo.Title"), Work = _ => Task.CompletedTask }).Completion;
+        await WaitUntil(() => panelVm.HasFinished);
+
+        var button = window.GetVisualDescendants().OfType<Button>().First(b => b.Flyout is Flyout);
+        var flyout = (Flyout)button.Flyout!;
+        flyout.ShowAt(button);
+        AppFixture.Pump();
+        var panel = (TaskPanelView)flyout.Content!;
+        var popup = TopLevel.GetTopLevel(panel)!;
+        var clear = panel.GetVisualDescendants().OfType<Button>().First(b => b.IsEffectivelyVisible && b.Command == panelVm.ClearFinishedCommand);
+        AssertNotClipped(clear, "the clear button");
+        AppFixture.SaveScreenshot(popup, "task-clear-before-light-zh");
+
+        clear.Command!.Execute(null);
+        AppFixture.Pump();
+        await Task.Delay(400, TestContext.Current.CancellationToken);
+        AppFixture.Pump();
+        AppFixture.SaveScreenshot(popup, "task-clear-after-light-zh");
+        Assert.True(panelVm.IsEmpty);
+        var empty = panel.GetVisualDescendants().OfType<TextBlock>().Single(t => t.IsEffectivelyVisible && t.Text == "没有后台任务");
+        AssertNotClipped(empty, "the empty state");
+        flyout.Hide();
+
+        // Every scroll viewer around the control shows all of it.
+        static void AssertNotClipped(Visual visual, string what)
+        {
+            foreach (var viewport in visual.GetVisualAncestors().OfType<Avalonia.Controls.Presenters.ScrollContentPresenter>())
+            {
+                var rect = new Rect(visual.TranslatePoint(default, viewport)!.Value, visual.Bounds.Size);
+                Assert.True(new Rect(viewport.Bounds.Size).Contains(rect), $"{what} at {rect} is cut by a scroll viewer of {viewport.Bounds.Size}");
+            }
+        }
+    });
+
     private static async Task WaitUntil(Func<bool> condition)
     {
         var deadline = DateTime.UtcNow.AddSeconds(10);

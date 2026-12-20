@@ -38,7 +38,11 @@
         </Setter>
     </ControlTheme>
 
-    <!-- Plain flyouts (the task panel): an island around the content. -->
+    <!--
+        Plain flyouts (the task panel): an island around the content. The padding is a margin on
+        the content inside the scroll viewer, not padding around it, so a ghost button that reaches
+        into the padding (aligning its text with the content edge) is not cut off by the viewer.
+    -->
     <ControlTheme x:Key="{x:Type FlyoutPresenter}" TargetType="FlyoutPresenter">
         <Setter Property="Background" Value="{DynamicResource VtBgElevated}" />
         <Setter Property="Foreground" Value="{DynamicResource VtTextPrimary}" />
@@ -51,10 +55,10 @@
                 <Border Margin="{StaticResource VtPopupShadowMargin}"
                         Background="{TemplateBinding Background}"
                         CornerRadius="{TemplateBinding CornerRadius}"
-                        BoxShadow="{DynamicResource VtShadowFloat}"
-                        Padding="{TemplateBinding Padding}">
+                        BoxShadow="{DynamicResource VtShadowFloat}">
                     <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" controls:ScrollFade.IsEnabled="True">
-                        <ContentPresenter Content="{TemplateBinding Content}"
+                        <ContentPresenter Margin="{TemplateBinding Padding}"
+                                          Content="{TemplateBinding Content}"
                                           ContentTemplate="{TemplateBinding ContentTemplate}"
                                           HorizontalContentAlignment="Stretch"
                                           VerticalContentAlignment="Stretch" />
