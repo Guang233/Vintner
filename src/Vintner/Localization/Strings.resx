@@ -108,6 +108,15 @@
   <data name="Settings.ReduceMotion.Description" xml:space="preserve">
     <value>Uses short fades instead of stretching and bouncing animations.</value>
   </data>
+  <data name="Settings.System" xml:space="preserve">
+    <value>System</value>
+  </data>
+  <data name="Settings.StartWithSystem" xml:space="preserve">
+    <value>Start when you sign in</value>
+  </data>
+  <data name="Settings.StartWithSystem.Description" xml:space="preserve">
+    <value>Vintner starts minimized to the taskbar.</value>
+  </data>
   <data name="Settings.About" xml:space="preserve">
     <value>About</value>
   </data>

@@ -108,6 +108,15 @@
   <data name="Settings.ReduceMotion.Description" xml:space="preserve">
     <value>伸び縮みや弾むアニメーションの代わりに短いフェードを使います。</value>
   </data>
+  <data name="Settings.System" xml:space="preserve">
+    <value>システム</value>
+  </data>
+  <data name="Settings.StartWithSystem" xml:space="preserve">
+    <value>サインイン時に自動で起動</value>
+  </data>
+  <data name="Settings.StartWithSystem.Description" xml:space="preserve">
+    <value>Vintner をタスクバーに最小化した状態で起動します。</value>
+  </data>
   <data name="Settings.About" xml:space="preserve">
     <value>情報</value>
   </data>

@@ -29,6 +29,7 @@ public sealed partial class SettingsPageViewModel : PageViewModel
     private readonly Core.Fonts.FontService? _fonts;
     private readonly ILibraryArchive _archives;
     private readonly CollectionService _collections;
+    private readonly IAutostart _autostart;
     private bool _syncing;
 
     public SettingsPageViewModel(
@@ -41,11 +42,13 @@ public sealed partial class SettingsPageViewModel : PageViewModel
         UiShell shell,
         ILibraryArchive archives,
         CollectionService collections,
+        IAutostart autostart,
         Core.Fonts.FontService? fonts = null)
         : base("Nav.Settings", MaterialIconKind.Cog)
     {
         _archives = archives;
         _collections = collections;
+        _autostart = autostart;
         _fonts = fonts;
         _settings = settings;
         _tasks = tasks;
@@ -57,6 +60,7 @@ public sealed partial class SettingsPageViewModel : PageViewModel
         Categories =
         [
             OptionItem.Localized("appearance", "Settings.Appearance"),
+            OptionItem.Localized("system", "Settings.System"),
             OptionItem.Localized("launch", "Settings.Launch"),
             OptionItem.Localized("metadata", "Settings.Metadata"),
             .. fonts is null ? Array.Empty<OptionItem>() : [OptionItem.Localized("fonts", "Settings.Fonts")],
@@ -534,6 +538,33 @@ public sealed partial class SettingsPageViewModel : PageViewModel
 
     partial void OnReduceMotionChanged(bool value) =>
         Save(s => s with { Appearance = s.Appearance with { ReduceMotion = value } });
+
+    // ---- System ----
+    [ObservableProperty]
+    public partial bool StartWithSystem { get; set; }
+
+    // The user can also change it in the system, so it is read again each time the page opens.
+    public override void OnActivated() => StartWithSystem = _autostart.IsEnabled;
+
+    partial void OnStartWithSystemChanged(bool value)
+    {
+        if (value == _autostart.IsEnabled)
+        {
+            return;
+        }
+
+        try
+        {
+            _autostart.SetEnabled(value);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.SecurityException)
+        {
+            _shell.Error(ex);
+
+            // Posted: the switch ignores changes while it is reporting its own.
+            Dispatcher.UIThread.Post(() => StartWithSystem = _autostart.IsEnabled);
+        }
+    }
 
     [RelayCommand]
     private async Task SaveLaunchDefaults()

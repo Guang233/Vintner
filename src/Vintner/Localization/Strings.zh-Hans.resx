@@ -108,6 +108,15 @@
   <data name="Settings.ReduceMotion.Description" xml:space="preserve">
     <value>用简短的淡入淡出代替拉伸和回弹动画。</value>
   </data>
+  <data name="Settings.System" xml:space="preserve">
+    <value>系统</value>
+  </data>
+  <data name="Settings.StartWithSystem" xml:space="preserve">
+    <value>开机自动启动</value>
+  </data>
+  <data name="Settings.StartWithSystem.Description" xml:space="preserve">
+    <value>登录系统时启动 Vintner，并最小化到任务栏。</value>
+  </data>
   <data name="Settings.About" xml:space="preserve">
     <value>关于</value>
   </data>

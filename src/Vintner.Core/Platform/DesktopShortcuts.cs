@@ -26,6 +26,9 @@ public sealed record LauncherCommand(string Executable, IReadOnlyList<string> Ar
             ? new LauncherCommand(process, [Path.GetFullPath(dll)])
             : new LauncherCommand(process, []);
     }
+
+    /// <summary>The executable and all arguments of Vintner started with <paramref name="command"/>.</summary>
+    public IReadOnlyList<string> CommandLine(params IReadOnlyList<string> command) => [Executable, .. Arguments, .. command];
 }
 
 /// <summary>
@@ -135,7 +138,7 @@ public sealed partial class DesktopShortcuts
     {
         ArgumentNullException.ThrowIfNull(game);
         ArgumentNullException.ThrowIfNull(launcher);
-        string[] exec = [launcher.Executable, .. launcher.Arguments, "launch", game.Id.ToString()];
+        var exec = launcher.CommandLine("launch", game.Id.ToString());
         var sb = new StringBuilder();
         sb.Append("[Desktop Entry]\n");
         sb.Append("Type=Application\n");

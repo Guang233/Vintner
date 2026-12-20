@@ -18,15 +18,7 @@ public static class XdgAppPaths
     /// <param name="home">The user's home directory.</param>
     public static AppPaths Resolve(Func<string, string?> getEnvironmentVariable, string home)
     {
-        string Base(string variable, params string[] fallback)
-        {
-            var value = getEnvironmentVariable(variable);
-
-            // The spec requires absolute paths; relative values must be ignored.
-            return !string.IsNullOrWhiteSpace(value) && Path.IsPathRooted(value)
-                ? value
-                : Path.Combine([home, .. fallback]);
-        }
+        string Base(string variable, params string[] fallback) => BaseDirectory(getEnvironmentVariable(variable), home, fallback);
 
         return new AppPaths(
             ConfigDirectory: Path.Combine(Base("XDG_CONFIG_HOME", ".config"), AppDirectoryName),
@@ -34,4 +26,10 @@ public static class XdgAppPaths
             CacheDirectory: Path.Combine(Base("XDG_CACHE_HOME", ".cache"), AppDirectoryName),
             StateDirectory: Path.Combine(Base("XDG_STATE_HOME", ".local", "state"), AppDirectoryName));
     }
+
+    /// <param name="value">The variable's value; the spec requires absolute paths, so relative values are ignored.</param>
+    /// <param name="home">The user's home directory.</param>
+    /// <param name="fallback">The default, below <paramref name="home"/>.</param>
+    internal static string BaseDirectory(string? value, string home, params string[] fallback) =>
+        !string.IsNullOrWhiteSpace(value) && Path.IsPathRooted(value) ? value : Path.Combine([home, .. fallback]);
 }
