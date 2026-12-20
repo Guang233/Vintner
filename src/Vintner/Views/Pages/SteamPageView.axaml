@@ -83,8 +83,12 @@
     <Panel>
         <DockPanel Margin="32,18,20,0">
             <!-- Title and the toolbar island. -->
-            <DockPanel DockPanel.Dock="Top" MinHeight="{StaticResource VtHeaderHeight}">
-                <Border DockPanel.Dock="Right" Classes="Toolbar" Margin="{StaticResource VtWindowControlsInset}" IsVisible="{Binding IsFound}">
+            <controls:PageHeader DockPanel.Dock="Top" LineHeight="{StaticResource VtHeaderHeight}" ControlsWidth="{StaticResource VtWindowControlsWidth}">
+                <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center" MinHeight="50">
+                    <TextBlock Classes="Title1" Text="{Binding Title}" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding GameCountText}" FontSize="14" Foreground="{DynamicResource VtTextTertiary}" VerticalAlignment="Center" Margin="0,4,0,0" />
+                </StackPanel>
+                <Border Classes="Toolbar" IsVisible="{Binding IsFound}">
                     <StackPanel Orientation="Horizontal" Spacing="2">
                         <TextBox Width="240" Text="{Binding SearchText}" PlaceholderText="{loc:Loc Steam.Search}" IsVisible="{Binding IsGamesSection}">
                             <TextBox.InnerLeftContent>
@@ -124,11 +128,7 @@
                         </Button>
                     </StackPanel>
                 </Border>
-                <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center" MinHeight="50">
-                    <TextBlock Classes="Title1" Text="{Binding Title}" VerticalAlignment="Center" />
-                    <TextBlock Text="{Binding GameCountText}" FontSize="14" Foreground="{DynamicResource VtTextTertiary}" VerticalAlignment="Center" Margin="0,4,0,0" />
-                </StackPanel>
-            </DockPanel>
+            </controls:PageHeader>
 
             <!-- Section and import filter; what was found on the right. -->
             <!-- Negative margin and padding leave room for the segmented islands' shadows. -->

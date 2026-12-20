@@ -83,19 +83,19 @@
 
     <DockPanel>
         <!-- Title, the period it covers, and the range. -->
-        <DockPanel DockPanel.Dock="Top" Margin="32,18,20,0" MinHeight="{StaticResource VtHeaderHeight}">
-            <TabStrip DockPanel.Dock="Right" Classes="Segmented" SelectedIndex="{Binding Range}" Margin="{StaticResource VtWindowControlsInset}" VerticalAlignment="Center">
-                <TabStripItem Content="{loc:Loc Stats.Range.Week}" />
-                <TabStripItem Content="{loc:Loc Stats.Range.Month}" />
-                <TabStripItem Content="{loc:Loc Stats.Range.Year}" />
-                <TabStripItem Content="{loc:Loc Stats.Range.All}" />
-            </TabStrip>
+        <controls:PageHeader DockPanel.Dock="Top" Margin="32,18,20,0" LineHeight="{StaticResource VtHeaderHeight}" ControlsWidth="{StaticResource VtWindowControlsWidth}">
             <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
                 <TextBlock Classes="Title1" Text="{Binding Title}" VerticalAlignment="Center" />
                 <TextBlock Text="{Binding PeriodText}" FontSize="14" Foreground="{DynamicResource VtTextTertiary}"
                            VerticalAlignment="Center" Margin="0,4,0,0" />
             </StackPanel>
-        </DockPanel>
+            <TabStrip Classes="Segmented" SelectedIndex="{Binding Range}">
+                <TabStripItem Content="{loc:Loc Stats.Range.Week}" />
+                <TabStripItem Content="{loc:Loc Stats.Range.Month}" />
+                <TabStripItem Content="{loc:Loc Stats.Range.Year}" />
+                <TabStripItem Content="{loc:Loc Stats.Range.All}" />
+            </TabStrip>
+        </controls:PageHeader>
 
         <ScrollViewer Padding="32,16,20,32">
             <StackPanel Spacing="16" anim:Reveal.Key="{Binding Range}">

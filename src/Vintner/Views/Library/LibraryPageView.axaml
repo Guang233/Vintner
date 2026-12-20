@@ -76,8 +76,12 @@
         <!-- ================= Library ================= -->
         <Grid x:Name="LibraryRoot" RowDefinitions="Auto,Auto,*" Margin="32,18,20,0" IsVisible="{Binding !HasDetail}">
             <!-- Title and the toolbar island (Figma "Library v2"): search, sort, view and add. -->
-            <DockPanel MinHeight="{StaticResource VtHeaderHeight}">
-                <Border DockPanel.Dock="Right" Classes="Toolbar" Margin="{StaticResource VtWindowControlsInset}">
+            <controls:PageHeader LineHeight="{StaticResource VtHeaderHeight}" ControlsWidth="{StaticResource VtWindowControlsWidth}">
+                <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                    <TextBlock Classes="Title1" Text="{Binding Title}" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding TotalCount}" FontSize="14" Foreground="{DynamicResource VtTextTertiary}" VerticalAlignment="Center" Margin="0,4,0,0" />
+                </StackPanel>
+                <Border Classes="Toolbar">
                     <StackPanel Orientation="Horizontal" Spacing="2">
                         <TextBox x:Name="SearchBox" Width="220" Text="{Binding SearchText}" PlaceholderText="{loc:Loc Library.Search.Placeholder}">
                             <TextBox.InnerLeftContent>
@@ -108,11 +112,7 @@
                         </SplitButton>
                     </StackPanel>
                 </Border>
-                <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
-                    <TextBlock Classes="Title1" Text="{Binding Title}" VerticalAlignment="Center" />
-                    <TextBlock Text="{Binding TotalCount}" FontSize="14" Foreground="{DynamicResource VtTextTertiary}" VerticalAlignment="Center" Margin="0,4,0,0" />
-                </StackPanel>
-            </DockPanel>
+            </controls:PageHeader>
 
             <!-- Filters and collections (FR-LIB-07) -->
             <!-- Negative margin and padding leave room for the segmented island's shadow. -->
@@ -190,7 +190,7 @@
 
                 <!-- Grid view -->
                 <!-- The cards are sized (LibraryPageView.CoverWidthFor) so the columns always fill the row. -->
-                <ScrollViewer x:Name="GridScroller" IsVisible="{Binding !IsListView}" Margin="-16,-12,-16,0" Padding="16,16,16,32">
+                <ScrollViewer x:Name="GridScroller" IsVisible="{Binding !IsListView}" Margin="-20,-16,-20,0" Padding="20,20,20,32">
                     <ItemsRepeater x:Name="GridRepeater" ItemsSource="{Binding Visible}">
                         <ItemsRepeater.Resources>
                             <x:Double x:Key="VtCoverWidth">180</x:Double>

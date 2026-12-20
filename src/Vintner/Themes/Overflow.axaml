@@ -10,6 +10,11 @@
     <Style Selector=":is(TemplatedControl)">
         <Setter Property="ClipToBounds" Value="False" />
     </Style>
+    <!-- ItemsRepeater is a panel, not a templated control, but it clips too: a lifted cover in the
+         first row or column lost its top and sides. -->
+    <Style Selector="ItemsRepeater">
+        <Setter Property="ClipToBounds" Value="False" />
+    </Style>
     <!-- Scroll viewports clip through their content presenter; animated page switches clip themselves. -->
     <Style Selector="TransitioningContentControl">
         <Setter Property="ClipToBounds" Value="True" />

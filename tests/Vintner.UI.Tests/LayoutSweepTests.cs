@@ -83,6 +83,26 @@ public sealed class LayoutSweepTests
             await Shot(window, $"layout-{name}-library");
             AssertOneHeaderLine(window, "library");
             AssertCoversFillTheRow(window, name);
+            if (name == "16x9")
+            {
+                // Hovering a cover in the first row lifts it without anything cutting it off.
+                var card = Shown(window).OfType<Vintner.Views.Library.CoverCardView>().First();
+                window.MouseMove(card.TranslatePoint(new Point(card.Bounds.Width / 2, 60), window)!.Value, Avalonia.Input.RawInputModifiers.None);
+                AppFixture.Pump();
+                await Task.Delay(700, TestContext.Current.CancellationToken);
+                AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+                AppFixture.Pump();
+                AppFixture.SaveScreenshot(window, "layout-16x9-hover");
+                var lift = card.GetVisualDescendants().OfType<Border>().First(b => b.Name == "Lift");
+                Assert.False(lift.RenderTransform!.Value.IsIdentity); // it did lift
+                var viewport = lift.GetVisualAncestors().OfType<Avalonia.Controls.Presenters.ScrollContentPresenter>().First();
+                var corners = new[] { new Point(0, 0), new Point(lift.Bounds.Width, lift.Bounds.Height) }.Select(c => lift.TranslatePoint(c, viewport)!.Value).ToList();
+                Assert.True(new Rect(viewport.Bounds.Size).Contains(new Rect(corners[0], corners[1])), $"the lifted cover {new Rect(corners[0], corners[1])} leaves the viewport {viewport.Bounds.Size}");
+                Assert.DoesNotContain(lift.GetVisualAncestors().TakeWhile(v => v != viewport), v => v.ClipToBounds);
+                window.MouseMove(new Point(5, 5), Avalonia.Input.RawInputModifiers.None);
+                AppFixture.Pump();
+            }
+
             if (name == "min")
             {
                 // A plain mouse wheel moves the chip row that only scrolls sideways.
@@ -232,13 +252,22 @@ public sealed class LayoutSweepTests
     private static void AssertOneHeaderLine(Window window, string page)
     {
         double Middle(Visual v) => v.TranslatePoint(new Point(0, v.Bounds.Height / 2), window)!.Value.Y;
-        var line = Middle(Shown(window).OfType<Button>().Single(b => b.Name == "CloseButton"));
-        var header = Shown(window).OfType<Control>().Where(c =>
-            c.Classes.Contains("Title1") || c.Classes.Contains("Toolbar") || c.Classes.Contains("Back")
-            || (c is Avalonia.Controls.Primitives.TabStrip && c.Classes.Contains("Segmented") && c.TranslatePoint(default, window)!.Value.Y < 40));
-        foreach (var part in header)
+        Rect InWindow(Visual v) => new(v.TranslatePoint(default, window)!.Value, v.Bounds.Size);
+        var close = Shown(window).OfType<Button>().Single(b => b.Name == "CloseButton");
+        var controls = InWindow((Visual)close.GetVisualParent()!);
+        var line = Middle(close);
+        var title = Shown(window).OfType<TextBlock>().Single(t => t.Classes.Contains("Title1") || (t.GetVisualParent() is StackPanel p && p.Children.OfType<Button>().Any(b => b.Classes.Contains("Back"))));
+        Assert.True(Math.Abs(Middle(title) - line) < 1.5, $"{page}: the title is centred at {Middle(title):0.0}, the window controls at {line:0.0}");
+
+        if (title.FindAncestorOfType<PageHeader>() is { } header && header.Children.Count > 1 && header.Children[1].IsVisible)
         {
-            Assert.True(Math.Abs(Middle(part) - line) < 1.5, $"{page}: {part.GetType().Name} centred at {Middle(part):0.0}, the window controls at {line:0.0}");
+            var tools = header.Children[1];
+            Assert.False(InWindow(tools).Intersects(InWindow(title)), $"{page}: the toolbar covers the title");
+            Assert.False(InWindow(tools).Intersects(controls), $"{page}: the toolbar runs under the window controls");
+            if (!header.IsWrapped)
+            {
+                Assert.True(Math.Abs(Middle(tools) - line) < 1.5, $"{page}: the toolbar is centred at {Middle(tools):0.0}, the window controls at {line:0.0}");
+            }
         }
     }
 

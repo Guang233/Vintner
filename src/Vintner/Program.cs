@@ -136,5 +136,12 @@ internal static class Program
                 DefaultFamilyName = UiFonts.Inter,
                 FontFallbacks = UiFonts.CreateFallbacks(language),
             })
+            // Popups (flyouts, menus, dropdowns, tooltips) are drawn inside the window rather than
+            // as windows of their own. A popup window kept the size it opened at: clearing the
+            // task panel or expanding a task's log cut its content off at the bottom. In-window
+            // popups follow their content, draw their shadows and rounded corners without relying
+            // on the compositor, and are what the headless UI tests render.
+            .With(new X11PlatformOptions { OverlayPopups = true })
+            .With(new Win32PlatformOptions { OverlayPopups = true })
             .LogToTrace();
 }

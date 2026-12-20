@@ -37,8 +37,8 @@
                 sidebar's brand).
             -->
             <x:Double x:Key="VtHeaderHeight">58</x:Double>
-            <!-- Room a page header leaves on its right for the window controls floating there (4 × 40 px, and a gap). -->
-            <Thickness x:Key="VtWindowControlsInset">0,0,172,0</Thickness>
+            <!-- Room a page header (Controls/PageHeader) leaves on its right for the window controls floating there (4 × 40 px, and a gap). -->
+            <x:Double x:Key="VtWindowControlsWidth">172</x:Double>
         </ResourceDictionary>
     </Application.Resources>
 
