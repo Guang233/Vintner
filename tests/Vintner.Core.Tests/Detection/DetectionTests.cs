@@ -129,6 +129,36 @@ public class MainExecutableFinderTests
         Assert.All(candidates.Skip(1), c => Assert.Equal(CandidateRole.Excluded, c.Role));
     }
 
+    [Theory]
+    [InlineData("BGI_patch.exe 启动游戏 汉化移植v1.01版本.txt")]
+    [InlineData("请运行 BGI_patch.exe.txt")]
+    [InlineData("【BGI_patch.exe】で起動してください")]
+    public void A_note_naming_the_executable_to_start_decides(string note)
+    {
+        // Subahibi HD with a translation: three executables of the same size, the note picks one.
+        using var dir = new FakeGameDirectory("【PC】素晴日HD版");
+        dir.File("BGI.exe", FakeGameDirectory.Pe(padding: 100_000));
+        dir.File("BGI-CHS.exe", FakeGameDirectory.Pe(padding: 600_000));
+        dir.File("BGI_patch.exe", FakeGameDirectory.Pe(padding: 600_000));
+        dir.File(note, []);
+
+        var main = MainExecutableFinder.FindMain(dir.Root, true)!;
+
+        Assert.EndsWith("BGI_patch.exe", main.Path, StringComparison.Ordinal);
+        Assert.Equal("named-to-start", main.Reason);
+    }
+
+    [Fact]
+    public void A_note_without_a_word_for_starting_does_not_count()
+    {
+        using var dir = new FakeGameDirectory("Game");
+        dir.File("Game.exe", FakeGameDirectory.Pe(padding: 100_000));
+        dir.File("Tool.exe", FakeGameDirectory.Pe());
+        dir.File("Tool.exe 说明.txt", []);
+
+        Assert.EndsWith("Game.exe", MainExecutableFinder.FindMain(dir.Root, true)!.Path, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void Unity_layout_picks_exe_next_to_data_folder()
     {

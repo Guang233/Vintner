@@ -2299,7 +2299,7 @@
     <value>システムに {locale} ロケールがないため、ゲーム内の日本語や中国語が文字化けすることがあります。生成してください：Arch では /etc/locale.gen の該当行のコメントを外して「sudo locale-gen」を実行、Debian/Ubuntu では「sudo dpkg-reconfigure locales」を実行、Fedora では対応する言語の glibc-langpack パッケージをインストールします。</value>
   </data>
   <data name="Launch.Warning.PackedExecutable" xml:space="preserve">
-    <value>{path} は Enigma Virtual Box でパックされており、Wine が別のアドレスに配置するとクラッシュします。修正したコピーを隣に書き込めませんでした。ゲームフォルダーが書き込み可能か確認してください。</value>
+    <value>{path} は Enigma Virtual Box でパックされており、Wine が別のアドレスに配置するとクラッシュします。このファイルを修正できませんでした（修正できる場合は元のファイルをバックアップします）。ゲームフォルダーが書き込み可能か確認してください。</value>
   </data>
   <data name="Task.PrepareUmu" xml:space="preserve">
     <value>Steam Linux Runtime（umu）を準備</value>

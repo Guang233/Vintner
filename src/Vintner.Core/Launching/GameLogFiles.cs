@@ -57,7 +57,9 @@ public static class GameLogFiles
         ArgumentNullException.ThrowIfNull(plan);
         if (plan.EnvironmentSet.TryGetValue("WINEPREFIX", out var prefix))
         {
-            return prefix;
+            // umu runs Proton, which keeps the Wine prefix in pfx/ under the one it is given.
+            var proton = Path.Combine(prefix, "pfx");
+            return Directory.Exists(Path.Combine(proton, "drive_c")) ? proton : prefix;
         }
 
         return plan.EnvironmentSet.TryGetValue("STEAM_COMPAT_DATA_PATH", out var compat) ? Path.Combine(compat, "pfx") : null;
@@ -127,6 +129,18 @@ public static class GameLogFiles
             using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
             const int window = 256 * 1024;
             var length = (int)Math.Min(stream.Length, window);
+            if (Utf16(stream) is { } utf16)
+            {
+                // Kirikiri's krkr.console.log and other Windows logs: two bytes a character.
+                length &= ~1;
+                stream.Seek(-length, SeekOrigin.End);
+                var chars = new byte[length];
+                stream.ReadExactly(chars);
+                var decoded = utf16.GetString(chars).TrimStart('\uFEFF').Replace("\r\n", "\n", StringComparison.Ordinal);
+                var all = decoded.Split('\n');
+                return string.Join('\n', (length < stream.Length ? all.Skip(1) : all).TakeLast(count));
+            }
+
             stream.Seek(-length, SeekOrigin.End);
             var bytes = new byte[length];
             stream.ReadExactly(bytes);
@@ -145,6 +159,44 @@ public static class GameLogFiles
         {
             return null;
         }
+    }
+
+    /// <summary>
+    /// UTF-16 by its byte order mark, or, without one, by the zero bytes every other byte of
+    /// mostly-ASCII text has. Null for any other encoding.
+    /// </summary>
+    internal static Encoding? Utf16(Stream stream)
+    {
+        stream.Seek(0, SeekOrigin.Begin);
+        Span<byte> head = stackalloc byte[512];
+        var read = stream.ReadAtLeast(head, head.Length, throwOnEndOfStream: false);
+        head = head[..(read & ~1)];
+        if (head is [0xFF, 0xFE, ..])
+        {
+            return Encoding.Unicode;
+        }
+
+        if (head is [0xFE, 0xFF, ..])
+        {
+            return Encoding.BigEndianUnicode;
+        }
+
+        if (head.Length < 16)
+        {
+            return null;
+        }
+
+        int evenZeros = 0, oddZeros = 0;
+        for (var i = 0; i < head.Length; i += 2)
+        {
+            evenZeros += head[i] == 0 ? 1 : 0;
+            oddZeros += head[i + 1] == 0 ? 1 : 0;
+        }
+
+        var pairs = head.Length / 2;
+        return oddZeros * 2 > pairs && evenZeros * 8 < pairs ? Encoding.Unicode
+            : evenZeros * 2 > pairs && oddZeros * 8 < pairs ? Encoding.BigEndianUnicode
+            : null;
     }
 
     private static void Walk(DirectoryInfo directory, int depth, DateTime sinceUtc, string? exclude, Dictionary<string, FileInfo> found, ref int budget)

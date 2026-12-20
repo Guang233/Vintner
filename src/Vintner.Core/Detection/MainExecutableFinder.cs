@@ -34,6 +34,7 @@ public static partial class MainExecutableFinder
         var files = Enumerate(root).ToList();
         var engine = DetectEngine(root, files, isWindowsHost);
         var rootName = root.Name;
+        var named = NamedToStart(root);
 
         var candidates = new List<ExecutableCandidate>();
         foreach (var file in files)
@@ -49,7 +50,13 @@ public static partial class MainExecutableFinder
                 continue;
             }
 
-            candidates.Add(Score(file, info, root, rootName, engine, isWindowsHost));
+            var candidate = Score(file, info, root, rootName, engine, isWindowsHost);
+            if (candidate.Role != CandidateRole.Excluded && named.Contains(file.Name))
+            {
+                candidate = candidate with { Score = candidate.Score + NamedToStartBonus, Reason = "named-to-start" };
+            }
+
+            candidates.Add(candidate);
         }
 
         return candidates
@@ -276,6 +283,34 @@ public static partial class MainExecutableFinder
         return null;
     }
 
+    /// <summary>Lead given to an executable a note in the folder names to start.</summary>
+    internal const double NamedToStartBonus = 60;
+
+    /// <summary>
+    /// Executables a note next to them names to start: releases put the answer in a file name,
+    /// such as "BGI_patch.exe 启动游戏 汉化移植v1.01版本.txt" (an empty file, only its name counts).
+    /// </summary>
+    private static HashSet<string> NamedToStart(DirectoryInfo root)
+    {
+        var named = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        try
+        {
+            foreach (var note in root.EnumerateFiles().Where(f => !f.Extension.Equals(".exe", StringComparison.OrdinalIgnoreCase)))
+            {
+                if (StartNote().Match(note.Name) is { Success: true } match)
+                {
+                    named.Add(match.Groups["exe"].Value);
+                }
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // No notes then.
+        }
+
+        return named;
+    }
+
     private static HashSet<string> SafeDirectories(DirectoryInfo root)
     {
         try
@@ -297,6 +332,10 @@ public static partial class MainExecutableFinder
         .*\.vintner
     )$")]
     private static partial Regex ExcludedName();
+
+    // A word for starting (启动, 运行, 開始, 起動, start, run, launch, play) and "<name>.exe", either order.
+    [GeneratedRegex(@"(?i)^(?=.*(?:启动|啟動|运行|運行|开始|開始|起動|start|run|launch|play))(?:.*?[\s【\[（(「])?(?<exe>[^\s\\/:*?""<>|【\[（(「]+\.exe)(?![a-z0-9])")]
+    private static partial Regex StartNote();
 
     [GeneratedRegex(@"(?ix)^(.*config.*|.*setting.*|.*setup_?tool.*|.*設定.*|.*设定.*|.*设置.*|settei|.*options?)$")]
     private static partial Regex ConfigurationName();

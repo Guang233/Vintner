@@ -9,8 +9,11 @@ namespace Vintner.Core.Launching;
 /// found on real games:
 /// <list type="bullet">
 /// <item>the prefix directory is created: Proton without umu cannot create its lock file otherwise;</item>
-/// <item>Enigma Virtual Box executables (common for fan translation patches) run from a copy that
-/// Wine keeps at its preferred address (<see cref="PackedExecutable"/>);</item>
+/// <item>Enigma Virtual Box executables (common for fan translation patches) are kept by Wine at
+/// their preferred address (<see cref="PackedExecutable"/>);</item>
+/// <item>DLLs a translation patch or plugin loader puts next to the executable are loaded instead
+/// of Wine's own (<see cref="GameDlls"/>);</item>
+/// <item>fonts that come with the game are installed in the prefix (<see cref="GameFonts"/>);</item>
 /// <item>a locale the system does not have is reported: Wine then falls back to English and
 /// Japanese/Chinese text turns into mojibake.</item>
 /// </list>
@@ -27,100 +30,205 @@ public static class LaunchPreparation
 
         var notes = new List<string>(plan.Notes);
         var warnings = new List<LocalizableText>();
+        var environment = new Dictionary<string, string>(plan.EnvironmentSet, StringComparer.Ordinal);
         foreach (var name in new[] { "STEAM_COMPAT_DATA_PATH", "WINEPREFIX" })
         {
-            if (plan.EnvironmentSet.TryGetValue(name, out var directory) && directory.Length > 0)
+            if (environment.TryGetValue(name, out var directory) && directory.Length > 0)
             {
                 Directory.CreateDirectory(directory);
             }
         }
 
         var command = plan.Command;
-        if (PackedExecutable.NeedsFixedCopy(plan.ExecutablePath))
+        var executable = PackedExecutable.Original(plan.ExecutablePath);
+        if (!string.Equals(executable, plan.ExecutablePath, StringComparison.Ordinal))
         {
-            try
-            {
-                var copy = PackedExecutable.EnsureFixedCopy(plan.ExecutablePath);
-                command = [.. plan.Command.Select(a => string.Equals(a, plan.ExecutablePath, StringComparison.Ordinal) ? copy : a)];
-                notes.Add($"Executable: {copy} — Enigma Virtual Box executable; this copy without ASLR keeps Wine from relocating it (the original crashes)");
-            }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-            {
-                notes.Add($"Warning:   Enigma Virtual Box executable that Wine relocates, and no fixed copy could be written next to it ({ex.Message}); it will probably crash");
-                warnings.Add(LocalizableText.Of("Launch.Warning.PackedExecutable", ("path", plan.ExecutablePath)));
-            }
+            // The game was set to start the copy earlier versions wrote: it starts the original now.
+            command = [.. command.Select(a => string.Equals(a, plan.ExecutablePath, StringComparison.Ordinal) ? executable : a)];
         }
 
-        if (locales is not null && plan.EnvironmentSet.TryGetValue("LC_ALL", out var locale) && !locales.IsAvailable(locale)
-            && plan.EnvironmentSet.ContainsKey("PROTONPATH"))
+        PrepareExecutable(executable, notes, warnings);
+        AddDllOverrides(executable, environment, notes);
+        InstallFonts(plan with { EnvironmentSet = environment }, executable, notes);
+
+        if (locales is not null && environment.TryGetValue("LC_ALL", out var locale) && !locales.IsAvailable(locale)
+            && environment.ContainsKey("PROTONPATH"))
         {
             // umu: pressure-vessel generates missing locales inside the Steam Linux Runtime.
             notes.Add($"Locale:    {locale} is not installed on this system; the Steam Linux Runtime (umu) generates it");
         }
-        else if (locales is not null && plan.EnvironmentSet.TryGetValue("LC_ALL", out locale) && !locales.IsAvailable(locale))
+        else if (locales is not null && environment.TryGetValue("LC_ALL", out locale) && !locales.IsAvailable(locale))
         {
             notes.Add($"Warning:   locale {locale} is not installed on this system; Wine falls back to English and the game's text may be garbled");
             warnings.Add(LocalizableText.Of("Launch.Warning.LocaleMissing", ("locale", locale)));
         }
 
-        return (plan with { Command = command, Notes = notes }, warnings);
+        return (plan with { ExecutablePath = executable, Command = command, Notes = notes, EnvironmentSet = environment }, warnings);
+    }
+
+    private static void PrepareExecutable(string executable, List<string> notes, List<LocalizableText> warnings)
+    {
+        try
+        {
+            if (PackedExecutable.RemoveLegacyCopy(executable) is { } removed)
+            {
+                notes.Add($"Removed:   {removed}, the copy earlier versions of Vintner started instead of the game (games that look for files named after their executable failed with it)");
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            notes.Add($"Warning:   could not remove {PackedExecutable.LegacyCopyPath(executable)}, a copy earlier versions of Vintner wrote ({ex.Message})");
+        }
+
+        if (!PackedExecutable.NeedsFix(executable))
+        {
+            return;
+        }
+
+        try
+        {
+            var backup = PackedExecutable.Fix(executable);
+            notes.Add($"Executable: {executable} — Enigma Virtual Box executable; its ASLR flag was cleared so Wine keeps it where it expects (relocated, it crashes). The original is kept as {backup}");
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            notes.Add($"Warning:   Enigma Virtual Box executable that Wine relocates, and it could not be fixed ({ex.Message}); it will probably crash");
+            warnings.Add(LocalizableText.Of("Launch.Warning.PackedExecutable", ("path", executable)));
+        }
+    }
+
+    private static void AddDllOverrides(string executable, Dictionary<string, string> environment, List<string> notes)
+    {
+        var dlls = GameDlls.Find(Path.GetDirectoryName(executable) ?? string.Empty);
+        environment.TryGetValue(GameDlls.Variable, out var current);
+        var merged = GameDlls.Merge(current, dlls);
+        if (merged is null)
+        {
+            return;
+        }
+
+        environment[GameDlls.Variable] = merged;
+        notes.Add($"DLLs:      the game's own {string.Join(", ", dlls.Select(d => d + ".dll"))} loaded instead of Wine's ({GameDlls.Variable}={merged}): translation patches and plugin loaders hook in this way");
+    }
+
+    private static void InstallFonts(LaunchPlan plan, string executable, List<string> notes)
+    {
+        var fonts = GameFonts.Find(Path.GetDirectoryName(executable) ?? plan.WorkingDirectory);
+        if (fonts.Count == 0 || GameLogFiles.WinePrefix(plan) is not { } prefix)
+        {
+            return;
+        }
+
+        var windows = Path.Combine(prefix, "drive_c", "windows");
+        if (!Directory.Exists(windows))
+        {
+            notes.Add($"Fonts:     the game comes with {string.Join(", ", fonts.Select(Path.GetFileName))}; the prefix is not set up yet, they are installed on the next start");
+            return;
+        }
+
+        try
+        {
+            var installed = GameFonts.Install(fonts, Path.Combine(windows, "Fonts"));
+            notes.Add(installed.Count > 0
+                ? $"Fonts:     installed {string.Join(", ", installed)} from the game folder in the prefix (translation patches draw with their own font; without it the text is garbled)"
+                : $"Fonts:     the game's {string.Join(", ", fonts.Select(Path.GetFileName))} already in the prefix");
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            notes.Add($"Warning:   could not install the game's fonts in the prefix ({ex.Message}); its text may be garbled");
+        }
     }
 }
 
 /// <summary>
 /// Executables packed with Enigma Virtual Box keep the original's "dynamic base" (ASLR) flag but
 /// replace its relocation table with Enigma's own. Wine places such images at another address and
-/// the game crashes on its first absolute address (seen with a BGI/Ethornell translation patch:
-/// <c>page fault on read access to 00503734</c>). A copy with the flag cleared loads where it expects.
+/// the game crashes on its first absolute address (seen with a BGI/Ethornell translation patch,
+/// <c>page fault on read access to 00503734</c>, and Senren Banka's Chinese release). Clearing the
+/// flag makes Wine load it where it expects; Windows runs it the same way. The executable keeps its
+/// name: Kirikiri reads its settings from a file named after it, and Enigma's packed files are found
+/// by the same name. The original is kept next to it.
 /// </summary>
 public static class PackedExecutable
 {
-    public const string CopySuffix = ".vintner.exe";
+    /// <summary>The original, before the flag was cleared: <c>Game.exe.vintner-backup</c>.</summary>
+    public const string BackupSuffix = ".vintner-backup";
+
+    /// <summary>Earlier versions started a fixed copy, <c>Game.vintner.exe</c>, next to the original.</summary>
+    public const string LegacyCopySuffix = ".vintner.exe";
 
     private const ushort DynamicBase = 0x0040;
 
-    /// <summary><c>Game.exe</c> → <c>Game.vintner.exe</c> in the same folder (games find their data next to the executable).</summary>
-    public static string CopyPath(string executable) =>
-        Path.Combine(Path.GetDirectoryName(executable) ?? string.Empty, Path.GetFileNameWithoutExtension(executable) + CopySuffix);
+    public static string BackupPath(string executable) => executable + BackupSuffix;
 
-    public static bool IsFixedCopy(string path) => path.EndsWith(CopySuffix, StringComparison.OrdinalIgnoreCase);
+    public static string LegacyCopyPath(string executable) =>
+        Path.Combine(Path.GetDirectoryName(executable) ?? string.Empty, Path.GetFileNameWithoutExtension(executable) + LegacyCopySuffix);
 
-    public static bool NeedsFixedCopy(string executable) =>
-        !IsFixedCopy(executable) && Read(executable) is { IsEnigma: true, DllCharacteristics: var flags } && (flags & DynamicBase) != 0;
+    public static bool IsLegacyCopy(string path) => path.EndsWith(LegacyCopySuffix, StringComparison.OrdinalIgnoreCase);
 
-    /// <summary>Writes (or reuses) the copy without the dynamic base flag; returns its path.</summary>
-    public static string EnsureFixedCopy(string executable)
+    /// <summary>The original of a legacy copy (when it is still there), else <paramref name="path"/>.</summary>
+    public static string Original(string path)
     {
-        var source = new FileInfo(executable);
-        var copy = new FileInfo(CopyPath(executable));
-        if (copy.Exists && copy.Length == source.Length && copy.LastWriteTimeUtc == source.LastWriteTimeUtc
-            && Read(copy.FullName) is { } header && (header.DllCharacteristics & DynamicBase) == 0)
+        ArgumentNullException.ThrowIfNull(path);
+        if (IsLegacyCopy(path))
         {
-            return copy.FullName;
+            var original = path[..^LegacyCopySuffix.Length] + ".exe";
+            if (File.Exists(original))
+            {
+                return original;
+            }
         }
 
-        var temp = copy.FullName + ".tmp";
-        File.Copy(source.FullName, temp, overwrite: true);
+        return path;
+    }
+
+    public static bool NeedsFix(string executable) =>
+        !IsLegacyCopy(executable) && Read(executable) is { IsEnigma: true, DllCharacteristics: var flags } && (flags & DynamicBase) != 0;
+
+    /// <summary>
+    /// Keeps the original as <see cref="BackupPath"/> (replacing an older backup: a game update
+    /// brings back the flag), then clears the flag in place; returns the backup's path.
+    /// </summary>
+    public static string Fix(string executable)
+    {
+        var info = Read(executable) ?? throw new IOException("Not a PE file: " + executable);
+        var modified = File.GetLastWriteTimeUtc(executable);
+        var backup = BackupPath(executable);
+        var temp = backup + ".tmp";
         try
         {
-            var info = Read(temp) ?? throw new IOException("Not a PE file: " + executable);
-            using (var stream = new FileStream(temp, FileMode.Open, FileAccess.ReadWrite))
-            {
-                Span<byte> value = stackalloc byte[2];
-                BinaryPrimitives.WriteUInt16LittleEndian(value, (ushort)(info.DllCharacteristics & ~DynamicBase));
-                stream.Seek(info.DllCharacteristicsOffset, SeekOrigin.Begin);
-                stream.Write(value);
-            }
-
-            File.SetLastWriteTimeUtc(temp, source.LastWriteTimeUtc);
-            File.Move(temp, copy.FullName, overwrite: true);
+            File.Copy(executable, temp, overwrite: true);
+            File.SetLastWriteTimeUtc(temp, modified);
+            File.Move(temp, backup, overwrite: true);
         }
         finally
         {
             File.Delete(temp);
         }
 
-        return copy.FullName;
+        using (var stream = new FileStream(executable, FileMode.Open, FileAccess.ReadWrite))
+        {
+            Span<byte> value = stackalloc byte[2];
+            BinaryPrimitives.WriteUInt16LittleEndian(value, (ushort)(info.DllCharacteristics & ~DynamicBase));
+            stream.Seek(info.DllCharacteristicsOffset, SeekOrigin.Begin);
+            stream.Write(value);
+        }
+
+        File.SetLastWriteTimeUtc(executable, modified);
+        return backup;
+    }
+
+    /// <summary>Deletes the copy an earlier version wrote next to <paramref name="executable"/>; returns its path, or null.</summary>
+    public static string? RemoveLegacyCopy(string executable)
+    {
+        var copy = LegacyCopyPath(executable);
+        if (IsLegacyCopy(executable) || !File.Exists(executable) || !File.Exists(copy))
+        {
+            return null;
+        }
+
+        File.Delete(copy);
+        return copy;
     }
 
     private sealed record PeHeader(bool IsEnigma, ushort DllCharacteristics, long DllCharacteristicsOffset);

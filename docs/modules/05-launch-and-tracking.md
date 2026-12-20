@@ -98,12 +98,21 @@ gamemoderun  gamescope -W 2560 -H 1440 -f --  mangohud  umu-run Game.exe
 - **创建 Prefix 目录**：不用 umu 直接运行 Proton 时，Proton 要在 `STEAM_COMPAT_DATA_PATH` 里创建 `pfx.lock`，目录不存在就直接报 `FileNotFoundError` 退出。之前每个新游戏的第一次启动都会因此失败。
 - **Enigma Virtual Box 打包的可执行文件**：
   - 汉化补丁常用 Enigma Virtual Box 把补丁文件打包进 exe。打包后的 exe 保留了原程序的“动态基址”（ASLR）标志，但重定位表换成了 Enigma 自己的。
-  - Wine 会把这类 exe 放到别的地址（Proton 10 在 `0x7BE10000`，Wine 11 在 `0x410000`），游戏一访问绝对地址就崩溃。实测《素晴日》汉化版 `BGI-CHS.exe`：`page fault on read access to 00503734`。
-  - 处理方式：在原文件旁边写一份去掉该标志的副本 `<名称>.vintner.exe`（游戏要在 exe 所在目录找数据，副本不能放别处），启动时改用副本，原文件不动。
-  - 原文件大小或修改时间变了就重新生成。副本不会被识别为游戏的可执行文件。写不进去时提示用户检查目录权限。
-  - 判断条件：有 `.enigma*` 节，且设置了动态基址标志。
+  - Wine 会把这类 exe 放到别的地址（Proton 10 在 `0x7BE10000` 一带，Wine 11 在 `0x410000`；Wine 的 ntdll 有意重定位带这个标志的 exe，没有开关能关掉），游戏一访问绝对地址就崩溃。实测《素晴日》汉化版 `BGI-CHS.exe`：`page fault on read access to 00503734`；《千恋＊万花》汉化版 `SenrenBankaCHS.exe`：`page fault on read access to 0x007ad930`。
+  - 处理方式：先把原文件备份为 `<名称>.exe.vintner-backup`，再在原文件上清掉这个标志（只改 PE 头里的 2 个字节，修改时间保持不变）。这样的 exe 在 Windows 上同样能运行；要恢复原样，把备份改回原名即可。
+  - **exe 不能改名**：Kirikiri 按 exe 的文件名找配置文件（`SenrenBankaCHS.cf`），Enigma 打包进去的文件也按这个名字查找。早期版本在旁边写一份 `<名称>.vintner.exe` 副本来启动，《千恋＊万花》因此读不到配置，报 `Member "KAGWindow_config" does not exist` 后退出。现在启动时会删掉这种旧副本（Vintner 自己写的文件）；游戏的启动项如果指向旧副本，改为启动原文件。
+  - 判断条件：有 `.enigma*` 节，且设置了动态基址标志。已经修过的 exe 不再处理；游戏更新后标志回来了，会重新备份、重新修。写不进去时提示用户检查目录权限。
+- **游戏自带的代理 DLL**：
+  - 汉化补丁、插件加载器常把 `version.dll`、`winmm.dll`、`dinput8.dll`、`dsound.dll`、`winhttp.dll` 放在 exe 旁边，让 Windows 先加载它们。Wine 对这些系统 DLL 默认用自己的内置版本，补丁就不会运行。实测《千恋＊万花》汉化版用 `version.dll` 挂载 `.pck` 里的中文脚本，没有它时报同样的 `KAGWindow_config` 错误。
+  - 处理方式：exe 所在目录里有这些 DLL（不分大小写）时，在 `WINEDLLOVERRIDES` 里加上 `<名称>=n,b`（先用游戏自带的，失败再用 Wine 的）。用户在启动设置里已经为某个 DLL 设过的值优先，不覆盖。
+  - `d3d9`、`dxgi` 等图形 DLL 不处理，它们由 DXVK 提供。
+- **游戏自带的字体**：
+  - 汉化补丁常自带一个“映射字体”：把汉字放在日文编码的位置上，再用常见字体名命名。《素晴日》汉化版的 `font.ttf` 名为 SimHei（黑体），说明里要求“运行游戏前请安装 font.ttf，否则会乱码”。没装时 Wine 用 galgame-zh 模板替换成的普通黑体来画，对话就成了乱码，菜单不受影响。
+  - 处理方式：把 exe 所在目录和其中 `font`、`fonts`、`字体` 等子目录里的 `.ttf`、`.ttc`、`.otf` 复制进游戏 Prefix 的 `C:\windows\Fonts`。Wine 会直接加载这个目录里的字体，不需要登记注册表；同名字体已经存在时，Wine 会跳过 `Fonts\Replacements` 里对它的替换（日志里是 `"SimHei" is available. Skip this replacement.`）。
+  - 已复制过的（大小和修改时间相同）不再复制。共享 Prefix 里已有另一个同名文件时，新文件改名为 `<名称>-<8 位哈希>.ttf`，不覆盖别的游戏的字体。Prefix 还没初始化时只在日志里说明，下次启动再装。
 - **区域设置**：Proton 需要 `HOST_LC_ALL`（modules/03 §7）；系统缺少所需 locale 时在启动时提示。
-- 这些处理都写在启动日志开头（`Executable:`、`Warning:` 行）。
+- 这些处理都写在启动日志开头（`Executable:`、`Removed:`、`DLLs:`、`Fonts:`、`Warning:` 行）。
+- 游戏自己写的日志附在启动日志末尾。UTF-16 的日志（如 Kirikiri 的 `savedata/krkr.console.log`）按 UTF-16 解码，不再每个字之间夹一个空字符。
 
 另外，Proton 脚本本身（`python3 …/proton waitforexitandrun …`）不算游戏进程，Proton 启动失败时不会记下几秒的游玩时间。
 

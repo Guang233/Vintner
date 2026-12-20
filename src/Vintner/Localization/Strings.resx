@@ -2299,7 +2299,7 @@
     <value>The system does not have the {locale} locale, so Japanese or Chinese text in the game may be garbled. Generate it: on Arch uncomment it in /etc/locale.gen and run "sudo locale-gen"; on Debian/Ubuntu run "sudo dpkg-reconfigure locales"; on Fedora install the glibc-langpack package for the language.</value>
   </data>
   <data name="Launch.Warning.PackedExecutable" xml:space="preserve">
-    <value>{path} is packed with Enigma Virtual Box and crashes when Wine moves it to another address. Vintner could not write a fixed copy next to it; check that the game folder is writable.</value>
+    <value>{path} is packed with Enigma Virtual Box and crashes when Wine moves it to another address. Vintner could not fix it in place (the original is kept as a backup when it can); check that the game folder is writable.</value>
   </data>
   <data name="Task.PrepareUmu" xml:space="preserve">
     <value>Preparing the Steam Linux Runtime (umu)</value>

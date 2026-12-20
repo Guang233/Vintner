@@ -188,6 +188,22 @@ public sealed class GameLogFilesTests : IDisposable
         Assert.Equal(Path.Combine(_root, "prefix", "pfx"), GameLogFiles.WinePrefix(plan));
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Utf16_logs_are_decoded(bool byteOrderMark)
+    {
+        // Kirikiri's savedata/krkr.console.log, long enough that only its end is read.
+        var lines = Enumerable.Range(0, 20000).Select(i => $"21:03:26 line {i}").Append("21:03:26 Member \"KAGWindow_config\" does not exist");
+        var path = Write("game/savedata/krkr.console.log", string.Join("\r\n", lines) + "\r\n", encoding: new UnicodeEncoding(false, byteOrderMark));
+
+        var section = GameLogFiles.Format([new FileInfo(path)]);
+
+        Assert.Contains("21:03:26 Member \"KAGWindow_config\" does not exist\n", section, StringComparison.Ordinal);
+        Assert.Contains("21:03:26 line 19999\n", section, StringComparison.Ordinal);
+        Assert.DoesNotContain("\0", section, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void Japanese_logs_are_decoded()
     {

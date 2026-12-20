@@ -2,6 +2,7 @@ using System.Collections.Concurrent;
 using System.Security.Cryptography;
 using System.Text;
 using Avalonia.Media.Imaging;
+using Microsoft.Extensions.Logging;
 using Vintner.Core.Platform;
 using Vintner.Infrastructure.Net;
 
@@ -11,7 +12,7 @@ namespace Vintner.Services;
 /// Loads images from files or URLs (cached under <c>&lt;cache&gt;/images</c>), decoded to the
 /// size they are shown at so large libraries stay light.
 /// </summary>
-public sealed class ImageLoader(VintnerHttp http, IAppPaths paths)
+public sealed partial class ImageLoader(VintnerHttp http, IAppPaths paths, ILogger<ImageLoader> logger)
 {
     private readonly ConcurrentDictionary<string, WeakReference<Bitmap>> _bitmaps = new(StringComparer.Ordinal);
     private readonly ConcurrentDictionary<string, Task<string?>> _downloads = new(StringComparer.Ordinal);
@@ -52,11 +53,17 @@ public sealed class ImageLoader(VintnerHttp http, IAppPaths paths)
             return bitmap;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or InvalidOperationException
-                                       or NotSupportedException)
+                                       or NotSupportedException or NullReferenceException)
         {
+            // Skia fails on some files (truncated downloads, odd formats) with a null reference:
+            // the picture is missing, nothing more.
+            LogDecodeFailed(ex, source, width);
             return null;
         }
     }
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Could not decode image {Source} at {Width} px")]
+    private partial void LogDecodeFailed(Exception exception, string source, int width);
 
     private async Task<string?> DownloadAsync(string url)
     {

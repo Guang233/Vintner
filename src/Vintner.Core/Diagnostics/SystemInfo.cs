@@ -93,6 +93,6 @@ public static class SystemInfo
     {
         var text = Runners.RunnerRecommendation.ReadOsRelease();
         var line = text?.Split('\n').FirstOrDefault(l => l.StartsWith(key + "=", StringComparison.Ordinal));
-        return line?[(key.Length + 1)..].Trim().Trim('"');
+        return line?[(key.Length + 1)..]?.Trim().Trim('"');
     }
 }

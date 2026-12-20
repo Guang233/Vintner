@@ -99,6 +99,8 @@ galgame 在 Wine 下最常见的问题是缺少日文字体导致方块字或排
 
 ### 6.3 字体替换
 
+游戏自带的字体（汉化补丁的映射字体等）在启动前复制进游戏 Prefix，优先于这里的替换，见 modules/05 §2.5。
+
 在 `HKCU\Software\Wine\Fonts\Replacements` 中把 Windows 常见字体名映射到已安装字体。提供预设映射表（数据文件维护），用户可编辑：
 
 | Windows 字体名 | 默认替换为（用户可选） |

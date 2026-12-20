@@ -64,41 +64,109 @@ public sealed class LaunchPreparationTests : IDisposable
     }
 
     [Fact]
-    public void Enigma_executables_run_from_a_copy_wine_does_not_relocate()
+    public void Enigma_executables_are_fixed_in_place_and_keep_their_name()
+    {
+        // Kirikiri reads SenrenBankaCHS.cf, named after the executable: a renamed copy fails.
+        var exe = Path.Combine(_root, "SenrenBankaCHS.exe");
+        File.WriteAllBytes(exe, Pe(0x8140, ".text", ".rdata", ".enigma1", ".enigma2"));
+        var modified = new DateTime(2018, 2, 24, 0, 0, 0, DateTimeKind.Utc);
+        File.SetLastWriteTimeUtc(exe, modified);
+        Assert.True(PackedExecutable.NeedsFix(exe));
+
+        var (plan, warnings) = LaunchPreparation.Prepare(Plan(exe, new() { ["WINEPREFIX"] = Path.Combine(_root, "pfx") }), null);
+
+        Assert.Empty(warnings);
+        Assert.Equal(["/opt/proton/proton", "waitforexitandrun", exe, "-window"], plan.Command);
+        Assert.Equal(0x8100, BinaryPrimitives.ReadUInt16LittleEndian(File.ReadAllBytes(exe).AsSpan(0x58 + 70)));
+        Assert.Equal(modified, File.GetLastWriteTimeUtc(exe));
+        var backup = PackedExecutable.BackupPath(exe);
+        Assert.Equal(0x8140, BinaryPrimitives.ReadUInt16LittleEndian(File.ReadAllBytes(backup).AsSpan(0x58 + 70)));
+        Assert.Contains(plan.Notes, n => n.StartsWith("Executable: " + exe, StringComparison.Ordinal) && n.Contains(backup, StringComparison.Ordinal));
+
+        // Fixed once: the next start changes nothing.
+        Assert.False(PackedExecutable.NeedsFix(exe));
+        var (again, _) = LaunchPreparation.Prepare(Plan(exe, new()), null);
+        Assert.DoesNotContain(again.Notes, n => n.StartsWith("Executable:", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void The_copy_earlier_versions_started_is_removed_and_the_original_starts()
     {
         var exe = Path.Combine(_root, "BGI-CHS.exe");
-        File.WriteAllBytes(exe, Pe(0x8140, ".text", ".rdata", ".enigma1", ".enigma2"));
-        File.SetLastWriteTimeUtc(exe, new DateTime(2019, 5, 11, 0, 0, 0, DateTimeKind.Utc));
-        Assert.True(PackedExecutable.NeedsFixedCopy(exe));
+        File.WriteAllBytes(exe, Pe(0x8140, ".text", ".enigma1"));
+        var copy = PackedExecutable.LegacyCopyPath(exe);
+        File.WriteAllBytes(copy, Pe(0x8100, ".text", ".enigma1"));
 
-        var (plan, _) = LaunchPreparation.Prepare(Plan(exe, new() { ["WINEPREFIX"] = Path.Combine(_root, "pfx") }), null);
+        var (plan, _) = LaunchPreparation.Prepare(Plan(copy, new()), null);
 
-        var copy = Path.Combine(_root, "BGI-CHS.vintner.exe");
-        Assert.Equal(["/opt/proton/proton", "waitforexitandrun", copy, "-window"], plan.Command);
-        Assert.Equal(0x8100, BinaryPrimitives.ReadUInt16LittleEndian(File.ReadAllBytes(copy).AsSpan(0x58 + 70)));
-        Assert.Equal(0x8140, BinaryPrimitives.ReadUInt16LittleEndian(File.ReadAllBytes(exe).AsSpan(0x58 + 70))); // original untouched
-        Assert.Contains(plan.Notes, n => n.StartsWith("Executable: " + copy, StringComparison.Ordinal));
-        Assert.False(PackedExecutable.NeedsFixedCopy(copy));
+        Assert.Equal(exe, plan.ExecutablePath);
+        Assert.Equal(exe, plan.Command[2]);
+        Assert.False(File.Exists(copy));
+        Assert.False(PackedExecutable.NeedsFix(exe));
+        Assert.False(PackedExecutable.NeedsFix(copy));
+    }
 
-        // Reused while the original is unchanged, rewritten when it changes.
-        File.SetLastAccessTimeUtc(copy, DateTime.UtcNow);
-        var written = File.GetLastWriteTimeUtc(copy);
-        Assert.Equal(copy, PackedExecutable.EnsureFixedCopy(exe));
-        Assert.Equal(written, File.GetLastWriteTimeUtc(copy));
-        File.WriteAllBytes(exe, [.. Pe(0x8140, ".text", ".enigma1"), 1, 2, 3]);
-        PackedExecutable.EnsureFixedCopy(exe);
-        Assert.Equal(new FileInfo(exe).Length, new FileInfo(copy).Length);
+    [Fact]
+    public void The_games_own_proxy_dlls_load_instead_of_wines()
+    {
+        var exe = Path.Combine(_root, "SenrenBankaCHS.exe");
+        File.WriteAllBytes(exe, Pe(0, ".text"));
+        File.WriteAllBytes(Path.Combine(_root, "version.dll"), [0]);
+        File.WriteAllBytes(Path.Combine(_root, "WINMM.DLL"), [0]);
+        File.WriteAllBytes(Path.Combine(_root, "d3d9.dll"), [0]); // DXVK's job: left alone
+
+        var (plan, _) = LaunchPreparation.Prepare(Plan(exe, new()), null);
+        Assert.Equal("version,winmm=n,b", plan.EnvironmentSet[GameDlls.Variable]);
+        Assert.Contains(plan.Notes, n => n.StartsWith("DLLs:", StringComparison.Ordinal));
+
+        // What the user set for a DLL wins; the rest is added.
+        var (user, _) = LaunchPreparation.Prepare(Plan(exe, new() { [GameDlls.Variable] = "winmm=b;dxgi=n" }), null);
+        Assert.Equal("winmm=b;dxgi=n;version=n,b", user.EnvironmentSet[GameDlls.Variable]);
+        Assert.Null(GameDlls.Merge("version.dll=n", ["version"]));
+    }
+
+    [Fact]
+    public void Fonts_that_come_with_the_game_are_installed_in_its_prefix()
+    {
+        // Subahibi's translation: a font.ttf (named SimHei) the readme asks to install.
+        var exe = Path.Combine(_root, "BGI.exe");
+        File.WriteAllBytes(exe, Pe(0, ".text"));
+        File.WriteAllBytes(Path.Combine(_root, "font.ttf"), [1, 2, 3]);
+        Directory.CreateDirectory(Path.Combine(_root, "Fonts"));
+        File.WriteAllBytes(Path.Combine(_root, "Fonts", "extra.otf"), [4]);
+        var compat = Path.Combine(_root, "prefix");
+        var fonts = Path.Combine(compat, "pfx", "drive_c", "windows", "Fonts");
+        var environment = new Dictionary<string, string> { ["WINEPREFIX"] = compat, ["PROTONPATH"] = "/opt/ge-proton" };
+
+        // Not set up yet: said, and done on the next start.
+        var (first, _) = LaunchPreparation.Prepare(Plan(exe, environment), null);
+        Assert.Contains(first.Notes, n => n.Contains("installed on the next start", StringComparison.Ordinal));
+
+        Directory.CreateDirectory(fonts);
+        var (plan, _) = LaunchPreparation.Prepare(Plan(exe, environment), null);
+        Assert.Equal([1, 2, 3], File.ReadAllBytes(Path.Combine(fonts, "font.ttf")));
+        Assert.True(File.Exists(Path.Combine(fonts, "extra.otf")));
+        Assert.Contains(plan.Notes, n => n.StartsWith("Fonts:     installed font.ttf, extra.otf", StringComparison.Ordinal));
+
+        // Another game's font.ttf in a shared prefix keeps its place.
+        var other = Path.Combine(_root, "other");
+        Directory.CreateDirectory(other);
+        File.WriteAllBytes(Path.Combine(other, "font.ttf"), [9, 9]);
+        var installed = GameFonts.Install([Path.Combine(other, "font.ttf")], fonts);
+        Assert.Matches("^font-[0-9a-f]{8}\\.ttf$", Assert.Single(installed));
+        Assert.Equal([1, 2, 3], File.ReadAllBytes(Path.Combine(fonts, "font.ttf")));
+        Assert.Empty(GameFonts.Install([Path.Combine(other, "font.ttf")], fonts));
     }
 
     [Theory]
     [InlineData((ushort)0x8100, ".enigma1")]
     [InlineData((ushort)0x8140, ".text")]
-    public void Only_relocatable_enigma_executables_are_copied(ushort flags, string section)
+    public void Only_relocatable_enigma_executables_are_fixed(ushort flags, string section)
     {
         var exe = Path.Combine(_root, "game.exe");
         File.WriteAllBytes(exe, Pe(flags, ".text", section));
-        Assert.False(PackedExecutable.NeedsFixedCopy(exe));
-        Assert.False(PackedExecutable.NeedsFixedCopy(Path.Combine(_root, "missing.exe")));
+        Assert.False(PackedExecutable.NeedsFix(exe));
+        Assert.False(PackedExecutable.NeedsFix(Path.Combine(_root, "missing.exe")));
     }
 
     [Fact]
