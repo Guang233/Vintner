@@ -558,7 +558,7 @@ public sealed partial class SettingsPageViewModel : PageViewModel
     [ObservableProperty]
     public partial bool CloseToTray { get; set; }
 
-    partial void OnCloseToTrayChanged(bool value) => Save(s => s with { Tray = s.Tray with { CloseToTray = value } });
+    partial void OnCloseToTrayChanged(bool value) => Save(s => s with { Tray = s.Tray with { CloseToTray = value, CloseAsked = true } });
 
     /// <summary>The desktop has a tray right now; without one, closing the window quits.</summary>
     public bool TrayAvailable => _tray.IsAvailable;

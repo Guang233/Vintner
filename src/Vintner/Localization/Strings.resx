@@ -2631,4 +2631,19 @@
   <data name="Exit.TasksRunning" xml:space="preserve">
     <value>Background tasks still working: {count}. Quitting interrupts them; they have to start over next time.</value>
   </data>
+  <data name="CloseChoice.Title" xml:space="preserve">
+    <value>Keep Vintner running in the tray?</value>
+  </data>
+  <data name="CloseChoice.Message" xml:space="preserve">
+    <value>Closing the window can keep Vintner in the tray, where it keeps tracking play time and finishes downloads. Click the tray icon to open the window again, and quit from its menu.</value>
+  </data>
+  <data name="CloseChoice.Later" xml:space="preserve">
+    <value>Closing the window works this way from now on. You can change it in Settings → System.</value>
+  </data>
+  <data name="CloseChoice.KeepInTray" xml:space="preserve">
+    <value>Keep in tray</value>
+  </data>
+  <data name="CloseChoice.Quit" xml:space="preserve">
+    <value>Quit Vintner</value>
+  </data>
 </root>

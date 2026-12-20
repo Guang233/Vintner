@@ -53,6 +53,12 @@ public sealed record TraySettings
     /// downloads) instead of quitting. Only while the desktop has a tray.
     /// </summary>
     public bool CloseToTray { get; init; } = true;
+
+    /// <summary>
+    /// The first close asked what closing should do (keep in the tray or quit); it is not asked
+    /// again. Choosing in the settings counts as an answer too.
+    /// </summary>
+    public bool CloseAsked { get; init; }
 }
 
 /// <summary>Fonts for Galgame templates; null picks automatically (docs/modules/03-prefix.md §6).</summary>

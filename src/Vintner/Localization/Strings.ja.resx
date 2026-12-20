@@ -2631,4 +2631,19 @@
   <data name="Exit.TasksRunning" xml:space="preserve">
     <value>完了していないバックグラウンドタスクが {count} 件あります。終了すると中断され、次回はやり直しになります。</value>
   </data>
+  <data name="CloseChoice.Title" xml:space="preserve">
+    <value>Vintner をバックグラウンドで実行し続けますか？</value>
+  </data>
+  <data name="CloseChoice.Message" xml:space="preserve">
+    <value>ウィンドウを閉じても Vintner をトレイに残し、プレイ時間の記録やダウンロードを続けられます。トレイアイコンをクリックするとウィンドウが再び開き、メニューから終了できます。</value>
+  </data>
+  <data name="CloseChoice.Later" xml:space="preserve">
+    <value>今後ウィンドウを閉じるときはこの設定に従います。「設定 → システム」で変更できます。</value>
+  </data>
+  <data name="CloseChoice.KeepInTray" xml:space="preserve">
+    <value>トレイに残す</value>
+  </data>
+  <data name="CloseChoice.Quit" xml:space="preserve">
+    <value>Vintner を終了</value>
+  </data>
 </root>

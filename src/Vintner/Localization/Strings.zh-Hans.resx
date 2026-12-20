@@ -2631,4 +2631,19 @@
   <data name="Exit.TasksRunning" xml:space="preserve">
     <value>还有 {count} 个后台任务没有完成。退出会中断它们，下次需要重新开始。</value>
   </data>
+  <data name="CloseChoice.Title" xml:space="preserve">
+    <value>让 Vintner 在后台继续运行？</value>
+  </data>
+  <data name="CloseChoice.Message" xml:space="preserve">
+    <value>关闭窗口后，Vintner 可以留在托盘中，继续记录游玩时长、完成下载。点击托盘图标重新打开窗口，从托盘菜单退出。</value>
+  </data>
+  <data name="CloseChoice.Later" xml:space="preserve">
+    <value>以后关闭窗口都会这样处理，可以在“设置 → 系统”中更改。</value>
+  </data>
+  <data name="CloseChoice.KeepInTray" xml:space="preserve">
+    <value>留在托盘</value>
+  </data>
+  <data name="CloseChoice.Quit" xml:space="preserve">
+    <value>退出 Vintner</value>
+  </data>
 </root>

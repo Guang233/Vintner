@@ -83,7 +83,15 @@ public sealed partial class BackgroundMode
         if (HidesOnClose(_settings.Current, _tray.IsAvailable, e.CloseReason))
         {
             e.Cancel = true;
-            Hide();
+            if (_settings.Current.Tray.CloseAsked)
+            {
+                Hide();
+            }
+            else
+            {
+                AskOnFirstClose();
+            }
+
             return;
         }
 
@@ -92,6 +100,26 @@ public sealed partial class BackgroundMode
             e.Cancel = true;
             ConfirmQuit(busy);
         }
+    }
+
+    // A window that vanishes without a word looks like Vintner quit (or crashed); the first
+    // time, it says where it goes and lets the user choose. Canceling asks again next time.
+    private void AskOnFirstClose()
+    {
+        LogAskingOnClose();
+        _shell.ShowDialog(dialog => new CloseChoiceDialogViewModel(dialog, async keepInTray =>
+        {
+            await _settings.UpdateAsync(s => s with { Tray = s.Tray with { CloseToTray = keepInTray, CloseAsked = true } });
+            LogCloseChosen(keepInTray);
+            if (keepInTray)
+            {
+                Hide();
+            }
+            else
+            {
+                Quit();
+            }
+        }));
     }
 
     /// <summary>Hides the window; Vintner keeps running in the tray.</summary>
@@ -225,6 +253,12 @@ public sealed partial class BackgroundMode
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Window hidden to the tray ({Games} games running, {Tasks} tasks working)")]
     private partial void LogHidden(int games, int tasks);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "First close: asking whether closing keeps Vintner in the tray")]
+    private partial void LogAskingOnClose();
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Closing the window keeps Vintner in the tray from now on: {KeepInTray}")]
+    private partial void LogCloseChosen(bool keepInTray);
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Window shown from the tray")]
     private partial void LogShown();

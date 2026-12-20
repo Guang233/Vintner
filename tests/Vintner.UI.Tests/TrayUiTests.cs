@@ -16,11 +16,11 @@ namespace Vintner.UI.Tests;
 /// <summary>The tray and running in the background (docs/06-ui-design.md §4.11).</summary>
 public sealed class TrayUiTests
 {
-    private static async Task<(AppFixture App, MainWindow Window, BackgroundMode Background)> StartAsync(bool tray = true)
+    private static async Task<(AppFixture App, MainWindow Window, BackgroundMode Background)> StartAsync(bool tray = true, bool asked = true)
     {
         var app = new AppFixture();
         app.Tray.Set(tray);
-        await app.ApplySettingsAsync(s => s with { Language = "zh-Hans" });
+        await app.ApplySettingsAsync(s => s with { Language = "zh-Hans", Tray = s.Tray with { CloseAsked = asked } });
         app.InitializeAppearance();
         var window = new MainWindow { DataContext = app.Services.GetRequiredService<MainWindowViewModel>() };
         var background = app.Services.GetRequiredService<BackgroundMode>();
@@ -55,6 +55,54 @@ public sealed class TrayUiTests
         window.Close();
         AppFixture.Pump();
         Assert.True(closed);
+    });
+
+    [Fact]
+    public Task The_first_close_asks_what_closing_should_do() => Ui.Run(async () =>
+    {
+        var (app, window, background) = await StartAsync(asked: false);
+        using var _ = app;
+        var closed = false;
+        window.Closed += (_, _) => closed = true;
+        var dialogs = app.Services.GetRequiredService<DialogManager>();
+
+        // Canceled: the window stays, and the question comes again.
+        window.Close();
+        AppFixture.Pump();
+        var choice = Assert.IsType<CloseChoiceDialogViewModel>(Assert.Single(dialogs.Open).Content);
+        Assert.True(window.IsVisible);
+        Assert.Contains("让 Vintner 在后台继续运行？", AppFixture.VisibleTexts(window));
+        AppFixture.SaveScreenshot(window, "tray-first-close-zh");
+        choice.CancelCommand.Execute(null);
+        AppFixture.Pump();
+        Assert.True(window.IsVisible);
+        Assert.False(app.Settings.Current.Tray.CloseAsked);
+
+        // Kept in the tray: hidden now, and from then on without asking.
+        window.Close();
+        AppFixture.Pump();
+        choice = Assert.IsType<CloseChoiceDialogViewModel>(Assert.Single(dialogs.Open).Content);
+        await choice.KeepInTrayCommand.ExecuteAsync(null);
+        AppFixture.Pump();
+        Assert.True(background.IsInTray);
+        Assert.True(app.Settings.Current.Tray is { CloseAsked: true, CloseToTray: true });
+        background.Show();
+        window.Close();
+        AppFixture.Pump();
+        Assert.Empty(dialogs.Open);
+        Assert.True(background.IsInTray);
+        Assert.False(closed);
+
+        // Quit instead: turns keeping in the tray off, and quits.
+        background.Show();
+        await app.ApplySettingsAsync(s => s with { Tray = s.Tray with { CloseAsked = false } });
+        window.Close();
+        AppFixture.Pump();
+        choice = Assert.IsType<CloseChoiceDialogViewModel>(Assert.Single(dialogs.Open).Content);
+        await choice.QuitCommand.ExecuteAsync(null);
+        AppFixture.Pump();
+        Assert.True(closed);
+        Assert.True(app.Settings.Current.Tray is { CloseAsked: true, CloseToTray: false });
     });
 
     [Fact]
