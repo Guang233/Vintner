@@ -17,6 +17,7 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        Icon = new WindowIcon(Services.AppIcon.Window);
 
         foreach (var area in new[] { BrandDragArea, ContentDragArea, OnboardingDragArea })
         {

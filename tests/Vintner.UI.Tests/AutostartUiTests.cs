@@ -65,6 +65,7 @@ public sealed class AutostartUiTests
         return (window, main);
     }
 
+    // The first switch of the system section.
     private static ToggleSwitch Toggle(MainWindow window) =>
-        window.GetVisualDescendants().OfType<ToggleSwitch>().Single(t => t.IsEffectivelyVisible);
+        window.GetVisualDescendants().OfType<ToggleSwitch>().First(t => t.IsEffectivelyVisible);
 }

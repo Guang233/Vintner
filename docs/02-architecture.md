@@ -208,6 +208,14 @@ Vintner.slnx
 - 应用以单实例运行：Linux 使用 `$XDG_RUNTIME_DIR/vintner.sock`（Unix Domain Socket），Windows 使用命名管道；
 - 第二个实例（如来自桌面快捷方式的 `vintner launch <id>`）将命令转发给已运行实例后退出；无运行实例时以“最小化/托盘”方式启动并执行命令。
 
+### 6.4.1 退出与后台
+
+- 关闭窗口时是隐藏到托盘还是退出，由 `BackgroundMode` 决定（docs/06-ui-design.md §4.11）；托盘是否可用由 `Core/Platform/ITrayHost` 提供（Linux：StatusNotifierWatcher，Windows：始终可用）。
+- 退出顺序：
+  1. 先调用 `GameSessionService.StopTrackingAsync()`，在服务容器释放前保存仍在运行的会话，下次启动时接上；
+  2. 然后停止并释放宿主。
+- 若等到容器释放时才保存，数据库已不可用，进度会丢失，还会被误记为一次崩溃。
+
 ### 6.5 网络
 
 - 统一 User-Agent：`Vintner/<version> (+<项目主页>)`（Bangumi 等服务要求可识别的 UA）；

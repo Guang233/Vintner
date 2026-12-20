@@ -115,7 +115,7 @@
     <value>サインイン時に自動で起動</value>
   </data>
   <data name="Settings.StartWithSystem.Description" xml:space="preserve">
-    <value>Vintner をタスクバーに最小化した状態で起動します。</value>
+    <value>サインイン時に Vintner をトレイに入れた状態で起動します。トレイがない場合はタスクバーに最小化します。</value>
   </data>
   <data name="Settings.About" xml:space="preserve">
     <value>情報</value>
@@ -2582,5 +2582,53 @@
   </data>
   <data name="Library.Tag.Count" xml:space="preserve">
     <value>{n} 本のゲーム</value>
+  </data>
+  <data name="Settings.CloseToTray" xml:space="preserve">
+    <value>ウィンドウを閉じてもバックグラウンドで実行</value>
+  </data>
+  <data name="Settings.CloseToTray.Description" xml:space="preserve">
+    <value>Vintner はトレイに残り、プレイ時間の記録やダウンロードを続けます。ウィンドウを開くときや終了するときはトレイアイコンから操作します。</value>
+  </data>
+  <data name="Settings.CloseToTray.NoTray" xml:space="preserve">
+    <value>このデスクトップにはトレイがないため、ウィンドウを閉じると Vintner は終了します。GNOME では AppIndicator 拡張機能でトレイを追加できます。</value>
+  </data>
+  <data name="Tray.Running" xml:space="preserve">
+    <value>実行中</value>
+  </data>
+  <data name="Tray.Recent" xml:space="preserve">
+    <value>最近プレイ</value>
+  </data>
+  <data name="Tray.Open" xml:space="preserve">
+    <value>Vintner を開く</value>
+  </data>
+  <data name="Tray.Quit" xml:space="preserve">
+    <value>Vintner を終了</value>
+  </data>
+  <data name="Tray.ShowGame" xml:space="preserve">
+    <value>詳細を表示</value>
+  </data>
+  <data name="Tray.StopGame" xml:space="preserve">
+    <value>ゲームを終了</value>
+  </data>
+  <data name="Tray.Playing" xml:space="preserve">
+    <value>「{game}」をプレイ中</value>
+  </data>
+  <data name="Tray.PlayingCount" xml:space="preserve">
+    <value>{count} 本のゲームを実行中</value>
+  </data>
+  <data name="Exit.Title" xml:space="preserve">
+    <value>Vintner を終了しますか？</value>
+  </data>
+  <data name="Exit.Confirm" xml:space="preserve">
+    <value>終了</value>
+  </data>
+  <data name="Exit.GameRunning" xml:space="preserve">
+    <value>「{game}」はまだ実行中です。ゲームは終了しませんが、Vintner を再び開く前にゲームが終わると、終了後のプレイ時間は記録されません。</value>
+  </data>
+  <data name="Exit.GamesRunning" xml:space="preserve">
+    <value>{count} 本のゲームがまだ実行中です。ゲームは終了しませんが、Vintner を再び開く前に終わったゲームは、終了後のプレイ時間が記録されません。</value>
+  </data>
+  <data name="Exit.TasksRunning" xml:space="preserve">
+    <value>完了していないバックグラウンドタスクが {count} 件あります。終了すると中断され、次回はやり直しになります。</value>
   </data>
 </root>

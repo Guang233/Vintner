@@ -82,6 +82,7 @@ internal static class Program
             Localizer.Instance.SetCulture(language);
             AppHost.StartMetadataAsync(host.Services).GetAwaiter().GetResult();
             AppHost.StartSteam(host.Services);
+            StartTray(host.Services.GetRequiredService<ITrayHost>());
 
             App.Services = host.Services;
             App.StartupCommand = command;
@@ -89,9 +90,11 @@ internal static class Program
             instance.Start();
             var exitCode = BuildAvaloniaApp(language).StartWithClassicDesktopLifetime(args);
 
+            // Before the services go away: games still running get their progress saved, to be
+            // re-attached on the next start (saving needs the database the container owns).
+            host.Services.GetRequiredService<GameSessionService>().StopTrackingAsync().GetAwaiter().GetResult();
             host.StopAsync().GetAwaiter().GetResult();
 
-            // Async disposal: GameSessionService persists running sessions for re-attach.
             ((IAsyncDisposable)host).DisposeAsync().AsTask().GetAwaiter().GetResult();
             marker.End();
             Log.Information("Vintner exited ({ExitCode})", exitCode);
@@ -106,6 +109,20 @@ internal static class Program
         finally
         {
             Log.CloseAndFlush();
+        }
+    }
+
+    // Whether the desktop has a tray decides whether "--minimized" starts to the tray, so it is
+    // known before the window opens; a slow bus only delays that answer, never the start.
+    private static void StartTray(ITrayHost tray)
+    {
+        try
+        {
+            tray.StartAsync().WaitAsync(TimeSpan.FromSeconds(1)).GetAwaiter().GetResult();
+        }
+        catch (TimeoutException)
+        {
+            Log.Warning("The tray did not answer within a second; starting as if there were none");
         }
     }
 

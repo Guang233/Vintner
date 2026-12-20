@@ -6,6 +6,9 @@
     <ProjectReference Include="../Vintner.Core/Vintner.Core.csproj" />
   </ItemGroup>
   <ItemGroup>
+    <PackageReference Include="Tmds.DBus.Protocol" />
+  </ItemGroup>
+  <ItemGroup>
     <InternalsVisibleTo Include="Vintner.Platform.Tests" />
   </ItemGroup>
 </Project>

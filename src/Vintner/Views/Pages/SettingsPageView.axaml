@@ -156,13 +156,23 @@
                     <StackPanel Classes="Group" IsVisible="{Binding SelectedCategory, Converter={x:Static views:SettingsPageView.IsCategory}, ConverterParameter=system}">
                         <TextBlock Classes="GroupLabel" Text="{loc:Loc Settings.System}" />
                         <controls:Island Classes="Group">
-                            <Grid Classes="SettingRow" ColumnDefinitions="*,Auto">
-                                <StackPanel>
-                                    <TextBlock Classes="RowTitle" Text="{loc:Loc Settings.StartWithSystem}" />
-                                    <TextBlock Classes="Hint" Text="{loc:Loc Settings.StartWithSystem.Description}" />
-                                </StackPanel>
-                                <ToggleSwitch Grid.Column="1" IsChecked="{Binding StartWithSystem}" />
-                            </Grid>
+                            <StackPanel>
+                                <Grid Classes="SettingRow" ColumnDefinitions="*,Auto">
+                                    <StackPanel>
+                                        <TextBlock Classes="RowTitle" Text="{loc:Loc Settings.StartWithSystem}" />
+                                        <TextBlock Classes="Hint" Text="{loc:Loc Settings.StartWithSystem.Description}" />
+                                    </StackPanel>
+                                    <ToggleSwitch Grid.Column="1" IsChecked="{Binding StartWithSystem}" />
+                                </Grid>
+                                <Grid Classes="SettingRow" ColumnDefinitions="*,Auto">
+                                    <StackPanel>
+                                        <TextBlock Classes="RowTitle" Text="{loc:Loc Settings.CloseToTray}" />
+                                        <TextBlock Classes="Hint" Text="{loc:Loc Settings.CloseToTray.Description}" IsVisible="{Binding TrayAvailable}" />
+                                        <TextBlock Classes="Hint" Text="{loc:Loc Settings.CloseToTray.NoTray}" IsVisible="{Binding !TrayAvailable}" />
+                                    </StackPanel>
+                                    <ToggleSwitch Grid.Column="1" IsChecked="{Binding CloseToTray}" IsEnabled="{Binding TrayAvailable}" />
+                                </Grid>
+                            </StackPanel>
                         </controls:Island>
                     </StackPanel>
 

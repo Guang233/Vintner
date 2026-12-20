@@ -18,7 +18,6 @@
         x:Class="Vintner.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
         Title="Vintner"
-        Icon="/Assets/avalonia-logo.ico"
         Width="1280" Height="800"
         MinWidth="960" MinHeight="600"
         WindowStartupLocation="CenterScreen"

@@ -39,8 +39,20 @@ public sealed record AppSettings
 
     public DiagnosticsSettings Diagnostics { get; init; } = new();
 
+    public TraySettings Tray { get; init; } = new();
+
     /// <summary>The first-run wizard was finished or skipped (docs/06-ui-design.md §4.12).</summary>
     public bool OnboardingCompleted { get; init; }
+}
+
+/// <summary>The tray icon and running in the background (docs/06-ui-design.md §4.11).</summary>
+public sealed record TraySettings
+{
+    /// <summary>
+    /// Closing the window keeps Vintner running in the tray (tracking play time, finishing
+    /// downloads) instead of quitting. Only while the desktop has a tray.
+    /// </summary>
+    public bool CloseToTray { get; init; } = true;
 }
 
 /// <summary>Fonts for Galgame templates; null picks automatically (docs/modules/03-prefix.md §6).</summary>

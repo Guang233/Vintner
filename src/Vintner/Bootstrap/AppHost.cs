@@ -198,6 +198,8 @@ internal static class AppHost
         services.AddSingleton<StatsPageViewModel>();
         services.AddSingleton<OnboardingViewModel>();
         services.AddSingleton<AppCommandHandler>();
+        services.AddSingleton<BackgroundMode>();
+        services.AddSingleton<TrayService>();
         services.AddSingleton<SteamPageViewModel>();
         services.AddSingleton<SettingsPageViewModel>();
         if (OperatingSystem.IsLinux())

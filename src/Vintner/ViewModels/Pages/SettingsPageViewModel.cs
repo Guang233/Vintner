@@ -30,6 +30,7 @@ public sealed partial class SettingsPageViewModel : PageViewModel
     private readonly ILibraryArchive _archives;
     private readonly CollectionService _collections;
     private readonly IAutostart _autostart;
+    private readonly ITrayHost _tray;
     private bool _syncing;
 
     public SettingsPageViewModel(
@@ -43,12 +44,15 @@ public sealed partial class SettingsPageViewModel : PageViewModel
         ILibraryArchive archives,
         CollectionService collections,
         IAutostart autostart,
+        ITrayHost tray,
         Core.Fonts.FontService? fonts = null)
         : base("Nav.Settings", MaterialIconKind.Cog)
     {
         _archives = archives;
         _collections = collections;
         _autostart = autostart;
+        _tray = tray;
+        _tray.AvailabilityChanged += (_, _) => Dispatcher.UIThread.Post(() => OnPropertyChanged(nameof(TrayAvailable)));
         _fonts = fonts;
         _settings = settings;
         _tasks = tasks;
@@ -544,7 +548,20 @@ public sealed partial class SettingsPageViewModel : PageViewModel
     public partial bool StartWithSystem { get; set; }
 
     // The user can also change it in the system, so it is read again each time the page opens.
-    public override void OnActivated() => StartWithSystem = _autostart.IsEnabled;
+    public override void OnActivated()
+    {
+        StartWithSystem = _autostart.IsEnabled;
+        OnPropertyChanged(nameof(TrayAvailable));
+    }
+
+    /// <summary>Closing the window keeps Vintner in the tray (only while there is one).</summary>
+    [ObservableProperty]
+    public partial bool CloseToTray { get; set; }
+
+    partial void OnCloseToTrayChanged(bool value) => Save(s => s with { Tray = s.Tray with { CloseToTray = value } });
+
+    /// <summary>The desktop has a tray right now; without one, closing the window quits.</summary>
+    public bool TrayAvailable => _tray.IsAvailable;
 
     partial void OnStartWithSystemChanged(bool value)
     {
@@ -639,6 +656,7 @@ public sealed partial class SettingsPageViewModel : PageViewModel
             SelectedAccent = Accents.First(o => (AccentMode)o.Value == settings.Appearance.Accent);
             CustomAccentColor = settings.Appearance.CustomAccentColor ?? AccentPalette.Brand.ToHex();
             ReduceMotion = settings.Appearance.ReduceMotion;
+            CloseToTray = settings.Tray.CloseToTray;
             GlobalCommandTemplate = settings.Launch.CommandTemplate;
             GlobalExtraArguments = settings.Launch.ExtraArguments;
             AutoFetchMetadata = settings.Metadata.AutoFetch;

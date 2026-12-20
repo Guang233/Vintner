@@ -137,6 +137,39 @@ public sealed partial class UiShell(ToastManager toasts, DialogManager dialogs, 
         return folders.Count > 0 ? folders[0].TryGetLocalPath() : null;
     }
 
+    private static readonly AsyncLocal<bool> RevealFlag = new();
+
+    /// <summary>
+    /// Raised when a warning or an error comes from something started with
+    /// <see cref="RevealProblems"/> (a game launched from the tray): the window should come back,
+    /// or the message would wait unseen in a hidden window.
+    /// </summary>
+    public event EventHandler? RevealRequested;
+
+    /// <summary>
+    /// Warnings and errors from the work that follows (in this async flow) bring the window
+    /// back (<see cref="RevealRequested"/>). Dispose to stop.
+    /// </summary>
+    public static IDisposable RevealProblems()
+    {
+        var previous = RevealFlag.Value;
+        RevealFlag.Value = true;
+        return new Restore(() => RevealFlag.Value = previous);
+    }
+
+    private sealed class Restore(Action restore) : IDisposable
+    {
+        public void Dispose() => restore();
+    }
+
+    private void Revealed(ToastKind kind)
+    {
+        if (RevealFlag.Value && kind is ToastKind.Warning or ToastKind.Error)
+        {
+            RevealRequested?.Invoke(this, EventArgs.Empty);
+        }
+    }
+
     /// <summary>Shows a dialog whose content is the view model created by <paramref name="create"/>.</summary>
     public void ShowDialog(Func<IDialog, object> create) => dialogs.Show(create);
 
@@ -152,6 +185,7 @@ public sealed partial class UiShell(ToastManager toasts, DialogManager dialogs, 
     {
         LogShown(title, detail);
         toasts.Show(ToastKind.Warning, title, detail, [new ToastAction(actionLabel, action)], TimeSpan.FromSeconds(20));
+        Revealed(ToastKind.Warning);
     }
 
     /// <summary>Shows an error with a "view log" button; it is also written to the application log.</summary>
@@ -179,6 +213,7 @@ public sealed partial class UiShell(ToastManager toasts, DialogManager dialogs, 
                 new ToastAction(Localizer.Instance["Log.View"], () => ShowLog()),
             ],
             TimeSpan.FromSeconds(15));
+        Revealed(ToastKind.Error);
     }
 
     /// <summary>The localized message of an exception, or its technical message.</summary>
@@ -208,8 +243,11 @@ public sealed partial class UiShell(ToastManager toasts, DialogManager dialogs, 
         }
     }
 
-    private void Toast(string title, string? content, ToastKind kind, int seconds, bool withLogButton = false) =>
+    private void Toast(string title, string? content, ToastKind kind, int seconds, bool withLogButton = false)
+    {
         toasts.Show(kind, title, content, withLogButton ? [new ToastAction(Localizer.Instance["Log.View"], () => ShowLog())] : null, TimeSpan.FromSeconds(seconds));
+        Revealed(kind);
+    }
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Shown to the user: {Title} {Detail}")]
     private partial void LogShown(string title, string? detail);

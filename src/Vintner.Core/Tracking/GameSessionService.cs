@@ -55,6 +55,7 @@ public sealed partial class GameSessionService : IAsyncDisposable
     private readonly Lock _gate = new();
     private readonly Dictionary<Guid, Tracked> _active = [];
     private readonly CancellationTokenSource _shutdown = new();
+    private int _stopped;
 
     public GameSessionService(
         IGameRepository games,
@@ -287,11 +288,17 @@ public sealed partial class GameSessionService : IAsyncDisposable
     }
 
     /// <summary>
-    /// Stops monitoring without ending sessions: running games keep running and are
-    /// re-attached on next start.
+    /// Stops monitoring without ending sessions: running games keep running, their progress is
+    /// saved, and they are re-attached on next start. Called on quitting while the services
+    /// still work (saving needs the database); disposing does it too, once.
     /// </summary>
-    public async ValueTask DisposeAsync()
+    public async Task StopTrackingAsync()
     {
+        if (Interlocked.Exchange(ref _stopped, 1) == 1)
+        {
+            return;
+        }
+
         await _shutdown.CancelAsync().ConfigureAwait(false);
         Task[] loops;
         lock (_gate)
@@ -307,7 +314,11 @@ public sealed partial class GameSessionService : IAsyncDisposable
         {
             // Best effort on shutdown.
         }
+    }
 
+    public async ValueTask DisposeAsync()
+    {
+        await StopTrackingAsync().ConfigureAwait(false);
         _shutdown.Dispose();
     }
 

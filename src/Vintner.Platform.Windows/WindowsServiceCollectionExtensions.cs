@@ -13,6 +13,7 @@ public static class WindowsServiceCollectionExtensions
         services.AddSingleton<IGameProcessHost, WindowsGameProcessHost>();
         services.AddSingleton<Core.Metadata.ICredentialStore, Security.DpapiCredentialStore>();
         services.AddSingleton<Core.Installation.IInstallerHost, Installation.WindowsInstallerHost>();
+        services.AddSingleton<Core.Platform.ITrayHost>(new Core.Platform.FixedTrayHost());
         services.AddSingleton<Core.Platform.IAutostart>(_ => new WindowsAutostart(Core.Platform.LauncherCommand.Current()));
         services.AddSingleton(new Core.Steam.SteamEnvironment(SteamRegistry.RootCandidates(), IsWindows: true, _ => null));
         return services;

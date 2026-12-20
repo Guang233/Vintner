@@ -115,7 +115,7 @@
     <value>开机自动启动</value>
   </data>
   <data name="Settings.StartWithSystem.Description" xml:space="preserve">
-    <value>登录系统时启动 Vintner，并最小化到任务栏。</value>
+    <value>登录系统时启动 Vintner，只在托盘中显示图标；没有托盘时最小化到任务栏。</value>
   </data>
   <data name="Settings.About" xml:space="preserve">
     <value>关于</value>
@@ -2582,5 +2582,53 @@
   </data>
   <data name="Library.Tag.Count" xml:space="preserve">
     <value>{n} 个游戏</value>
+  </data>
+  <data name="Settings.CloseToTray" xml:space="preserve">
+    <value>关闭窗口后在后台运行</value>
+  </data>
+  <data name="Settings.CloseToTray.Description" xml:space="preserve">
+    <value>Vintner 留在托盘中，继续记录游玩时长、完成下载。从托盘图标打开窗口或退出。</value>
+  </data>
+  <data name="Settings.CloseToTray.NoTray" xml:space="preserve">
+    <value>当前桌面没有系统托盘，关闭窗口会退出 Vintner。GNOME 可以安装 AppIndicator 扩展来提供托盘。</value>
+  </data>
+  <data name="Tray.Running" xml:space="preserve">
+    <value>正在运行</value>
+  </data>
+  <data name="Tray.Recent" xml:space="preserve">
+    <value>最近游玩</value>
+  </data>
+  <data name="Tray.Open" xml:space="preserve">
+    <value>打开 Vintner</value>
+  </data>
+  <data name="Tray.Quit" xml:space="preserve">
+    <value>退出 Vintner</value>
+  </data>
+  <data name="Tray.ShowGame" xml:space="preserve">
+    <value>查看详情</value>
+  </data>
+  <data name="Tray.StopGame" xml:space="preserve">
+    <value>结束游戏</value>
+  </data>
+  <data name="Tray.Playing" xml:space="preserve">
+    <value>正在玩“{game}”</value>
+  </data>
+  <data name="Tray.PlayingCount" xml:space="preserve">
+    <value>{count} 个游戏正在运行</value>
+  </data>
+  <data name="Exit.Title" xml:space="preserve">
+    <value>退出 Vintner？</value>
+  </data>
+  <data name="Exit.Confirm" xml:space="preserve">
+    <value>退出</value>
+  </data>
+  <data name="Exit.GameRunning" xml:space="preserve">
+    <value>“{game}”仍在运行。游戏不会被关闭，但如果它在 Vintner 再次打开前结束，退出之后的游玩时长不会被记录。</value>
+  </data>
+  <data name="Exit.GamesRunning" xml:space="preserve">
+    <value>{count} 个游戏仍在运行。游戏不会被关闭，但在 Vintner 再次打开前结束的游戏，退出之后的游玩时长不会被记录。</value>
+  </data>
+  <data name="Exit.TasksRunning" xml:space="preserve">
+    <value>还有 {count} 个后台任务没有完成。退出会中断它们，下次需要重新开始。</value>
   </data>
 </root>

@@ -45,7 +45,23 @@ public partial class App : Application
             {
                 DataContext = Services.GetRequiredService<MainWindowViewModel>(),
             };
-            desktop.MainWindow = window;
+            var background = Services.GetRequiredService<BackgroundMode>();
+            background.Attach(window);
+            Services.GetRequiredService<TrayService>().Attach(this);
+
+            // Started to the tray ("--minimized", e.g. when signing in): the window is not shown,
+            // so it is not the main window yet either (the lifetime would show it); it becomes
+            // that when it first opens (BackgroundMode.Show).
+            var command = StartupCommand;
+            var toTray = command.Minimized && Services.GetRequiredService<Core.Platform.ITrayHost>().IsAvailable;
+            if (toTray)
+            {
+                Serilog.Log.Information("Started to the tray");
+            }
+            else
+            {
+                desktop.MainWindow = window;
+            }
 
             // Last line of defence on the UI thread: log, tell the user, keep running.
             Avalonia.Threading.Dispatcher.UIThread.UnhandledException += (_, e) =>
@@ -61,8 +77,7 @@ public partial class App : Application
                 var report = PreviousCrashReport;
                 window.Opened += (_, _) => shell.PreviousRunCrashed(report);
             }
-            var command = StartupCommand;
-            if (command.Minimized)
+            if (command.Minimized && !toTray)
             {
                 window.WindowState = Avalonia.Controls.WindowState.Minimized;
             }
@@ -70,7 +85,14 @@ public partial class App : Application
             if (command.Kind != Core.Platform.AppCommandKind.Show)
             {
                 var services = Services;
-                window.Opened += (_, _) => _ = services.GetRequiredService<AppCommandHandler>().HandleAsync(command);
+                if (toTray)
+                {
+                    Avalonia.Threading.Dispatcher.UIThread.Post(() => _ = services.GetRequiredService<AppCommandHandler>().HandleAsync(command));
+                }
+                else
+                {
+                    window.Opened += (_, _) => _ = services.GetRequiredService<AppCommandHandler>().HandleAsync(command);
+                }
             }
         }
 

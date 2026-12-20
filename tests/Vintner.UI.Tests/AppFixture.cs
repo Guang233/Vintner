@@ -60,6 +60,9 @@ internal sealed class AppFixture : IDisposable
 
             // Autostart: remembered by the fixture, never registered with the system.
             services.AddSingleton<Vintner.Core.Platform.IAutostart>(Autostart);
+
+            // Tray: a stand-in the tests turn on and off, never the desktop's.
+            services.AddSingleton<Vintner.Core.Platform.ITrayHost>(Tray);
             configure?.Invoke(services);
         });
         Settings = Host.Services.GetRequiredService<ISettingsService>();
@@ -75,6 +78,8 @@ internal sealed class AppFixture : IDisposable
     public IAppPaths Paths { get; }
 
     public FakeAutostart Autostart { get; } = new();
+
+    public FixedTrayHost Tray { get; } = new();
 
     public IHost Host { get; }
 
@@ -227,6 +232,8 @@ internal sealed class AppFixture : IDisposable
 
     public void Dispose()
     {
+        // As Vintner does when it quits.
+        Services.GetRequiredService<Vintner.Core.Tracking.GameSessionService>().StopTrackingAsync().GetAwaiter().GetResult();
         ((IAsyncDisposable)Host).DisposeAsync().AsTask().GetAwaiter().GetResult();
         SqliteConnection.ClearAllPools();
         try

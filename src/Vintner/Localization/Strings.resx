@@ -115,7 +115,7 @@
     <value>Start when you sign in</value>
   </data>
   <data name="Settings.StartWithSystem.Description" xml:space="preserve">
-    <value>Vintner starts minimized to the taskbar.</value>
+    <value>Vintner starts in the tray when signing in, or minimized to the taskbar when there is no tray.</value>
   </data>
   <data name="Settings.About" xml:space="preserve">
     <value>About</value>
@@ -2582,5 +2582,53 @@
   </data>
   <data name="Library.Tag.Count" xml:space="preserve">
     <value>Games: {n}</value>
+  </data>
+  <data name="Settings.CloseToTray" xml:space="preserve">
+    <value>Keep running when the window is closed</value>
+  </data>
+  <data name="Settings.CloseToTray.Description" xml:space="preserve">
+    <value>Vintner stays in the tray, keeps tracking play time and finishes downloads. Open the window or quit from the tray icon.</value>
+  </data>
+  <data name="Settings.CloseToTray.NoTray" xml:space="preserve">
+    <value>This desktop has no tray, so closing the window quits Vintner. On GNOME, the AppIndicator extension adds one.</value>
+  </data>
+  <data name="Tray.Running" xml:space="preserve">
+    <value>Running</value>
+  </data>
+  <data name="Tray.Recent" xml:space="preserve">
+    <value>Recently played</value>
+  </data>
+  <data name="Tray.Open" xml:space="preserve">
+    <value>Open Vintner</value>
+  </data>
+  <data name="Tray.Quit" xml:space="preserve">
+    <value>Quit Vintner</value>
+  </data>
+  <data name="Tray.ShowGame" xml:space="preserve">
+    <value>Show details</value>
+  </data>
+  <data name="Tray.StopGame" xml:space="preserve">
+    <value>Stop game</value>
+  </data>
+  <data name="Tray.Playing" xml:space="preserve">
+    <value>Playing “{game}”</value>
+  </data>
+  <data name="Tray.PlayingCount" xml:space="preserve">
+    <value>Games running: {count}</value>
+  </data>
+  <data name="Exit.Title" xml:space="preserve">
+    <value>Quit Vintner?</value>
+  </data>
+  <data name="Exit.Confirm" xml:space="preserve">
+    <value>Quit</value>
+  </data>
+  <data name="Exit.GameRunning" xml:space="preserve">
+    <value>“{game}” is still running. It keeps running, but if it ends before Vintner opens again, the time played after quitting is not recorded.</value>
+  </data>
+  <data name="Exit.GamesRunning" xml:space="preserve">
+    <value>Games still running: {count}. They keep running, but those that end before Vintner opens again lose the time played after quitting.</value>
+  </data>
+  <data name="Exit.TasksRunning" xml:space="preserve">
+    <value>Background tasks still working: {count}. Quitting interrupts them; they have to start over next time.</value>
   </data>
 </root>
