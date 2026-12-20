@@ -162,6 +162,36 @@ public sealed class MainWindowTests
         Assert.Equal(ThemeVariant.Light, window.ActualThemeVariant);
     });
 
+    [Theory]
+    [InlineData(ThemeMode.Light)]
+    [InlineData(ThemeMode.Dark)]
+    public Task Window_controls_switch_between_maximize_and_restore(ThemeMode theme) => Ui.Run(async () =>
+    {
+        using var app = new AppFixture();
+        await app.ApplySettingsAsync(s => s with { Language = "zh-Hans", Appearance = s.Appearance with { Theme = theme } });
+        app.InitializeAppearance();
+        var window = ShowMainWindow(app);
+        var maximize = window.FindControl<Button>("MaximizeButton")!;
+        var close = window.FindControl<Button>("CloseButton")!;
+        Control Glyph(string name) => window.FindControl<Control>(name)!;
+        Assert.True(Glyph("MaximizeGlyph").IsVisible);
+        Assert.False(Glyph("RestoreGlyph").IsVisible);
+        Assert.Equal("最大化", ToolTip.GetTip(maximize));
+
+        // The close button turns red under the pointer, its cross white.
+        ((Avalonia.Controls.IPseudoClasses)close.Classes).Set(":pointerover", true);
+        AppFixture.Pump();
+        AppFixture.SaveScreenshot(window, $"window-controls-{theme.ToString().ToLowerInvariant()}");
+        ((Avalonia.Controls.IPseudoClasses)close.Classes).Set(":pointerover", false);
+
+        window.WindowState = WindowState.Maximized;
+        AppFixture.Pump();
+        Assert.False(Glyph("MaximizeGlyph").IsVisible);
+        Assert.True(Glyph("RestoreGlyph").IsVisible);
+        Assert.Equal("还原", ToolTip.GetTip(maximize));
+        AppFixture.SaveScreenshot(window, $"window-controls-maximized-{theme.ToString().ToLowerInvariant()}");
+    });
+
     [Fact]
     public Task Settings_page_renders() => Ui.Run(async () =>
     {

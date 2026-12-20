@@ -2,7 +2,6 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Chrome;
 using Avalonia.Input;
-using Material.Icons;
 using Vintner.Localization;
 using Vintner.ViewModels;
 
@@ -46,7 +45,7 @@ public partial class MainWindow : Window
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (change.Property == WindowStateProperty && MaximizeIcon is not null)
+        if (change.Property == WindowStateProperty && MaximizeGlyph is not null)
         {
             UpdateMaximizeButton();
         }
@@ -75,7 +74,8 @@ public partial class MainWindow : Window
     private void UpdateMaximizeButton()
     {
         var maximized = WindowState == WindowState.Maximized;
-        MaximizeIcon.Kind = maximized ? MaterialIconKind.WindowRestore : MaterialIconKind.WindowMaximize;
+        MaximizeGlyph.IsVisible = !maximized;
+        RestoreGlyph.IsVisible = maximized;
         ToolTip.SetTip(MaximizeButton, Localizer.Instance[maximized ? "Shell.Restore" : "Shell.Maximize"]);
     }
 
