@@ -135,6 +135,18 @@ public sealed class LayoutSweepTests
             stats.Range = 3;
             await AppFixture.WaitUntil(() => stats.Report?.Period.Days > 300);
             await Shot(window, $"layout-{name}-stats");
+            if (name == "min")
+            {
+                // Scrolled, the top edge under the header fades too.
+                var scroller = Shown(window).OfType<ScrollViewer>().First(v => v.TemplatedParent is null && v.Extent.Height > v.Viewport.Height);
+                scroller.Offset = new Vector(0, 120);
+                AppFixture.Pump();
+                var mask = (Avalonia.Media.LinearGradientBrush)scroller.GetVisualDescendants().OfType<Avalonia.Controls.Presenters.ScrollContentPresenter>().First().OpacityMask!;
+                Assert.Equal(Avalonia.Media.Colors.Transparent, mask.GradientStops[0].Color);
+                await Shot(window, "layout-min-stats-scrolled");
+                scroller.Offset = default;
+            }
+
             AssertOneHeaderLine(window, "stats");
             AssertColumnsStackWhenNarrow(window, name);
             foreach (var figure in Shown(window).OfType<StatFigure>())
@@ -292,5 +304,14 @@ public sealed class LayoutSweepTests
         await Task.Delay(50, TestContext.Current.CancellationToken);
         AppFixture.Pump();
         AppFixture.SaveScreenshot(window, name);
+
+        // A page's scroll area that has more to show fades at that edge rather than cutting
+        // its content off in a hard line under the header.
+        foreach (var viewer in Shown(window).OfType<ScrollViewer>().Where(v => v.TemplatedParent is null
+                     && v.VerticalScrollBarVisibility != Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled
+                     && v.Extent.Height > v.Viewport.Height + 1))
+        {
+            Assert.True(ScrollFade.GetIsEnabled(viewer), $"{name}: a scroll area ({viewer.Bounds.Size}) cuts its content off at the edge");
+        }
     }
 }

@@ -95,7 +95,7 @@
                 <ListBox x:Name="CategoryList" Classes="Nav" ItemsSource="{Binding Categories}" SelectedItem="{Binding SelectedCategory}" />
             </controls:Island>
 
-            <ScrollViewer Grid.Column="2" Margin="-16,-16,-16,0" Padding="16,16,16,32">
+            <ScrollViewer controls:ScrollFade.IsEnabled="True" Grid.Column="2" Margin="-16,-16,-16,0" Padding="16,16,16,32">
                 <!-- Next to the categories it belongs to: the whole width up to a readable 800 px. -->
                 <Grid>
                     <Grid.ColumnDefinitions>

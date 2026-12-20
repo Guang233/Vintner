@@ -97,7 +97,7 @@
             </TabStrip>
         </controls:PageHeader>
 
-        <ScrollViewer Padding="32,16,20,32">
+        <ScrollViewer controls:ScrollFade.IsEnabled="True" Padding="32,16,20,32">
             <StackPanel Spacing="16" anim:Reveal.Key="{Binding Range}">
                 <controls:EmptyState IsVisible="{Binding ShowEmpty}" Icon="ChartBar" MinHeight="320"
                                      Title="{loc:Loc Stats.Empty.Title}"

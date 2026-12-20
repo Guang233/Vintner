@@ -176,7 +176,7 @@
                 </controls:EmptyState>
 
                 <!-- Steam games -->
-                <ScrollViewer Margin="-16,-12,-16,0" Padding="16,12,16,96">
+                <ScrollViewer controls:ScrollFade.IsEnabled="True" Margin="-16,-12,-16,0" Padding="16,12,16,96">
                     <ScrollViewer.IsVisible>
                         <MultiBinding Converter="{x:Static BoolConverters.And}">
                             <Binding Path="IsGamesSection" />
@@ -231,7 +231,7 @@
                 </ScrollViewer>
 
                 <!-- Non-Steam games -->
-                <ScrollViewer Margin="-16,-12,-16,0" Padding="16,12,16,96">
+                <ScrollViewer controls:ScrollFade.IsEnabled="True" Margin="-16,-12,-16,0" Padding="16,12,16,96">
                     <ScrollViewer.IsVisible>
                         <MultiBinding Converter="{x:Static BoolConverters.And}">
                             <Binding Path="IsShortcutsSection" />

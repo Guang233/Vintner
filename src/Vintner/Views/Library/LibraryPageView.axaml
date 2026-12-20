@@ -190,7 +190,7 @@
 
                 <!-- Grid view -->
                 <!-- The cards are sized (LibraryPageView.CoverWidthFor) so the columns always fill the row. -->
-                <ScrollViewer x:Name="GridScroller" IsVisible="{Binding !IsListView}" Margin="-20,-16,-20,0" Padding="20,20,20,32">
+                <ScrollViewer controls:ScrollFade.IsEnabled="True" x:Name="GridScroller" IsVisible="{Binding !IsListView}" Margin="-20,-16,-20,0" Padding="20,20,20,32">
                     <ItemsRepeater x:Name="GridRepeater" ItemsSource="{Binding Visible}">
                         <ItemsRepeater.Resources>
                             <x:Double x:Key="VtCoverWidth">180</x:Double>
@@ -209,7 +209,7 @@
 
                 <!-- List view -->
                 <!-- Wider lists show more columns: the developer from 1000 px, the play status from 1300 px. -->
-                <ScrollViewer IsVisible="{Binding IsListView}" Margin="-16,-12,-16,0" Padding="16,16,16,32"
+                <ScrollViewer controls:ScrollFade.IsEnabled="True" IsVisible="{Binding IsListView}" Margin="-16,-12,-16,0" Padding="16,16,16,32"
                               controls:Responsive.Classes="Wide:1000 Wider:1300">
                     <ItemsRepeater x:Name="ListRepeater" ItemsSource="{Binding Visible}">
                         <ItemsRepeater.Layout>

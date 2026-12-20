@@ -93,7 +93,7 @@
         </Style>
     </UserControl.Styles>
 
-    <ScrollViewer x:Name="Page" SizeChanged="OnPageSizeChanged">
+    <ScrollViewer controls:ScrollFade.IsEnabled="True" x:Name="Page" SizeChanged="OnPageSizeChanged">
         <StackPanel Margin="32,18,20,32" Spacing="16">
             <!-- Back to the library, on the header line the window controls share; the rest of the row moves the window. -->
             <StackPanel Orientation="Horizontal" Spacing="12" HorizontalAlignment="Left" Height="{StaticResource VtHeaderHeight}">
