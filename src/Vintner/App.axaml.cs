@@ -30,6 +30,7 @@ public partial class App : Application
         AvaloniaXamlLoader.Load(this);
         Animation.PopupMotion.Register();
         Animation.ScrollIndicator.Register();
+        Controls.SidewaysWheel.Register();
 
         var removed = Styles.OfType<SukiUI.SukiTheme>().Sum(Themes.SukiStyleFilter.Apply);
         Serilog.Log.Debug("Removed {Count} SukiUI styles of controls drawn by Vintner's themes", removed);

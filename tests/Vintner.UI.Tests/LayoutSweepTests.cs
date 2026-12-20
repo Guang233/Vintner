@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Headless;
 using Avalonia.VisualTree;
 using Microsoft.Extensions.DependencyInjection;
 using Vintner.Controls;
@@ -81,6 +82,18 @@ public sealed class LayoutSweepTests
             libraryPage.IsListView = false;
             await Shot(window, $"layout-{name}-library");
             AssertCoversFillTheRow(window, name);
+            if (name == "min")
+            {
+                // A plain mouse wheel moves the chip row that only scrolls sideways.
+                var chips = Shown(window).OfType<ScrollViewer>().Single(v => v.Classes.Contains("Chips"));
+                Assert.True(chips.Extent.Width > chips.Viewport.Width, "the chip row should overflow at the minimum size");
+                var room = chips.Extent.Width - chips.Viewport.Width;
+                window.MouseWheel(chips.TranslatePoint(new Point(chips.Bounds.Width / 2, chips.Bounds.Height / 2), window)!.Value, new Vector(0, -1));
+                AppFixture.Pump();
+                Assert.InRange(chips.Offset.X, Math.Min(Vintner.Controls.SidewaysWheel.Step, room) - 2, Vintner.Controls.SidewaysWheel.Step); // to the end, within layout rounding
+                chips.Offset = default;
+            }
+
             libraryPage.IsListView = true;
             await Shot(window, $"layout-{name}-list");
             var developer = Shown(window).OfType<TextBlock>().Any(t => t.Classes.Contains("Developer"));
@@ -92,6 +105,7 @@ public sealed class LayoutSweepTests
             await Shot(window, $"layout-{name}-detail");
             var hero = Shown(window).OfType<Border>().Single(b => b.Name == "Hero");
             Assert.InRange(hero.Bounds.Height, 220, Math.Max(220, height * 0.45) + 1);
+            AssertColumnsStackWhenNarrow(window, name);
             libraryPage.Detail!.BackCommand.Execute(null);
 
             main.ActivePage = stats;
@@ -99,6 +113,7 @@ public sealed class LayoutSweepTests
             stats.Range = 3;
             await AppFixture.WaitUntil(() => stats.Report?.Period.Days > 300);
             await Shot(window, $"layout-{name}-stats");
+            AssertColumnsStackWhenNarrow(window, name);
             foreach (var figure in Shown(window).OfType<StatFigure>())
             {
                 // No headline figure is cut off: its text fits the tile it is on.
@@ -114,6 +129,7 @@ public sealed class LayoutSweepTests
             main.ActivePage = runtime;
             await AppFixture.WaitUntil(() => runtime.Installed.Count > 0);
             await Shot(window, $"layout-{name}-runtime");
+            AssertColumnsStackWhenNarrow(window, name);
 
             main.ActivePage = settings;
             await Shot(window, $"layout-{name}-settings");
@@ -122,6 +138,12 @@ public sealed class LayoutSweepTests
             var gap = group.TranslatePoint(default, window)!.Value.X - categories.TranslatePoint(new Avalonia.Point(categories.Bounds.Width, 0), window)!.Value.X;
             Assert.InRange(gap, 0, 40); // next to the categories, not floating in the middle
             Assert.InRange(group.Bounds.Width, 300, 802);
+
+            // In a wide window the settings column sits in the middle, the space shared on both sides.
+            var page = Shown(window).OfType<Vintner.Views.Pages.SettingsPageView>().Single();
+            var left = categories.TranslatePoint(default, page)!.Value.X;
+            var right = page.Bounds.Width - group.TranslatePoint(new Point(group.Bounds.Width, 0), page)!.Value.X;
+            Assert.True(Math.Abs(left - right) < 60 || right < 60, $"{name}: settings column off centre ({left:0} px left, {right:0} px right)");
         }
     });
 
@@ -198,6 +220,21 @@ public sealed class LayoutSweepTests
         var repeater = Shown(window).OfType<ItemsRepeater>().Single(r => r.Name == "GridRepeater");
         var right = repeater.GetVisualChildren().OfType<Control>().Where(c => c.IsVisible).Max(c => c.Bounds.Right);
         Assert.True(repeater.Bounds.Width - right < 8, $"{name}: {repeater.Bounds.Width - right:0} px left over to the right of the covers");
+    }
+
+    /// <summary>Content columns sit side by side when there is room and stack when there is not.</summary>
+    private static void AssertColumnsStackWhenNarrow(Window window, string name)
+    {
+        var panels = Shown(window).OfType<SplitPanel>().ToList();
+        Assert.NotEmpty(panels);
+        foreach (var panel in panels)
+        {
+            Assert.Equal(panel.Bounds.Width < panel.StackBelow, panel.IsStacked);
+            if (name is "min" or "square" or "tall")
+            {
+                Assert.True(panel.IsStacked, $"{name}: {panel.Bounds.Width:0} px wide and still two columns");
+            }
+        }
     }
 
     private static async Task Shot(Window window, string name)

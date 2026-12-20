@@ -212,7 +212,8 @@
                         </DockPanel>
                     </controls:Island>
 
-                    <Grid ColumnDefinitions="*,32,320">
+                    <!-- The facts card goes below the description in a narrow window. -->
+                    <controls:SplitPanel SideWidth="320" Spacing="32">
                         <!-- Read: description, notes and screenshots as text on the page. -->
                         <StackPanel Spacing="10" IsVisible="{Binding !IsEditingInfo}">
                             <TextBlock Classes="Title3" Text="{loc:Loc Detail.Description}" />
@@ -289,7 +290,7 @@
                             </StackPanel>
                         </controls:Island>
 
-                        <StackPanel Grid.Column="2" Spacing="16">
+                        <StackPanel controls:SplitPanel.IsSide="True" Spacing="16">
                         <!-- Information (Figma "Detail v2"): label over value, tags as chips. -->
                         <controls:Island>
                             <StackPanel Spacing="10">
@@ -429,7 +430,7 @@
                             </StackPanel>
                         </controls:Island>
                         </StackPanel>
-                    </Grid>
+                    </controls:SplitPanel>
                     </StackPanel>
                 </TabItem>
 

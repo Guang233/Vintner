@@ -141,8 +141,8 @@
                                    IsVisible="{Binding UnknownText, Converter={x:Static ObjectConverters.IsNotNull}}" />
                     </StackPanel>
 
-                    <!-- Two columns that fill to the same height: the trend chart grows on the left, the tags island on the right. -->
-                    <Grid ColumnDefinitions="3*,16,2*">
+                    <!-- Two columns that fill to the same height: the trend chart grows on the left, the tags island on the right; stacked in a narrow window, so the charts keep their width. -->
+                    <controls:SplitPanel SideShare="0.4">
                         <Grid RowDefinitions="*,16,Auto,16,Auto">
                             <!-- Trend, with a table view that carries the same numbers. -->
                             <controls:Island>
@@ -213,7 +213,7 @@
                             </controls:Island>
                         </Grid>
 
-                        <Grid Grid.Column="2" RowDefinitions="Auto,16,*">
+                        <Grid controls:SplitPanel.IsSide="True" RowDefinitions="Auto,16,*">
                             <!-- Ranking: cover, title, time, and a share bar. -->
                             <controls:Island>
                                 <StackPanel Spacing="8">
@@ -270,7 +270,7 @@
                                 </StackPanel>
                             </controls:Island>
                         </Grid>
-                    </Grid>
+                    </controls:SplitPanel>
                 </StackPanel>
 
                 <!-- The last year, whatever the range. -->

@@ -78,7 +78,13 @@
         </DataTemplate>
     </UserControl.DataTemplates>
 
-    <DockPanel Margin="32,18,20,0">
+    <!--
+        The title, the categories and their settings are one column of at most 1016 px (200 for the
+        categories, 800 for the settings), centred in a wide window so the empty space is shared
+        evenly on both sides rather than all piling up on the right (a stretched element held to its
+        MaxWidth is centred).
+    -->
+    <DockPanel Margin="32,18,20,0" MaxWidth="1016">
         <TextBlock DockPanel.Dock="Top" Classes="Title1" Text="{Binding Title}" MinHeight="50" Padding="0,9,0,0" />
 
         <Grid ColumnDefinitions="200,16,*" Margin="0,4,0,0">
@@ -88,7 +94,7 @@
             </controls:Island>
 
             <ScrollViewer Grid.Column="2" Margin="-16,-16,-16,0" Padding="16,16,16,32">
-                <!-- Next to the categories it belongs to, however wide the window: the whole width up to a readable 800 px. -->
+                <!-- Next to the categories it belongs to: the whole width up to a readable 800 px. -->
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" MaxWidth="800" />

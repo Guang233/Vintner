@@ -112,7 +112,8 @@
         <Panel anim:Reveal.Key="{Binding SelectedTab}">
             <!-- ================= Runners ================= -->
             <ScrollViewer IsVisible="{Binding IsRunnersTab}" Margin="-16,-12,-16,0" Padding="16,12,16,24">
-                <Grid ColumnDefinitions="*,16,300">
+                <!-- The catalog goes below the installed runners in a narrow window. -->
+                <controls:SplitPanel SideWidth="300">
                     <StackPanel Spacing="16">
                         <controls:Island Classes="List">
                             <StackPanel>
@@ -216,7 +217,7 @@
                     </StackPanel>
 
                     <!-- Get more: each source opens the downloads tab. -->
-                    <controls:Island Grid.Column="2" Classes="List">
+                    <controls:Island controls:SplitPanel.IsSide="True" Classes="List">
                         <StackPanel>
                             <Grid Classes="IslandHeader">
                                 <TextBlock Classes="SectionTitle" Text="{loc:Loc Runtime.GetMore}" />
@@ -242,7 +243,7 @@
                             </ItemsControl>
                         </StackPanel>
                     </controls:Island>
-                </Grid>
+                </controls:SplitPanel>
             </ScrollViewer>
 
             <!-- ================= Downloads ================= -->
