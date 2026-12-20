@@ -88,8 +88,12 @@
             </controls:Island>
 
             <ScrollViewer Grid.Column="2" Margin="-16,-16,-16,0" Padding="16,16,16,32">
-                <StackPanel MaxWidth="760" HorizontalAlignment="Stretch"
-                            anim:Reveal.Kind="Category" anim:Reveal.Key="{Binding #CategoryList.SelectedIndex}">
+                <!-- Next to the categories it belongs to, however wide the window: the whole width up to a readable 800 px. -->
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" MaxWidth="800" />
+                    </Grid.ColumnDefinitions>
+                <StackPanel anim:Reveal.Kind="Category" anim:Reveal.Key="{Binding #CategoryList.SelectedIndex}">
 
                     <!-- ================= Appearance ================= -->
                     <StackPanel IsVisible="{Binding SelectedCategory, Converter={x:Static views:SettingsPageView.IsCategory}, ConverterParameter=appearance}">
@@ -482,6 +486,7 @@
                         </StackPanel>
                     </StackPanel>
                 </StackPanel>
+                </Grid>
             </ScrollViewer>
         </Grid>
     </DockPanel>

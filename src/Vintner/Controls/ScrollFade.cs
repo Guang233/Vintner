@@ -10,6 +10,7 @@ namespace Vintner.Controls;
 /// Fades the content of a scroll viewer out over its last <see cref="Length"/> pixels at an edge
 /// that has more content beyond it, instead of cutting it off there. Each edge fades only while
 /// there is something to scroll to in its direction, so a list that fits shows no fade at all.
+/// A viewer that only scrolls sideways (a row of chips) fades at its left and right edges.
 /// </summary>
 public sealed class ScrollFade : AvaloniaObject
 {
@@ -50,7 +51,7 @@ public sealed class ScrollFade : AvaloniaObject
     private static void OnSizeChanged(object? sender, SizeChangedEventArgs e) => Update((ScrollViewer)sender!);
 
     /// <summary>The mask for a viewport: opaque, fading to clear at the edges with more content beyond.</summary>
-    internal static IBrush? MaskFor(double offset, double viewport, double extent)
+    internal static IBrush? MaskFor(double offset, double viewport, double extent, bool horizontal = false)
     {
         var above = offset > 0.5;
         var below = offset + viewport < extent - 0.5;
@@ -70,7 +71,7 @@ public sealed class ScrollFade : AvaloniaObject
         return new LinearGradientBrush
         {
             StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative),
-            EndPoint = new RelativePoint(0, 1, RelativeUnit.Relative),
+            EndPoint = horizontal ? new RelativePoint(1, 0, RelativeUnit.Relative) : new RelativePoint(0, 1, RelativeUnit.Relative),
             GradientStops = stops,
         };
     }
@@ -80,7 +81,9 @@ public sealed class ScrollFade : AvaloniaObject
         // The mask goes on the viewport, so the overlay scroll bar itself is not faded.
         if (Presenter(viewer) is { } presenter)
         {
-            presenter.OpacityMask = MaskFor(viewer.Offset.Y, viewer.Viewport.Height, viewer.Extent.Height);
+            presenter.OpacityMask = viewer.VerticalScrollBarVisibility == Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled
+                ? MaskFor(viewer.Offset.X, viewer.Viewport.Width, viewer.Extent.Width, horizontal: true)
+                : MaskFor(viewer.Offset.Y, viewer.Viewport.Height, viewer.Extent.Height);
         }
     }
 

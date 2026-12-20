@@ -1,0 +1,210 @@
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.VisualTree;
+using Microsoft.Extensions.DependencyInjection;
+using Vintner.Controls;
+using Vintner.Core.Games;
+using Vintner.Core.Library;
+using Vintner.Core.Metadata;
+using Vintner.Core.Runners;
+using Vintner.Core.Settings;
+using Vintner.ViewModels;
+using Vintner.ViewModels.Library;
+using Vintner.ViewModels.Pages;
+using Vintner.ViewModels.Runtime;
+using Vintner.Views;
+
+namespace Vintner.UI.Tests;
+
+/// <summary>
+/// Every page with real data at the window proportions people use: ultrawide, 16:9, 16:10,
+/// 4:3, square and a tall (portrait) window, each also at the minimum size.
+/// </summary>
+public sealed class LayoutSweepTests
+{
+    public static readonly (string Name, int Width, int Height)[] Shapes =
+    [
+        ("min", 960, 600),
+        ("21x9", 2240, 960),
+        ("16x9", 1600, 900),
+        ("16x10", 1440, 900),
+        ("4x3", 1200, 900),
+        ("square", 1000, 1000),
+        ("tall", 960, 1500),
+    ];
+
+    [Fact]
+    public Task Pages_fit_every_window_shape() => Ui.Run(async () =>
+    {
+        Assert.SkipUnless(OperatingSystem.IsLinux(), "Runners are Linux-only.");
+        using var app = new AppFixture();
+        app.AddFakeRunners();
+        SteamUiTests.CreateSteam(app);
+        await app.ApplySettingsAsync(s => s with { Language = "zh-Hans", Appearance = s.Appearance with { Theme = ThemeMode.Dark, Accent = AccentMode.Brand } });
+        app.InitializeAppearance();
+        var games = await StatsUiTests.SeedAsync(app);
+        Avalonia.Media.Color C(string hex) => Avalonia.Media.Color.Parse(hex);
+        var library = app.Services.GetRequiredService<LibraryService>();
+        string[][] palette = [["#3a1c71", "#d76d77"], ["#0f2027", "#2c5364"], ["#ff512f", "#dd2476"], ["#11998e", "#38ef7d"], ["#8e2de2", "#4a00e0"], ["#f12711", "#f5af19"]];
+        for (var i = 0; i < games.Count; i++)
+        {
+            games[i].Cover = new MediaRef { LocalPath = app.MakeImage("cover" + i, 300, 450, C(palette[i][0]), C(palette[i][1])) };
+            games[i].Developers = ["Studio Example"];
+            games[i].ReleaseDate = "2015-10-23";
+            await library.UpdateAsync(games[i]);
+        }
+
+        games[0].Hero = new MediaRef { LocalPath = app.MakeImage("hero", 1920, 620, C("#0f2027"), C("#2c5364")) };
+        await library.UpdateAsync(games[0]);
+        for (var i = 0; i < 8; i++)
+        {
+            await app.AddScriptGameAsync("Game " + (i + 1));
+        }
+
+        var main = app.Services.GetRequiredService<MainWindowViewModel>();
+        var window = new MainWindow { DataContext = main };
+        window.Show();
+        var libraryPage = app.Services.GetRequiredService<LibraryPageViewModel>();
+        await AppFixture.WaitUntil(() => libraryPage.IsLoaded && libraryPage.Visible.Count == 14);
+        var steam = app.Services.GetRequiredService<SteamPageViewModel>();
+        var stats = app.Services.GetRequiredService<StatsPageViewModel>();
+        var runtime = app.Services.GetRequiredService<RuntimePageViewModel>();
+        var settings = app.Services.GetRequiredService<SettingsPageViewModel>();
+
+        foreach (var (name, width, height) in Shapes)
+        {
+            window.Width = width;
+            window.Height = height;
+            AppFixture.Pump();
+
+            main.ActivePage = libraryPage;
+            libraryPage.IsListView = false;
+            await Shot(window, $"layout-{name}-library");
+            AssertCoversFillTheRow(window, name);
+            libraryPage.IsListView = true;
+            await Shot(window, $"layout-{name}-list");
+            var developer = Shown(window).OfType<TextBlock>().Any(t => t.Classes.Contains("Developer"));
+            Assert.Equal(width >= 1440, developer); // the developer column needs a wide list
+            libraryPage.IsListView = false;
+
+            libraryPage.Visible.Single(v => v.Title == games[0].Title).ShowDetailsCommand.Execute(null);
+            await AppFixture.WaitUntil(() => libraryPage.Detail?.HasHeroImage == true);
+            await Shot(window, $"layout-{name}-detail");
+            var hero = Shown(window).OfType<Border>().Single(b => b.Name == "Hero");
+            Assert.InRange(hero.Bounds.Height, 220, Math.Max(220, height * 0.45) + 1);
+            libraryPage.Detail!.BackCommand.Execute(null);
+
+            main.ActivePage = stats;
+            await AppFixture.WaitUntil(() => stats.IsLoaded);
+            stats.Range = 3;
+            await AppFixture.WaitUntil(() => stats.Report?.Period.Days > 300);
+            await Shot(window, $"layout-{name}-stats");
+            foreach (var figure in Shown(window).OfType<StatFigure>())
+            {
+                // No headline figure is cut off: its text fits the tile it is on.
+                figure.Measure(Avalonia.Size.Infinity);
+                Assert.True(figure.DesiredSize.Width <= figure.Bounds.Width + 0.5, $"{name}: \"{figure.Value}\" is cut off");
+            }
+
+
+            main.ActivePage = steam;
+            await AppFixture.WaitUntil(() => steam.Apps.Count == 2);
+            await Shot(window, $"layout-{name}-steam");
+
+            main.ActivePage = runtime;
+            await AppFixture.WaitUntil(() => runtime.Installed.Count > 0);
+            await Shot(window, $"layout-{name}-runtime");
+
+            main.ActivePage = settings;
+            await Shot(window, $"layout-{name}-settings");
+            var categories = Shown(window).OfType<ListBox>().Single(l => l.Name == "CategoryList");
+            var group = Shown(window).OfType<Island>().First(i => i.Classes.Contains("Group"));
+            var gap = group.TranslatePoint(default, window)!.Value.X - categories.TranslatePoint(new Avalonia.Point(categories.Bounds.Width, 0), window)!.Value.X;
+            Assert.InRange(gap, 0, 40); // next to the categories, not floating in the middle
+            Assert.InRange(group.Bounds.Width, 300, 802);
+        }
+    });
+
+    [Fact]
+    public void Covers_keep_about_their_size_and_fill_the_row()
+    {
+        foreach (var available in new[] { 400.0, 700, 830, 1100, 1400, 2000 })
+        {
+            var width = Vintner.Views.Library.LibraryPageView.CoverWidthFor(available);
+            var columns = Math.Round((available + 28) / (width + 28));
+            Assert.InRange(width, 150, 260);
+            Assert.InRange(available - ((columns * width) + ((columns - 1) * 28)), 0, columns); // only rounding is left over
+        }
+
+        Assert.Equal(180, Vintner.Views.Library.LibraryPageView.CoverWidthFor((4 * 180) + (3 * 28)));
+    }
+
+    [Fact]
+    public void Tiles_fold_into_full_rows()
+    {
+        Assert.Equal(4, AdaptiveGrid.ColumnsFor(4, 1000, 220, 16, 4));
+        Assert.Equal(2, AdaptiveGrid.ColumnsFor(4, 900, 220, 16, 4)); // never 3 and a lone one
+        Assert.Equal(1, AdaptiveGrid.ColumnsFor(4, 400, 220, 16, 4));
+        Assert.Equal(3, AdaptiveGrid.ColumnsFor(3, 800, 220, 16, 4));
+    }
+
+    [Fact]
+    public void The_hero_follows_the_window_shape()
+    {
+        Assert.Equal(1240 / 3.1, Vintner.Views.Library.GameDetailView.HeroHeight(1240, 1000), 3); // the artwork's own shape
+        Assert.Equal(900 * 0.45, Vintner.Views.Library.GameDetailView.HeroHeight(2000, 900), 3); // a wide window keeps room below
+        Assert.Equal(220, Vintner.Views.Library.GameDetailView.HeroHeight(600, 600)); // never flatter than its title and buttons
+    }
+
+    [Fact]
+    public void Heat_cells_widen_only_past_their_largest_square()
+    {
+        Assert.Equal(new Avalonia.Size(18, 18), Vintner.Controls.Charts.HeatGrid.CellSize(20 * 24, 24, 36, 1.6));
+        Assert.Equal(new Avalonia.Size(48, 36), Vintner.Controls.Charts.HeatGrid.CellSize(50 * 24, 24, 36, 1.6));
+        Assert.Equal(new Avalonia.Size(36, 36), Vintner.Controls.Charts.HeatGrid.CellSize(50 * 24, 24, 36, 1));
+    }
+
+    [Fact]
+    public Task Breakpoints_follow_the_control_width() => Ui.Run(async () =>
+    {
+        Assert.Equal([("Wide", 1000.0), ("Wider", 1300.0)], Responsive.Parse("Wide:1000  Wider:1300"));
+        var border = new Border();
+        Responsive.SetClasses(border, "Wide:300");
+        var window = new Window { Width = 400, Height = 100, Content = border };
+        window.Show();
+        AppFixture.Pump();
+        Assert.Contains("Wide", border.Classes);
+        window.Width = 200;
+        AppFixture.Pump();
+        await Task.Yield();
+        Assert.DoesNotContain("Wide", border.Classes);
+        window.Close();
+    });
+
+    [Fact]
+    public void Sideways_scrollers_fade_left_and_right()
+    {
+        var mask = (Avalonia.Media.LinearGradientBrush)ScrollFade.MaskFor(0, 100, 300, horizontal: true)!;
+        Assert.Equal(new Avalonia.RelativePoint(1, 0, Avalonia.RelativeUnit.Relative), mask.EndPoint);
+        Assert.Equal(Avalonia.Media.Colors.Transparent, mask.GradientStops[^1].Color);
+    }
+
+    private static IEnumerable<Avalonia.Visual> Shown(Window window) =>
+        window.GetVisualDescendants().Where(v => v.IsEffectivelyVisible);
+
+    /// <summary>The cover columns end within a few pixels of the row's end, at every width.</summary>
+    private static void AssertCoversFillTheRow(Window window, string name)
+    {
+        var repeater = Shown(window).OfType<ItemsRepeater>().Single(r => r.Name == "GridRepeater");
+        var right = repeater.GetVisualChildren().OfType<Control>().Where(c => c.IsVisible).Max(c => c.Bounds.Right);
+        Assert.True(repeater.Bounds.Width - right < 8, $"{name}: {repeater.Bounds.Width - right:0} px left over to the right of the covers");
+    }
+
+    private static async Task Shot(Window window, string name)
+    {
+        AppFixture.Pump();
+        await Task.Delay(50, TestContext.Current.CancellationToken);
+        AppFixture.Pump();
+        AppFixture.SaveScreenshot(window, name);
+    }
+}

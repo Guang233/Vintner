@@ -1,5 +1,7 @@
 <!--
-    Cover card (Figma "Cover Card"): 168 × 252 artwork, two lines of title, one line of play time.
+    Cover card (Figma "Cover Card"): 2:3 artwork, about 180 px wide (the library sizes the cards so
+    its columns fill the window, see LibraryPageView.CoverWidthFor), two lines of title, one line
+    of play time.
     Hover lifts the artwork (scale 1.03 and a deeper shadow) on the bouncy spring, darkens its
     bottom and pops in the play button; a running game shows a "running" badge, a stop button
     and its clock in green. Games that are not installed are dimmed. Keyboard focus shows the
@@ -15,7 +17,7 @@
              xmlns:views="using:Vintner.Views.Library"
              x:Class="Vintner.Views.Library.CoverCardView"
              x:DataType="lib:GameItemViewModel"
-             Width="168"
+             Width="{DynamicResource VtCoverWidth}"
              Focusable="True"
              Cursor="Hand"
              Background="Transparent">
@@ -114,7 +116,7 @@
     </UserControl.Styles>
 
     <StackPanel Spacing="8">
-        <Border Name="Lift" Width="168" Height="252" CornerRadius="14" RenderTransformOrigin="50%,50%"
+        <Border Name="Lift" Width="{DynamicResource VtCoverWidth}" Height="{DynamicResource VtCoverHeight}" CornerRadius="14" RenderTransformOrigin="50%,50%"
                 Opacity="{Binding IsNotInstalled, Converter={x:Static views:CoverCardView.InstalledOpacity}}">
             <Border CornerRadius="14" ClipToBounds="True" Background="{Binding CoverBrush}">
                 <Panel>

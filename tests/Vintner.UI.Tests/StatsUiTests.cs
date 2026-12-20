@@ -29,7 +29,7 @@ public sealed class StatsUiTests
     ];
 
     /// <summary>A year of evening/weekend-heavy sessions, deterministic.</summary>
-    private static async Task<List<Game>> SeedAsync(AppFixture app)
+    internal static async Task<List<Game>> SeedAsync(AppFixture app)
     {
         var games = new List<Game>();
         foreach (var (title, status, tags, _) in Games)

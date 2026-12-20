@@ -34,6 +34,21 @@ public partial class GameDetailView : UserControl
         }
     }
 
+    /// <summary>
+    /// The hero's height for a page <paramref name="width"/> wide (the hero's own width) in a
+    /// <paramref name="viewport"/> this tall: hero artwork is about 3.1:1 (Steam's library hero),
+    /// so it shows whole where it can, but it leaves the window at least 55 % for the tabs below,
+    /// and it never gets so flat that the title and the buttons crowd it.
+    /// </summary>
+    internal static double HeroHeight(double width, double viewport) =>
+        Math.Max(MinHeroHeight, Math.Min(width / 3.1, Math.Min(viewport * 0.45, MaxHeroHeight)));
+
+    private const double MinHeroHeight = 220, MaxHeroHeight = 480;
+
+    // The page's side margins (32 and 20) are what the hero is narrower than the page.
+    private void OnPageSizeChanged(object? sender, SizeChangedEventArgs e) =>
+        Hero.Height = HeroHeight(e.NewSize.Width - 52, e.NewSize.Height);
+
     // The artwork settles slowly from slightly enlarged; the title rises a beat later.
     private void PlayHero()
     {

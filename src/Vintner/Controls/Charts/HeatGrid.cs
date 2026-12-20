@@ -33,12 +33,18 @@ public sealed class HeatGrid : ChartControl
 
     public static readonly StyledProperty<double> MaxCellSizeProperty = AvaloniaProperty.Register<HeatGrid, double>(nameof(MaxCellSize), 16);
 
+    /// <summary>
+    /// How much wider than tall a cell may grow once it has reached <see cref="MaxCellSize"/>, so
+    /// the grid still fills a wide island instead of leaving its right part empty (1: always square).
+    /// </summary>
+    public static readonly StyledProperty<double> MaxCellStretchProperty = AvaloniaProperty.Register<HeatGrid, double>(nameof(MaxCellStretch), 1);
+
     private const double Gap = 2, LabelGap = 6, LegendHeight = 22;
 
     static HeatGrid()
     {
         AffectsRender<HeatGrid>(CellsProperty, RowsProperty, RowLabelsProperty, ColumnLabelsProperty, LessTextProperty, MoreTextProperty);
-        AffectsMeasure<HeatGrid>(CellsProperty, RowsProperty, RowLabelsProperty, ColumnLabelsProperty, MaxCellSizeProperty);
+        AffectsMeasure<HeatGrid>(CellsProperty, RowsProperty, RowLabelsProperty, ColumnLabelsProperty, MaxCellSizeProperty, MaxCellStretchProperty);
     }
 
     protected override TimeSpan GrowthDuration => Moves.HeatDuration;
@@ -94,6 +100,12 @@ public sealed class HeatGrid : ChartControl
         set => SetValue(MaxCellSizeProperty, value);
     }
 
+    public double MaxCellStretch
+    {
+        get => GetValue(MaxCellStretchProperty);
+        set => SetValue(MaxCellStretchProperty, value);
+    }
+
     private int ColumnCount => Cells is { Count: > 0 } cells ? (cells.Count + Rows - 1) / Rows : 0;
 
     private double LeftWidth => RowLabels is { Count: > 0 } labels
@@ -102,14 +114,25 @@ public sealed class HeatGrid : ChartControl
 
     private double TopHeight => ColumnLabels is { Count: > 0 } ? 18 : 0;
 
-    private double CellSize(double width) =>
-        ColumnCount == 0 ? 0 : Math.Clamp(((width - LeftWidth) / ColumnCount) - Gap, 4, MaxCellSize);
+    /// <summary>A cell's width and height: square up to the maximum size, then only wider.</summary>
+    internal static Size CellSize(double width, int columns, double maxSize, double maxStretch)
+    {
+        if (columns == 0)
+        {
+            return default;
+        }
+
+        var cellWidth = Math.Clamp((width / columns) - Gap, 4, maxSize * Math.Max(1, maxStretch));
+        return new Size(cellWidth, Math.Min(cellWidth, maxSize));
+    }
+
+    private Size CellSize(double width) => CellSize(width - LeftWidth, ColumnCount, MaxCellSize, MaxCellStretch);
 
     protected override Size MeasureOverride(Size availableSize)
     {
         var width = double.IsInfinity(availableSize.Width) ? (ColumnCount * (MaxCellSize + Gap)) + LeftWidth : availableSize.Width;
         var cell = CellSize(width);
-        return new Size(Math.Min(width, LeftWidth + (ColumnCount * (cell + Gap))), TopHeight + (Rows * (cell + Gap)) + LegendHeight);
+        return new Size(Math.Min(width, LeftWidth + (ColumnCount * (cell.Width + Gap))), TopHeight + (Rows * (cell.Height + Gap)) + LegendHeight);
     }
 
     public override void Render(DrawingContext context)
@@ -124,7 +147,8 @@ public sealed class HeatGrid : ChartControl
         var left = LeftWidth;
         var top = TopHeight;
         var cell = CellSize(Bounds.Width);
-        var pitch = cell + Gap;
+        var pitchX = cell.Width + Gap;
+        var pitchY = cell.Height + Gap;
         var max = cells.Max(c => c.Value ?? 0);
 
         if (RowLabels is { } rowLabels)
@@ -134,7 +158,7 @@ public sealed class HeatGrid : ChartControl
                 if (rowLabels[r] is { } label)
                 {
                     var text = Text(label, 11, MutedInk);
-                    context.DrawText(text, new Point(left - LabelGap - text.Width, top + (r * pitch) + ((cell - text.Height) / 2)));
+                    context.DrawText(text, new Point(left - LabelGap - text.Width, top + (r * pitchY) + ((cell.Height - text.Height) / 2)));
                 }
             }
         }
@@ -143,7 +167,7 @@ public sealed class HeatGrid : ChartControl
         {
             foreach (var (column, label) in columnLabels)
             {
-                context.DrawText(Text(label, 11, MutedInk), new Point(left + (column * pitch), 0));
+                context.DrawText(Text(label, 11, MutedInk), new Point(left + (column * pitchX), 0));
             }
         }
 
@@ -156,11 +180,11 @@ public sealed class HeatGrid : ChartControl
                 continue;
             }
 
-            var rect = new Rect(left + (i / Rows * pitch), top + (i % Rows * pitch), cell, cell);
+            var rect = new Rect(left + (i / Rows * pitchX), top + (i % Rows * pitchY), cell.Width, cell.Height);
             // Cells ripple in column by column (week by week, hour by hour), each popping from 40 %.
             var local = Phase(Growth, i / Rows, columns, Moves.HeatSpread);
-            var size = cell * (0.4 + (0.6 * Moves.HeatCellPop.Ease(local)));
-            var shown = new Rect(rect.Center.X - (size / 2), rect.Center.Y - (size / 2), size, size);
+            var scale = 0.4 + (0.6 * Moves.HeatCellPop.Ease(local));
+            var shown = new Rect(rect.Center.X - (rect.Width * scale / 2), rect.Center.Y - (rect.Height * scale / 2), rect.Width * scale, rect.Height * scale);
             context.DrawRectangle(new SolidColorBrush(ColorFor(value, max), Math.Clamp(local * 2.5, 0, 1)), null, shown, 2, 2);
             if (HoverPoint is { } p && rect.Inflate(Gap / 2).Contains(p))
             {
@@ -168,11 +192,11 @@ public sealed class HeatGrid : ChartControl
             }
         }
 
-        DrawLegend(context, top + (Rows * pitch), cell);
+        DrawLegend(context, top + (Rows * pitchY), cell);
 
         if (hovered >= 0)
         {
-            var rect = new Rect(left + (hovered / Rows * pitch), top + (hovered % Rows * pitch), cell, cell);
+            var rect = new Rect(left + (hovered / Rows * pitchX), top + (hovered % Rows * pitchY), cell.Width, cell.Height);
             context.DrawRectangle(null, new Pen(Ink, 1.5), rect.Inflate(1), 3, 3);
             DrawTooltip(context, new Point(rect.Right, rect.Center.Y), cells[hovered].Title, [new TooltipRow(FormatValue(cells[hovered].Value ?? 0))]);
         }
@@ -190,18 +214,18 @@ public sealed class HeatGrid : ChartControl
     }
 
     /// <summary>"Less ■■■■■ More" at the bottom right.</summary>
-    private void DrawLegend(DrawingContext context, double y, double cell)
+    private void DrawLegend(DrawingContext context, double y, Size cell)
     {
         if (LessText is null || MoreText is null)
         {
             return;
         }
 
-        var size = Math.Min(cell, 12);
+        var size = Math.Min(cell.Height, 12);
         var less = Text(LessText, 11, MutedInk);
         var more = Text(MoreText, 11, MutedInk);
         var width = less.Width + 6 + ((ChartPalette.SequentialSteps + 1) * (size + Gap)) + 4 + more.Width;
-        var right = Math.Min(Bounds.Width, LeftWidth + (ColumnCount * (cell + Gap)));
+        var right = Math.Min(Bounds.Width, LeftWidth + (ColumnCount * (cell.Width + Gap)));
         var x = Math.Max(0, right - width);
         var middle = y + 6 + (size / 2);
         context.DrawText(less, new Point(x, middle - (less.Height / 2)));

@@ -16,7 +16,7 @@ public sealed class SteamUiTests
 {
     private static readonly DateTimeOffset LastWeek = DateTimeOffset.UtcNow.AddDays(-7);
 
-    private static FakeSteam CreateSteam(AppFixture app)
+    internal static FakeSteam CreateSteam(AppFixture app)
     {
         var steam = new FakeSteam(Path.Combine(app.Root, "steam"));
         steam.AddAccount(42, "Player");

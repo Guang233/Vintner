@@ -20,6 +20,50 @@ public partial class LibraryPageView : UserControl
         GridRepeater.ElementPrepared += (_, e) => Deal(e.Element, e.Index, Moves.CardDeal, Moves.CardStagger);
         ListRepeater.ElementPrepared += (_, e) => Deal(e.Element, e.Index, Moves.RowDeal, Moves.RowStagger);
         DataContextChanged += (_, _) => Attach(DataContext as LibraryPageViewModel);
+        GridScroller.SizeChanged += (_, e) => FitCovers(e.NewSize.Width - GridScroller.Padding.Left - GridScroller.Padding.Right);
+    }
+
+    /// <summary>The width a cover card aims for, the least it may shrink to, and the gap between cards.</summary>
+    internal const double CoverWidth = 180, MinCoverWidth = 150, CoverGap = 28;
+
+    /// <summary>
+    /// The width of the cover cards for a row <paramref name="available"/> wide: the column count
+    /// that brings the cards closest to <see cref="CoverWidth"/>, each card then sized so the
+    /// columns fill the row exactly, instead of leaving a strip less than a card wide on the
+    /// right. Cards stay about the same size at every window shape; only the count changes.
+    /// </summary>
+    internal static double CoverWidthFor(double available)
+    {
+        var columns = Math.Max(1, Math.Round((available + CoverGap) / (CoverWidth + CoverGap)));
+        double Width(double n) => Math.Floor((available - ((n - 1) * CoverGap)) / n);
+        while (columns > 1 && Width(columns) < MinCoverWidth)
+        {
+            columns--;
+        }
+
+        return Math.Max(MinCoverWidth, Width(columns));
+    }
+
+    private void FitCovers(double available)
+    {
+        if (available <= 0)
+        {
+            return;
+        }
+
+        var width = CoverWidthFor(available);
+        if (GridRepeater.Resources["VtCoverWidth"] is double current && current == width)
+        {
+            return;
+        }
+
+        if (GridRepeater.Layout is Avalonia.Layout.UniformGridLayout layout)
+        {
+            layout.MinItemWidth = width;
+        }
+
+        GridRepeater.Resources["VtCoverWidth"] = width;
+        GridRepeater.Resources["VtCoverHeight"] = Math.Round(width * 1.5);
     }
 
     private void Attach(LibraryPageViewModel? library)

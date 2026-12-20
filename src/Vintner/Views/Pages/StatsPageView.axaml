@@ -106,7 +106,8 @@
                 <StackPanel Spacing="16" IsVisible="{Binding ShowContent}">
                     <!-- Four figures, each with one line of context. -->
                     <StackPanel Spacing="8">
-                        <Grid ColumnDefinitions="*,16,*,16,*,16,*">
+                        <!-- Four across; two by two when a figure would no longer fit on its tile. -->
+                        <controls:AdaptiveGrid MinItemWidth="220" MaxColumns="4" Spacing="16">
                             <controls:Island>
                                 <StackPanel Spacing="4">
                                     <TextBlock Classes="TileLabel" Text="{loc:Loc Stats.Total}" />
@@ -114,28 +115,28 @@
                                     <TextBlock Classes="TileDetail" Text="{Binding AverageText}" />
                                 </StackPanel>
                             </controls:Island>
-                            <controls:Island Grid.Column="2">
+                            <controls:Island>
                                 <StackPanel Spacing="4">
                                     <TextBlock Classes="TileLabel" Text="{loc:Loc Stats.PlayDays}" />
                                     <controls:StatFigure Value="{Binding PlayDaysText}" />
                                     <TextBlock Classes="TileDetail" Text="{Binding StreakText}" />
                                 </StackPanel>
                             </controls:Island>
-                            <controls:Island Grid.Column="4">
+                            <controls:Island>
                                 <StackPanel Spacing="4">
                                     <TextBlock Classes="TileLabel" Text="{loc:Loc Stats.Sessions}" />
                                     <controls:StatFigure Value="{Binding SessionsText}" />
                                     <TextBlock Classes="TileDetail" Text="{Binding GamesText}" />
                                 </StackPanel>
                             </controls:Island>
-                            <controls:Island Grid.Column="6">
+                            <controls:Island>
                                 <StackPanel Spacing="4">
                                     <TextBlock Classes="TileLabel" Text="{loc:Loc Stats.LongestSession}" />
                                     <controls:StatFigure Value="{Binding LongestSessionText}" />
                                     <TextBlock Classes="TileDetail" Text="{Binding LongestSessionDetail}" ToolTip.Tip="{Binding LongestSessionDetail}" />
                                 </StackPanel>
                             </controls:Island>
-                        </Grid>
+                        </controls:AdaptiveGrid>
                         <TextBlock Classes="Caption Tertiary" Text="{Binding UnknownText}" TextWrapping="Wrap" Margin="4,0"
                                    IsVisible="{Binding UnknownText, Converter={x:Static ObjectConverters.IsNotNull}}" />
                     </StackPanel>
@@ -188,7 +189,7 @@
                                         <TextBlock Classes="SectionTitle" Text="{loc:Loc Stats.Hours}" />
                                         <TextBlock Grid.Column="1" Classes="Trailing" Text="{Binding PeakHourText}" />
                                     </Grid>
-                                    <charts:HeatGrid Rows="7" MaxCellSize="36" Cells="{Binding HourCells}"
+                                    <charts:HeatGrid Rows="7" MaxCellSize="36" MaxCellStretch="1.6" Cells="{Binding HourCells}"
                                                      RowLabels="{Binding HourRowLabels}" ColumnLabels="{Binding HourColumnLabels}"
                                                      LessText="{loc:Loc Stats.Less}" MoreText="{loc:Loc Stats.More}"
                                                      ValueFormatter="{Binding ValueFormatter}" />
@@ -279,7 +280,7 @@
                             <TextBlock Classes="SectionTitle" Text="{loc:Loc Stats.Calendar}" />
                             <TextBlock Grid.Column="1" Classes="Trailing" Text="{Binding CalendarSummary}" />
                         </Grid>
-                        <charts:HeatGrid Rows="7" MaxCellSize="18" Cells="{Binding CalendarCells}"
+                        <charts:HeatGrid Rows="7" MaxCellSize="18" MaxCellStretch="1.5" Cells="{Binding CalendarCells}"
                                          RowLabels="{Binding CalendarRowLabels}" ColumnLabels="{Binding CalendarColumnLabels}"
                                          LessText="{loc:Loc Stats.Less}" MoreText="{loc:Loc Stats.More}"
                                          ValueFormatter="{Binding ValueFormatter}" />

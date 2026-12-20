@@ -88,6 +88,9 @@ public sealed partial class GameItemViewModel : ViewModelBase
 
     public string StatusText => Localizer.Instance[$"Game.Status.{Game.Status}"];
 
+    /// <summary>The first developer, for the list's developer column ("—" when unknown).</summary>
+    public string DeveloperText => Game.Developers.FirstOrDefault(d => !string.IsNullOrWhiteSpace(d)) ?? "—";
+
     public bool IsSteam => Game.Kind == GameKind.Steam;
 
     public bool IsNotInstalled => !Game.IsInstalled;

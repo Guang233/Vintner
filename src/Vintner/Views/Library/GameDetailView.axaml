@@ -93,7 +93,7 @@
         </Style>
     </UserControl.Styles>
 
-    <ScrollViewer>
+    <ScrollViewer x:Name="Page" SizeChanged="OnPageSizeChanged">
         <StackPanel Margin="32,16,20,32" Spacing="16">
             <!-- Back to the library; the rest of the row moves the window. -->
             <StackPanel Orientation="Horizontal" Spacing="12" HorizontalAlignment="Left">
@@ -104,7 +104,8 @@
             </StackPanel>
 
             <!-- Hero (Figma "Detail v2"): artwork, logo or title, the launch button and the action island. -->
-            <Border Height="330" CornerRadius="22" ClipToBounds="True" Background="{Binding Item.HeroBrush}">
+            <!-- Its height follows the window (GameDetailView.HeroHeight): the artwork's own shape where there is room, never more than ~45 % of the window. -->
+            <Border x:Name="Hero" Height="330" CornerRadius="22" ClipToBounds="True" Background="{Binding Item.HeroBrush}">
                 <Grid>
                     <Image x:Name="HeroArt" Source="{Binding HeroImage}" Stretch="UniformToFill" IsVisible="{Binding HasHeroImage}"
                            Classes.Blurred="{Binding IsHeroBlurred}" />
