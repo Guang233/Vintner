@@ -370,6 +370,22 @@ public sealed partial class MetadataService : IDisposable
             }
         }
 
+        // Linked elsewhere but on Steam: Steam's library artwork is a candidate too.
+        if (steamAppId is { } appId && links.All(l => l.Provider != MetadataProviderId.Steam)
+            && Provider(MetadataProviderId.Steam) is { IsAvailable: true } steam
+            && await TryAsync(async () => await steam.GetDetailsAsync(appId.ToString(CultureInfo.InvariantCulture), cancellationToken).ConfigureAwait(false), steam, null)
+                .ConfigureAwait(false) is { } fromSteam
+            && Pick(fromSteam, kind) is { } steamMedia)
+        {
+            list.Add(steamMedia);
+        }
+
+        // Any screenshot can be chosen as the background; the user sees them before choosing.
+        if (kind == MediaKind.Hero)
+        {
+            list.AddRange(game.Screenshots.Where(s => s.Display is not null));
+        }
+
         if (_artwork?.IsAvailable == true)
         {
             try
@@ -495,6 +511,8 @@ public sealed partial class MetadataService : IDisposable
         Merge(game, details, secondary, settings.TitleLanguage, InterfaceLanguage);
 
         var steamAppId = BuildClues(game).SteamAppId ?? details.SteamAppId ?? secondary.Select(s => s.SteamAppId).FirstOrDefault(i => i is not null);
+        MetadataDetails? steam = null;
+        var steamAsked = false;
         foreach (var kind in Enum.GetValues<MediaKind>())
         {
             if (game.IsLocked(MetadataFields.For(kind)))
@@ -503,6 +521,19 @@ public sealed partial class MetadataService : IDisposable
             }
 
             var media = await ChooseArtworkAsync(kind, steamAppId, game.Title, details, secondary, log, cancellationToken).ConfigureAwait(false);
+
+            // No source had it, but the game is on Steam (VNDB and Bangumi link to the store):
+            // Steam's own library artwork, which needs no key. Asked once, for all kinds.
+            if (media is null && steamAppId is { } appId)
+            {
+                if (!steamAsked)
+                {
+                    steamAsked = true;
+                    steam = await SteamArtworkAsync(appId, game.Title, details, secondary, log, cancellationToken).ConfigureAwait(false);
+                }
+
+                media = steam is null ? null : Pick(steam, kind);
+            }
             if (media is null)
             {
                 continue;
@@ -544,6 +575,24 @@ public sealed partial class MetadataService : IDisposable
         }
 
         return Pick(details, kind) ?? secondary.Select(s => Pick(s, kind)).FirstOrDefault(m => m is not null);
+    }
+
+    // Steam's library artwork for a game linked to the store by another source; null when Steam
+    // is already one of the sources (its artwork was considered) or does not answer.
+    private async Task<MetadataDetails?> SteamArtworkAsync(
+        int appId, string title, MetadataDetails details, IReadOnlyList<MetadataDetails> secondary, Action<string>? log,
+        CancellationToken cancellationToken)
+    {
+        if (details.Provider == MetadataProviderId.Steam || secondary.Any(s => s.Provider == MetadataProviderId.Steam)
+            || Provider(MetadataProviderId.Steam) is not { IsAvailable: true } steam)
+        {
+            return null;
+        }
+
+        var found = await TryAsync(async () => await steam.GetDetailsAsync(appId.ToString(CultureInfo.InvariantCulture), cancellationToken).ConfigureAwait(false), steam, log)
+            .ConfigureAwait(false);
+        LogSteamArtwork(title, appId, found is not null);
+        return found;
     }
 
     private static MediaRef? Pick(MetadataDetails details, MediaKind kind) => kind switch
@@ -719,6 +768,9 @@ public sealed partial class MetadataService : IDisposable
 
     [LoggerMessage(Level = LogLevel.Debug, Message = "Artwork {File} is {Format}; stored with that extension")]
     private partial void LogImageRenamed(string file, string format);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Artwork for 「{Game}」 missing from its sources; asked Steam (app {AppId}): found {Found}")]
+    private partial void LogSteamArtwork(string game, int appId, bool found);
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Applied metadata to {GameId} from {Provider} {ExternalId}")]
     private partial void LogApplied(Guid gameId, MetadataProviderId provider, string externalId);

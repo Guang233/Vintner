@@ -37,6 +37,18 @@ public sealed record MediaRef
 
     public bool IsNsfw { get; init; }
 
+    /// <summary>
+    /// Rated free of sexual and violent content by its source (VNDB's image votes); null when
+    /// the source does not say. Stricter than <see cref="IsNsfw"/>: only such images are picked
+    /// on their own to stand in for missing artwork.
+    /// </summary>
+    public bool? IsSafe { get; init; }
+
+    /// <summary>Pixel size, when the source tells it.</summary>
+    public int? Width { get; init; }
+
+    public int? Height { get; init; }
+
     /// <summary>Where it came from (provider name or <c>User</c>).</summary>
     public string? Source { get; init; }
 

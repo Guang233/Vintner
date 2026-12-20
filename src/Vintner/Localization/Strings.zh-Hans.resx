@@ -939,6 +939,12 @@
   <data name="Metadata.Applied" xml:space="preserve">
     <value>已更新游戏信息</value>
   </data>
+  <data name="Metadata.UseAsHero" xml:space="preserve">
+    <value>设为背景</value>
+  </data>
+  <data name="Metadata.HeroSet" xml:space="preserve">
+    <value>已更换背景</value>
+  </data>
   <data name="Metadata.Refreshed" xml:space="preserve">
     <value>已刷新游戏信息</value>
   </data>

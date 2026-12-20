@@ -157,7 +157,20 @@ public sealed partial class GameDetailViewModel : ViewModelBase
 
     public bool HasLogoImage => LogoImage is not null;
 
-    public bool IsHeroBlurred => Item.Game.Hero?.IsNsfw == true && _actions.NsfwMode == NsfwMode.Blur;
+    public bool IsHeroBlurred => HeroArtwork.For(Item.Game)?.IsNsfw == true && _actions.NsfwMode == NsfwMode.Blur;
+
+    /// <summary>
+    /// Without a background, the cover fills the hero instead, blurred to a wash of its colours:
+    /// decoded tiny (cheap to blur) and stretched over the whole hero.
+    /// </summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasBackdrop))]
+    public partial Bitmap? BackdropImage { get; set; }
+
+    public bool HasBackdrop => BackdropImage is not null;
+
+    /// <summary>Decoded width of the cover behind a hero without a background.</summary>
+    internal const int BackdropWidth = 96;
 
     public ObservableCollection<ArtworkRow> Screenshots { get; } = [];
 
@@ -210,6 +223,11 @@ public sealed partial class GameDetailViewModel : ViewModelBase
     private void PickArtwork(MediaKind kind) =>
         _shell.ShowDialog(dialog => new ArtworkDialogViewModel(dialog, _metadata, _actions.Images, Item.Game, kind, _actions.NsfwMode, _shell));
 
+    /// <summary>A screenshot becomes the background (and stays, as if chosen in the artwork picker).</summary>
+    [RelayCommand]
+    private Task UseAsHero(ArtworkRow row) =>
+        RunMetadataAsync(() => _metadata.SetArtworkAsync(Item.Id, MediaKind.Hero, row.Media), "Metadata.HeroSet");
+
     [RelayCommand]
     private Task RefreshMetadata() => RunMetadataAsync(() => _metadata.RefreshAsync(Item.Id), "Metadata.Refreshed");
 
@@ -251,7 +269,11 @@ public sealed partial class GameDetailViewModel : ViewModelBase
     {
         var game = Item.Game;
         OnPropertyChanged(nameof(IsHeroBlurred));
-        HeroImage = game.Hero?.IsNsfw == true && _actions.NsfwMode == NsfwMode.Hide ? null : await _actions.Images.LoadAsync(game.Hero?.Display, 1600);
+        var hero = HeroArtwork.For(game);
+        HeroImage = hero?.IsNsfw == true && _actions.NsfwMode == NsfwMode.Hide ? null : await _actions.Images.LoadAsync(hero?.Display, 1600);
+        BackdropImage = HeroImage is not null || (game.Cover?.IsNsfw == true && _actions.NsfwMode == NsfwMode.Hide)
+            ? null
+            : await _actions.Images.LoadAsync(game.Cover?.Display, BackdropWidth);
         LogoImage = await _actions.Images.LoadAsync(game.Logo?.Display, 640);
 
         Screenshots.Clear();

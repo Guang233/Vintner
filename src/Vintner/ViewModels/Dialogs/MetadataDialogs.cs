@@ -149,7 +149,7 @@ public sealed partial class ArtworkRow : ViewModelBase
     [ObservableProperty]
     public partial Bitmap? Thumbnail { get; set; }
 
-    private async Task LoadAsync(ImageLoader images) => Thumbnail = await images.LoadAsync(Media.ThumbnailUrl ?? Media.Url, 240);
+    private async Task LoadAsync(ImageLoader images) => Thumbnail = await images.LoadAsync(Media.ThumbnailUrl ?? Media.Display, 240);
 }
 
 /// <summary>Cover / background / logo picker (FR-META-06).</summary>

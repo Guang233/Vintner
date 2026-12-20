@@ -39,7 +39,10 @@ public class ProviderParsingTests
                 { "name": "Twist", "rating": 2.9, "spoiler": 2, "lie": false },
                 { "name": "Weak", "rating": 1.1, "spoiler": 0, "lie": false }
               ],
-              "screenshots": [{ "url": "https://t.vndb.org/sf/1.jpg", "thumbnail": "https://t.vndb.org/sf.t/1.jpg", "sexual": 0 }],
+              "screenshots": [
+                { "url": "https://t.vndb.org/sf/1.jpg", "thumbnail": "https://t.vndb.org/sf.t/1.jpg", "sexual": 0, "violence": 0.2, "dims": [1280, 720] },
+                { "url": "https://t.vndb.org/sf/2.jpg", "thumbnail": "https://t.vndb.org/sf.t/2.jpg", "sexual": 0.6, "violence": 0, "dims": [800, 600] }
+              ],
               "extlinks": [{ "name": "steam", "id": 123456, "url": "https://store.steampowered.com/app/123456" }]
             }
             """)!;
@@ -52,6 +55,11 @@ public class ProviderParsingTests
         Assert.Equal(["Drama"], d.Tags);
         Assert.True(d.Cover!.IsNsfw);
         Assert.False(d.Screenshots[0].IsNsfw);
+        Assert.Equal((true, 1280, 720), (d.Screenshots[0].IsSafe!.Value, d.Screenshots[0].Width!.Value, d.Screenshots[0].Height!.Value));
+
+        // Suggestive (but not counted as NSFW): not safe enough to stand in for a background.
+        Assert.False(d.Screenshots[1].IsNsfw);
+        Assert.False(d.Screenshots[1].IsSafe);
         Assert.Equal(123456, d.SteamAppId);
         Assert.Equal("v17", new VndbProvider(null!).ParseId("https://vndb.org/v17/chars"));
         Assert.Null(new VndbProvider(null!).ParseId("not an id"));
@@ -146,6 +154,7 @@ public sealed class MetadataServiceTests : IAsyncLifetime
     private readonly TempDirectory _temp = new();
     private readonly FakeProvider _provider = new();
     private readonly FakeDownloader _downloader = new();
+    private readonly FakeSteam _steam = new();
     private ServiceProvider _services = null!;
 
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
@@ -165,6 +174,7 @@ public sealed class MetadataServiceTests : IAsyncLifetime
         services.RemoveAll<IMetadataProvider>();
         services.RemoveAll<IArtworkProvider>();
         services.AddSingleton<IMetadataProvider>(_provider);
+        services.AddSingleton<IMetadataProvider>(_steam);
         services.AddSingleton<IFileDownloader>(_downloader);
         _services = services.BuildServiceProvider();
         await _services.GetRequiredService<DatabaseInitializer>().InitializeAsync(Ct);
@@ -241,9 +251,73 @@ public sealed class MetadataServiceTests : IAsyncLifetime
         Assert.Equal([1, 2, 3], await File.ReadAllBytesAsync(updated.Cover.LocalPath!, Ct));
     }
 
+    [Fact]
+    public async Task Background_comes_from_Steam_when_the_game_is_on_Steam()
+    {
+        _provider.SteamAppId = 123456;
+        var game = await AddAsync("Example Game");
+
+        await Metadata.AutoMatchAsync(game.Id);
+
+        var matched = (await Library.GetAsync(game.Id, Ct))!;
+        Assert.Equal("Steam", matched.Hero!.Source);
+        Assert.Equal("Steam", matched.Logo!.Source);
+        Assert.True(File.Exists(matched.Hero.LocalPath));
+
+        // VNDB's cover is kept; Steam only fills what was missing, and is not linked.
+        Assert.Equal("Fake", matched.Cover!.Source);
+        Assert.Equal(MetadataProviderId.Vndb, Assert.Single(await Metadata.GetLinksAsync(game.Id, Ct)).Provider);
+        Assert.Equal(["123456"], _steam.Asked.Distinct());
+
+        // In the picker, Steam's background and the screenshots are offered.
+        var candidates = await Metadata.GetArtworkCandidatesAsync(matched, MediaKind.Hero, Ct);
+        Assert.Equal(["https://example.invalid/steam-hero.jpg", "https://example.invalid/shot-1.jpg"], candidates.Select(c => c.Url));
+    }
+
+    [Fact]
+    public async Task Games_not_on_Steam_do_not_ask_Steam()
+    {
+        var game = await AddAsync("Example Game");
+
+        await Metadata.AutoMatchAsync(game.Id);
+
+        Assert.Null((await Library.GetAsync(game.Id, Ct))!.Hero);
+        Assert.Empty(_steam.Asked);
+    }
+
+    private sealed class FakeSteam : IMetadataProvider
+    {
+        public List<string> Asked { get; } = [];
+
+        public MetadataProviderId Id => MetadataProviderId.Steam;
+
+        public bool IsAvailable => true;
+
+        public Task<IReadOnlyList<MetadataCandidate>> SearchAsync(string query, CancellationToken cancellationToken = default) =>
+            Task.FromResult<IReadOnlyList<MetadataCandidate>>([]);
+
+        public Task<MetadataDetails?> GetDetailsAsync(string externalId, CancellationToken cancellationToken = default)
+        {
+            Asked.Add(externalId);
+            return Task.FromResult<MetadataDetails?>(new MetadataDetails
+            {
+                Provider = Id,
+                ExternalId = externalId,
+                Title = "Example Game",
+                Cover = new MediaRef { Url = "https://example.invalid/steam-cover.jpg", Source = "Steam" },
+                Hero = new MediaRef { Url = "https://example.invalid/steam-hero.jpg", Source = "Steam" },
+                Logo = new MediaRef { Url = "https://example.invalid/steam-logo.png", Source = "Steam" },
+            });
+        }
+
+        public string? ParseId(string text) => null;
+    }
+
     private sealed class FakeProvider : IMetadataProvider
     {
         public bool Ambiguous { get; set; }
+
+        public int? SteamAppId { get; set; }
 
         public string Description { get; set; } = "Original";
 
@@ -266,6 +340,8 @@ public sealed class MetadataServiceTests : IAsyncLifetime
                 Description = Description,
                 Developers = ["Studio"],
                 Cover = new MediaRef { Url = "https://example.invalid/cover.jpg", Source = "Fake" },
+                Screenshots = [new MediaRef { Url = "https://example.invalid/shot-1.jpg", IsSafe = true, Width = 1280, Height = 720, Source = "Fake" }],
+                SteamAppId = SteamAppId,
             });
 
         public string? ParseId(string text) => null;

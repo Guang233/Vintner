@@ -939,6 +939,12 @@
   <data name="Metadata.Applied" xml:space="preserve">
     <value>Metadata updated</value>
   </data>
+  <data name="Metadata.UseAsHero" xml:space="preserve">
+    <value>Use as background</value>
+  </data>
+  <data name="Metadata.HeroSet" xml:space="preserve">
+    <value>Background changed</value>
+  </data>
   <data name="Metadata.Refreshed" xml:space="preserve">
     <value>Metadata refreshed</value>
   </data>

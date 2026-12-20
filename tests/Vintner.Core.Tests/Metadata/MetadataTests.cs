@@ -202,3 +202,38 @@ public class MergeTests
         Assert.Equal(["Makura"], game.Developers);
     }
 }
+
+public class HeroArtworkTests
+{
+    private static MediaRef Shot(int n, bool? safe = true, int? width = 1280, int? height = 720, bool nsfw = false) =>
+        new() { Url = $"https://example.invalid/{n}.jpg", IsSafe = safe, Width = width, Height = height, IsNsfw = nsfw };
+
+    [Fact]
+    public void The_games_own_background_comes_first()
+    {
+        var hero = new MediaRef { Url = "https://example.invalid/hero.jpg" };
+        Assert.Same(hero, HeroArtwork.For(new Game { Title = "A", Hero = hero, Screenshots = [Shot(1)] }));
+    }
+
+    [Fact]
+    public void Without_one_an_early_wide_safe_screenshot_stands_in()
+    {
+        // Not safe, too narrow, unrated but NSFW: skipped; the fourth is the first that fits.
+        var shots = new[] { Shot(1, safe: false), Shot(2, width: 600, height: 800), Shot(3, safe: null, nsfw: true), Shot(4), Shot(5) };
+        Assert.Equal("https://example.invalid/4.jpg", HeroArtwork.For(new Game { Title = "A", Screenshots = [.. shots] })?.Url);
+
+        // Later screenshots may give the story away: only the first few are looked at.
+        Assert.Null(HeroArtwork.FromScreenshots([Shot(1, safe: false), Shot(2, safe: false), Shot(3, safe: false), Shot(4, safe: false), Shot(5)]));
+
+        // Saved before sources reported ratings and sizes: the NSFW flag decides.
+        Assert.NotNull(HeroArtwork.FromScreenshots([Shot(1, safe: null, width: null, height: null)]));
+    }
+
+    [Fact]
+    public void A_removed_background_stays_removed()
+    {
+        var game = new Game { Title = "A", Screenshots = [Shot(1)] };
+        game.Lock(MetadataFields.Hero);
+        Assert.Null(HeroArtwork.For(game));
+    }
+}

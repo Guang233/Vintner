@@ -36,7 +36,7 @@
 - 搜索：`filters: ["search", "=", "<名称>"]`；按 ID：`["id", "=", "v17"]`；
 - 字段：`title, alttitle, titles{title,lang,latin,official,main}, aliases, description, released, developers{name}, tags{name,rating,spoiler}, image{url,sexual,violence}, screenshots{...}, length_minutes, rating`；
 - 简介中包含 VNDB 自有标记（`[url=…]`、`[spoiler]`），转换为 Markdown 子集；剧透标签默认折叠，标签按 `spoiler` 级别过滤；
-- `image.sexual`/`violence` 分级用于 NSFW 策略（§7）；
+- `image.sexual`/`violence` 分级用于 NSFW 策略（§7）；截图另取 `screenshots{sexual,violence,dims}`，用于挑选替代背景（§6.1）；
 - 遵守官方限流，失败时指数退避。
 
 ### 2.2 Bangumi
@@ -124,10 +124,22 @@ DLsite（按 RJ 编号直接查询，非官方接口，可能变动）、Erogame
 - 每个字段维护**数据源优先级**（可配置），默认：
   - 标题：用户元数据语言偏好下的官方标题（VNDB `titles` 按语言选择 / Bangumi `name_cn` / Steam 本地化名称）；
   - 封面、背景、Logo：SteamGridDB（用户已选）> Steam > VNDB > IGDB；
+  - 来源都没有的封面、背景或 Logo，如果游戏在 Steam 上（VNDB、Bangumi 的外部链接给出 AppID），再向 Steam 取一次库图片（不需要 Key，也不把 Steam 记为已关联的数据源）；
   - 简介：用户语言 > 原语言；数据源顺序同查询顺序；
   - 标签：合并去重，VNDB 标签按评分阈值过滤，并映射到 Vintner 统一标签（可选）；
 - 合并结果写入 `Game` 有效值，**跳过 `LockedFields` 中的字段**（数据模型 §4）；
 - 各数据源原始响应保存在 `MetadataLink.RawSnapshot`，切换偏好或优先级时无需重新联网即可重算。
+
+### 6.1 没有背景图时
+
+VNDB 和 Bangumi 都不提供背景图，没有 SteamGridDB Key、也不在 Steam 上的 galgame 因此没有背景。详情页按下面的顺序找替代（`Core/Metadata/HeroArtwork`，只在显示时选择，不写入 `Game.Hero`）：
+
+1. 游戏自己的背景图；用户在图片选择中清除过背景（背景字段锁定且为空）时，到此为止，不再找替代；
+2. 一张截图：只看前 4 张（VNDB 按版本列出截图，靠前的通常是游戏开头，靠后的可能剧透），取第一张宽高比不小于 1.25、并且被来源评为安全的截图。VNDB 截图的性和暴力投票平均分都低于 0.5 才算安全，这比 NSFW 判定（性 ≥ 1）更严格；不论 NSFW 设置如何，自动替代都只用安全截图。旧版本保存的截图没有评分和尺寸，退回只看 NSFW 标记；
+3. 封面：缩小解码（96 px 宽）后拉伸铺满、模糊、压暗，只留下封面的颜色；
+4. 都没有时，按标题生成的渐变色加首字母。
+
+用户也可以手动指定：图片选择的“背景”候选里包含 Steam 库图片和所有截图；详情页截图的右键菜单有“设为背景”。手动选的背景会下载保存并锁定字段。
 
 ## 7. NSFW 策略（FR-META-08）
 

@@ -249,6 +249,50 @@ public sealed class LibraryTests
     });
 
     [Fact]
+    public Task Without_a_background_the_hero_uses_a_screenshot_or_the_cover() => Ui.Run(async () =>
+    {
+        var (app, window, library) = await StartAsync();
+        using var _ = app;
+        var games = app.Services.GetRequiredService<LibraryService>();
+        Avalonia.Media.Color C(string hex) => Avalonia.Media.Color.Parse(hex);
+        MediaRef Image(string name, int width, int height, string from, string to, bool? safe = true) =>
+            new() { LocalPath = app.MakeImage(name, width, height, C(from), C(to)), IsSafe = safe, Width = width, Height = height, Source = "VNDB" };
+
+        // VNDB gives screenshots but no background: the first safe, wide one stands in.
+        var shots = await app.AddScriptGameAsync("Screenshot Novel");
+        shots.Cover = Image("cover-a", 600, 900, "#1e3c72", "#2a5298");
+        shots.Screenshots = [Image("shot-a1", 1280, 720, "#000000", "#434343", safe: false), Image("shot-a2", 1280, 720, "#f7971e", "#ffd200")];
+        await games.UpdateAsync(shots);
+
+        // Only a cover (a local game, or a source without screenshots): its colours fill the hero.
+        var cover = await app.AddScriptGameAsync("Cover Only Novel");
+        cover.Cover = Image("cover-b", 600, 900, "#8e2de2", "#4a00e0");
+        await games.UpdateAsync(cover);
+        await AppFixture.WaitUntil(() => library.Visible.Count(v => v.HasCoverImage) == 2);
+
+        library.Visible.Single(v => v.Title == "Screenshot Novel").ShowDetailsCommand.Execute(null);
+        await AppFixture.WaitUntil(() => library.Detail?.HasHeroImage == true);
+        Assert.False(library.Detail!.HasBackdrop);
+        AppFixture.SaveScreenshot(window, "detail-hero-screenshot-dark-zh");
+
+        // A screenshot chosen from its menu becomes the background for good.
+        var detail = library.Detail;
+        await detail.UseAsHeroCommand.ExecuteAsync(detail.Screenshots[0]);
+        var chosen = (await games.GetAsync(shots.Id))!;
+        Assert.True(chosen.IsLocked(MetadataFields.Hero));
+        Assert.Equal("VNDB", chosen.Hero!.Source);
+
+        library.CloseDetailCommand.Execute(null);
+        AppFixture.Pump();
+        library.Visible.Single(v => v.Title == "Cover Only Novel").ShowDetailsCommand.Execute(null);
+        await AppFixture.WaitUntil(() => library.Detail?.HasBackdrop == true);
+        Assert.False(library.Detail!.HasHeroImage);
+        Assert.Equal(Vintner.ViewModels.Library.GameDetailViewModel.BackdropWidth, library.Detail.BackdropImage!.PixelSize.Width);
+        Assert.DoesNotContain("CO", AppFixture.VisibleTexts(window));
+        AppFixture.SaveScreenshot(window, "detail-hero-cover-dark-zh");
+    });
+
+    [Fact]
     public Task Covers_and_metadata_are_shown() => Ui.Run(async () =>
     {
         var (app, window, library) = await StartAsync();

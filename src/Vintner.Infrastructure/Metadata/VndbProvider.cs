@@ -17,7 +17,7 @@ internal sealed partial class VndbProvider(MetadataHttp http) : IMetadataProvide
     private const string DetailFields =
         "id,title,alttitle,titles.title,titles.lang,titles.official,titles.main,aliases,olang,released,developers.name," +
         "image.url,image.thumbnail,image.sexual,description,tags.name,tags.rating,tags.spoiler,tags.lie," +
-        "screenshots.url,screenshots.thumbnail,screenshots.sexual,extlinks.name,extlinks.id";
+        "screenshots.url,screenshots.thumbnail,screenshots.sexual,screenshots.violence,screenshots.dims,extlinks.name,extlinks.id";
 
     public MetadataProviderId Id => MetadataProviderId.Vndb;
 
@@ -104,6 +104,9 @@ internal sealed partial class VndbProvider(MetadataHttp http) : IMetadataProvide
                     Url = s["url"]?.GetValue<string>(),
                     ThumbnailUrl = s["thumbnail"]?.GetValue<string>(),
                     IsNsfw = IsSexual(s),
+                    IsSafe = IsSafe(s),
+                    Width = Dimension(s, 0),
+                    Height = Dimension(s, 1),
                     Source = "VNDB",
                 })
                 .ToList() ?? [],
@@ -115,6 +118,16 @@ internal sealed partial class VndbProvider(MetadataHttp http) : IMetadataProvide
 
     /// <summary>VNDB's sexual rating is an average between 0 (safe) and 2 (explicit).</summary>
     private static bool IsSexual(JsonNode? image) => image?["sexual"] is { } s && s.GetValue<double>() >= 1;
+
+    // VNDB rates images by votes from 0 (safe) to 2 (explicit or brutal); an average under 0.5
+    // is what VNDB itself shows as "safe" and "tame".
+    private static bool? IsSafe(JsonNode? image) =>
+        image?["sexual"] is { } sexual && image["violence"] is { } violence
+            ? sexual.GetValue<double>() < 0.5 && violence.GetValue<double>() < 0.5
+            : null;
+
+    private static int? Dimension(JsonNode? image, int index) =>
+        image?["dims"] is JsonArray { Count: 2 } dims ? dims[index]?.GetValue<int>() : null;
 
     private static Dictionary<string, string> Titles(JsonObject vn, bool officialOnly = false)
     {
