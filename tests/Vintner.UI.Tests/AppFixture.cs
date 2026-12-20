@@ -57,6 +57,9 @@ internal sealed class AppFixture : IDisposable
 
             // Shortcuts: temporary menu and desktop folders, never the user's.
             services.AddSingleton(new Vintner.Core.Platform.ShortcutDirectories(Path.Combine(_root, "applications"), Path.Combine(_root, "Desktop")));
+
+            // Autostart: remembered by the fixture, never registered with the system.
+            services.AddSingleton<Vintner.Core.Platform.IAutostart>(Autostart);
             configure?.Invoke(services);
         });
         Settings = Host.Services.GetRequiredService<ISettingsService>();
@@ -70,6 +73,8 @@ internal sealed class AppFixture : IDisposable
     }
 
     public IAppPaths Paths { get; }
+
+    public FakeAutostart Autostart { get; } = new();
 
     public IHost Host { get; }
 
@@ -232,5 +237,23 @@ internal sealed class AppFixture : IDisposable
         {
             // Best effort.
         }
+    }
+}
+
+public sealed class FakeAutostart : Vintner.Core.Platform.IAutostart
+{
+    public bool IsEnabled { get; set; }
+
+    /// <summary>Thrown instead of changing anything.</summary>
+    public Exception? Failure { get; set; }
+
+    public void SetEnabled(bool enabled)
+    {
+        if (Failure is not null)
+        {
+            throw Failure;
+        }
+
+        IsEnabled = enabled;
     }
 }

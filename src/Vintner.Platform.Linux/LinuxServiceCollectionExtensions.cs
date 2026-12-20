@@ -27,9 +27,9 @@ public static class LinuxServiceCollectionExtensions
         services.AddSingleton<ILaunchContextProvider>(sp => sp.GetRequiredService<PrefixService>());
 
         var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-        var dataHome = Environment.GetEnvironmentVariable("XDG_DATA_HOME") is { Length: > 0 } xdg && Path.IsPathRooted(xdg)
-            ? xdg
-            : Path.Combine(home, ".local", "share");
+        var dataHome = XdgAppPaths.BaseDirectory(Environment.GetEnvironmentVariable("XDG_DATA_HOME"), home, ".local", "share");
+        var configHome = XdgAppPaths.BaseDirectory(Environment.GetEnvironmentVariable("XDG_CONFIG_HOME"), home, ".config");
+        services.AddSingleton<IAutostart>(_ => new XdgAutostart(configHome, LauncherCommand.Current()));
         services.AddSingleton(new Core.Fonts.FontDirectories(
             ["/usr/share/fonts", "/usr/local/share/fonts", Path.Combine(dataHome, "fonts"), Path.Combine(home, ".fonts")]));
         services.AddSingleton<Core.Fonts.FontService>();

@@ -22,10 +22,13 @@ public enum AppCommandKind
 /// </summary>
 public sealed record AppCommand(AppCommandKind Kind, string? Game = null, bool Minimized = false)
 {
+    /// <summary>Starts with the window minimized.</summary>
+    public const string MinimizedOption = "--minimized";
+
     public static AppCommand Parse(IReadOnlyList<string> args)
     {
         ArgumentNullException.ThrowIfNull(args);
-        var minimized = args.Any(a => a is "--minimized" or "-m");
+        var minimized = args.Any(a => a is MinimizedOption or "-m");
         var rest = args.Where(a => !a.StartsWith('-')).ToList();
         if (rest.Count >= 2 && rest[0].ToLowerInvariant() is "launch" or "run" or "open")
         {

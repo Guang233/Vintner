@@ -144,6 +144,13 @@ vintner --minimized             # 启动到托盘
 - 再次启动时，把命令转发给已运行的实例并立即退出；已运行的实例会切到前台，再启动游戏或打开详情页。
 - `--minimized` 目前只把窗口最小化，托盘尚未实现。
 
+**开机自动启动**
+
+- 设置 → 系统中的开关，以 `--minimized` 启动（`Core/Platform/IAutostart`）。
+- Windows：`HKCU\Software\Microsoft\Windows\CurrentVersion\Run` 下的 `Vintner` 值；在任务管理器中被关闭（`Explorer\StartupApproved\Run`）时，开关显示为关，重新打开会一并清除该标记。
+- Linux：`$XDG_CONFIG_HOME/autostart/vintner.desktop`；桌面环境以 `Hidden=true` 或 `X-GNOME-Autostart-enabled=false` 关闭时，开关显示为关。
+- 状态只保存在系统中，不写入设置文件；登记的是另一份 Vintner（路径不同）时显示为关，打开后改为当前这份。
+
 **快捷方式**
 
 - 游戏右键菜单“创建快捷方式”，可选“添加到应用菜单”或“添加到桌面”。
