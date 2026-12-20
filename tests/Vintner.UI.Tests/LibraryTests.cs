@@ -1,3 +1,4 @@
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.VisualTree;
@@ -290,6 +291,15 @@ public sealed class LibraryTests
         Assert.Equal(Vintner.ViewModels.Library.GameDetailViewModel.BackdropWidth, library.Detail.BackdropImage!.PixelSize.Width);
         Assert.DoesNotContain("CO", AppFixture.VisibleTexts(window));
         AppFixture.SaveScreenshot(window, "detail-hero-cover-dark-zh");
+
+        // The smallest window: the cover, the title and the buttons still fit side by side.
+        window.Width = 960;
+        window.Height = 600;
+        AppFixture.Pump();
+        var poster = window.GetVisualDescendants().OfType<Border>().Single(b => b.Name == "HeroPoster");
+        var bar = window.GetVisualDescendants().OfType<Grid>().Single(g => g.Name == "HeroBar");
+        Assert.True(poster.Bounds.Right <= bar.TranslatePoint(default, poster.GetVisualParent()!)!.Value.X, "the title runs under the cover");
+        AppFixture.SaveScreenshot(window, "detail-hero-cover-min-dark-zh");
     });
 
     [Fact]
