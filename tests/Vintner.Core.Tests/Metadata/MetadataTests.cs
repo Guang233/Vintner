@@ -230,9 +230,17 @@ public class HeroArtworkTests
     }
 
     [Fact]
+    public void Without_a_fitting_screenshot_the_cover_stands_in()
+    {
+        var cover = new MediaRef { Url = "https://example.invalid/cover.jpg" };
+        Assert.Same(cover, HeroArtwork.For(new Game { Title = "A", Cover = cover, Screenshots = [Shot(1, safe: false)] }));
+        Assert.Null(HeroArtwork.For(new Game { Title = "A" }));
+    }
+
+    [Fact]
     public void A_removed_background_stays_removed()
     {
-        var game = new Game { Title = "A", Screenshots = [Shot(1)] };
+        var game = new Game { Title = "A", Cover = new MediaRef { Url = "https://example.invalid/cover.jpg" }, Screenshots = [Shot(1)] };
         game.Lock(MetadataFields.Hero);
         Assert.Null(HeroArtwork.For(game));
     }

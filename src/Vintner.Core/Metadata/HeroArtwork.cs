@@ -5,8 +5,8 @@ namespace Vintner.Core.Metadata;
 /// <summary>
 /// What the detail page shows as its background (docs/modules/06-metadata.md §6.1): the game's
 /// own background artwork, or, when no source has one (VNDB and Bangumi never do), one of its
-/// screenshots. Only an early, wide screenshot rated safe by its source stands in: later ones
-/// may give the story away, and the background is the largest image on the page.
+/// screenshots, or else its cover. Only an early, wide screenshot rated safe by its source stands
+/// in: later ones may give the story away, and the background is the largest image on the page.
 /// </summary>
 public static class HeroArtwork
 {
@@ -18,7 +18,7 @@ public static class HeroArtwork
 
     /// <summary>
     /// The background for <paramref name="game"/>, or null. A background the user removed
-    /// (locked and empty) stays removed.
+    /// (locked and empty) stays removed: no screenshot or cover takes its place.
     /// </summary>
     public static MediaRef? For(Game game)
     {
@@ -28,7 +28,7 @@ public static class HeroArtwork
             return game.Hero;
         }
 
-        return FromScreenshots(game.Screenshots);
+        return FromScreenshots(game.Screenshots) ?? game.Cover;
     }
 
     /// <summary>The screenshot that may stand in for a background, or null.</summary>

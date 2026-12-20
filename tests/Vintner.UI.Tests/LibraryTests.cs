@@ -1,4 +1,3 @@
-using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.VisualTree;
@@ -265,7 +264,7 @@ public sealed class LibraryTests
         shots.Screenshots = [Image("shot-a1", 1280, 720, "#000000", "#434343", safe: false), Image("shot-a2", 1280, 720, "#f7971e", "#ffd200")];
         await games.UpdateAsync(shots);
 
-        // Only a cover (a local game, or a source without screenshots): its colours fill the hero.
+        // Only a cover (a local game, or a source without screenshots): the cover is the background.
         var cover = await app.AddScriptGameAsync("Cover Only Novel");
         cover.Cover = Image("cover-b", 600, 900, "#8e2de2", "#4a00e0");
         await games.UpdateAsync(cover);
@@ -273,11 +272,11 @@ public sealed class LibraryTests
 
         library.Visible.Single(v => v.Title == "Screenshot Novel").ShowDetailsCommand.Execute(null);
         await AppFixture.WaitUntil(() => library.Detail?.HasHeroImage == true);
-        Assert.False(library.Detail!.HasBackdrop);
+        var detail = library.Detail!;
+        Assert.EndsWith("shot-a2.png", HeroArtwork.For(detail.Item.Game)!.LocalPath, StringComparison.Ordinal);
         AppFixture.SaveScreenshot(window, "detail-hero-screenshot-dark-zh");
 
         // A screenshot chosen from its menu becomes the background for good.
-        var detail = library.Detail;
         await detail.UseAsHeroCommand.ExecuteAsync(detail.Screenshots[0]);
         var chosen = (await games.GetAsync(shots.Id))!;
         Assert.True(chosen.IsLocked(MetadataFields.Hero));
@@ -286,20 +285,9 @@ public sealed class LibraryTests
         library.CloseDetailCommand.Execute(null);
         AppFixture.Pump();
         library.Visible.Single(v => v.Title == "Cover Only Novel").ShowDetailsCommand.Execute(null);
-        await AppFixture.WaitUntil(() => library.Detail?.HasBackdrop == true);
-        Assert.False(library.Detail!.HasHeroImage);
-        Assert.Equal(Vintner.ViewModels.Library.GameDetailViewModel.BackdropWidth, library.Detail.BackdropImage!.PixelSize.Width);
+        await AppFixture.WaitUntil(() => library.Detail?.HasHeroImage == true);
         Assert.DoesNotContain("CO", AppFixture.VisibleTexts(window));
         AppFixture.SaveScreenshot(window, "detail-hero-cover-dark-zh");
-
-        // The smallest window: the cover, the title and the buttons still fit side by side.
-        window.Width = 960;
-        window.Height = 600;
-        AppFixture.Pump();
-        var poster = window.GetVisualDescendants().OfType<Border>().Single(b => b.Name == "HeroPoster");
-        var bar = window.GetVisualDescendants().OfType<Grid>().Single(g => g.Name == "HeroBar");
-        Assert.True(poster.Bounds.Right <= bar.TranslatePoint(default, poster.GetVisualParent()!)!.Value.X, "the title runs under the cover");
-        AppFixture.SaveScreenshot(window, "detail-hero-cover-min-dark-zh");
     });
 
     [Fact]

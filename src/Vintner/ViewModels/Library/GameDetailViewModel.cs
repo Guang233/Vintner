@@ -159,31 +159,6 @@ public sealed partial class GameDetailViewModel : ViewModelBase
 
     public bool IsHeroBlurred => HeroArtwork.For(Item.Game)?.IsNsfw == true && _actions.NsfwMode == NsfwMode.Blur;
 
-    /// <summary>
-    /// Without a background, the hero is washed in the cover's colours: the cover decoded one
-    /// pixel wide, stretched over the hero. Null when there is a background (or no cover).
-    /// </summary>
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasBackdrop))]
-    public partial Bitmap? BackdropImage { get; set; }
-
-    /// <summary>The whole cover, sharp, at the left of a hero without a background.</summary>
-    [ObservableProperty]
-    public partial Bitmap? PosterImage { get; set; }
-
-    public bool HasBackdrop => BackdropImage is not null;
-
-    public bool IsPosterBlurred => Item.Game.Cover?.IsNsfw == true && _actions.NsfwMode == NsfwMode.Blur;
-
-    /// <summary>
-    /// Decoded width of the cover washing the hero: one pixel, so only the colours of its top and
-    /// bottom are left, stretched into a plain gradient (no shapes from the picture show through).
-    /// </summary>
-    internal const int BackdropWidth = 1;
-
-    /// <summary>Decoded width of the cover at the hero's left (shown up to ~290 px wide).</summary>
-    private const int PosterWidth = 600;
-
     public ObservableCollection<ArtworkRow> Screenshots { get; } = [];
 
     public bool HasScreenshots => Screenshots.Count > 0;
@@ -283,10 +258,6 @@ public sealed partial class GameDetailViewModel : ViewModelBase
         OnPropertyChanged(nameof(IsHeroBlurred));
         var hero = HeroArtwork.For(game);
         HeroImage = hero?.IsNsfw == true && _actions.NsfwMode == NsfwMode.Hide ? null : await _actions.Images.LoadAsync(hero?.Display, 1600);
-        var cover = HeroImage is not null || (game.Cover?.IsNsfw == true && _actions.NsfwMode == NsfwMode.Hide) ? null : game.Cover?.Display;
-        OnPropertyChanged(nameof(IsPosterBlurred));
-        PosterImage = await _actions.Images.LoadAsync(cover, PosterWidth);
-        BackdropImage = PosterImage is null ? null : await _actions.Images.LoadAsync(cover, BackdropWidth);
         LogoImage = await _actions.Images.LoadAsync(game.Logo?.Display, 640);
 
         Screenshots.Clear();
