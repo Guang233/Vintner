@@ -23,16 +23,6 @@ public static partial class RunnerVersion
         return byCount != 0 ? byCount : string.CompareOrdinal(a, b);
     }
 
-    /// <summary>
-    /// The major Wine/Proton version in a build name (<c>GE-Proton10-34</c>, <c>proton-cachyos-11.0-…</c>,
-    /// <c>wine-10.0</c>): its first number, or null when it has none or it is not a version (a date).
-    /// </summary>
-    public static int? Major(string? name)
-    {
-        var numbers = Numbers(name ?? string.Empty);
-        return numbers is [var first, ..] && first is > 0 and < 100 ? (int)first : null;
-    }
-
     public static IComparer<string> Comparer { get; } = Comparer<string>.Create(Compare);
 
     /// <summary>Guesses the family from a directory or display name.</summary>

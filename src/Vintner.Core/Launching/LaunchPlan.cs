@@ -42,9 +42,6 @@ public sealed record LaunchPlan
     /// <summary>Runner used, when <see cref="UsesRunner"/>.</summary>
     public string? RunnerId { get; init; }
 
-    /// <summary>The build that runner holds (<c>GE-Proton11-6</c>), when <see cref="UsesRunner"/>.</summary>
-    public string? RunnerBuild { get; init; }
-
     /// <summary>Debug launch: Wine/DXVK/VKD3D log everything useful for a bug report (<see cref="LaunchDiagnostics"/>).</summary>
     public bool Debug { get; init; }
 

@@ -2301,9 +2301,6 @@
   <data name="Launch.Warning.PackedExecutable" xml:space="preserve">
     <value>{path} is packed with Enigma Virtual Box and crashes when Wine moves it to another address. Vintner could not fix it in place (the original is kept as a backup when it can); check that the game folder is writable.</value>
   </data>
-  <data name="Launch.Warning.PackedFilesNeedNewerRunner" xml:space="preserve">
-    <value>{path} is packed with Enigma Virtual Box. On {runner}, Wine cannot give the game the size of the files packed with it, so the game may report missing files or not start. Choose Proton {version} or newer for this game in its runtime settings.</value>
-  </data>
   <data name="Task.PrepareUmu" xml:space="preserve">
     <value>Preparing the Steam Linux Runtime (umu)</value>
   </data>

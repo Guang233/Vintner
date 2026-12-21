@@ -102,9 +102,7 @@ gamemoderun  gamescope -W 2560 -H 1440 -f --  mangohud  umu-run Game.exe
   - 处理方式：先把原文件备份为 `<名称>.exe.vintner-backup`，再在原文件上清掉这个标志（只改 PE 头里的 2 个字节，修改时间保持不变）。这样的 exe 在 Windows 上同样能运行；要恢复原样，把备份改回原名即可。
   - **exe 不能改名**：Kirikiri 按 exe 的文件名找配置文件（`SenrenBankaCHS.cf`），Enigma 打包进去的文件也按这个名字查找。早期版本在旁边写一份 `<名称>.vintner.exe` 副本来启动，Kirikiri 于是去找 `SenrenBankaCHS.vintner.cf`，读不到游戏的设置。现在启动时会删掉这种旧副本（Vintner 自己写的文件）；游戏的启动项如果指向旧副本，改为启动原文件。
   - 判断条件：有 `.enigma*` 节，且设置了动态基址标志。已经修过的 exe 不再处理；游戏更新后标志回来了，会重新备份、重新修。写不进去时提示用户检查目录权限。
-  - **需要 Wine 11 及以上**：Enigma 把打包的文件交给游戏时，游戏拿到的是一个 `NUL` 设备句柄，读写由 Enigma 在 ntdll 层转到封包里。Proton 10（实测 GE-Proton10-34）上游戏读不到这种文件的大小（`GetFileSize` 失败，接着以 -4 字节的长度调用 `ReadFile`），读出来的脚本是空的。《千恋＊万花》汉化版的中文脚本放在 `Script.pck` 里，`config.tjs` 读空后报 `Member "KAGWindow_config" does not exist` 后退出。GE-Proton11-6、Proton-CachyOS 11、DW-Proton 11 上正常。
-    - 这个问题只在从游戏目录启动时出现（Vintner 和资源管理器都这样启动）。从别的目录启动时 Enigma 不接管这些文件，游戏读的是原版日文脚本，看起来能运行，排查时容易误判。
-    - 运行器版本号低于 11 时，启动前在日志里写明原因并提示用户改用 Proton 11 或更新版本；游戏退出后的诊断也会指出这一条（`LaunchFindingKind.PackedFilesNeedNewerRunner`）。
+  - Proton 10 自身的问题（不归 Vintner 处理，换 Proton 版本即可）：Proton 10（实测 GE-Proton10-34）上游戏读不到 Enigma 打包文件的大小，《千恋＊万花》汉化版的 `config.tjs` 读空后报 `Member "KAGWindow_config" does not exist`；Proton 11 正常。排查时注意：只有从游戏目录启动时 Enigma 才接管这些文件，从别的目录启动读的是原版日文脚本，看起来能运行。
 - **游戏自带的代理 DLL**：
   - 汉化补丁、插件加载器常把 `version.dll`、`winmm.dll`、`dinput8.dll`、`dsound.dll`、`winhttp.dll` 放在 exe 旁边，让 Windows 先加载它们。Wine 对这些系统 DLL 默认用自己的内置版本，补丁就不会运行。实测《千恋＊万花》目录里的 `version.dll` 是去码补丁（KirikiriTools），从 `unencrypted` 目录加载替换的图片。
   - 处理方式：exe 所在目录里有这些 DLL（不分大小写）时，在 `WINEDLLOVERRIDES` 里加上 `<名称>=n,b`（先用游戏自带的，失败再用 Wine 的）。用户在启动设置里已经为某个 DLL 设过的值优先，不覆盖。

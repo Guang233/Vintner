@@ -188,7 +188,6 @@ public static class LaunchPlanBuilder
             UsesRunner = runner is not null && game.Kind == GameKind.Translated,
             PrefixId = game.Kind == GameKind.Translated ? runner?.Prefix.Id : null,
             RunnerId = game.Kind == GameKind.Translated ? runner?.Runner.Id : null,
-            RunnerBuild = game.Kind == GameKind.Translated ? runner?.Runner.Version : null,
             Debug = debug && runner is not null && game.Kind == GameKind.Translated,
         };
     }

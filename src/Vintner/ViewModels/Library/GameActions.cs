@@ -243,7 +243,7 @@ public sealed partial class GameActions
         var game = await _library.GetAsync(e.GameId);
         var title = game?.Title ?? string.Empty;
         var problem = e.Findings.FirstOrDefault(f => f.IsCrash)
-                      ?? e.Findings.FirstOrDefault(f => f.Kind is LaunchFindingKind.MissingDll or LaunchFindingKind.VulkanUnavailable or LaunchFindingKind.LocaleMissing or LaunchFindingKind.PackedFilesNeedNewerRunner);
+                      ?? e.Findings.FirstOrDefault(f => f.Kind is LaunchFindingKind.MissingDll or LaunchFindingKind.VulkanUnavailable or LaunchFindingKind.LocaleMissing);
         if (problem is not null && e.Reason != MonitorEndReason.NeverStarted)
         {
             // The launch log explains it; the toast leads there (docs/modules/05-launch-and-tracking.md §7).

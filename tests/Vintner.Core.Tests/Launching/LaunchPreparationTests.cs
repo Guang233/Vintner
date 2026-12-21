@@ -190,32 +190,6 @@ public sealed class LaunchPreparationTests : IDisposable
         Assert.Empty(umuWarnings);
         Assert.Contains(umuPlan.Notes, n => n.Contains("Steam Linux Runtime (umu) generates it", StringComparison.Ordinal));
     }
-
-    [Theory]
-    [InlineData("GE-Proton10-34", true)]
-    [InlineData("proton-cachyos-10.0-20250601-slr", true)]
-    [InlineData("GE-Proton11-6", false)]
-    [InlineData("Proton-GE Latest", false)]
-    public void Enigma_games_on_wine_before_11_are_warned_about(string build, bool warned)
-    {
-        var exe = Path.Combine(_root, "SenrenBankaCHS.exe");
-        File.WriteAllBytes(exe, Pe(0, ".text", ".enigma1"));
-
-        var (plan, warnings) = LaunchPreparation.Prepare(Plan(exe, []) with { RunnerBuild = build }, null);
-
-        Assert.Equal(warned, warnings.Any(w => w.Key == "Launch.Warning.PackedFilesNeedNewerRunner"));
-        var finding = LaunchLogAnalyzer.Analyze(string.Join('\n', plan.Notes)).SingleOrDefault(f => f.Kind == LaunchFindingKind.PackedFilesNeedNewerRunner);
-        Assert.Equal(warned, finding is not null);
-        if (finding is not null)
-        {
-            Assert.Equal(exe, finding.Message.Arguments!["path"]);
-            Assert.Equal(build, finding.Message.Arguments!["runner"]);
-        }
-
-        // Other games are not concerned.
-        File.WriteAllBytes(exe, Pe(0, ".text"));
-        Assert.Empty(LaunchPreparation.Prepare(Plan(exe, []) with { RunnerBuild = build }, null).Warnings);
-    }
 }
 
 public class LocaleGuessTests

@@ -2301,9 +2301,6 @@
   <data name="Launch.Warning.PackedExecutable" xml:space="preserve">
     <value>{path} 用 Enigma Virtual Box 打包，被 Wine 放到其他地址时会崩溃。Vintner 无法修正这个文件（能修正时会先备份原文件），请确认游戏目录可写。</value>
   </data>
-  <data name="Launch.Warning.PackedFilesNeedNewerRunner" xml:space="preserve">
-    <value>{path} 用 Enigma Virtual Box 打包。在 {runner} 上，Wine 读不出封包内文件的大小，游戏可能提示找不到文件或无法启动。请在这个游戏的运行环境设置中改用 Proton {version} 或更新版本。</value>
-  </data>
   <data name="Task.PrepareUmu" xml:space="preserve">
     <value>准备 Steam 运行环境（umu）</value>
   </data>

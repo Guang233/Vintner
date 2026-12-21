@@ -1,7 +1,6 @@
 using System.Buffers.Binary;
 using Vintner.Core.Localization;
 using Vintner.Core.Platform;
-using Vintner.Core.Runners;
 
 namespace Vintner.Core.Launching;
 
@@ -49,7 +48,6 @@ public static class LaunchPreparation
         }
 
         PrepareExecutable(executable, notes, warnings);
-        CheckRunnerForPackedFiles(plan.RunnerBuild, executable, notes, warnings);
         AddDllOverrides(executable, environment, notes);
         InstallFonts(plan with { EnvironmentSet = environment }, executable, notes);
 
@@ -97,21 +95,6 @@ public static class LaunchPreparation
             notes.Add($"Warning:   Enigma Virtual Box executable that Wine relocates, and it could not be fixed ({ex.Message}); it will probably crash");
             warnings.Add(LocalizableText.Of("Launch.Warning.PackedExecutable", ("path", executable)));
         }
-    }
-
-    // Wine 10 hands Enigma's virtual files to the game without their size (Senren Banka's Chinese
-    // release reads its scripts from Script.pck this way: GetFileSize fails, the scripts come out
-    // empty and the game stops with "Member KAGWindow_config does not exist"). Wine 11 works.
-    private static void CheckRunnerForPackedFiles(string? build, string executable, List<string> notes, List<LocalizableText> warnings)
-    {
-        if (build is null || RunnerVersion.Major(build) is not { } major || major >= PackedExecutable.MinimumWine
-            || !PackedExecutable.IsEnigma(executable))
-        {
-            return;
-        }
-
-        notes.Add($"Warning:   Enigma Virtual Box executable {executable} on {build}: Wine before {PackedExecutable.MinimumWine} cannot give the game the size of the files packed with it, so it may report missing files or not start; use Proton {PackedExecutable.MinimumWine} or newer");
-        warnings.Add(LocalizableText.Of("Launch.Warning.PackedFilesNeedNewerRunner", ("path", executable), ("runner", build), ("version", PackedExecutable.MinimumWine)));
     }
 
     private static void AddDllOverrides(string executable, Dictionary<string, string> environment, List<string> notes)
@@ -198,12 +181,6 @@ public static class PackedExecutable
 
         return path;
     }
-
-    /// <summary>The Wine (and Proton) version from which Enigma's virtual files read correctly.</summary>
-    public const int MinimumWine = 11;
-
-    /// <summary>Whether <paramref name="executable"/> is packed with Enigma Virtual Box.</summary>
-    public static bool IsEnigma(string executable) => !IsLegacyCopy(executable) && Read(executable) is { IsEnigma: true };
 
     public static bool NeedsFix(string executable) =>
         !IsLegacyCopy(executable) && Read(executable) is { IsEnigma: true, DllCharacteristics: var flags } && (flags & DynamicBase) != 0;
