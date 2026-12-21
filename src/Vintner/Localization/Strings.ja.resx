@@ -2301,6 +2301,9 @@
   <data name="Launch.Warning.PackedExecutable" xml:space="preserve">
     <value>{path} は Enigma Virtual Box でパックされており、Wine が別のアドレスに配置するとクラッシュします。このファイルを修正できませんでした（修正できる場合は元のファイルをバックアップします）。ゲームフォルダーが書き込み可能か確認してください。</value>
   </data>
+  <data name="Launch.Warning.PackedFilesNeedNewerRunner" xml:space="preserve">
+    <value>{path} は Enigma Virtual Box でパックされています。{runner} では Wine がパック内のファイルのサイズを取得できず、ゲームがファイルが見つからないと表示したり起動しなかったりすることがあります。このゲームの実行環境設定で Proton {version} 以降を選んでください。</value>
+  </data>
   <data name="Task.PrepareUmu" xml:space="preserve">
     <value>Steam Linux Runtime（umu）を準備</value>
   </data>

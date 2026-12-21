@@ -35,6 +35,9 @@ public enum LaunchFindingKind
 
     /// <summary>The locale the game runs in is not installed: text turns into mojibake.</summary>
     LocaleMissing,
+
+    /// <summary>An Enigma Virtual Box game on a Wine older than 11, which cannot read its packed files.</summary>
+    PackedFilesNeedNewerRunner,
 }
 
 /// <param name="Evidence">The log lines the finding is based on (a backtrace or traceback for crashes).</param>
@@ -145,6 +148,20 @@ public static partial class LaunchLogAnalyzer
                     LaunchFindingKind.LocaleMissing,
                     LocalizableText.Of("Launch.Warning.LocaleMissing", ("locale", locale.Groups[1].Value)),
                     $"locale {locale.Groups[1].Value} is not installed",
+                    line.Trim()));
+                continue;
+            }
+
+            if (PackedFilesNeedNewerRunner().Match(line) is { Success: true } packed)
+            {
+                findings.Add(new LaunchFinding(
+                    LaunchFindingKind.PackedFilesNeedNewerRunner,
+                    LocalizableText.Of(
+                        "Launch.Warning.PackedFilesNeedNewerRunner",
+                        ("path", packed.Groups["path"].Value),
+                        ("runner", packed.Groups["runner"].Value),
+                        ("version", packed.Groups["version"].Value)),
+                    $"Enigma Virtual Box executable on {packed.Groups["runner"].Value}, which cannot read its packed files",
                     line.Trim()));
                 continue;
             }
@@ -398,6 +415,9 @@ public static partial class LaunchLogAnalyzer
 
     [GeneratedRegex(@"^Warning:\s+locale (\S+) is not installed on this system")]
     private static partial Regex LocaleMissing();
+
+    [GeneratedRegex(@"^Warning:\s+Enigma Virtual Box executable (?<path>.+?) on (?<runner>\S+): Wine before (?<version>\d+)")]
+    private static partial Regex PackedFilesNeedNewerRunner();
 
     [GeneratedRegex(@"err:module:import_dll (?:Library|Loading library) (?<dll>[^\s()]+?\.(?:dll|drv|ocx|ax|exe)) \(which is needed by (?<by>.+?)\) not found", RegexOptions.IgnoreCase)]
     private static partial Regex MissingDll();

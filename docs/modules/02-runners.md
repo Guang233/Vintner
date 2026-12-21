@@ -28,6 +28,8 @@ Prefix 与运行器**类型**绑定（Proton Prefix 与 Wine Prefix 结构不同
 
 `<SteamRoot>` 的定位见 [M07](07-steam.md)。Flatpak 版 Steam 的 `compatibilitytools.d` 也需扫描。
 
+Proton 目录里的 `version` 文件（`<时间戳> <名称>`，如 `1787951532 GE-Proton11-6`）给出它实际装的版本，排序和日志都用这个名称，目录名只用于 Id。ProtonPlus 等工具会维护一个自动更新的 `Proton-GE Latest` 目录，目录名里没有数字，只看目录名时它会排在最旧的位置，自动选择的默认运行器就落到旧版本上（实测因此选中 GE-Proton10-34，而不是 `Proton-GE Latest` 里的 GE-Proton11-6）。没有 `version` 文件时才用目录名。系列先按目录名识别，识别不出时再看 `version` 里的名称。
+
 非 Proton 的 Steam 兼容工具（如 Steam Linux Runtime、Boxtron）通过 `compatibilitytool.vdf`/`toolmanifest.vdf` 识别后排除。
 
 ## 3. 下载源（数据驱动）

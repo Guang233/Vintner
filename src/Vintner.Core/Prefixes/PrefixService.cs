@@ -364,9 +364,11 @@ public sealed partial class PrefixService : ILaunchContextProvider
 
         prefix.RunnerType = runner.Type;
         var winePrefix = PrefixLayout.WinePrefix(prefix.Path);
+        // A self-updating "Proton-GE Latest" says which build it holds.
+        var build = runner.Version.Length > 0 && runner.Version != runner.DisplayName ? $" [{runner.Version}]" : string.Empty;
         var notes = new List<string>
         {
-            $"Runner:    {runner.DisplayName} ({runner.Id}) at {runner.Path}",
+            $"Runner:    {runner.DisplayName}{build} ({runner.Id}) at {runner.Path}",
             $"Prefix:    {prefix.Path}{(!initialized ? " (will be created)" : winePrefix is not null && ComponentLayout.Is64Bit(winePrefix) ? " (64-bit)" : " (32-bit)")}",
         };
         if (prefix.Components.Count > 0)

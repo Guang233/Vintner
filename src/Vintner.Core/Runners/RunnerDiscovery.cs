@@ -121,13 +121,15 @@ public static class RunnerDiscovery
         var name = Path.GetFileName(dir.TrimEnd(Path.DirectorySeparatorChar));
         var displayName = ReadDisplayName(dir) ?? name;
         var files = Directory.Exists(Path.Combine(dir, "files")) ? "files" : "dist";
+        var version = ReadBuildName(dir) ?? name;
+        var family = RunnerVersion.DetectFamily(RunnerType.Proton, name);
         return new Runner
         {
             Id = Runner.MakeId(RunnerType.Proton, origin, name),
             Type = RunnerType.Proton,
-            Family = RunnerVersion.DetectFamily(RunnerType.Proton, name),
+            Family = family == "Proton" ? RunnerVersion.DetectFamily(RunnerType.Proton, version) : family,
             DisplayName = displayName,
-            Version = name,
+            Version = version,
             Path = dir,
             Origin = origin,
             Executable = script,
@@ -159,6 +161,31 @@ public static class RunnerDiscovery
             WineBinary = wine,
             WineServer = Path.Combine(dir, "bin", "wineserver"),
         };
+    }
+
+    /// <summary>
+    /// The build a Proton directory holds, from its <c>version</c> file (<c>&lt;timestamp&gt; &lt;name&gt;</c>,
+    /// as in <c>1787951532 GE-Proton11-6</c>). Tools that keep a self-updating copy name the
+    /// directory <c>Proton-GE Latest</c>: without this the newest build would order as the oldest.
+    /// </summary>
+    internal static string? ReadBuildName(string dir)
+    {
+        try
+        {
+            var path = Path.Combine(dir, "version");
+            if (!File.Exists(path))
+            {
+                return null;
+            }
+
+            using var reader = new StreamReader(path);
+            var parts = reader.ReadLine()?.Split(' ', 2, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+            return parts is [_, var build] && build.Length > 0 ? build : null;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return null;
+        }
     }
 
     private static string? ReadDisplayName(string dir)

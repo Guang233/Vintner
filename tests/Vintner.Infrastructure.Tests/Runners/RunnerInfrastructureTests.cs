@@ -220,6 +220,34 @@ public sealed class RunnerAndPrefixServiceTests : IAsyncLifetime
     }
 
     [Fact]
+    public void A_self_updating_latest_directory_counts_as_the_build_it_holds()
+    {
+        Assert.SkipUnless(OperatingSystem.IsLinux(), "Runners are Linux-only (POSIX paths).");
+        static void Proton(string dir, string? version)
+        {
+            Directory.CreateDirectory(dir);
+            File.WriteAllText(Path.Combine(dir, "proton"), string.Empty);
+            File.WriteAllText(Path.Combine(dir, RunnerDiscovery.InstalledMarker), string.Empty);
+            if (version is not null)
+            {
+                File.WriteAllText(Path.Combine(dir, "version"), $"1787951532 {version}\n");
+            }
+        }
+
+        // Tools such as ProtonPlus keep the newest GE-Proton under a name without a number.
+        var root = Path.Combine(_temp.Path, "data", "runners", "proton");
+        Proton(Path.Combine(root, "GE-Proton10-34"), "GE-Proton10-34");
+        Proton(Path.Combine(root, "Proton-GE Latest"), "GE-Proton11-6");
+        Runners.Refresh();
+
+        var latest = Runners.Find("proton:managed:Proton-GE Latest")!;
+        Assert.Equal("GE-Proton11-6", latest.Version);
+        Assert.Equal("GE-Proton", latest.Family);
+        Assert.Equal(latest, Runners.DefaultRunner());
+        Assert.Equal(latest, Runners.Resolve(RunnerRef.Latest("GE-Proton")));
+    }
+
+    [Fact]
     public async Task Checksum_mismatch_installs_nothing()
     {
         var (source, release) = await PublishGeProtonAsync(corruptChecksum: true);

@@ -45,6 +45,28 @@ public class RunnerVersionTests
     }
 }
 
+public sealed class RunnerBuildNameTests : IDisposable
+{
+    private readonly string _dir = Directory.CreateTempSubdirectory("vintner-proton-").FullName;
+
+    public void Dispose() => Directory.Delete(_dir, recursive: true);
+
+    [Theory]
+    [InlineData("1787951532 GE-Proton11-6\n", "GE-Proton11-6")]
+    [InlineData("1700000000 proton-9.0-4", "proton-9.0-4")]
+    [InlineData("1784681208 cachyos-11.0-20260703-slr\n", "cachyos-11.0-20260703-slr")]
+    [InlineData("garbage", null)]
+    [InlineData("", null)]
+    public void Reads_the_build_from_the_version_file(string content, string? build)
+    {
+        File.WriteAllText(Path.Combine(_dir, "version"), content);
+        Assert.Equal(build, RunnerDiscovery.ReadBuildName(_dir));
+    }
+
+    [Fact]
+    public void Without_a_version_file_there_is_no_build_name() => Assert.Null(RunnerDiscovery.ReadBuildName(_dir));
+}
+
 public class RunnerRefTests
 {
     [Theory]
