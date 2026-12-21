@@ -29,6 +29,9 @@ public sealed record RunnerPaths
     /// <summary>PATH used for <c>wine</c>, <c>umu-run</c>, <c>winetricks</c> and wrappers; null = process PATH.</summary>
     public string? SearchPath { get; init; }
 
+    /// <summary>Contents of <c>os-release</c>: on CachyOS its own Proton comes first (<see cref="RunnerRecommendation"/>).</summary>
+    public string? OsRelease { get; init; }
+
     public static RunnerPaths ForLinux(IAppPaths paths)
     {
         ArgumentNullException.ThrowIfNull(paths);
@@ -36,6 +39,7 @@ public sealed record RunnerPaths
         return new RunnerPaths
         {
             ManagedRoot = Path.Combine(paths.DataDirectory, "runners"),
+            OsRelease = RunnerRecommendation.ReadOsRelease(),
             ToolsRoot = Path.Combine(paths.DataDirectory, "tools"),
             ComponentsDirectory = Path.Combine(paths.DataDirectory, "components"),
             DownloadsDirectory = Path.Combine(paths.CacheDirectory, "downloads"),
@@ -310,13 +314,17 @@ public sealed partial class RunnerService
         _ => null,
     };
 
-    /// <summary>GE-Proton, then Proton-CachyOS, then any other Proton, then Wine.</summary>
+    /// <summary>
+    /// The runner the onboarding recommends (Proton-CachyOS on CachyOS, GE-Proton elsewhere), then the
+    /// other of the two, then any other Proton, then Wine.
+    /// </summary>
     private Runner? AutomaticDefault(RunnerType? type)
     {
-        static int Rank(Runner r) => r.Family switch
+        var (first, second) = RunnerRecommendation.IsCachyOs(_paths.OsRelease) ? ("Proton-CachyOS", "GE-Proton") : ("GE-Proton", "Proton-CachyOS");
+        int Rank(Runner r) => r.Family switch
         {
-            "GE-Proton" => 0,
-            "Proton-CachyOS" => 1,
+            _ when r.Family == first => 0,
+            _ when r.Family == second => 1,
             "Valve-Proton" => 3,
             _ => r.Type == RunnerType.Proton ? 2 : 4,
         };

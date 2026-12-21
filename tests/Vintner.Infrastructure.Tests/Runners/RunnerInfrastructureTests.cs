@@ -15,6 +15,7 @@ using Vintner.Core.Platform;
 using Vintner.Core.Prefixes;
 using Vintner.Core.Processes;
 using Vintner.Core.Runners;
+using Vintner.Core.Settings;
 using Vintner.Core.Tasks;
 using Vintner.Infrastructure.Net;
 using Vintner.Infrastructure.Persistence;
@@ -245,6 +246,31 @@ public sealed class RunnerAndPrefixServiceTests : IAsyncLifetime
         Assert.Equal("GE-Proton", latest.Family);
         Assert.Equal(latest, Runners.DefaultRunner());
         Assert.Equal(latest, Runners.Resolve(RunnerRef.Latest("GE-Proton")));
+    }
+
+    [Theory]
+    [InlineData("ID=cachyos\nID_LIKE=arch\n", "proton:managed:proton-cachyos-11.0-20260703-slr")]
+    [InlineData("ID=arch\n", "proton:managed:GE-Proton11-6")]
+    [InlineData(null, "proton:managed:GE-Proton11-6")]
+    public void The_automatic_default_is_the_runner_recommended_for_the_system(string? osRelease, string expected)
+    {
+        Assert.SkipUnless(OperatingSystem.IsLinux(), "Runners are Linux-only (POSIX paths).");
+        var root = Path.Combine(_temp.Path, "data", "runners", "proton");
+        foreach (var name in new[] { "GE-Proton11-6", "proton-cachyos-11.0-20260703-slr" })
+        {
+            Directory.CreateDirectory(Path.Combine(root, name));
+            File.WriteAllText(Path.Combine(root, name, "proton"), string.Empty);
+            File.WriteAllText(Path.Combine(root, name, RunnerDiscovery.InstalledMarker), string.Empty);
+        }
+
+        var runners = new RunnerService(
+            Runners.Paths with { OsRelease = osRelease },
+            _services.GetRequiredService<ISettingsService>(),
+            _releases,
+            NullLogger<RunnerService>.Instance);
+        runners.Refresh();
+
+        Assert.Equal(expected, runners.DefaultRunner()?.Id);
     }
 
     [Fact]

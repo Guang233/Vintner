@@ -127,6 +127,7 @@ Proton 分支列表参考 ProtonPlus（2026-12）。未收录的：Proton-Tkg �
 - 每个来源提供 `versionPattern`，提取数字段生成可比较的版本键；无法解析时按发布时间排序；
 - `latest:<Family>` 解析为该系列已安装的最高版本；若无已安装版本，启动前自动下载远端最新版（需用户在设置中允许自动下载，否则提示）；
 - `default` 解析为全局默认运行器引用（再递归解析）。
+- 全局默认没有设置时自动选择：与首次启动向导的推荐一致，CachyOS 上先选 Proton-CachyOS，其他系统先选 GE-Proton；然后是两者中的另一个，再是其他 Proton，最后是 Wine。同一系列取最高版本，不选 Experimental。
 
 ## 7. 运行方式细节
 
