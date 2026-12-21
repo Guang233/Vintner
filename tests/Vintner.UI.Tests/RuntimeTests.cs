@@ -6,7 +6,9 @@ using Vintner.Core.Net;
 using Vintner.Core.Prefixes;
 using Vintner.Core.Runners;
 using Vintner.Core.Settings;
+using Vintner.Services.Shell;
 using Vintner.ViewModels;
+using Vintner.ViewModels.Dialogs;
 using Vintner.ViewModels.Library;
 using Vintner.ViewModels.Runtime;
 using Vintner.Views;
@@ -96,10 +98,88 @@ public sealed class RuntimeTests
         AppFixture.SaveScreenshot(window, "runtime-prefixes-dark-zh");
         Assert.Contains("Galgames", AppFixture.VisibleTexts(window));
 
-        runtime.SelectedTab = 3;
+        runtime.SelectedTab = 4;
         AppFixture.Pump();
         AppFixture.SaveScreenshot(window, "runtime-tools-dark-zh");
         Assert.Contains("umu-run", AppFixture.VisibleTexts(window));
+    });
+
+    [Fact]
+    public Task Templates_of_your_own_are_created_copied_saved_from_a_game_and_deleted() => Ui.Run(async () =>
+    {
+        Assert.SkipUnless(OperatingSystem.IsLinux(), "Prefixes are Linux-only.");
+        var (app, window, main) = await StartAsync();
+        using var _ = app;
+        var templates = app.Services.GetRequiredService<PrefixTemplateService>();
+        var dialogs = app.Services.GetRequiredService<DialogManager>();
+        var runtime = app.Services.GetRequiredService<RuntimePageViewModel>();
+        main.ActivePage = runtime;
+        runtime.SelectedTab = RuntimePageViewModel.TemplatesTab;
+        AppFixture.Pump();
+        Assert.Contains("还没有自己的模板", AppFixture.VisibleTexts(window));
+        Assert.Equal(["默认", "Galgame（日文）", "Galgame（中文汉化版）", "老游戏"], runtime.BuiltInTemplates.Select(t => t.Name));
+        Assert.Contains("区域 ja_JP.UTF-8、日文字体替换", runtime.BuiltInTemplates.Select(t => t.Summary));
+
+        // A new one: a line without "=" in the environment cannot be saved.
+        runtime.NewTemplateCommand.Execute(null);
+        AppFixture.Pump();
+        var editor = Assert.IsType<TemplateEditorDialogViewModel>(Assert.Single(dialogs.Open).Content);
+        Assert.Equal("请给模板起个名字。", editor.Problem);
+        editor.Name = "老日文游戏";
+        editor.SelectedLocale = editor.LocaleOptions.Single(o => (string)o.Value == "ja_JP.UTF-8");
+        editor.SelectedFonts = editor.FontOptions.Single(o => (FontReplacementSet)o.Value == FontReplacementSet.Japanese);
+        editor.VerbsText = "quartz  vcrun2008";
+        editor.EnvironmentText = "WINEDLLOVERRIDES";
+        Assert.False(editor.SaveCommand.CanExecute(null));
+        Assert.Equal("每行环境变量都需要写成“名称=值”。", editor.Problem);
+        editor.EnvironmentText = "# DLL\nWINEDLLOVERRIDES=d3dx9_43=n,b\n";
+        Assert.True(editor.SaveCommand.CanExecute(null));
+        AppFixture.SaveScreenshot(window, "runtime-template-editor-dark-zh");
+        await editor.SaveCommand.ExecuteAsync(null);
+        await AppFixture.WaitUntil(() => runtime.UserTemplates.Count == 1);
+        var saved = Assert.Single(templates.User);
+        Assert.Equal(["quartz", "vcrun2008"], saved.Verbs);
+        Assert.Equal("d3dx9_43=n,b", saved.Environment!["WINEDLLOVERRIDES"]);
+        Assert.Equal("区域 ja_JP.UTF-8、日文字体替换、依赖 quartz vcrun2008、环境变量 WINEDLLOVERRIDES", runtime.UserTemplates[0].Summary);
+        AppFixture.SaveScreenshot(window, "runtime-templates-dark-zh");
+
+        // A built-in one is copied, not changed.
+        runtime.CopyTemplate(runtime.BuiltInTemplates.Single(t => t.Template.Id == PrefixTemplate.LegacyId));
+        AppFixture.Pump();
+        editor = Assert.IsType<TemplateEditorDialogViewModel>(Assert.Single(dialogs.Open).Content);
+        Assert.Equal("老游戏（副本）", editor.Name);
+        await editor.SaveCommand.ExecuteAsync(null);
+        await AppFixture.WaitUntil(() => runtime.UserTemplates.Count == 2);
+        Assert.Equal(["d3dx9", "vcrun2008"], templates.User[1].Verbs);
+
+        // The game's runtime tab offers them, and keeps its prefix's setup as a new one.
+        var game = await app.AddScriptGameAsync("サクラノ詩", translated: true);
+        var prefixes = app.Services.GetRequiredService<PrefixService>();
+        var prefix = await prefixes.EnsureForGameAsync(game);
+        prefix.Settings = prefix.Settings with { Locale = "zh_CN.UTF-8", Environment = new() { ["DXVK_HUD"] = "fps" } };
+        await app.Services.GetRequiredService<IPrefixRepository>().UpdateAsync(prefix, TestContext.Current.CancellationToken);
+        var gameRuntime = ActivatorUtilities.CreateInstance<GameRuntimeViewModel>(app.Services, game);
+        await AppFixture.WaitUntil(() => gameRuntime.Prefix is not null);
+        Assert.Contains("老日文游戏", gameRuntime.Templates.Select(t => t.Label));
+        gameRuntime.SaveAsTemplateCommand.Execute(null);
+        AppFixture.Pump();
+        var naming = Assert.IsType<SaveTemplateDialogViewModel>(Assert.Single(dialogs.Open).Content);
+        Assert.Equal("サクラノ詩", naming.Name);
+        Assert.Equal("区域 zh_CN.UTF-8、环境变量 DXVK_HUD", naming.Summary);
+        await naming.SaveCommand.ExecuteAsync(null);
+        await AppFixture.WaitUntil(() => gameRuntime.Templates.Any(t => t.Label == "サクラノ詩"));
+        gameRuntime.Detach();
+
+        // Chosen for visual novels in the settings; deleting it goes back to the automatic choice.
+        await app.ApplySettingsAsync(s => s with { Fonts = s.Fonts with { GalgameTemplateId = saved.Id } });
+        Assert.Equal(saved.Id, templates.ForVisualNovel(game).Id);
+        runtime.ConfirmDeleteTemplate(runtime.UserTemplates.Single(t => t.Template.Id == saved.Id));
+        AppFixture.Pump();
+        var confirm = Assert.IsType<ConfirmDialogViewModel>(Assert.Single(dialogs.Open).Content);
+        await confirm.ConfirmCommand.ExecuteAsync(null);
+        await AppFixture.WaitUntil(() => runtime.UserTemplates.Count == 2);
+        Assert.Null(app.Settings.Current.Fonts.GalgameTemplateId);
+        Assert.Equal(PrefixTemplate.GalgameJapaneseId, templates.ForVisualNovel(game).Id);
     });
 
     [Fact]

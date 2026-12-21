@@ -52,9 +52,9 @@ public sealed partial class InstallDialogViewModel : ViewModelBase
         _installer = installer;
         Title = Core.Detection.GameTitleGuesser.Guess(installer, System.IO.Path.GetDirectoryName(installer) ?? installer);
         HasPrefixes = flow.Prefixes is not null;
-        Templates = PrefixTemplate.BuiltIn.Select(t => OptionItem.Localized(t.Id, "Template." + t.Id)).ToList();
+        Templates = [.. (flow.Templates?.All ?? PrefixTemplate.BuiltIn).Select(Runtime.TemplateText.Option)];
         var suggested = Title.Any(c => c > 0x2E80) || Core.Metadata.VisualNovelHints.Detect(System.IO.Path.GetDirectoryName(installer) ?? string.Empty, Title)
-            ? PrefixTemplate.SuggestGalgame(Title, installer).Id
+            ? (flow.Templates?.ForVisualNovel(Title, installer) ?? PrefixTemplate.SuggestGalgame(Title, installer)).Id
             : PrefixTemplate.DefaultId;
         SelectedTemplate = Templates.First(t => (string)t.Value == suggested);
         PrefixChoices = [OptionItem.Localized(NewPrefix, "Install.Prefix.New")];
@@ -122,7 +122,8 @@ public sealed partial class InstallDialogViewModel : ViewModelBase
                 if (IsNewPrefix)
                 {
                     prefix = _createdPrefix = await prefixes.CreateForInstallAsync(Title.Trim());
-                    if (PrefixTemplate.Find(SelectedTemplate.Value as string) is { Id: not PrefixTemplate.DefaultId } template)
+                    if ((_flow.Templates?.Find(SelectedTemplate.Value as string) ?? PrefixTemplate.Find(SelectedTemplate.Value as string))
+                        is { Id: not PrefixTemplate.DefaultId } template)
                     {
                         // The installer needs the locale (e.g. Japanese) and fonts too.
                         if (await Track(prefixes.ApplyTemplate(prefix, template)) == BackgroundTaskState.Failed)

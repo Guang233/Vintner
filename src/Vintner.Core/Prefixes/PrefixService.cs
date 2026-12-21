@@ -450,10 +450,17 @@ public sealed partial class PrefixService : ILaunchContextProvider
         ArgumentNullException.ThrowIfNull(template);
         return _tasks.Enqueue(new BackgroundTaskRequest
         {
-            Title = LocalizableText.Of("Task.ApplyTemplate", ("template", LocalizableText.Of("Template." + template.Id)), ("prefix", prefix.Name)),
+            Title = LocalizableText.Of("Task.ApplyTemplate", ("template", TemplateName(template)), ("prefix", prefix.Name)),
             Locks = ["prefix:" + prefix.Id],
             Work = ctx => ApplyTemplateCoreAsync(prefix.Id, template, ctx),
         });
+    }
+
+    /// <summary>A built-in template's name is translated; the user's own carry theirs.</summary>
+    public static object TemplateName(PrefixTemplate template)
+    {
+        ArgumentNullException.ThrowIfNull(template);
+        return template.IsBuiltIn || template.Name is null ? LocalizableText.Of("Template." + template.Id) : template.Name;
     }
 
     private async Task ApplyTemplateCoreAsync(Guid prefixId, PrefixTemplate template, ITaskContext ctx)
@@ -493,8 +500,21 @@ public sealed partial class PrefixService : ILaunchContextProvider
             prefix.Settings = prefix.Settings with { Locale = locale };
         }
 
+        if (template.Environment is { Count: > 0 } variables)
+        {
+            // The template's values win; variables it does not mention stay as they were.
+            var environment = new Dictionary<string, string?>(prefix.Settings.Environment ?? [], StringComparer.Ordinal);
+            foreach (var (name, value) in variables)
+            {
+                environment[name] = value;
+            }
+
+            prefix.Settings = prefix.Settings with { Environment = environment };
+            ctx.Log($"Environment: {string.Join(", ", variables.Select(v => $"{v.Key}={v.Value}"))}");
+        }
+
         await _prefixes.UpdateAsync(prefix, ctx.CancellationToken).ConfigureAwait(false);
-        LogTemplateApplied(template.Id, prefix.Path);
+        LogTemplateApplied(template.Id, template.Name ?? template.Id, prefix.Path);
         Changed?.Invoke(this, EventArgs.Empty);
     }
 
@@ -809,8 +829,8 @@ public sealed partial class PrefixService : ILaunchContextProvider
     [LoggerMessage(Level = LogLevel.Information, Message = "Deleted prefix {Path} (files: {DeleteFiles})")]
     private partial void LogDeleted(string path, bool deleteFiles);
 
-    [LoggerMessage(Level = LogLevel.Information, Message = "Applied template {Template} to {Path}")]
-    private partial void LogTemplateApplied(string template, string path);
+    [LoggerMessage(Level = LogLevel.Information, Message = "Applied template {Template} (\"{Name}\") to {Path}")]
+    private partial void LogTemplateApplied(string template, string name, string path);
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Set {Component} to {Version} in {Path}")]
     private partial void LogComponentChanged(string component, string version, string path);

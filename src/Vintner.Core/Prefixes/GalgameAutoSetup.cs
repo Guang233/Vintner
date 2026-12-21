@@ -7,11 +7,16 @@ using Vintner.Core.Settings;
 namespace Vintner.Core.Prefixes;
 
 /// <summary>
-/// Applies the Galgame template to the prefix of newly added Windows games that look like
+/// Applies the visual novel template (Galgame, or the one chosen in the settings) to the prefix of newly added Windows games that look like
 /// visual novels (docs/modules/03-prefix.md §4, "auto inference"). Prefixes that already have
 /// a template, shared and external prefixes are left alone.
 /// </summary>
-public sealed partial class GalgameAutoSetup(LibraryService library, PrefixService prefixes, ISettingsService settings, ILogger<GalgameAutoSetup> logger)
+public sealed partial class GalgameAutoSetup(
+    LibraryService library,
+    PrefixService prefixes,
+    PrefixTemplateService templates,
+    ISettingsService settings,
+    ILogger<GalgameAutoSetup> logger)
 {
     private readonly ILogger<GalgameAutoSetup> _logger = logger;
 
@@ -41,7 +46,7 @@ public sealed partial class GalgameAutoSetup(LibraryService library, PrefixServi
                 return false;
             }
 
-            var template = PrefixTemplate.SuggestGalgame(game.Title, game.InstallDirectory);
+            var template = templates.ForVisualNovel(game);
             prefixes.ApplyTemplate(prefix, template);
             LogApplied(template.Id, game.Title);
             return true;

@@ -1486,10 +1486,10 @@
     <value>Galgame（日文）</value>
   </data>
   <data name="Template.galgame-zh" xml:space="preserve">
-    <value>Galgame（中文/汉化版）</value>
+    <value>Galgame（中文汉化版）</value>
   </data>
   <data name="Template.legacy" xml:space="preserve">
-    <value>老游戏（d3dx9、VC++ 2008）</value>
+    <value>老游戏</value>
   </data>
   <data name="Settings.Fonts" xml:space="preserve">
     <value>字体与 Galgame</value>
@@ -1504,7 +1504,7 @@
     <value>自动配置视觉小说</value>
   </data>
   <data name="Settings.Fonts.AutoTemplate.Hint" xml:space="preserve">
-    <value>新添加的、看起来是视觉小说的 Windows 游戏会自动应用 Galgame 模板。</value>
+    <value>新添加的、看起来是视觉小说的 Windows 游戏会自动应用下面选的模板。</value>
   </data>
   <data name="Settings.Fonts.JapaneseSans" xml:space="preserve">
     <value>日文（MS Gothic、Meiryo 等）</value>
@@ -2648,5 +2648,158 @@
   </data>
   <data name="CloseChoice.Quit" xml:space="preserve">
     <value>退出 Vintner</value>
+  </data>
+  <data name="Runtime.Tab.Templates" xml:space="preserve">
+    <value>模板</value>
+  </data>
+  <data name="Runtime.Templates.Hint" xml:space="preserve">
+    <value>模板可以一次配置好 Prefix：区域、字体替换、winetricks 依赖和环境变量。在游戏的“运行环境”页应用。不会改动游戏文件。</value>
+  </data>
+  <data name="Runtime.Templates.BuiltIn" xml:space="preserve">
+    <value>内置模板</value>
+  </data>
+  <data name="Runtime.NoTemplates.Title" xml:space="preserve">
+    <value>还没有自己的模板</value>
+  </data>
+  <data name="Runtime.NoTemplates.Description" xml:space="preserve">
+    <value>可以新建一个，复制内置模板后修改，或在游戏的“运行环境”页把它的配置存为模板。</value>
+  </data>
+  <data name="Template.New" xml:space="preserve">
+    <value>新建模板</value>
+  </data>
+  <data name="Template.Import" xml:space="preserve">
+    <value>导入</value>
+  </data>
+  <data name="Template.Copy" xml:space="preserve">
+    <value>复制并修改</value>
+  </data>
+  <data name="Template.Export" xml:space="preserve">
+    <value>导出为文件</value>
+  </data>
+  <data name="Template.Import.Picker" xml:space="preserve">
+    <value>选择模板文件</value>
+  </data>
+  <data name="Template.Export.Picker" xml:space="preserve">
+    <value>保存模板</value>
+  </data>
+  <data name="Template.Imported" xml:space="preserve">
+    <value>已导入 {count} 个模板</value>
+  </data>
+  <data name="Template.ImportedNone" xml:space="preserve">
+    <value>文件里没有可用的模板</value>
+  </data>
+  <data name="Template.Saved" xml:space="preserve">
+    <value>模板“{name}”已保存</value>
+  </data>
+  <data name="Template.Exported" xml:space="preserve">
+    <value>模板“{name}”已导出</value>
+  </data>
+  <data name="Template.CopyName" xml:space="preserve">
+    <value>{name}（副本）</value>
+  </data>
+  <data name="Template.Delete.Title" xml:space="preserve">
+    <value>删除模板“{name}”？</value>
+  </data>
+  <data name="Template.Delete.Message" xml:space="preserve">
+    <value>已经应用过它的 Prefix 会保留现有配置。</value>
+  </data>
+  <data name="Template.Deleted" xml:space="preserve">
+    <value>已删除的模板</value>
+  </data>
+  <data name="Template.UsedBy" xml:space="preserve">
+    <value>用于 {count} 个 Prefix</value>
+  </data>
+  <data name="Template.Summary.Locale" xml:space="preserve">
+    <value>区域 {locale}</value>
+  </data>
+  <data name="Template.Summary.Verbs" xml:space="preserve">
+    <value>依赖 {verbs}</value>
+  </data>
+  <data name="Template.Summary.Variables" xml:space="preserve">
+    <value>环境变量 {names}</value>
+  </data>
+  <data name="Template.Summary.Empty" xml:space="preserve">
+    <value>不做任何改动</value>
+  </data>
+  <data name="Template.Fonts.None" xml:space="preserve">
+    <value>不替换字体</value>
+  </data>
+  <data name="Template.Fonts.Japanese" xml:space="preserve">
+    <value>日文字体替换</value>
+  </data>
+  <data name="Template.Fonts.Chinese" xml:space="preserve">
+    <value>中文字体替换</value>
+  </data>
+  <data name="Template.Editor.New" xml:space="preserve">
+    <value>新建模板</value>
+  </data>
+  <data name="Template.Editor.Edit" xml:space="preserve">
+    <value>编辑模板</value>
+  </data>
+  <data name="Template.Editor.Description" xml:space="preserve">
+    <value>应用模板时会把这些设置到 Prefix 上。字体取自“设置”中的“字体”。</value>
+  </data>
+  <data name="Template.Editor.Name" xml:space="preserve">
+    <value>名称</value>
+  </data>
+  <data name="Template.Editor.NamePlaceholder" xml:space="preserve">
+    <value>例如：老日文游戏</value>
+  </data>
+  <data name="Template.Editor.Locale" xml:space="preserve">
+    <value>区域</value>
+  </data>
+  <data name="Template.Editor.OtherLocale" xml:space="preserve">
+    <value>其他…</value>
+  </data>
+  <data name="Template.Editor.Fonts" xml:space="preserve">
+    <value>字体替换</value>
+  </data>
+  <data name="Template.Editor.Verbs" xml:space="preserve">
+    <value>winetricks 依赖</value>
+  </data>
+  <data name="Template.Editor.Verbs.Hint" xml:space="preserve">
+    <value>用空格分隔。应用模板时安装，可能需要一些时间。</value>
+  </data>
+  <data name="Template.Editor.Environment" xml:space="preserve">
+    <value>环境变量</value>
+  </data>
+  <data name="Template.Editor.Environment.Hint" xml:space="preserve">
+    <value>每行一个“名称=值”。DLL 覆盖写在 WINEDLLOVERRIDES 里。这些变量会加到 Prefix 的启动设置中，原有的其他变量保留。</value>
+  </data>
+  <data name="Template.Problem.NameMissing" xml:space="preserve">
+    <value>请给模板起个名字。</value>
+  </data>
+  <data name="Template.Problem.NameTooLong" xml:space="preserve">
+    <value>名称最多 {max} 个字符。</value>
+  </data>
+  <data name="Template.Problem.LocaleInvalid" xml:space="preserve">
+    <value>区域的格式应类似 ja_JP.UTF-8。</value>
+  </data>
+  <data name="Template.Problem.VerbInvalid" xml:space="preserve">
+    <value>某个依赖名称含有 winetricks 不使用的字符。</value>
+  </data>
+  <data name="Template.Problem.VariableInvalid" xml:space="preserve">
+    <value>变量名只能包含字母、数字和下划线，且不能以数字开头。</value>
+  </data>
+  <data name="Template.Problem.VariableLine" xml:space="preserve">
+    <value>每行环境变量都需要写成“名称=值”。</value>
+  </data>
+  <data name="Template.SaveFromPrefix.Title" xml:space="preserve">
+    <value>存为模板</value>
+  </data>
+  <data name="Template.SaveFromPrefix.Description" xml:space="preserve">
+    <value>保存这个游戏的 Prefix 配置，以便应用到其他游戏：</value>
+  </data>
+  <data name="Runtime.Template.SaveAs" xml:space="preserve">
+    <value>存为模板</value>
+  </data>
+  <data name="Settings.Fonts.GalgameTemplate" xml:space="preserve">
+    <value>视觉小说使用的模板</value>
+  </data>
+  <data name="Settings.Fonts.GalgameTemplate.Hint" xml:space="preserve">
+    <value>“自动”会按标题选 Galgame（日文）或 Galgame（中文汉化版），也可以选自己的模板。</value>
+  </data>
+  <data name="Settings.Fonts.GalgameTemplate.Automatic" xml:space="preserve">
+    <value>自动（按标题选日文或中文）</value>
   </data>
 </root>

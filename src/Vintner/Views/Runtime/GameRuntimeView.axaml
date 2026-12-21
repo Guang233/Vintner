@@ -83,7 +83,16 @@
                         <Button Grid.Column="1" Margin="8,0,0,0" Content="{loc:Loc Runtime.Template.Apply}" Command="{Binding ApplyTemplateCommand}"
                                 IsEnabled="{Binding CanApplyTemplate}" />
                     </Grid>
-                    <TextBlock Classes="Hint" Margin="0,4,0,0" Text="{loc:Loc Runtime.Template.Hint}" TextWrapping="Wrap" />
+                    <TextBlock Classes="Hint" Margin="0,4,0,0" Text="{Binding SelectedTemplateSummary}" TextWrapping="Wrap" />
+                    <Grid ColumnDefinitions="*,Auto" Margin="0,4,0,0">
+                        <TextBlock Classes="Hint" Text="{loc:Loc Runtime.Template.Hint}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                        <Button Grid.Column="1" Classes="Ghost Small" Margin="8,0,0,0" Command="{Binding SaveAsTemplateCommand}" IsEnabled="{Binding CanApplyTemplate}">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <mi:MaterialIcon Kind="ContentSaveOutline" />
+                                <TextBlock Text="{loc:Loc Runtime.Template.SaveAs}" />
+                            </StackPanel>
+                        </Button>
+                    </Grid>
                 </StackPanel>
             </controls:Island>
 

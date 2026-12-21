@@ -24,6 +24,7 @@ public static class LinuxServiceCollectionExtensions
         services.AddSingleton<RunnerInstaller>();
         services.AddSingleton<UmuSetup>();
         services.AddSingleton<PrefixService>();
+        services.AddSingleton<PrefixTemplateService>();
         services.AddSingleton<ILaunchContextProvider>(sp => sp.GetRequiredService<PrefixService>());
 
         var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);

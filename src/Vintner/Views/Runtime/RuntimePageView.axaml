@@ -33,6 +33,12 @@
             <Setter Property="Margin" Value="14,0,8,6" />
             <Setter Property="MinHeight" Value="32" />
         </Style>
+        <Style Selector="TextBlock.GroupLabel">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{DynamicResource VtTextTertiary}" />
+            <Setter Property="Margin" Value="4,0,0,-8" />
+        </Style>
         <Style Selector="TextBlock.Hint">
             <Setter Property="FontSize" Value="12" />
             <Setter Property="LineHeight" Value="16" />
@@ -107,6 +113,7 @@
                 <TabStripItem Content="{loc:Loc Runtime.Tab.Runners}" />
                 <TabStripItem Content="{loc:Loc Runtime.Tab.Downloads}" />
                 <TabStripItem Content="{loc:Loc Runtime.Tab.Prefixes}" />
+                <TabStripItem Content="{loc:Loc Runtime.Tab.Templates}" />
                 <TabStripItem Content="{loc:Loc Runtime.Tab.Tools}" />
             </TabStrip>
         </DockPanel>
@@ -372,6 +379,114 @@
                         </ItemsControl>
                     </StackPanel>
                 </controls:Island>
+            </ScrollViewer>
+
+            <!-- ================= Templates ================= -->
+            <ScrollViewer controls:ScrollFade.IsEnabled="True" IsVisible="{Binding IsTemplatesTab}" Margin="-16,-12,-16,0" Padding="16,12,16,24">
+                <StackPanel Spacing="16">
+                    <controls:Island Classes="List">
+                        <StackPanel>
+                            <Grid Classes="IslandHeader" ColumnDefinitions="*,Auto,Auto">
+                                <TextBlock Classes="Hint" Text="{loc:Loc Runtime.Templates.Hint}" VerticalAlignment="Center" Margin="0,0,16,0" TextWrapping="Wrap" />
+                                <Button Grid.Column="1" Classes="Ghost Small" Command="{Binding ImportTemplateCommand}">
+                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <mi:MaterialIcon Kind="FileImportOutline" />
+                                        <TextBlock Text="{loc:Loc Template.Import}" />
+                                    </StackPanel>
+                                </Button>
+                                <Button Grid.Column="2" Classes="Primary Small" Command="{Binding NewTemplateCommand}" Margin="6,0,0,0">
+                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <mi:MaterialIcon Kind="Plus" />
+                                        <TextBlock Text="{loc:Loc Template.New}" />
+                                    </StackPanel>
+                                </Button>
+                            </Grid>
+
+                            <controls:EmptyState IsVisible="{Binding !HasUserTemplates}" Icon="FileCogOutline" MinHeight="160"
+                                                 Title="{loc:Loc Runtime.NoTemplates.Title}"
+                                                 Description="{loc:Loc Runtime.NoTemplates.Description}" />
+
+                            <ItemsControl ItemsSource="{Binding UserTemplates}">
+                                <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="rt:TemplateItemViewModel">
+                                    <Border Classes="Row">
+                                        <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto">
+                                            <mi:MaterialIcon Classes="RowIcon" Kind="FileCogOutline" VerticalAlignment="Top" Margin="0,2,12,0" />
+                                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                                                <TextBlock Classes="RowTitle" Text="{Binding Name}" />
+                                                <TextBlock Classes="RowDetail" Text="{Binding Summary}" TextWrapping="Wrap" />
+                                            </StackPanel>
+                                            <TextBlock Grid.Column="2" Classes="Caption Secondary" Text="{Binding UsageText}" VerticalAlignment="Center" Margin="16,0" />
+                                            <Button Grid.Column="3" Classes="Icon Small" Command="{Binding EditCommand}" ToolTip.Tip="{loc:Loc Common.Edit}" VerticalAlignment="Center">
+                                                <mi:MaterialIcon Kind="PencilOutline" />
+                                            </Button>
+                                            <Button Grid.Column="4" Classes="Icon Small" ToolTip.Tip="{loc:Loc Detail.More}" VerticalAlignment="Center">
+                                                <mi:MaterialIcon Kind="DotsHorizontal" />
+                                                <Button.Flyout>
+                                                    <MenuFlyout Placement="BottomEdgeAlignedRight">
+                                                        <MenuItem Header="{loc:Loc Template.Copy}" Command="{Binding CopyCommand}">
+                                                            <MenuItem.Icon>
+                                                                <mi:MaterialIcon Kind="ContentCopy" />
+                                                            </MenuItem.Icon>
+                                                        </MenuItem>
+                                                        <MenuItem Header="{loc:Loc Template.Export}" Command="{Binding ExportCommand}">
+                                                            <MenuItem.Icon>
+                                                                <mi:MaterialIcon Kind="FileExportOutline" />
+                                                            </MenuItem.Icon>
+                                                        </MenuItem>
+                                                        <MenuItem Header="{loc:Loc Common.Delete}" Command="{Binding DeleteCommand}" Classes="Danger">
+                                                            <MenuItem.Icon>
+                                                                <mi:MaterialIcon Kind="DeleteOutline" />
+                                                            </MenuItem.Icon>
+                                                        </MenuItem>
+                                                    </MenuFlyout>
+                                                </Button.Flyout>
+                                            </Button>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </controls:Island>
+
+                    <TextBlock Classes="GroupLabel" Text="{loc:Loc Runtime.Templates.BuiltIn}" />
+                    <controls:Island Classes="List">
+                        <ItemsControl ItemsSource="{Binding BuiltInTemplates}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="rt:TemplateItemViewModel">
+                                    <Border Classes="Row">
+                                        <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto">
+                                            <mi:MaterialIcon Classes="RowIcon" Kind="LockOutline" VerticalAlignment="Top" Margin="0,2,12,0" />
+                                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                                                <TextBlock Classes="RowTitle" Text="{Binding Name}" />
+                                                <TextBlock Classes="RowDetail" Text="{Binding Summary}" TextWrapping="Wrap" />
+                                            </StackPanel>
+                                            <TextBlock Grid.Column="2" Classes="Caption Secondary" Text="{Binding UsageText}" VerticalAlignment="Center" Margin="16,0" />
+                                            <Button Grid.Column="4" Classes="Icon Small" ToolTip.Tip="{loc:Loc Detail.More}" VerticalAlignment="Center">
+                                                <mi:MaterialIcon Kind="DotsHorizontal" />
+                                                <Button.Flyout>
+                                                    <MenuFlyout Placement="BottomEdgeAlignedRight">
+                                                        <MenuItem Header="{loc:Loc Template.Copy}" Command="{Binding CopyCommand}">
+                                                            <MenuItem.Icon>
+                                                                <mi:MaterialIcon Kind="ContentCopy" />
+                                                            </MenuItem.Icon>
+                                                        </MenuItem>
+                                                        <MenuItem Header="{loc:Loc Template.Export}" Command="{Binding ExportCommand}">
+                                                            <MenuItem.Icon>
+                                                                <mi:MaterialIcon Kind="FileExportOutline" />
+                                                            </MenuItem.Icon>
+                                                        </MenuItem>
+                                                    </MenuFlyout>
+                                                </Button.Flyout>
+                                            </Button>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </controls:Island>
+                </StackPanel>
             </ScrollViewer>
 
             <!-- ================= Tools ================= -->

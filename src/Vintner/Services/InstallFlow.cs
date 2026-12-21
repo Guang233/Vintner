@@ -31,6 +31,9 @@ public sealed class InstallFlow(
     /// <summary>Prefixes exist on Linux only.</summary>
     public PrefixService? Prefixes => services.GetService<PrefixService>();
 
+    /// <summary>Templates exist where prefixes do.</summary>
+    public PrefixTemplateService? Templates => services.GetService<PrefixTemplateService>();
+
     /// <summary>Raised after a game was added by an installer, to open its details.</summary>
     public event EventHandler<Game>? GameAdded;
 

@@ -11,13 +11,38 @@ public enum FontReplacementSet
     Chinese,
 }
 
-/// <summary>A reusable prefix configuration (docs/modules/03-prefix.md §4).</summary>
+/// <summary>
+/// A reusable prefix configuration (docs/modules/03-prefix.md §4): the built-in ones, and the
+/// user's own (<see cref="PrefixTemplateService"/>). Applying one changes the prefix and its
+/// launch settings only, never the game's files.
+/// </summary>
 /// <param name="Id">Stable id stored on the prefix.</param>
 /// <param name="Locale">Locale set on the prefix's launch settings, or null.</param>
 /// <param name="Fonts">Fonts to install and replace.</param>
 /// <param name="Verbs">winetricks verbs.</param>
-public sealed record PrefixTemplate(string Id, string? Locale, FontReplacementSet Fonts, IReadOnlyList<string> Verbs)
+/// <param name="Name">The user's name for their own templates; built-in ones are named by the UI.</param>
+/// <param name="Environment">Environment variables merged into the prefix's launch settings (DLL overrides go in <c>WINEDLLOVERRIDES</c>).</param>
+public sealed record PrefixTemplate(
+    string Id,
+    string? Locale,
+    FontReplacementSet Fonts,
+    IReadOnlyList<string> Verbs,
+    string? Name = null,
+    IReadOnlyDictionary<string, string>? Environment = null)
 {
+    /// <summary>One of the templates that come with Vintner: they cannot be changed or deleted.</summary>
+    public bool IsBuiltIn => BuiltIn.Any(t => t.Id == Id);
+
+    public bool Equals(PrefixTemplate? other) =>
+        other is not null && Id == other.Id && Locale == other.Locale && Fonts == other.Fonts && Name == other.Name
+        && Verbs.SequenceEqual(other.Verbs)
+        && (Environment ?? Empty).Count == (other.Environment ?? Empty).Count
+        && (Environment ?? Empty).All(e => (other.Environment ?? Empty).TryGetValue(e.Key, out var v) && v == e.Value);
+
+    public override int GetHashCode() => HashCode.Combine(Id, Locale, Fonts, Name, Verbs.Count, Environment?.Count ?? 0);
+
+    private static readonly Dictionary<string, string> Empty = [];
+
     public const string DefaultId = "default";
     public const string GalgameJapaneseId = "galgame-ja";
     public const string GalgameChineseId = "galgame-zh";
@@ -31,6 +56,7 @@ public sealed record PrefixTemplate(string Id, string? Locale, FontReplacementSe
         new(LegacyId, null, FontReplacementSet.None, ["d3dx9", "vcrun2008"]),
     ];
 
+    /// <summary>A built-in template; <see cref="PrefixTemplateService.Find"/> also knows the user's.</summary>
     public static PrefixTemplate? Find(string? id) => BuiltIn.FirstOrDefault(t => t.Id == id);
 
     /// <summary>

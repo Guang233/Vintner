@@ -1486,10 +1486,10 @@
     <value>Galgame (Japanese)</value>
   </data>
   <data name="Template.galgame-zh" xml:space="preserve">
-    <value>Galgame (Chinese / translated)</value>
+    <value>Galgame (Chinese translation)</value>
   </data>
   <data name="Template.legacy" xml:space="preserve">
-    <value>Older games (d3dx9, VC++ 2008)</value>
+    <value>Older games</value>
   </data>
   <data name="Settings.Fonts" xml:space="preserve">
     <value>Fonts &amp; Galgame</value>
@@ -1504,7 +1504,7 @@
     <value>Set up visual novels automatically</value>
   </data>
   <data name="Settings.Fonts.AutoTemplate.Hint" xml:space="preserve">
-    <value>New Windows games that look like visual novels get the Galgame template.</value>
+    <value>New Windows games that look like visual novels get the template chosen below.</value>
   </data>
   <data name="Settings.Fonts.JapaneseSans" xml:space="preserve">
     <value>Japanese (MS Gothic, Meiryo…)</value>
@@ -2648,5 +2648,158 @@
   </data>
   <data name="CloseChoice.Quit" xml:space="preserve">
     <value>Quit Vintner</value>
+  </data>
+  <data name="Runtime.Tab.Templates" xml:space="preserve">
+    <value>Templates</value>
+  </data>
+  <data name="Runtime.Templates.Hint" xml:space="preserve">
+    <value>Templates set up a prefix in one go: locale, font replacement, winetricks dependencies and environment variables. Apply one on a game's Runtime tab. Game files are never changed.</value>
+  </data>
+  <data name="Runtime.Templates.BuiltIn" xml:space="preserve">
+    <value>Built in</value>
+  </data>
+  <data name="Runtime.NoTemplates.Title" xml:space="preserve">
+    <value>No templates of your own yet</value>
+  </data>
+  <data name="Runtime.NoTemplates.Description" xml:space="preserve">
+    <value>Create one, copy a built-in template and change it, or save a game's setup from its Runtime tab.</value>
+  </data>
+  <data name="Template.New" xml:space="preserve">
+    <value>New template</value>
+  </data>
+  <data name="Template.Import" xml:space="preserve">
+    <value>Import</value>
+  </data>
+  <data name="Template.Copy" xml:space="preserve">
+    <value>Copy and edit</value>
+  </data>
+  <data name="Template.Export" xml:space="preserve">
+    <value>Export to a file</value>
+  </data>
+  <data name="Template.Import.Picker" xml:space="preserve">
+    <value>Choose a template file</value>
+  </data>
+  <data name="Template.Export.Picker" xml:space="preserve">
+    <value>Save the template</value>
+  </data>
+  <data name="Template.Imported" xml:space="preserve">
+    <value>Imported {count} templates</value>
+  </data>
+  <data name="Template.ImportedNone" xml:space="preserve">
+    <value>The file has no template that can be used</value>
+  </data>
+  <data name="Template.Saved" xml:space="preserve">
+    <value>Template “{name}” saved</value>
+  </data>
+  <data name="Template.Exported" xml:space="preserve">
+    <value>Template “{name}” exported</value>
+  </data>
+  <data name="Template.CopyName" xml:space="preserve">
+    <value>{name} (copy)</value>
+  </data>
+  <data name="Template.Delete.Title" xml:space="preserve">
+    <value>Delete template “{name}”?</value>
+  </data>
+  <data name="Template.Delete.Message" xml:space="preserve">
+    <value>Prefixes it was applied to keep their settings.</value>
+  </data>
+  <data name="Template.Deleted" xml:space="preserve">
+    <value>a deleted template</value>
+  </data>
+  <data name="Template.UsedBy" xml:space="preserve">
+    <value>Used by {count} prefixes</value>
+  </data>
+  <data name="Template.Summary.Locale" xml:space="preserve">
+    <value>locale {locale}</value>
+  </data>
+  <data name="Template.Summary.Verbs" xml:space="preserve">
+    <value>dependencies {verbs}</value>
+  </data>
+  <data name="Template.Summary.Variables" xml:space="preserve">
+    <value>variables {names}</value>
+  </data>
+  <data name="Template.Summary.Empty" xml:space="preserve">
+    <value>Changes nothing</value>
+  </data>
+  <data name="Template.Fonts.None" xml:space="preserve">
+    <value>No font replacement</value>
+  </data>
+  <data name="Template.Fonts.Japanese" xml:space="preserve">
+    <value>Japanese font replacement</value>
+  </data>
+  <data name="Template.Fonts.Chinese" xml:space="preserve">
+    <value>Chinese font replacement</value>
+  </data>
+  <data name="Template.Editor.New" xml:space="preserve">
+    <value>New template</value>
+  </data>
+  <data name="Template.Editor.Edit" xml:space="preserve">
+    <value>Edit template</value>
+  </data>
+  <data name="Template.Editor.Description" xml:space="preserve">
+    <value>Applying the template sets these on the prefix. Fonts come from the Fonts section of the settings.</value>
+  </data>
+  <data name="Template.Editor.Name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Template.Editor.NamePlaceholder" xml:space="preserve">
+    <value>For example: Old Japanese games</value>
+  </data>
+  <data name="Template.Editor.Locale" xml:space="preserve">
+    <value>Locale</value>
+  </data>
+  <data name="Template.Editor.OtherLocale" xml:space="preserve">
+    <value>Other…</value>
+  </data>
+  <data name="Template.Editor.Fonts" xml:space="preserve">
+    <value>Font replacement</value>
+  </data>
+  <data name="Template.Editor.Verbs" xml:space="preserve">
+    <value>winetricks dependencies</value>
+  </data>
+  <data name="Template.Editor.Verbs.Hint" xml:space="preserve">
+    <value>Separated by spaces. Installed when the template is applied, which can take a while.</value>
+  </data>
+  <data name="Template.Editor.Environment" xml:space="preserve">
+    <value>Environment variables</value>
+  </data>
+  <data name="Template.Editor.Environment.Hint" xml:space="preserve">
+    <value>One NAME=value per line. DLL overrides go in WINEDLLOVERRIDES. They are added to the prefix's launch settings; other variables there stay.</value>
+  </data>
+  <data name="Template.Problem.NameMissing" xml:space="preserve">
+    <value>Give the template a name.</value>
+  </data>
+  <data name="Template.Problem.NameTooLong" xml:space="preserve">
+    <value>The name can be at most {max} characters.</value>
+  </data>
+  <data name="Template.Problem.LocaleInvalid" xml:space="preserve">
+    <value>The locale looks like ja_JP.UTF-8.</value>
+  </data>
+  <data name="Template.Problem.VerbInvalid" xml:space="preserve">
+    <value>A dependency name has characters winetricks does not use.</value>
+  </data>
+  <data name="Template.Problem.VariableInvalid" xml:space="preserve">
+    <value>A variable name may only use letters, digits and _, and cannot start with a digit.</value>
+  </data>
+  <data name="Template.Problem.VariableLine" xml:space="preserve">
+    <value>Each environment line needs a NAME=value.</value>
+  </data>
+  <data name="Template.SaveFromPrefix.Title" xml:space="preserve">
+    <value>Save as a template</value>
+  </data>
+  <data name="Template.SaveFromPrefix.Description" xml:space="preserve">
+    <value>Keeps this game's prefix setup to apply to other games:</value>
+  </data>
+  <data name="Runtime.Template.SaveAs" xml:space="preserve">
+    <value>Save as template</value>
+  </data>
+  <data name="Settings.Fonts.GalgameTemplate" xml:space="preserve">
+    <value>Template for visual novels</value>
+  </data>
+  <data name="Settings.Fonts.GalgameTemplate.Hint" xml:space="preserve">
+    <value>Automatic picks Galgame (Japanese) or Galgame (Chinese translation) from the title. Templates of your own can be chosen too.</value>
+  </data>
+  <data name="Settings.Fonts.GalgameTemplate.Automatic" xml:space="preserve">
+    <value>Automatic (Japanese or Chinese by title)</value>
   </data>
 </root>

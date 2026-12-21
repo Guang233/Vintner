@@ -247,6 +247,13 @@
                                     </StackPanel>
                                     <ToggleSwitch Grid.Column="1" IsChecked="{Binding AutoGalgameTemplate}" />
                                 </Grid>
+                                <Grid Classes="SettingRow" ColumnDefinitions="*,Auto" IsEnabled="{Binding AutoGalgameTemplate}">
+                                    <StackPanel>
+                                        <TextBlock Classes="RowTitle" Text="{loc:Loc Settings.Fonts.GalgameTemplate}" />
+                                        <TextBlock Classes="Hint" Text="{loc:Loc Settings.Fonts.GalgameTemplate.Hint}" />
+                                    </StackPanel>
+                                    <ComboBox Grid.Column="1" ItemsSource="{Binding GalgameTemplates}" SelectedItem="{Binding SelectedGalgameTemplate}" VerticalAlignment="Center" />
+                                </Grid>
                                 <Grid Classes="SettingRow" ColumnDefinitions="*,Auto">
                                     <TextBlock Classes="RowTitle" Text="{loc:Loc Settings.Fonts.JapaneseSans}" />
                                     <ComboBox Grid.Column="1" ItemsSource="{Binding JapaneseSansOptions}" SelectedItem="{Binding SelectedJapaneseSans}" />

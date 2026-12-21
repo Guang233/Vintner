@@ -160,17 +160,25 @@ public sealed partial class RuntimePageViewModel : PageViewModel
     private readonly RunnerService _runners;
     private readonly RunnerInstaller _installer;
     private readonly PrefixService _prefixes;
+    private readonly PrefixTemplateService _templates;
     private readonly ISettingsService _settings;
     private readonly UiShell _shell;
     private bool _syncing;
     private CancellationTokenSource? _releaseLoad;
 
-    public RuntimePageViewModel(RunnerService runners, RunnerInstaller installer, PrefixService prefixes, ISettingsService settings, UiShell shell)
+    public RuntimePageViewModel(
+        RunnerService runners,
+        RunnerInstaller installer,
+        PrefixService prefixes,
+        PrefixTemplateService templates,
+        ISettingsService settings,
+        UiShell shell)
         : base("Nav.Runtime", MaterialIconKind.Wrench)
     {
         _runners = runners;
         _installer = installer;
         _prefixes = prefixes;
+        _templates = templates;
         _settings = settings;
         _shell = shell;
 
@@ -187,6 +195,7 @@ public sealed partial class RuntimePageViewModel : PageViewModel
             RefreshInstalledFlags();
         });
         _prefixes.Changed += (_, _) => Dispatcher.UIThread.Post(() => LoadPrefixesAsync().Forget());
+        _templates.Changed += (_, _) => Dispatcher.UIThread.Post(RebuildTemplates);
         _settings.Changed += (_, _) => Dispatcher.UIThread.Post(RebuildRunners);
         Localizer.Instance.CultureChanged += (_, _) =>
         {
@@ -208,7 +217,7 @@ public sealed partial class RuntimePageViewModel : PageViewModel
 
     /// <summary>Selected tab; release lists are fetched only once the downloads tab is opened.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsRunnersTab), nameof(IsDownloadsTab), nameof(IsPrefixesTab), nameof(IsToolsTab))]
+    [NotifyPropertyChangedFor(nameof(IsRunnersTab), nameof(IsDownloadsTab), nameof(IsPrefixesTab), nameof(IsTemplatesTab), nameof(IsToolsTab))]
     public partial int SelectedTab { get; set; }
 
     public bool IsRunnersTab => SelectedTab == 0;
@@ -217,7 +226,11 @@ public sealed partial class RuntimePageViewModel : PageViewModel
 
     public bool IsPrefixesTab => SelectedTab == 2;
 
-    public bool IsToolsTab => SelectedTab == 3;
+    public const int TemplatesTab = 3;
+
+    public bool IsTemplatesTab => SelectedTab == TemplatesTab;
+
+    public bool IsToolsTab => SelectedTab == 4;
 
     /// <summary>Opens the downloads tab on <paramref name="link"/>'s source.</summary>
     [RelayCommand]
@@ -585,5 +598,126 @@ public sealed partial class RuntimePageViewModel : PageViewModel
         }
 
         OnPropertyChanged(nameof(HasPrefixes));
+        _prefixList = all;
+        RebuildTemplates();
+    }
+
+    // ---- Templates (docs/modules/03-prefix.md §4.1) ----
+    private IReadOnlyList<Prefix> _prefixList = [];
+
+    public ObservableCollection<TemplateItemViewModel> BuiltInTemplates { get; } = [];
+
+    public ObservableCollection<TemplateItemViewModel> UserTemplates { get; } = [];
+
+    public bool HasUserTemplates => UserTemplates.Count > 0;
+
+    private void RebuildTemplates()
+    {
+        TemplateItemViewModel Item(PrefixTemplate t) => new(t, _prefixList.Count(p => p.TemplateId == t.Id), this);
+        BuiltInTemplates.Clear();
+        foreach (var template in PrefixTemplate.BuiltIn)
+        {
+            BuiltInTemplates.Add(Item(template));
+        }
+
+        UserTemplates.Clear();
+        foreach (var template in _templates.User)
+        {
+            UserTemplates.Add(Item(template));
+        }
+
+        OnPropertyChanged(nameof(HasUserTemplates));
+    }
+
+    [RelayCommand]
+    private void NewTemplate() =>
+        OpenTemplateEditor(new PrefixTemplate(string.Empty, null, FontReplacementSet.None, []));
+
+    [RelayCommand]
+    private async Task ImportTemplate()
+    {
+        if (await UiShell.PickFileAsync("Template.Import.Picker") is not { } path)
+        {
+            return;
+        }
+
+        try
+        {
+            var imported = await _templates.ImportAsync(path);
+            _shell.Info(imported.Count > 0
+                ? Format.Text("Template.Imported", ("count", imported.Count))
+                : Localizer.Instance["Template.ImportedNone"]);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException)
+        {
+            _shell.Error(ex);
+        }
+    }
+
+    internal void EditTemplate(TemplateItemViewModel item) => OpenTemplateEditor(item.Template);
+
+    internal void CopyTemplate(TemplateItemViewModel item) =>
+        OpenTemplateEditor(PrefixTemplateService.CopyOf(item.Template, Format.Text("Template.CopyName", ("name", item.Name))));
+
+    private void OpenTemplateEditor(PrefixTemplate template) =>
+        _shell.ShowDialog(dialog => new TemplateEditorDialogViewModel(dialog, template, async edited =>
+        {
+            try
+            {
+                var saved = await _templates.SaveAsync(edited);
+                _shell.Info(Format.Text("Template.Saved", ("name", TemplateText.Name(saved))));
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or InvalidOperationException)
+            {
+                _shell.Error(ex);
+            }
+        }));
+
+    internal async Task ExportTemplateAsync(TemplateItemViewModel item)
+    {
+        var name = item.Name;
+        if (await UiShell.SaveFileAsync("Template.Export.Picker", FileNameFor(name) + ".json") is not { } path)
+        {
+            return;
+        }
+
+        try
+        {
+            await PrefixTemplateService.ExportAsync(item.Template with { Name = name }, path);
+            _shell.Info(Format.Text("Template.Exported", ("name", name)));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            _shell.Error(ex);
+        }
+    }
+
+    // Characters no file system accepts (or that separate paths) become "_".
+    private static string FileNameFor(string name)
+    {
+        var invalid = Path.GetInvalidFileNameChars().Concat(['/', '\\', ':', '*', '?', '"', '<', '>', '|']).ToHashSet();
+        var safe = new string([.. name.Select(c => invalid.Contains(c) ? '_' : c)]).Trim().Trim('.');
+        return safe.Length > 0 ? safe : "template";
+    }
+
+    internal void ConfirmDeleteTemplate(TemplateItemViewModel item)
+    {
+        var template = item.Template;
+        _shell.ShowDialog(dialog => new ConfirmDialogViewModel(
+            dialog,
+            Format.Text("Template.Delete.Title", ("name", item.Name)),
+            Localizer.Instance["Template.Delete.Message"],
+            Localizer.Instance["Common.Delete"],
+            async _ =>
+            {
+                try
+                {
+                    await _templates.DeleteAsync(template.Id);
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                {
+                    _shell.Error(ex);
+                }
+            }));
     }
 }

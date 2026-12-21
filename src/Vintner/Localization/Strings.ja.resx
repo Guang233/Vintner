@@ -1486,10 +1486,10 @@
     <value>ギャルゲー（日本語）</value>
   </data>
   <data name="Template.galgame-zh" xml:space="preserve">
-    <value>ギャルゲー（中国語・翻訳版）</value>
+    <value>ギャルゲー（中国語翻訳版）</value>
   </data>
   <data name="Template.legacy" xml:space="preserve">
-    <value>古いゲーム（d3dx9、VC++ 2008）</value>
+    <value>古いゲーム</value>
   </data>
   <data name="Settings.Fonts" xml:space="preserve">
     <value>フォントとギャルゲー</value>
@@ -1504,7 +1504,7 @@
     <value>ビジュアルノベルを自動設定</value>
   </data>
   <data name="Settings.Fonts.AutoTemplate.Hint" xml:space="preserve">
-    <value>ビジュアルノベルと思われる新しい Windows ゲームにギャルゲーテンプレートを適用します。</value>
+    <value>ビジュアルノベルらしい新しい Windows ゲームに、下で選んだテンプレートを自動で適用します。</value>
   </data>
   <data name="Settings.Fonts.JapaneseSans" xml:space="preserve">
     <value>日本語（MS ゴシック、メイリオなど）</value>
@@ -2648,5 +2648,158 @@
   </data>
   <data name="CloseChoice.Quit" xml:space="preserve">
     <value>Vintner を終了</value>
+  </data>
+  <data name="Runtime.Tab.Templates" xml:space="preserve">
+    <value>テンプレート</value>
+  </data>
+  <data name="Runtime.Templates.Hint" xml:space="preserve">
+    <value>テンプレートで Prefix をまとめて設定できます：ロケール、フォント置換、winetricks の依存関係、環境変数。ゲームの「実行環境」タブで適用します。ゲームのファイルは変更しません。</value>
+  </data>
+  <data name="Runtime.Templates.BuiltIn" xml:space="preserve">
+    <value>組み込み</value>
+  </data>
+  <data name="Runtime.NoTemplates.Title" xml:space="preserve">
+    <value>自分のテンプレートはまだありません</value>
+  </data>
+  <data name="Runtime.NoTemplates.Description" xml:space="preserve">
+    <value>新しく作るか、組み込みのテンプレートをコピーして変更するか、ゲームの「実行環境」タブで設定をテンプレートとして保存できます。</value>
+  </data>
+  <data name="Template.New" xml:space="preserve">
+    <value>新しいテンプレート</value>
+  </data>
+  <data name="Template.Import" xml:space="preserve">
+    <value>インポート</value>
+  </data>
+  <data name="Template.Copy" xml:space="preserve">
+    <value>コピーして編集</value>
+  </data>
+  <data name="Template.Export" xml:space="preserve">
+    <value>ファイルに書き出す</value>
+  </data>
+  <data name="Template.Import.Picker" xml:space="preserve">
+    <value>テンプレートファイルを選択</value>
+  </data>
+  <data name="Template.Export.Picker" xml:space="preserve">
+    <value>テンプレートを保存</value>
+  </data>
+  <data name="Template.Imported" xml:space="preserve">
+    <value>テンプレートを {count} 件インポートしました</value>
+  </data>
+  <data name="Template.ImportedNone" xml:space="preserve">
+    <value>使えるテンプレートがファイルにありません</value>
+  </data>
+  <data name="Template.Saved" xml:space="preserve">
+    <value>テンプレート「{name}」を保存しました</value>
+  </data>
+  <data name="Template.Exported" xml:space="preserve">
+    <value>テンプレート「{name}」を書き出しました</value>
+  </data>
+  <data name="Template.CopyName" xml:space="preserve">
+    <value>{name}（コピー）</value>
+  </data>
+  <data name="Template.Delete.Title" xml:space="preserve">
+    <value>テンプレート「{name}」を削除しますか？</value>
+  </data>
+  <data name="Template.Delete.Message" xml:space="preserve">
+    <value>適用済みの Prefix は今の設定のままです。</value>
+  </data>
+  <data name="Template.Deleted" xml:space="preserve">
+    <value>削除されたテンプレート</value>
+  </data>
+  <data name="Template.UsedBy" xml:space="preserve">
+    <value>{count} 個の Prefix で使用中</value>
+  </data>
+  <data name="Template.Summary.Locale" xml:space="preserve">
+    <value>ロケール {locale}</value>
+  </data>
+  <data name="Template.Summary.Verbs" xml:space="preserve">
+    <value>依存関係 {verbs}</value>
+  </data>
+  <data name="Template.Summary.Variables" xml:space="preserve">
+    <value>環境変数 {names}</value>
+  </data>
+  <data name="Template.Summary.Empty" xml:space="preserve">
+    <value>何も変更しません</value>
+  </data>
+  <data name="Template.Fonts.None" xml:space="preserve">
+    <value>フォントを置換しない</value>
+  </data>
+  <data name="Template.Fonts.Japanese" xml:space="preserve">
+    <value>日本語フォントの置換</value>
+  </data>
+  <data name="Template.Fonts.Chinese" xml:space="preserve">
+    <value>中国語フォントの置換</value>
+  </data>
+  <data name="Template.Editor.New" xml:space="preserve">
+    <value>新しいテンプレート</value>
+  </data>
+  <data name="Template.Editor.Edit" xml:space="preserve">
+    <value>テンプレートを編集</value>
+  </data>
+  <data name="Template.Editor.Description" xml:space="preserve">
+    <value>テンプレートを適用すると、これらが Prefix に設定されます。フォントは「設定」の「フォント」から取ります。</value>
+  </data>
+  <data name="Template.Editor.Name" xml:space="preserve">
+    <value>名前</value>
+  </data>
+  <data name="Template.Editor.NamePlaceholder" xml:space="preserve">
+    <value>例：古い日本語ゲーム</value>
+  </data>
+  <data name="Template.Editor.Locale" xml:space="preserve">
+    <value>ロケール</value>
+  </data>
+  <data name="Template.Editor.OtherLocale" xml:space="preserve">
+    <value>その他…</value>
+  </data>
+  <data name="Template.Editor.Fonts" xml:space="preserve">
+    <value>フォント置換</value>
+  </data>
+  <data name="Template.Editor.Verbs" xml:space="preserve">
+    <value>winetricks の依存関係</value>
+  </data>
+  <data name="Template.Editor.Verbs.Hint" xml:space="preserve">
+    <value>スペースで区切ります。テンプレートの適用時にインストールされ、時間がかかることがあります。</value>
+  </data>
+  <data name="Template.Editor.Environment" xml:space="preserve">
+    <value>環境変数</value>
+  </data>
+  <data name="Template.Editor.Environment.Hint" xml:space="preserve">
+    <value>1 行に 1 つ「名前=値」。DLL の上書きは WINEDLLOVERRIDES に書きます。Prefix の起動設定に追加され、ほかの変数はそのまま残ります。</value>
+  </data>
+  <data name="Template.Problem.NameMissing" xml:space="preserve">
+    <value>テンプレートに名前を付けてください。</value>
+  </data>
+  <data name="Template.Problem.NameTooLong" xml:space="preserve">
+    <value>名前は {max} 文字までです。</value>
+  </data>
+  <data name="Template.Problem.LocaleInvalid" xml:space="preserve">
+    <value>ロケールは ja_JP.UTF-8 のような形式です。</value>
+  </data>
+  <data name="Template.Problem.VerbInvalid" xml:space="preserve">
+    <value>依存関係の名前に winetricks で使わない文字が含まれています。</value>
+  </data>
+  <data name="Template.Problem.VariableInvalid" xml:space="preserve">
+    <value>変数名に使えるのは英字、数字、_ だけで、数字で始めることはできません。</value>
+  </data>
+  <data name="Template.Problem.VariableLine" xml:space="preserve">
+    <value>環境変数は各行を「名前=値」の形で書いてください。</value>
+  </data>
+  <data name="Template.SaveFromPrefix.Title" xml:space="preserve">
+    <value>テンプレートとして保存</value>
+  </data>
+  <data name="Template.SaveFromPrefix.Description" xml:space="preserve">
+    <value>このゲームの Prefix の設定を保存して、ほかのゲームに適用できます：</value>
+  </data>
+  <data name="Runtime.Template.SaveAs" xml:space="preserve">
+    <value>テンプレートとして保存</value>
+  </data>
+  <data name="Settings.Fonts.GalgameTemplate" xml:space="preserve">
+    <value>ビジュアルノベルに使うテンプレート</value>
+  </data>
+  <data name="Settings.Fonts.GalgameTemplate.Hint" xml:space="preserve">
+    <value>「自動」はタイトルからギャルゲー（日本語）かギャルゲー（中国語翻訳版）を選びます。自分のテンプレートも選べます。</value>
+  </data>
+  <data name="Settings.Fonts.GalgameTemplate.Automatic" xml:space="preserve">
+    <value>自動（タイトルで日本語か中国語を選ぶ）</value>
   </data>
 </root>

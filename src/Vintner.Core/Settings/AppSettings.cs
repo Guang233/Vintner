@@ -72,6 +72,12 @@ public sealed record FontSettings
 
     /// <summary>Apply the Galgame template automatically to new Windows games that look like visual novels.</summary>
     public bool AutoGalgameTemplate { get; init; } = true;
+
+    /// <summary>
+    /// The template visual novels get (built-in or the user's own); null picks Galgame (Japanese)
+    /// or Galgame (Chinese) from the title.
+    /// </summary>
+    public string? GalgameTemplateId { get; init; }
 }
 
 /// <summary>Installation and archive import (docs/modules/04-installation.md).</summary>

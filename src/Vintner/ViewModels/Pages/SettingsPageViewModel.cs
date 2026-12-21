@@ -27,6 +27,7 @@ public sealed partial class SettingsPageViewModel : PageViewModel
     private readonly LibraryService _library;
     private readonly UiShell _shell;
     private readonly Core.Fonts.FontService? _fonts;
+    private readonly Core.Prefixes.PrefixTemplateService? _templates;
     private readonly ILibraryArchive _archives;
     private readonly CollectionService _collections;
     private readonly IAutostart _autostart;
@@ -45,9 +46,16 @@ public sealed partial class SettingsPageViewModel : PageViewModel
         CollectionService collections,
         IAutostart autostart,
         ITrayHost tray,
-        Core.Fonts.FontService? fonts = null)
+        Core.Fonts.FontService? fonts = null,
+        Core.Prefixes.PrefixTemplateService? templates = null)
         : base("Nav.Settings", MaterialIconKind.Cog)
     {
+        _templates = templates;
+        if (templates is not null)
+        {
+            templates.Changed += (_, _) => Dispatcher.UIThread.Post(() => SyncGalgameTemplates(settings.Current));
+        }
+
         _archives = archives;
         _collections = collections;
         _autostart = autostart;
@@ -262,6 +270,41 @@ public sealed partial class SettingsPageViewModel : PageViewModel
     public partial string FontSummary { get; set; } = string.Empty;
 
     partial void OnAutoGalgameTemplateChanged(bool value) => Save(s => s with { Fonts = s.Fonts with { AutoGalgameTemplate = value } });
+
+    /// <summary>"Automatic" (Galgame Japanese or Chinese from the title), then every template.</summary>
+    [ObservableProperty]
+    public partial List<OptionItem> GalgameTemplates { get; set; } = [];
+
+    [ObservableProperty]
+    public partial OptionItem? SelectedGalgameTemplate { get; set; }
+
+    partial void OnSelectedGalgameTemplateChanged(OptionItem? value) =>
+        Save(s => value is null ? s : s with { Fonts = s.Fonts with { GalgameTemplateId = value.Value as string is { Length: > 0 } id ? id : null } });
+
+    private void SyncGalgameTemplates(AppSettings settings)
+    {
+        if (_templates is null)
+        {
+            return;
+        }
+
+        var wasSyncing = _syncing;
+        _syncing = true;
+        try
+        {
+            GalgameTemplates =
+            [
+                OptionItem.Localized(string.Empty, "Settings.Fonts.GalgameTemplate.Automatic"),
+                .. _templates.All.Where(t => t.Id != Core.Prefixes.PrefixTemplate.DefaultId).Select(ViewModels.Runtime.TemplateText.Option),
+            ];
+            SelectedGalgameTemplate = GalgameTemplates.FirstOrDefault(o => (string)o.Value == (settings.Fonts.GalgameTemplateId ?? string.Empty))
+                                      ?? GalgameTemplates[0];
+        }
+        finally
+        {
+            _syncing = wasSyncing;
+        }
+    }
 
     partial void OnSelectedJapaneseSansChanged(FontOption? value) =>
         Save(s => value is null ? s : s with { Fonts = s.Fonts with { JapaneseSans = value.Choice } });
@@ -668,6 +711,7 @@ public sealed partial class SettingsPageViewModel : PageViewModel
             SelectedPlaytimeMode = PlaytimeModes.FirstOrDefault(o => (PlaytimeMode)o.Value == settings.Steam.PlaytimeMode) ?? PlaytimeModes[^1];
             SteamCustomRoot = settings.Steam.CustomRoot;
             AutoGalgameTemplate = settings.Fonts.AutoGalgameTemplate;
+            SyncGalgameTemplates(settings);
             VerboseLogging = settings.Diagnostics.VerboseLogging;
             // Loaded once: change notifications of earlier saves must not overwrite what is being typed.
             if (!_logTagsLoaded)

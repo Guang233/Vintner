@@ -487,6 +487,30 @@ public sealed class RunnerAndPrefixServiceTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task A_template_of_the_users_sets_the_locale_and_adds_its_variables_to_the_prefix()
+    {
+        Assert.SkipUnless(OperatingSystem.IsLinux(), "Runners are Linux-only.");
+        AddFakeWine();
+        var prefix = await Prefixes.CreateSharedAsync("Wine games", RunnerRef.Default, Ct);
+        Directory.CreateDirectory(Path.Combine(prefix.Path, "drive_c", "windows"));
+        prefix.Settings = prefix.Settings with { Environment = new() { ["DXVK_HUD"] = "fps", ["WINEDLLOVERRIDES"] = "old=n" } };
+        await _services.GetRequiredService<IPrefixRepository>().UpdateAsync(prefix, Ct);
+        var template = new PrefixTemplate(
+            "user-0a1b2c3d", "ko_KR.UTF-8", FontReplacementSet.None, [], "Korean", new Dictionary<string, string> { ["WINEDLLOVERRIDES"] = "d3dx9_43=n,b" });
+
+        var task = Prefixes.ApplyTemplate(prefix, template);
+        Assert.Equal("Korean", task.Title.Arguments!["template"]);
+        await SucceedsAsync(task);
+
+        var stored = (await Prefixes.GetAsync(prefix.Id, Ct))!;
+        Assert.Equal("user-0a1b2c3d", stored.TemplateId);
+        Assert.Equal("ko_KR.UTF-8", stored.Settings.Locale);
+        Assert.Equal("d3dx9_43=n,b", stored.Settings.Environment!["WINEDLLOVERRIDES"]); // the template's value wins
+        Assert.Equal("fps", stored.Settings.Environment["DXVK_HUD"]); // and the others stay
+        Assert.Contains(task.GetLogSnapshot(), l => l.Contains("WINEDLLOVERRIDES=d3dx9_43=n,b", StringComparison.Ordinal));
+    }
+
+    [Fact]
     public async Task Installs_switches_and_removes_dxvk_in_a_wine_prefix()
     {
         Assert.SkipUnless(OperatingSystem.IsLinux(), "Runners are Linux-only.");

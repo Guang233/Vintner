@@ -92,7 +92,7 @@
 - **安装**：安装程序（exe/msi）在新建或已有 Prefix 中运行，结束后用快照差分找出主程序；
 - **压缩包**：支持 zip/7z/rar 与分卷，自动检测 Shift-JIS/GBK/Big5 文件名编码，可预览并手动切换，支持加密包；
 - **字体**：系统字体与 Vintner 字体库（导入）中的 CJK 字体，按地区自动选择或手动指定；
-- **模板**：内置默认、Galgame（日文）、Galgame（中文/汉化版）、老游戏四种；视觉小说添加后自动应用 Galgame 模板，可在设置中关闭；
+- **模板**：内置默认、Galgame（日文）、Galgame（中文汉化版）、老游戏四种；视觉小说添加后自动应用 Galgame 模板，可在设置中关闭。用户自定义模板在 M6 补上（M03 §4.1）；
 - **Windows**：Locale Emulator 包装器；
 - **迁移**：Steam 非 Steam 游戏可迁移，复用 compatdata Prefix 与 grid 封面。
 
@@ -103,7 +103,6 @@ Bangumi 已在 M3 完成。留待后续：
 - 安装到 Prefix 外的盘符映射（M04 §3.2）；
 - 安装程序要求重启时的 `wineboot -r`；
 - 将 compatdata 复制为 Vintner 自有 Prefix（目前只支持复用）；
-- 用户自定义模板；
 - 一键下载 Noto CJK 字体。
 
 ## M6 1.0 打磨（进行中）
@@ -111,6 +110,7 @@ Bangumi 已在 M3 完成。留待后续：
 - 数据看板（M08 §4）✅ 见 [M08 §4.3](modules/08-playtime.md)；
 - 收藏夹/智能收藏夹 ✅（[M01 §3](modules/01-library.md)）、批量添加 ✅（M01 §2.1）、快捷方式 ✅、命令行与单实例 ✅（M01 §5.3）；
 - Wine 运行器与组件管理（DXVK/VKD3D-Proton）✅ 见 [M02 §8](modules/02-runners.md)；
+- 自定义 Prefix 模板 ✅ 见 [M03 §4.1](modules/03-prefix.md)；
 - 首次启动向导 ✅ 见 [UI 设计 §4.12](06-ui-design.md)；导入导出 ✅ 见 [M01 §7](modules/01-library.md)；
 - 界面重新设计（进行中）：视觉语言“液滴 + 浮岛”已在 Figma 定稿（[UI 设计 §2](06-ui-design.md)），按 §10 先实现设计变量与弹簧动效，再逐个替换组件与页面；同时去掉字符串与代码中用“·”拼接的文字；
 - zh-Hans、ja 翻译完成，接入 Weblate；
@@ -126,7 +126,6 @@ Bangumi 已在 M3 完成。留待后续：
 | 前台时长 | 仅统计窗口处于前台的时间（Windows 可行；Linux Wayland 下无通用方案，需调研） |
 | 光盘镜像安装 | M04 §5 |
 | IGDB 元数据 | 需用户自行填写 Twitch 凭据 |
-| 自定义 Prefix 模板 | M03 §4 |
 | Prefix 快照/备份 | M03 §11 |
 | 更多元数据源 | DLsite、ErogameScape、PCGamingWiki |
 | 大屏/手柄模式 | 手柄导航的全屏界面 |
