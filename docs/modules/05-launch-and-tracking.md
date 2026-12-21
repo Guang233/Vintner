@@ -96,13 +96,10 @@ gamemoderun  gamescope -W 2560 -H 1440 -f --  mangohud  umu-run Game.exe
 在真实游戏上发现的问题，启动 Wine/Proton 游戏前统一处理（`LaunchPreparation`）：
 
 - **创建 Prefix 目录**：不用 umu 直接运行 Proton 时，Proton 要在 `STEAM_COMPAT_DATA_PATH` 里创建 `pfx.lock`，目录不存在就直接报 `FileNotFoundError` 退出。之前每个新游戏的第一次启动都会因此失败。
-- **Enigma Virtual Box 打包的可执行文件**：
-  - 汉化补丁常用 Enigma Virtual Box 把补丁文件打包进 exe。打包后的 exe 保留了原程序的“动态基址”（ASLR）标志，但重定位表换成了 Enigma 自己的。
-  - Wine 会把这类 exe 放到别的地址（Proton 10 在 `0x7BE10000` 一带，Wine 11 在 `0x410000`；Wine 的 ntdll 有意重定位带这个标志的 exe，没有开关能关掉），游戏一访问绝对地址就崩溃。实测《素晴日》汉化版 `BGI-CHS.exe`：`page fault on read access to 00503734`；《千恋＊万花》汉化版 `SenrenBankaCHS.exe`：`page fault on read access to 0x007ad930`。
-  - 处理方式：先把原文件备份为 `<名称>.exe.vintner-backup`，再在原文件上清掉这个标志（只改 PE 头里的 2 个字节，修改时间保持不变）。这样的 exe 在 Windows 上同样能运行；要恢复原样，把备份改回原名即可。
-  - **exe 不能改名**：Kirikiri 按 exe 的文件名找配置文件（`SenrenBankaCHS.cf`），Enigma 打包进去的文件也按这个名字查找。早期版本在旁边写一份 `<名称>.vintner.exe` 副本来启动，Kirikiri 于是去找 `SenrenBankaCHS.vintner.cf`，读不到游戏的设置。现在启动时会删掉这种旧副本（Vintner 自己写的文件）；游戏的启动项如果指向旧副本，改为启动原文件。
-  - 判断条件：有 `.enigma*` 节，且设置了动态基址标志。已经修过的 exe 不再处理；游戏更新后标志回来了，会重新备份、重新修。写不进去时提示用户检查目录权限。
-  - Proton 10 自身的问题（不归 Vintner 处理，换 Proton 版本即可）：Proton 10（实测 GE-Proton10-34）上游戏读不到 Enigma 打包文件的大小，《千恋＊万花》汉化版的 `config.tjs` 读空后报 `Member "KAGWindow_config" does not exist`；Proton 11 正常。排查时注意：只有从游戏目录启动时 Enigma 才接管这些文件，从别的目录启动读的是原版日文脚本，看起来能运行。
+- **Enigma Virtual Box 打包的可执行文件（Proton 本身的问题，Vintner 不处理）**：汉化补丁常用 Enigma Virtual Box 把补丁文件打包进 exe。实测的两个问题都只出在部分 Proton 上，换 Proton 版本即可：
+  - GE-Proton（10 和 11 都是）会把这类 exe 放到别的地址，游戏一访问绝对地址就崩溃：《素晴日》汉化版 `BGI-CHS.exe` 报 `page fault on read access to 00503734`，《千恋＊万花》汉化版 `SenrenBankaCHS.exe` 报 `0x007ad930`。Proton-CachyOS 11、DW-Proton 11 能直接运行原版 exe。
+  - Proton 10 读不到 Enigma 打包文件的大小，《千恋＊万花》汉化版的 `config.tjs` 读空后报 `Member "KAGWindow_config" does not exist`；Proton 11 正常。排查时注意：只有从游戏目录启动时 Enigma 才接管这些文件，从别的目录启动读的是原版日文脚本，看起来能运行。
+  - 曾经的做法（已删除）：先是另存一份 `<名称>.vintner.exe` 副本来启动，后来改为备份原文件，再在原文件上清掉 ASLR 标志。两种做法都会改动用户的游戏目录，而且用户看不到改了什么。原则是 Vintner 不修改游戏文件，Proton 自身的问题交给用户选择 Proton 版本解决，和 Steam 一样。
 - **游戏自带的代理 DLL**：
   - 汉化补丁、插件加载器常把 `version.dll`、`winmm.dll`、`dinput8.dll`、`dsound.dll`、`winhttp.dll` 放在 exe 旁边，让 Windows 先加载它们。Wine 对这些系统 DLL 默认用自己的内置版本，补丁就不会运行。实测《千恋＊万花》目录里的 `version.dll` 是去码补丁（KirikiriTools），从 `unencrypted` 目录加载替换的图片。
   - 处理方式：exe 所在目录里有这些 DLL（不分大小写）时，在 `WINEDLLOVERRIDES` 里加上 `<名称>=n,b`（先用游戏自带的，失败再用 Wine 的）。用户在启动设置里已经为某个 DLL 设过的值优先，不覆盖。

@@ -1,4 +1,3 @@
-using System.Buffers.Binary;
 using Vintner.Core.Launching;
 using Vintner.Core.Platform;
 
@@ -13,27 +12,6 @@ public sealed class LaunchPreparationTests : IDisposable
     private sealed class Locales(params string[] available) : ISystemLocales
     {
         public bool IsAvailable(string locale) => available.Contains(locale, StringComparer.OrdinalIgnoreCase);
-    }
-
-    /// <summary>A PE32 header with the given sections and DllCharacteristics (enough for <see cref="PackedExecutable"/>).</summary>
-    private static byte[] Pe(ushort dllCharacteristics, params string[] sections)
-    {
-        var bytes = new byte[0x400];
-        bytes[0] = (byte)'M';
-        bytes[1] = (byte)'Z';
-        BinaryPrimitives.WriteInt32LittleEndian(bytes.AsSpan(0x3C), 0x40);
-        BinaryPrimitives.WriteUInt32LittleEndian(bytes.AsSpan(0x40), 0x00004550);
-        BinaryPrimitives.WriteUInt16LittleEndian(bytes.AsSpan(0x44), 0x14C);
-        BinaryPrimitives.WriteUInt16LittleEndian(bytes.AsSpan(0x46), (ushort)sections.Length);
-        BinaryPrimitives.WriteUInt16LittleEndian(bytes.AsSpan(0x54), 0xE0);
-        BinaryPrimitives.WriteUInt16LittleEndian(bytes.AsSpan(0x58), 0x10B);
-        BinaryPrimitives.WriteUInt16LittleEndian(bytes.AsSpan(0x58 + 70), dllCharacteristics);
-        for (var i = 0; i < sections.Length; i++)
-        {
-            System.Text.Encoding.ASCII.GetBytes(sections[i]).CopyTo(bytes, 0x58 + 0xE0 + (i * 40));
-        }
-
-        return bytes;
     }
 
     private LaunchPlan Plan(string executable, Dictionary<string, string> environment) => new()
@@ -53,7 +31,7 @@ public sealed class LaunchPreparationTests : IDisposable
     public void Creates_the_prefix_directory_proton_needs()
     {
         var exe = Path.Combine(_root, "game.exe");
-        File.WriteAllBytes(exe, Pe(0x8140, ".text"));
+        File.WriteAllBytes(exe, [0x4D, 0x5A]);
         var compat = Path.Combine(_root, "prefixes", "新しいゲーム");
 
         var (plan, warnings) = LaunchPreparation.Prepare(Plan(exe, new() { ["STEAM_COMPAT_DATA_PATH"] = compat }), null);
@@ -64,53 +42,10 @@ public sealed class LaunchPreparationTests : IDisposable
     }
 
     [Fact]
-    public void Enigma_executables_are_fixed_in_place_and_keep_their_name()
-    {
-        // Kirikiri reads SenrenBankaCHS.cf, named after the executable: a renamed copy fails.
-        var exe = Path.Combine(_root, "SenrenBankaCHS.exe");
-        File.WriteAllBytes(exe, Pe(0x8140, ".text", ".rdata", ".enigma1", ".enigma2"));
-        var modified = new DateTime(2018, 2, 24, 0, 0, 0, DateTimeKind.Utc);
-        File.SetLastWriteTimeUtc(exe, modified);
-        Assert.True(PackedExecutable.NeedsFix(exe));
-
-        var (plan, warnings) = LaunchPreparation.Prepare(Plan(exe, new() { ["WINEPREFIX"] = Path.Combine(_root, "pfx") }), null);
-
-        Assert.Empty(warnings);
-        Assert.Equal(["/opt/proton/proton", "waitforexitandrun", exe, "-window"], plan.Command);
-        Assert.Equal(0x8100, BinaryPrimitives.ReadUInt16LittleEndian(File.ReadAllBytes(exe).AsSpan(0x58 + 70)));
-        Assert.Equal(modified, File.GetLastWriteTimeUtc(exe));
-        var backup = PackedExecutable.BackupPath(exe);
-        Assert.Equal(0x8140, BinaryPrimitives.ReadUInt16LittleEndian(File.ReadAllBytes(backup).AsSpan(0x58 + 70)));
-        Assert.Contains(plan.Notes, n => n.StartsWith("Executable: " + exe, StringComparison.Ordinal) && n.Contains(backup, StringComparison.Ordinal));
-
-        // Fixed once: the next start changes nothing.
-        Assert.False(PackedExecutable.NeedsFix(exe));
-        var (again, _) = LaunchPreparation.Prepare(Plan(exe, new()), null);
-        Assert.DoesNotContain(again.Notes, n => n.StartsWith("Executable:", StringComparison.Ordinal));
-    }
-
-    [Fact]
-    public void The_copy_earlier_versions_started_is_removed_and_the_original_starts()
-    {
-        var exe = Path.Combine(_root, "BGI-CHS.exe");
-        File.WriteAllBytes(exe, Pe(0x8140, ".text", ".enigma1"));
-        var copy = PackedExecutable.LegacyCopyPath(exe);
-        File.WriteAllBytes(copy, Pe(0x8100, ".text", ".enigma1"));
-
-        var (plan, _) = LaunchPreparation.Prepare(Plan(copy, new()), null);
-
-        Assert.Equal(exe, plan.ExecutablePath);
-        Assert.Equal(exe, plan.Command[2]);
-        Assert.False(File.Exists(copy));
-        Assert.False(PackedExecutable.NeedsFix(exe));
-        Assert.False(PackedExecutable.NeedsFix(copy));
-    }
-
-    [Fact]
     public void The_games_own_proxy_dlls_load_instead_of_wines()
     {
         var exe = Path.Combine(_root, "SenrenBankaCHS.exe");
-        File.WriteAllBytes(exe, Pe(0, ".text"));
+        File.WriteAllBytes(exe, [0x4D, 0x5A]);
         File.WriteAllBytes(Path.Combine(_root, "version.dll"), [0]);
         File.WriteAllBytes(Path.Combine(_root, "WINMM.DLL"), [0]);
         File.WriteAllBytes(Path.Combine(_root, "d3d9.dll"), [0]); // DXVK's job: left alone
@@ -130,7 +65,7 @@ public sealed class LaunchPreparationTests : IDisposable
     {
         // Subahibi's translation: a font.ttf (named SimHei) the readme asks to install.
         var exe = Path.Combine(_root, "BGI.exe");
-        File.WriteAllBytes(exe, Pe(0, ".text"));
+        File.WriteAllBytes(exe, [0x4D, 0x5A]);
         File.WriteAllBytes(Path.Combine(_root, "font.ttf"), [1, 2, 3]);
         Directory.CreateDirectory(Path.Combine(_root, "Fonts"));
         File.WriteAllBytes(Path.Combine(_root, "Fonts", "extra.otf"), [4]);
@@ -158,22 +93,11 @@ public sealed class LaunchPreparationTests : IDisposable
         Assert.Empty(GameFonts.Install([Path.Combine(other, "font.ttf")], fonts));
     }
 
-    [Theory]
-    [InlineData((ushort)0x8100, ".enigma1")]
-    [InlineData((ushort)0x8140, ".text")]
-    public void Only_relocatable_enigma_executables_are_fixed(ushort flags, string section)
-    {
-        var exe = Path.Combine(_root, "game.exe");
-        File.WriteAllBytes(exe, Pe(flags, ".text", section));
-        Assert.False(PackedExecutable.NeedsFix(exe));
-        Assert.False(PackedExecutable.NeedsFix(Path.Combine(_root, "missing.exe")));
-    }
-
     [Fact]
     public void A_missing_locale_is_reported_before_the_start()
     {
         var exe = Path.Combine(_root, "game.exe");
-        File.WriteAllBytes(exe, Pe(0, ".text"));
+        File.WriteAllBytes(exe, [0x4D, 0x5A]);
         var environment = new Dictionary<string, string> { ["LC_ALL"] = "ja_JP.UTF-8" };
 
         var (plan, warnings) = LaunchPreparation.Prepare(Plan(exe, environment), new Locales("zh_CN.UTF-8"));

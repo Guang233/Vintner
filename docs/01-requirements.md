@@ -79,6 +79,7 @@ Linux 用户可以把非 Steam 游戏添加到 Steam 中启动，但存在：
 - C-3：不以 Flatpak 发布；但不得假设 Steam 一定是原生安装（需兼容 Flatpak/Snap 版 Steam 的目录）。
 - C-4：不支持 macOS。
 - C-5：界面多语言，所有用户可见文本必须可翻译。
+- C-6：**不修改游戏目录里的文件**（不改 exe、不另存副本、不删游戏自带的文件），启动方式向 Steam 看齐。Proton 自身的问题（某个版本崩溃、读不到文件等）由用户换 Proton 版本解决，Vintner 不去绕过；Vintner 负责的是除此之外不再出现别的问题，例如选错运行器、工作目录或环境变量不对。见 [M05](modules/05-launch-and-tracking.md) §2.5。
 
 ### 2.7 假设与依赖
 
