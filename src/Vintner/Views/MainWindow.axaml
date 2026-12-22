@@ -13,7 +13,8 @@
         xmlns:views="using:Vintner.Views"
         xmlns:controls="using:Vintner.Controls"
         xmlns:anim="using:Vintner.Animation"
-        xmlns:loc="using:Vintner.Localization"
+        xmlns:services="using:Vintner.Services"
+             xmlns:loc="using:Vintner.Localization"
         mc:Ignorable="d" d:DesignWidth="1280" d:DesignHeight="800"
         x:Class="Vintner.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
@@ -108,7 +109,7 @@
                         <Border Classes="DragArea" Grid.ColumnSpan="2" x:Name="BrandDragArea" />
                         <StackPanel x:Name="Brand" Orientation="Horizontal" Spacing="10" Margin="8,0,0,0"
                                     VerticalAlignment="Center" IsHitTestVisible="False">
-                            <mi:MaterialIcon Kind="GlassWine" Width="22" Height="22" Foreground="{DynamicResource VtTextAccent}" />
+                            <Path Data="{x:Static services:AppIcon.Glyph}" Stretch="Uniform" Width="22" Height="22" Fill="{DynamicResource VtTextAccent}" />
                             <TextBlock Text="Vintner" FontSize="17" FontWeight="Bold" VerticalAlignment="Center" />
                         </StackPanel>
                         <Button Grid.Column="1" Classes="Icon Small"

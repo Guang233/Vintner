@@ -31,6 +31,23 @@ public sealed class TrayUiTests
     }
 
     [Fact]
+    public Task The_packaged_icons_show_what_vintner_draws() => Ui.Run(() =>
+    {
+        var root = new DirectoryInfo(AppContext.BaseDirectory);
+        while (!File.Exists(Path.Combine(root.FullName, "Vintner.slnx")))
+        {
+            root = root.Parent!;
+        }
+
+        Assert.Contains(Vintner.Services.AppIcon.Body, File.ReadAllText(Path.Combine(root.FullName, "packaging", "vintner.svg")), StringComparison.Ordinal);
+        Assert.Contains(Vintner.Services.AppIcon.SmallBody, File.ReadAllText(Path.Combine(root.FullName, "packaging", "vintner-small.svg")), StringComparison.Ordinal);
+        Directory.CreateDirectory(AppFixture.ScreenshotDirectory);
+        Vintner.Services.AppIcon.Window.Save(Path.Combine(AppFixture.ScreenshotDirectory, "app-icon.png"), Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
+        Vintner.Services.AppIcon.Tray.Save(Path.Combine(AppFixture.ScreenshotDirectory, "app-icon-tray.png"), Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
+        return Task.CompletedTask;
+    });
+
+    [Fact]
     public Task Closing_the_window_keeps_Vintner_in_the_tray() => Ui.Run(async () =>
     {
         var (app, window, background) = await StartAsync();

@@ -33,9 +33,11 @@ ln -s ../lib/vintner/Vintner "$root/bin/vintner"
 cp packaging/linux/$id.desktop "$root/share/applications/"
 sed "s/@VERSION@/$version/; s/@DATE@/$(git log -1 --format=%cs)/" packaging/linux/$id.metainfo.xml > "$root/share/metainfo/$id.metainfo.xml"
 cp packaging/vintner.svg "$root/share/icons/hicolor/scalable/apps/vintner.svg"
-for size in 48 128 256; do
+for size in 16 24 32 48 128 256; do
+    source=packaging/vintner.svg
+    if [ $size -le 24 ]; then source=packaging/vintner-small.svg; fi
     mkdir -p "$root/share/icons/hicolor/${size}x$size/apps"
-    rsvg-convert --width $size --height $size packaging/vintner.svg --output "$root/share/icons/hicolor/${size}x$size/apps/vintner.png"
+    rsvg-convert --width $size --height $size $source --output "$root/share/icons/hicolor/${size}x$size/apps/vintner.png"
 done
 cp LICENSE "$root/share/licenses/vintner/"
 python3 packaging/notices.py "$root/lib/vintner" "$root/share/licenses/vintner/THIRD-PARTY-NOTICES.txt"

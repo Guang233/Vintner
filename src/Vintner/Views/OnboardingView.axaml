@@ -8,6 +8,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:anim="using:Vintner.Animation"
              xmlns:controls="using:Vintner.Controls"
+             xmlns:services="using:Vintner.Services"
              xmlns:loc="using:Vintner.Localization"
              xmlns:mi="using:Material.Icons.Avalonia"
              xmlns:vm="using:Vintner.ViewModels"
@@ -89,7 +90,7 @@
     <Panel>
         <!-- Brand; the window can be dragged by this strip (MainWindow puts a drag area over it). -->
         <StackPanel Orientation="Horizontal" Spacing="10" Margin="24,24,0,0" HorizontalAlignment="Left" VerticalAlignment="Top">
-            <mi:MaterialIcon Kind="GlassWine" Width="22" Height="22" Foreground="{DynamicResource VtAccentDefault}" />
+            <Path Data="{x:Static services:AppIcon.Glyph}" Stretch="Uniform" Width="22" Height="22" Fill="{DynamicResource VtAccentDefault}" />
             <TextBlock Text="Vintner" FontSize="17" FontWeight="Bold" VerticalAlignment="Center" />
         </StackPanel>
 

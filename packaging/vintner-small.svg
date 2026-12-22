@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Vintner's icon for 24 px and less. Drawn the same in src/Vintner/Services/AppIcon.cs. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <rect width="256" height="256" rx="60" fill="#FFF3EE"/>
+  <path fill="#86294F" d="M144 24C161 20 172 33 166 47C161 60 168 71 181 83C205 104 220 128 220 156C220 202 180 232 128 232C76 232 36 202 36 156C36 98 90 37 144 24Z"/>
+  <ellipse cx="94" cy="154" rx="17" ry="26" fill="#FFF3EE"/>
+  <ellipse cx="164" cy="154" rx="17" ry="26" fill="#FFF3EE"/>
+</svg>

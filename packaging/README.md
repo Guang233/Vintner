@@ -22,7 +22,7 @@
 
 ## 说明
 
-- 图标 `vintner.svg` 与程序内绘制的图标（`Services/AppIcon.cs`）相同，`windows/vintner.ico` 由它生成；
+- 图标 `vintner.svg`（24 px 及以下用 `vintner-small.svg`）与程序内绘制的图标（`Services/AppIcon.cs`）相同，界面测试会检查两者一致；修改后运行 `packaging/windows/icon.sh` 重新生成 `vintner.ico`；
 - `notices.py` 列出产物中包含的第三方组件及其许可证，遇到不知道许可证的组件会报错；
 - AppImage 与 Inno Setup 工具都固定了版本和校验和；
 - 安装程序和 AppImage 都没有代码签名，Windows SmartScreen 首次运行时会提示未知发布者。
