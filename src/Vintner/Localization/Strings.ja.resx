@@ -1549,7 +1549,7 @@
     <value>フォントファイルを選択（ttf、ttc、otf）</value>
   </data>
   <data name="Settings.Install" xml:space="preserve">
-    <value>インストール</value>
+    <value>インストールとフォルダー</value>
   </data>
   <data name="Settings.Install.GamesDirectory" xml:space="preserve">
     <value>ゲームフォルダー</value>
@@ -3077,5 +3077,95 @@
   </data>
   <data name="Viewer.Failed" xml:space="preserve">
     <value>元の画像を読み込めませんでした。</value>
+  </data>
+  <data name="Session.Add" xml:space="preserve">
+    <value>記録を追加</value>
+  </data>
+  <data name="Session.Edit" xml:space="preserve">
+    <value>記録を編集</value>
+  </data>
+  <data name="Session.Date" xml:space="preserve">
+    <value>日付</value>
+  </data>
+  <data name="Session.Time" xml:space="preserve">
+    <value>開始時刻</value>
+  </data>
+  <data name="Session.Duration" xml:space="preserve">
+    <value>プレイ時間</value>
+  </data>
+  <data name="Session.Hours" xml:space="preserve">
+    <value>時間</value>
+  </data>
+  <data name="Session.Minutes" xml:space="preserve">
+    <value>分</value>
+  </data>
+  <data name="Session.Error.Date" xml:space="preserve">
+    <value>日付は 2026-12-31 の形式で入力してください。</value>
+  </data>
+  <data name="Session.Error.Time" xml:space="preserve">
+    <value>時刻は 21:30 の形式で入力してください。</value>
+  </data>
+  <data name="Session.Error.Duration" xml:space="preserve">
+    <value>プレイ時間を入力してください（分は 0 から 59）。</value>
+  </data>
+  <data name="Session.Error.Future" xml:space="preserve">
+    <value>終了時刻が未来になっています。</value>
+  </data>
+  <data name="Session.Delete.Title" xml:space="preserve">
+    <value>この記録を削除しますか？</value>
+  </data>
+  <data name="Session.Delete.Message" xml:space="preserve">
+    <value>開始 {started}、プレイ時間 {duration}。合計時間から差し引かれ、元に戻せません。</value>
+  </data>
+  <data name="Task.MoveStorage.Prefixes" xml:space="preserve">
+    <value>Prefix を {path} へ移動</value>
+  </data>
+  <data name="Task.MoveStorage.Runners" xml:space="preserve">
+    <value>Proton と Wine を {path} へ移動</value>
+  </data>
+  <data name="Task.Step.Moving" xml:space="preserve">
+    <value>{name} を移動しています</value>
+  </data>
+  <data name="Storage.Error.NotSuitable" xml:space="preserve">
+    <value>{path} は使用できません。書き込み権限がないか、ドライブがリンクや実行ファイルに対応していません（FAT、exFAT は非対応です）。</value>
+  </data>
+  <data name="Storage.Error.InUse" xml:space="preserve">
+    <value>{path} は既存の Prefix または Proton/Wine の中にあります。別のフォルダーを選んでください。</value>
+  </data>
+  <data name="Storage.Error.Running" xml:space="preserve">
+    <value>先に「{game}」を終了してから、もう一度お試しください。</value>
+  </data>
+  <data name="Storage.Error.Moving" xml:space="preserve">
+    <value>Prefix または Proton/Wine を移動しています。完了するまでお待ちください。</value>
+  </data>
+  <data name="Storage.Error.NoSpace" xml:space="preserve">
+    <value>{name} を移動する空き容量が足りません（必要 {size}、空き {free}）。</value>
+  </data>
+  <data name="Storage.Error.CopyFailed" xml:space="preserve">
+    <value>{path} をコピーできませんでした。元の場所に残っています。詳細はタスクのログをご覧ください。</value>
+  </data>
+  <data name="Settings.Storage.Prefixes" xml:space="preserve">
+    <value>Prefix のフォルダー</value>
+  </data>
+  <data name="Settings.Storage.Runners" xml:space="preserve">
+    <value>Proton と Wine のフォルダー</value>
+  </data>
+  <data name="Settings.Storage.Elsewhere" xml:space="preserve">
+    <value>以前のフォルダーに残っています：{count} 個</value>
+  </data>
+  <data name="Settings.Storage.Move" xml:space="preserve">
+    <value>ここへ移動</value>
+  </data>
+  <data name="Settings.Storage.Leave" xml:space="preserve">
+    <value>そのままにする</value>
+  </data>
+  <data name="Settings.Storage.Move.Prefixes" xml:space="preserve">
+    <value>既存の Prefix {count} 個も移動しますか？</value>
+  </data>
+  <data name="Settings.Storage.Move.Runners" xml:space="preserve">
+    <value>インストール済みの Proton と Wine {count} 個も移動しますか？</value>
+  </data>
+  <data name="Settings.Storage.Move.Message" xml:space="preserve">
+    <value>今後は {path} に保存されます。そのままにしたものも引き続き使えます。移動中は Windows ゲームを起動できません。</value>
   </data>
 </root>

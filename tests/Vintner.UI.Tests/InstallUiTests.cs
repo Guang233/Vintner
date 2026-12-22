@@ -89,6 +89,44 @@ public sealed class InstallUiTests
     });
 
     [Fact]
+    public Task Prefix_and_runner_folders_can_be_chosen_and_moved() => Ui.Run(async () =>
+    {
+        Assert.SkipUnless(OperatingSystem.IsLinux(), "Prefixes exist only on Linux.");
+        var (app, window, main) = await StartAsync(prepare: async a =>
+        {
+            a.AddFakeRunners();
+            a.Services.GetRequiredService<Vintner.Core.Runners.RunnerService>().Refresh();
+            var game = await a.AddScriptGameAsync("千恋万花", translated: true);
+            await a.Services.GetRequiredService<PrefixService>().EnsureForGameAsync(game);
+        });
+        using var _ = app;
+        var page = app.Services.GetRequiredService<SettingsPageViewModel>();
+        main.ActivePage = page;
+        page.ShowCategory("install");
+        AppFixture.Pump();
+        AppFixture.SaveScreenshot(window, "settings-folders-dark-zh");
+        Assert.Equal(0, page.PrefixesElsewhere);
+
+        var folder = Path.Combine(app.Root, "大硬盘", "prefixes");
+        await page.UseStorageAsync(Vintner.Core.Storage.StorageKind.Prefixes, folder);
+        AppFixture.Pump();
+        AppFixture.SaveDialogScreenshot(window, "dialog-move-prefixes-dark-zh");
+        var ask = window.GetVisualDescendants().OfType<Vintner.Views.Dialogs.ConfirmDialogView>().Single();
+        Assert.Contains("留在原处", AppFixture.VisibleTexts(ask));
+
+        // Left where it is: the page says so and can still move it.
+        ((ConfirmDialogViewModel)ask.DataContext!).CancelCommand.Execute(null);
+        await AppFixture.WaitUntil(() => !window.GetVisualDescendants().OfType<Vintner.Views.Dialogs.ConfirmDialogView>().Any());
+        Assert.Contains(folder, AppFixture.VisibleTexts(window));
+        Assert.Contains("仍在原来的目录中：1 个", AppFixture.VisibleTexts(window));
+        AppFixture.SaveScreenshot(window, "settings-folders-elsewhere-dark-zh");
+
+        await page.MoveStorageCommand.ExecuteAsync(Vintner.Core.Storage.StorageKind.Prefixes);
+        await AppFixture.WaitUntil(() => page.PrefixesElsewhere == 0);
+        Assert.All(await app.Services.GetRequiredService<PrefixService>().GetAllAsync(), p => Assert.StartsWith(folder, p.Path, StringComparison.Ordinal));
+    });
+
+    [Fact]
     public Task Archive_with_shift_jis_names_is_extracted_into_the_games_folder() => Ui.Run(async () =>
     {
         var (app, window, _) = await StartAsync();

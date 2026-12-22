@@ -148,6 +148,63 @@ internal sealed class PlaySessionRepository(IDbContextFactory<VintnerDbContext> 
         await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
     }
 
+    public async Task ReviseAsync(PlaySession session, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        await using var db = await contextFactory.CreateDbContextAsync(cancellationToken).ConfigureAwait(false);
+        var before = await db.PlaySessions.FirstOrDefaultAsync(s => s.Id == session.Id, cancellationToken).ConfigureAwait(false);
+        var counted = before is null ? 0 : Counted(before);
+        if (before is null)
+        {
+            db.PlaySessions.Add(session);
+        }
+        else
+        {
+            db.Entry(before).CurrentValues.SetValues(session);
+        }
+
+        await SaveAndTotalAsync(db, session.GameId, Counted(session) - counted, cancellationToken).ConfigureAwait(false);
+    }
+
+    public async Task DeleteAsync(Guid id, CancellationToken cancellationToken = default)
+    {
+        await using var db = await contextFactory.CreateDbContextAsync(cancellationToken).ConfigureAwait(false);
+        var session = await db.PlaySessions.FirstOrDefaultAsync(s => s.Id == id && s.State != SessionState.Running, cancellationToken).ConfigureAwait(false);
+        if (session is null)
+        {
+            return;
+        }
+
+        db.PlaySessions.Remove(session);
+        await SaveAndTotalAsync(db, session.GameId, -Counted(session), cancellationToken).ConfigureAwait(false);
+    }
+
+    // Estimated Steam sessions are not part of Vintner's total (see CompleteAsync).
+    private static long Counted(PlaySession session) => session.Source == SessionSource.SteamDelta ? 0 : session.DurationSeconds;
+
+    private static async Task SaveAndTotalAsync(VintnerDbContext db, Guid gameId, long difference, CancellationToken cancellationToken)
+    {
+        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken).ConfigureAwait(false);
+        await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        if (await db.Games.FirstOrDefaultAsync(g => g.Id == gameId, cancellationToken).ConfigureAwait(false) is { } game)
+        {
+            game.PlaytimeSeconds = Math.Max(0, game.PlaytimeSeconds + difference);
+            var finished = await db.PlaySessions.AsNoTracking()
+                .Where(s => s.GameId == gameId && s.State != SessionState.Running)
+                .ToListAsync(cancellationToken)
+                .ConfigureAwait(false);
+            game.LastPlayedAt = finished.Count == 0 ? null : finished.Max(s => s.EndedAt ?? s.LastHeartbeatAt);
+            if (game.Status == PlayStatus.NotStarted && difference > 0)
+            {
+                game.Status = PlayStatus.Playing;
+            }
+
+            await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        }
+
+        await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
+    }
+
     public async Task<IReadOnlyList<PlaySession>> GetForGameAsync(Guid gameId, CancellationToken cancellationToken = default)
     {
         await using var db = await contextFactory.CreateDbContextAsync(cancellationToken).ConfigureAwait(false);

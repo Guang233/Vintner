@@ -24,6 +24,7 @@ public static class LinuxServiceCollectionExtensions
         services.AddSingleton<RunnerInstaller>();
         services.AddSingleton<UmuSetup>();
         services.AddSingleton<PrefixService>();
+        services.AddSingleton<Core.Storage.StorageService>();
         services.AddSingleton<RunnerUpdateService>();
         services.AddSingleton<RunnerRemovalService>();
         services.AddSingleton<PrefixTemplateService>();

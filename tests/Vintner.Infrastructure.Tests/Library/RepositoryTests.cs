@@ -122,6 +122,39 @@ public sealed class RepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Sessions_revised_by_hand_correct_the_total_and_last_played()
+    {
+        var game = NewGame();
+        await Games.AddAsync(game, Ct);
+        var early = Session(game.Id, 600, startedAt: DateTimeOffset.UtcNow.AddDays(-9));
+        var late = Session(game.Id, 100, startedAt: DateTimeOffset.UtcNow.AddDays(-2));
+        await Sessions.CompleteAsync(early, Ct);
+        await Sessions.CompleteAsync(late, Ct);
+
+        // The game was left running: 100 s became 30 s.
+        late.DurationSeconds = 30;
+        late.EndedAt = late.StartedAt.AddSeconds(30);
+        await Sessions.ReviseAsync(late, Ct);
+        Assert.Equal(630, (await Games.GetAsync(game.Id, Ct))!.PlaytimeSeconds);
+
+        var added = Session(game.Id, 7200, startedAt: DateTimeOffset.UtcNow.AddDays(-20));
+        added.Source = SessionSource.Manual;
+        await Sessions.ReviseAsync(added, Ct);
+        Assert.Equal(7830, (await Games.GetAsync(game.Id, Ct))!.PlaytimeSeconds);
+
+        await Sessions.DeleteAsync(late.Id, Ct);
+        var loaded = (await Games.GetAsync(game.Id, Ct))!;
+        Assert.Equal(7800, loaded.PlaytimeSeconds);
+        Assert.Equal(early.EndedAt!.Value.ToUnixTimeMilliseconds(), loaded.LastPlayedAt!.Value.ToUnixTimeMilliseconds());
+
+        await Sessions.DeleteAsync(early.Id, Ct);
+        await Sessions.DeleteAsync(added.Id, Ct);
+        loaded = (await Games.GetAsync(game.Id, Ct))!;
+        Assert.Equal(0, loaded.PlaytimeSeconds);
+        Assert.Null(loaded.LastPlayedAt);
+    }
+
+    [Fact]
     public async Task Delete_cascades_profiles_and_sessions()
     {
         var game = NewGame();

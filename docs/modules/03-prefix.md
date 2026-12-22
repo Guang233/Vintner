@@ -199,7 +199,12 @@ galgame 在 Wine 下最常见的问题是缺少日文字体导致方块字或排
 与设计的差异与遗留：
 
 - Prefix 状态不入库，以 `drive_c` 是否存在判断（Uninitialized / Ready），`Broken` 尚未实现；
-- `.vintner/prefix.json`、注册表改动记录与备份（§8）、32 位 Prefix、Prefix 根目录迁移尚未实现；
+- `.vintner/prefix.json`、注册表改动记录与备份（§8）、32 位 Prefix 尚未实现；
+- Prefix 目录和 Proton/Wine 目录可在“设置 → 安装与目录”中更改（`StorageService`，FR-GEN-03、FR-PFX-08）：
+  - 更改只影响之后新建的；已有的留在原处继续可用（旧目录记在设置的 `PastDirectories` 中，扫描与删除检查都包含它们），也可以选择“移动过来”，之后随时能在同一行补做；
+  - 选中非空的文件夹时，在其中新建 `Vintner/prefixes` 或 `Vintner/runners`；会先检查写入权限、符号链接和可执行权限（FAT、exFAT、`noexec` 挂载不可用），也不允许放进已有的 Prefix 或运行器里；
+  - 移动是后台任务：有 Windows 游戏在运行时拒绝，移动期间不能启动 Windows 游戏；同一文件系统直接改名，跨文件系统用 `cp -a` 复制到 `*.vintner-moving` 再改名，全部成功后才删除原来的；装在 Prefix 里的游戏，其安装目录、启动文件和工作目录随之更新；
+  - 导入备份时不改变本机的这两个目录；
 - 模板（§4）、字体（§6）与 Windows 端转区（§7.2）在 M5 实现，见 §12.1。
 
 ### 12.1 M5 实现状态

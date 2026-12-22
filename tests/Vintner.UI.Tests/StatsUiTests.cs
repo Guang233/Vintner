@@ -161,6 +161,66 @@ public sealed class StatsUiTests
         Assert.Equal(page.Report!.Ranking[0].Sessions, detail.SessionCount);
     });
 
+    [Fact]
+    public Task Sessions_can_be_added_corrected_and_deleted() => Ui.Run(async () =>
+    {
+        using var app = new AppFixture();
+        await app.ApplySettingsAsync(s => s with { Language = "zh-Hans", Appearance = s.Appearance with { Theme = ThemeMode.Light, Accent = AccentMode.Brand } });
+        app.InitializeAppearance();
+        var game = await app.AddScriptGameAsync("千恋万花");
+        var main = app.Services.GetRequiredService<MainWindowViewModel>();
+        var window = new MainWindow { DataContext = main, Width = 1280, Height = 900 };
+        window.Show();
+        var library = app.Services.GetRequiredService<LibraryPageViewModel>();
+        main.ActivePage = library;
+        await AppFixture.WaitUntil(() => library.Visible.Count == 1);
+        library.Visible[0].ShowDetailsCommand.Execute(null);
+        await AppFixture.WaitUntil(() => library.Detail is not null && window.GetVisualDescendants().OfType<TabControl>().Any());
+        window.GetVisualDescendants().OfType<TabControl>().Single().SelectedIndex = 1;
+        var detail = library.Detail!;
+        async Task<long> TotalAsync() => (await app.Services.GetRequiredService<LibraryService>().GetAsync(game.Id))!.PlaytimeSeconds;
+        Vintner.ViewModels.Dialogs.SessionDialogViewModel Dialog() => (Vintner.ViewModels.Dialogs.SessionDialogViewModel)
+            window.GetVisualDescendants().OfType<Vintner.Views.Dialogs.SessionDialogView>().Single().DataContext!;
+
+        detail.AddSessionCommand.Execute(null);
+        AppFixture.Pump();
+        var dialog = Dialog();
+        dialog.Date = "2026-02-30";
+        AppFixture.Pump();
+        AppFixture.SaveDialogScreenshot(window, "dialog-session-problem-light-zh");
+        Assert.False(dialog.SaveCommand.CanExecute(null));
+        dialog.Date = "2026-02-20";
+        dialog.Time = "20:15";
+        dialog.Hours = "2";
+        dialog.Minutes = "30";
+        Assert.False(dialog.HasProblem);
+        await dialog.SaveCommand.ExecuteAsync(null);
+        await AppFixture.WaitUntil(() => detail.Sessions.Count == 1);
+        Assert.Equal(9000, await TotalAsync());
+
+        await AppFixture.WaitUntil(() => !window.GetVisualDescendants().OfType<Vintner.Views.Dialogs.SessionDialogView>().Any());
+        AppFixture.Pump();
+        AppFixture.SaveScreenshot(window, "detail-sessions-edit-light-zh");
+
+        detail.EditSessionCommand.Execute(detail.Sessions[0]);
+        AppFixture.Pump();
+        dialog = Dialog();
+        Assert.Equal(("2026-02-20", "20:15", "2", "30"), (dialog.Date, dialog.Time, dialog.Hours, dialog.Minutes));
+        AppFixture.SaveDialogScreenshot(window, "dialog-session-edit-light-zh");
+        dialog.Hours = "1";
+        await dialog.SaveCommand.ExecuteAsync(null);
+        await AppFixture.WaitUntil(() => detail.Sessions is [{ Session.DurationSeconds: 5400 }]);
+        Assert.Equal(5400, await TotalAsync());
+
+        await AppFixture.WaitUntil(() => !window.GetVisualDescendants().OfType<Vintner.Views.Dialogs.SessionDialogView>().Any());
+        detail.DeleteSessionCommand.Execute(detail.Sessions[0]);
+        AppFixture.Pump();
+        var confirm = window.GetVisualDescendants().OfType<Vintner.Views.Dialogs.ConfirmDialogView>().Single();
+        await ((Vintner.ViewModels.Dialogs.ConfirmDialogViewModel)confirm.DataContext!).ConfirmCommand.ExecuteAsync(null);
+        await AppFixture.WaitUntil(() => detail.Sessions.Count == 0);
+        Assert.Equal(0, await TotalAsync());
+    });
+
     [Theory]
     [InlineData("2 小时 53 分钟", "2|53")]
     [InlineData("324 h 6 min", "324|6")]

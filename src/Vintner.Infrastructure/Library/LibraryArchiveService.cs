@@ -332,8 +332,11 @@ internal sealed partial class LibraryArchiveService(
 
         string? Map(string? path) => path is null ? null : PathRemap.Apply(path, mappings);
         Core.Fonts.FontChoice? MapFont(Core.Fonts.FontChoice? font) => font is null ? null : font with { Path = Map(font.Path)! };
-        await settings.UpdateAsync(_ => imported with
+        await settings.UpdateAsync(current => imported with
         {
+            // Where this computer keeps prefixes and runners is its own matter.
+            Prefixes = current.Prefixes,
+            Runners = imported.Runners with { Directory = current.Runners.Directory, PastDirectories = current.Runners.PastDirectories },
             OnboardingCompleted = true,
             Install = imported.Install with { GamesDirectory = Map(imported.Install.GamesDirectory) },
             LocaleEmulator = imported.LocaleEmulator with { Path = Map(imported.LocaleEmulator.Path) },

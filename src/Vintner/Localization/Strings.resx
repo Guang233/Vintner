@@ -1549,7 +1549,7 @@
     <value>Choose font files (ttf, ttc, otf)</value>
   </data>
   <data name="Settings.Install" xml:space="preserve">
-    <value>Installation</value>
+    <value>Installation and folders</value>
   </data>
   <data name="Settings.Install.GamesDirectory" xml:space="preserve">
     <value>Games folder</value>
@@ -3077,5 +3077,95 @@
   </data>
   <data name="Viewer.Failed" xml:space="preserve">
     <value>The full picture could not be loaded.</value>
+  </data>
+  <data name="Session.Add" xml:space="preserve">
+    <value>Add record</value>
+  </data>
+  <data name="Session.Edit" xml:space="preserve">
+    <value>Edit record</value>
+  </data>
+  <data name="Session.Date" xml:space="preserve">
+    <value>Date</value>
+  </data>
+  <data name="Session.Time" xml:space="preserve">
+    <value>Started at</value>
+  </data>
+  <data name="Session.Duration" xml:space="preserve">
+    <value>Time played</value>
+  </data>
+  <data name="Session.Hours" xml:space="preserve">
+    <value>hours</value>
+  </data>
+  <data name="Session.Minutes" xml:space="preserve">
+    <value>minutes</value>
+  </data>
+  <data name="Session.Error.Date" xml:space="preserve">
+    <value>Enter the date as 2026-12-31.</value>
+  </data>
+  <data name="Session.Error.Time" xml:space="preserve">
+    <value>Enter the time as 21:30.</value>
+  </data>
+  <data name="Session.Error.Duration" xml:space="preserve">
+    <value>Enter how long you played: hours, and minutes from 0 to 59.</value>
+  </data>
+  <data name="Session.Error.Future" xml:space="preserve">
+    <value>This would end in the future.</value>
+  </data>
+  <data name="Session.Delete.Title" xml:space="preserve">
+    <value>Delete this record?</value>
+  </data>
+  <data name="Session.Delete.Message" xml:space="preserve">
+    <value>Started {started}, played {duration}. The time is taken off the total and cannot be brought back.</value>
+  </data>
+  <data name="Task.MoveStorage.Prefixes" xml:space="preserve">
+    <value>Moving prefixes to {path}</value>
+  </data>
+  <data name="Task.MoveStorage.Runners" xml:space="preserve">
+    <value>Moving Proton and Wine to {path}</value>
+  </data>
+  <data name="Task.Step.Moving" xml:space="preserve">
+    <value>Moving {name}</value>
+  </data>
+  <data name="Storage.Error.NotSuitable" xml:space="preserve">
+    <value>{path} cannot be used: Vintner may not write there, or the drive does not support links and runnable files (FAT and exFAT do not).</value>
+  </data>
+  <data name="Storage.Error.InUse" xml:space="preserve">
+    <value>{path} is inside an existing prefix or Proton/Wine build. Choose another folder.</value>
+  </data>
+  <data name="Storage.Error.Running" xml:space="preserve">
+    <value>Close {game} first, then try again.</value>
+  </data>
+  <data name="Storage.Error.Moving" xml:space="preserve">
+    <value>Prefixes or Proton/Wine builds are being moved. Wait until that is finished.</value>
+  </data>
+  <data name="Storage.Error.NoSpace" xml:space="preserve">
+    <value>Not enough space for {name}: it needs {size}, {free} are free.</value>
+  </data>
+  <data name="Storage.Error.CopyFailed" xml:space="preserve">
+    <value>{path} could not be copied. It stays where it is; the task log has the details.</value>
+  </data>
+  <data name="Settings.Storage.Prefixes" xml:space="preserve">
+    <value>Prefix folder</value>
+  </data>
+  <data name="Settings.Storage.Runners" xml:space="preserve">
+    <value>Proton and Wine folder</value>
+  </data>
+  <data name="Settings.Storage.Elsewhere" xml:space="preserve">
+    <value>Still in an earlier folder: {count}</value>
+  </data>
+  <data name="Settings.Storage.Move" xml:space="preserve">
+    <value>Move here</value>
+  </data>
+  <data name="Settings.Storage.Leave" xml:space="preserve">
+    <value>Leave them</value>
+  </data>
+  <data name="Settings.Storage.Move.Prefixes" xml:space="preserve">
+    <value>Move the existing prefixes too ({count})?</value>
+  </data>
+  <data name="Settings.Storage.Move.Runners" xml:space="preserve">
+    <value>Move the installed Proton and Wine builds too ({count})?</value>
+  </data>
+  <data name="Settings.Storage.Move.Message" xml:space="preserve">
+    <value>New ones will be kept in {path}. Those left where they are keep working. Windows games cannot be started while things are being moved.</value>
   </data>
 </root>

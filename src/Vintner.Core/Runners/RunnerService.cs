@@ -91,6 +91,13 @@ public sealed partial class RunnerService
 
     public RunnerPaths Paths => _paths;
 
+    /// <summary>Where runners are downloaded to: the user's folder or the default one.</summary>
+    public string ManagedRoot => _settings.Current.Runners.Directory ?? _paths.ManagedRoot;
+
+    /// <summary>Everywhere Vintner has put runners, the current folder first.</summary>
+    public IReadOnlyList<string> ManagedRoots =>
+        [.. new[] { ManagedRoot, _paths.ManagedRoot }.Concat(_settings.Current.Runners.PastDirectories).Distinct(StringComparer.Ordinal)];
+
     /// <summary>Raised after <see cref="Refresh"/> (on the calling thread).</summary>
     public event EventHandler? Changed;
 
@@ -106,7 +113,7 @@ public sealed partial class RunnerService
         SteamRoots = SteamLocator.FindRoots(_paths.SteamRootCandidates);
         _runners = RunnerDiscovery.Discover(new RunnerDiscoveryOptions
         {
-            ManagedRoot = _paths.ManagedRoot,
+            ManagedRoots = ManagedRoots,
             SteamRoots = SteamRoots,
             SystemCompatibilityToolDirectories = _paths.SystemCompatibilityToolDirectories,
             CustomPaths = _settings.Current.Runners.CustomPaths,
@@ -230,10 +237,9 @@ public sealed partial class RunnerService
         switch (runner.Origin)
         {
             case RunnerOrigin.Managed:
-                var root = Path.GetFullPath(_paths.ManagedRoot) + Path.DirectorySeparatorChar;
-                if (!Path.GetFullPath(runner.Path).StartsWith(root, StringComparison.Ordinal))
+                if (!ManagedRoots.Any(root => Path.GetFullPath(runner.Path).StartsWith(Path.GetFullPath(root) + Path.DirectorySeparatorChar, StringComparison.Ordinal)))
                 {
-                    throw new InvalidOperationException($"Refusing to delete {runner.Path}: outside {root}.");
+                    throw new InvalidOperationException($"Refusing to delete {runner.Path}: outside {string.Join(", ", ManagedRoots)}.");
                 }
 
                 await Task.Run(() => DeleteTree(runner.Path)).ConfigureAwait(false);
@@ -278,9 +284,8 @@ public sealed partial class RunnerService
     /// <summary>Removes leftovers of interrupted installs (docs/modules/02-runners.md §4).</summary>
     public void CleanupStaleFiles(DateTimeOffset now)
     {
-        foreach (var type in new[] { "proton", "wine" })
+        foreach (var dir in ManagedRoots.SelectMany(root => new[] { Path.Combine(root, "proton"), Path.Combine(root, "wine") }))
         {
-            var dir = Path.Combine(_paths.ManagedRoot, type);
             if (!Directory.Exists(dir))
             {
                 continue;

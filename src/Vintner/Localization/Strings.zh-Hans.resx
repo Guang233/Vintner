@@ -1549,7 +1549,7 @@
     <value>选择字体文件（ttf、ttc、otf）</value>
   </data>
   <data name="Settings.Install" xml:space="preserve">
-    <value>安装</value>
+    <value>安装与目录</value>
   </data>
   <data name="Settings.Install.GamesDirectory" xml:space="preserve">
     <value>游戏目录</value>
@@ -3077,5 +3077,95 @@
   </data>
   <data name="Viewer.Failed" xml:space="preserve">
     <value>无法加载原图。</value>
+  </data>
+  <data name="Session.Add" xml:space="preserve">
+    <value>添加记录</value>
+  </data>
+  <data name="Session.Edit" xml:space="preserve">
+    <value>修改记录</value>
+  </data>
+  <data name="Session.Date" xml:space="preserve">
+    <value>日期</value>
+  </data>
+  <data name="Session.Time" xml:space="preserve">
+    <value>开始时间</value>
+  </data>
+  <data name="Session.Duration" xml:space="preserve">
+    <value>游玩时长</value>
+  </data>
+  <data name="Session.Hours" xml:space="preserve">
+    <value>小时</value>
+  </data>
+  <data name="Session.Minutes" xml:space="preserve">
+    <value>分钟</value>
+  </data>
+  <data name="Session.Error.Date" xml:space="preserve">
+    <value>日期请写成 2026-12-31 这样。</value>
+  </data>
+  <data name="Session.Error.Time" xml:space="preserve">
+    <value>时间请写成 21:30 这样。</value>
+  </data>
+  <data name="Session.Error.Duration" xml:space="preserve">
+    <value>请填写游玩时长：小时，以及 0 到 59 的分钟。</value>
+  </data>
+  <data name="Session.Error.Future" xml:space="preserve">
+    <value>结束时间不能晚于现在。</value>
+  </data>
+  <data name="Session.Delete.Title" xml:space="preserve">
+    <value>删除这条记录？</value>
+  </data>
+  <data name="Session.Delete.Message" xml:space="preserve">
+    <value>开始于 {started}，游玩 {duration}。删除后会从总时长中扣除，无法恢复。</value>
+  </data>
+  <data name="Task.MoveStorage.Prefixes" xml:space="preserve">
+    <value>移动 Prefix 到 {path}</value>
+  </data>
+  <data name="Task.MoveStorage.Runners" xml:space="preserve">
+    <value>移动 Proton 和 Wine 到 {path}</value>
+  </data>
+  <data name="Task.Step.Moving" xml:space="preserve">
+    <value>正在移动 {name}</value>
+  </data>
+  <data name="Storage.Error.NotSuitable" xml:space="preserve">
+    <value>无法使用 {path}：没有写入权限，或者所在的硬盘不支持链接和可执行文件（FAT、exFAT 都不支持）。</value>
+  </data>
+  <data name="Storage.Error.InUse" xml:space="preserve">
+    <value>{path} 位于已有的 Prefix 或 Proton/Wine 里面，请换一个文件夹。</value>
+  </data>
+  <data name="Storage.Error.Running" xml:space="preserve">
+    <value>请先关闭《{game}》，然后再试一次。</value>
+  </data>
+  <data name="Storage.Error.Moving" xml:space="preserve">
+    <value>正在移动 Prefix 或 Proton/Wine，请等移动完成。</value>
+  </data>
+  <data name="Storage.Error.NoSpace" xml:space="preserve">
+    <value>空间不足，无法移动 {name}：需要 {size}，剩余 {free}。</value>
+  </data>
+  <data name="Storage.Error.CopyFailed" xml:space="preserve">
+    <value>无法复制 {path}，它仍保留在原处，详情见任务日志。</value>
+  </data>
+  <data name="Settings.Storage.Prefixes" xml:space="preserve">
+    <value>Prefix 目录</value>
+  </data>
+  <data name="Settings.Storage.Runners" xml:space="preserve">
+    <value>Proton 和 Wine 目录</value>
+  </data>
+  <data name="Settings.Storage.Elsewhere" xml:space="preserve">
+    <value>仍在原来的目录中：{count} 个</value>
+  </data>
+  <data name="Settings.Storage.Move" xml:space="preserve">
+    <value>移动过来</value>
+  </data>
+  <data name="Settings.Storage.Leave" xml:space="preserve">
+    <value>留在原处</value>
+  </data>
+  <data name="Settings.Storage.Move.Prefixes" xml:space="preserve">
+    <value>要把已有的 {count} 个 Prefix 一起移动吗？</value>
+  </data>
+  <data name="Settings.Storage.Move.Runners" xml:space="preserve">
+    <value>要把已安装的 {count} 个 Proton 和 Wine 一起移动吗？</value>
+  </data>
+  <data name="Settings.Storage.Move.Message" xml:space="preserve">
+    <value>以后新建的会放在 {path}。留在原处的也能照常使用。移动期间无法启动 Windows 游戏。</value>
   </data>
 </root>

@@ -22,7 +22,7 @@ Prefix 与运行器**类型**绑定（Proton Prefix 与 Wine Prefix 结构不同
 | Steam 官方 Proton | `<每个 Steam 库>/steamapps/common/Proton*/` | 目录内存在 `proton` 脚本与 `version` 文件 |
 | Steam 第三方兼容工具 | `<SteamRoot>/compatibilitytools.d/*/` | `compatibilitytool.vdf`（读取 `display_name`）+ `proton` |
 | 系统级兼容工具 | `/usr/share/steam/compatibilitytools.d/`、`/usr/local/share/steam/compatibilitytools.d/` | 同上（发行版打包的 proton-ge-custom 等） |
-| Vintner 托管 | `<data>/runners/proton/`、`<data>/runners/wine/` | 安装完成标记文件 `.vintner-installed` |
+| Vintner 托管 | `<data>/runners/proton/`、`<data>/runners/wine/`（目录可更改，见 [M03 §12](03-prefix.md)） | 安装完成标记文件 `.vintner-installed` |
 | 系统 Wine | `PATH` 中的 `wine`（`wine --version`） | Id 固定为 `wine:system` |
 | 用户自定义 | 用户指定的任意目录 | 按类型校验结构 |
 

@@ -14,11 +14,14 @@ public sealed partial class ConfirmDialogViewModel(
     string confirmText,
     Func<bool, Task> confirm,
     string? optionText = null,
-    bool isDanger = true) : ViewModelBase
+    bool isDanger = true,
+    string? cancelText = null) : ViewModelBase
 {
     public string Heading { get; } = heading;
 
     public string Message { get; } = message;
+
+    public string CancelText { get; } = cancelText ?? Localizer.Instance["Common.Cancel"];
 
     public string ConfirmText { get; } = confirmText;
 

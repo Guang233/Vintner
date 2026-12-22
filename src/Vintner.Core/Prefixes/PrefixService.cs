@@ -7,6 +7,7 @@ using Vintner.Core.Localization;
 using Vintner.Core.Platform;
 using Vintner.Core.Processes;
 using Vintner.Core.Runners;
+using Vintner.Core.Settings;
 using Vintner.Core.Tasks;
 
 namespace Vintner.Core.Prefixes;
@@ -39,6 +40,9 @@ public sealed partial class PrefixService : ILaunchContextProvider
     private readonly TimeProvider _time;
     private readonly ILogger<PrefixService> _logger;
     private readonly Fonts.FontService? _fonts;
+    private readonly ISettingsService _settings;
+    private readonly string _defaultRoot;
+    private int _held;
 
     public PrefixService(
         IPrefixRepository prefixes,
@@ -47,6 +51,7 @@ public sealed partial class PrefixService : ILaunchContextProvider
         ITaskQueue tasks,
         IProcessRunner processes,
         IAppPaths paths,
+        ISettingsService settings,
         TimeProvider time,
         ILogger<PrefixService> logger,
         Fonts.FontService? fonts = null)
@@ -60,11 +65,44 @@ public sealed partial class PrefixService : ILaunchContextProvider
         _processes = processes;
         _time = time;
         _logger = logger;
-        PrefixRoot = Path.Combine(paths.DataDirectory, "prefixes");
+        _settings = settings;
+        _defaultRoot = Path.Combine(paths.DataDirectory, "prefixes");
     }
 
-    /// <summary>Default location of new prefixes.</summary>
-    public string PrefixRoot { get; }
+    /// <summary>Where new prefixes are created: the user's folder or the default one.</summary>
+    public string PrefixRoot => _settings.Current.Prefixes.Directory ?? _defaultRoot;
+
+    /// <summary>Everywhere Vintner has put prefixes, the current folder first.</summary>
+    public IReadOnlyList<string> PrefixRoots =>
+        [.. new[] { PrefixRoot, _defaultRoot }.Concat(_settings.Current.Prefixes.PastDirectories).Distinct(StringComparer.Ordinal)];
+
+    /// <summary>No game that needs a prefix starts until the result is disposed: prefixes or runners are being moved.</summary>
+    public IDisposable HoldLaunches()
+    {
+        Interlocked.Increment(ref _held);
+        return new Hold(this);
+    }
+
+    private void ThrowIfHeld()
+    {
+        if (Volatile.Read(ref _held) > 0)
+        {
+            throw new LaunchException(LaunchError.StartFailed, LocalizableText.Of("Storage.Error.Moving"));
+        }
+    }
+
+    private sealed class Hold(PrefixService service) : IDisposable
+    {
+        private int _released;
+
+        public void Dispose()
+        {
+            if (Interlocked.Exchange(ref _released, 1) == 0)
+            {
+                Interlocked.Decrement(ref service._held);
+            }
+        }
+    }
 
     /// <summary>Raised after a prefix was added, changed or removed.</summary>
     public event EventHandler? Changed;
@@ -498,7 +536,7 @@ public sealed partial class PrefixService : ILaunchContextProvider
         }
 
         await _prefixes.DeleteAsync(prefix.Id, cancellationToken).ConfigureAwait(false);
-        if (deleteFiles && !prefix.IsExternal && IsUnderRoot(prefix.Path))
+        if (deleteFiles && !prefix.IsExternal && IsManaged(prefix.Path))
         {
             await Task.Run(() => RunnerService.DeleteTree(prefix.Path), cancellationToken).ConfigureAwait(false);
         }
@@ -553,6 +591,7 @@ public sealed partial class PrefixService : ILaunchContextProvider
             return;
         }
 
+        ThrowIfHeld();
         var context = BuildContext(await EnsureForGameAsync(game, cancellationToken).ConfigureAwait(false));
         if (PrefixLayout.IsInitialized(context.Prefix.Path) || WineAddons.Overrides(context.Runner) is null)
         {
@@ -964,6 +1003,7 @@ public sealed partial class PrefixService : ILaunchContextProvider
     {
         try
         {
+            ThrowIfHeld();
             return BuildContext(prefix);
         }
         catch (LaunchException ex)
@@ -1064,10 +1104,11 @@ public sealed partial class PrefixService : ILaunchContextProvider
         return slug.Length == 0 ? "prefix" : slug;
     }
 
-    private bool IsUnderRoot(string path)
+    /// <summary>Whether a path is in one of Vintner's own prefix folders.</summary>
+    internal bool IsManaged(string path)
     {
-        var root = Path.GetFullPath(PrefixRoot) + Path.DirectorySeparatorChar;
-        return Path.GetFullPath(path).StartsWith(root, StringComparison.Ordinal);
+        var full = Path.GetFullPath(path);
+        return PrefixRoots.Any(root => full.StartsWith(Path.GetFullPath(root) + Path.DirectorySeparatorChar, StringComparison.Ordinal));
     }
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Created prefix for game {GameId} at {Path}")]

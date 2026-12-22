@@ -34,6 +34,15 @@ public interface IPlaySessionRepository
     /// </summary>
     Task CompleteAsync(PlaySession session, CancellationToken cancellationToken = default);
 
+    /// <summary>
+    /// Adds or changes a finished session by hand (FR-PT-03). The game's total changes by the
+    /// difference and its last-played time follows its sessions.
+    /// </summary>
+    Task ReviseAsync(PlaySession session, CancellationToken cancellationToken = default);
+
+    /// <summary>Deletes a finished session and takes its time off the game's total.</summary>
+    Task DeleteAsync(Guid id, CancellationToken cancellationToken = default);
+
     Task<IReadOnlyList<PlaySession>> GetForGameAsync(Guid gameId, CancellationToken cancellationToken = default);
 
     Task<IReadOnlyList<PlaySession>> GetRunningAsync(CancellationToken cancellationToken = default);

@@ -25,6 +25,8 @@ public sealed record AppSettings
 
     public RunnerSettings Runners { get; init; } = new();
 
+    public PrefixSettings Prefixes { get; init; } = new();
+
     public SaveSettings Saves { get; init; } = new();
 
     public NetworkSettings Network { get; init; } = new();
@@ -155,6 +157,12 @@ public sealed record RunnerSettings
     /// <summary>Runner directories added by the user.</summary>
     public IReadOnlyList<string> CustomPaths { get; init; } = [];
 
+    /// <summary>Where downloads go; null for the data directory (docs/modules/02-runners.md §3).</summary>
+    public string? Directory { get; init; }
+
+    /// <summary>Folders used before, which may still hold runners.</summary>
+    public IReadOnlyList<string> PastDirectories { get; init; } = [];
+
     /// <summary>Look for newer builds of installed runners daily. Nothing is installed automatically.</summary>
     public bool CheckUpdates { get; init; } = true;
 
@@ -163,10 +171,25 @@ public sealed record RunnerSettings
 
     public bool Equals(RunnerSettings? other) =>
         other is not null && DefaultRunner == other.DefaultRunner && UseUmu == other.UseUmu && CheckUpdates == other.CheckUpdates
+        && Directory == other.Directory && PastDirectories.SequenceEqual(other.PastDirectories, StringComparer.Ordinal)
         && AnnouncedUpdates.SequenceEqual(other.AnnouncedUpdates, StringComparer.Ordinal)
         && CustomPaths.SequenceEqual(other.CustomPaths, StringComparer.Ordinal);
 
-    public override int GetHashCode() => HashCode.Combine(DefaultRunner, UseUmu, CheckUpdates, CustomPaths.Count, AnnouncedUpdates.Count);
+    public override int GetHashCode() => HashCode.Combine(DefaultRunner, UseUmu, CheckUpdates, CustomPaths.Count, AnnouncedUpdates.Count, Directory);
+}
+
+public sealed record PrefixSettings
+{
+    /// <summary>Where new prefixes are created; null for the data directory (docs/modules/03-prefix.md §2.1).</summary>
+    public string? Directory { get; init; }
+
+    /// <summary>Folders used before, which may still hold prefixes.</summary>
+    public IReadOnlyList<string> PastDirectories { get; init; } = [];
+
+    public bool Equals(PrefixSettings? other) =>
+        other is not null && Directory == other.Directory && PastDirectories.SequenceEqual(other.PastDirectories, StringComparer.Ordinal);
+
+    public override int GetHashCode() => HashCode.Combine(Directory, PastDirectories.Count);
 }
 
 /// <summary>Save data backups (docs/modules/10-saves.md).</summary>

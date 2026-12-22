@@ -445,6 +445,14 @@ public sealed class GameSessionServiceTests : IAsyncDisposable
             return Task.CompletedTask;
         }
 
+        public Task ReviseAsync(PlaySession session, CancellationToken cancellationToken = default) => AddAsync(session, cancellationToken);
+
+        public Task DeleteAsync(Guid id, CancellationToken cancellationToken = default)
+        {
+            Items.Remove(id);
+            return Task.CompletedTask;
+        }
+
         public Task<IReadOnlyList<PlaySession>> GetForGameAsync(Guid gameId, CancellationToken cancellationToken = default) =>
             Task.FromResult<IReadOnlyList<PlaySession>>(Items.Values.Where(s => s.GameId == gameId).ToList());
 

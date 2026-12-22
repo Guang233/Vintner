@@ -481,7 +481,8 @@
                                     <DataTemplate x:DataType="lib:StatFact">
                                         <StackPanel Spacing="2" Margin="0,0,32,8" MinWidth="110">
                                             <TextBlock Text="{Binding Label}" Opacity="0.65" FontSize="12" />
-                                            <TextBlock Text="{Binding Value}" FontSize="18" FontWeight="SemiBold" />
+                                            <!-- A fixed line: digits alone are lower than digits with CJK units. -->
+                                            <TextBlock Text="{Binding Value}" FontSize="18" FontWeight="SemiBold" LineHeight="26" />
                                         </StackPanel>
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
@@ -494,20 +495,39 @@
                         </StackPanel>
                     </controls:Island>
                     <controls:Island Margin="0,12,0,0">
-                        <Panel>
-                            <TextBlock IsVisible="{Binding !HasSessions}" Text="{loc:Loc Detail.Sessions.Empty}" Opacity="0.6" Margin="0,8" />
+                        <StackPanel Spacing="4">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock IsVisible="{Binding HasSessions}" Text="{loc:Loc Detail.Tab.Sessions}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                <TextBlock IsVisible="{Binding !HasSessions}" Text="{loc:Loc Detail.Sessions.Empty}" Opacity="0.6" TextWrapping="Wrap" VerticalAlignment="Center" />
+                                <Button Grid.Column="1" Classes="Ghost Small" Margin="12,0,0,0" Command="{Binding AddSessionCommand}">
+                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <mi:MaterialIcon Kind="Plus" />
+                                        <TextBlock Text="{loc:Loc Session.Add}" />
+                                    </StackPanel>
+                                </Button>
+                            </Grid>
                             <ItemsControl ItemsSource="{Binding Sessions}" IsVisible="{Binding HasSessions}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate x:DataType="lib:SessionRow">
-                                        <Grid ColumnDefinitions="220,*,Auto" Height="36">
+                                        <Grid ColumnDefinitions="220,*,Auto,40,32" Height="36">
                                             <TextBlock Text="{Binding Started}" VerticalAlignment="Center" />
                                             <TextBlock Grid.Column="1" Text="{Binding Duration}" FontWeight="SemiBold" VerticalAlignment="Center" />
                                             <TextBlock Grid.Column="2" Text="{Binding Note}" Opacity="0.6" FontSize="12" VerticalAlignment="Center" />
+                                            <Button Grid.Column="3" Classes="Icon Small" HorizontalAlignment="Right" VerticalAlignment="Center" IsVisible="{Binding CanEdit}"
+                                                    ToolTip.Tip="{loc:Loc Common.Edit}"
+                                                    Command="{Binding $parent[UserControl].((lib:GameDetailViewModel)DataContext).EditSessionCommand}" CommandParameter="{Binding}">
+                                                <mi:MaterialIcon Kind="PencilOutline" />
+                                            </Button>
+                                            <Button Grid.Column="4" Classes="Icon Small" VerticalAlignment="Center"
+                                                    ToolTip.Tip="{loc:Loc Common.Delete}"
+                                                    Command="{Binding $parent[UserControl].((lib:GameDetailViewModel)DataContext).DeleteSessionCommand}" CommandParameter="{Binding}">
+                                                <mi:MaterialIcon Kind="DeleteOutline" />
+                                            </Button>
                                         </Grid>
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
-                        </Panel>
+                        </StackPanel>
                     </controls:Island>
                     </StackPanel>
                 </TabItem>

@@ -6,8 +6,8 @@ namespace Vintner.Core.Runners;
 /// <summary>Where to look for runners. Built per platform; tests use fake directory trees.</summary>
 public sealed record RunnerDiscoveryOptions
 {
-    /// <summary><c>&lt;data&gt;/runners</c>: contains <c>proton/</c> and <c>wine/</c>.</summary>
-    public required string ManagedRoot { get; init; }
+    /// <summary>Vintner's own directories (<c>&lt;data&gt;/runners</c>), each with <c>proton/</c> and <c>wine/</c>.</summary>
+    public required IReadOnlyList<string> ManagedRoots { get; init; }
 
     public IReadOnlyList<string> SteamRoots { get; init; } = [];
 
@@ -34,6 +34,12 @@ public static class RunnerDiscovery
 
         void Add(Runner? runner)
         {
+            // The same build in two of Vintner's folders is listed once, the current folder's.
+            if (runner is not null && runner.Origin == RunnerOrigin.Managed && found.Any(r => r.Id == runner.Id))
+            {
+                return;
+            }
+
             if (runner is not null && seen.Add(runner.Path.Length == 0 ? runner.Id : SteamLocator.RealPath(runner.Path)))
             {
                 found.Add(runner);
@@ -41,7 +47,7 @@ public static class RunnerDiscovery
         }
 
         // Managed first so that duplicates (symlinked into Steam) are attributed to Vintner.
-        foreach (var dir in Subdirectories(Path.Combine(options.ManagedRoot, "proton")))
+        foreach (var dir in options.ManagedRoots.SelectMany(root => Subdirectories(Path.Combine(root, "proton"))))
         {
             if (File.Exists(Path.Combine(dir, InstalledMarker)))
             {
@@ -49,7 +55,7 @@ public static class RunnerDiscovery
             }
         }
 
-        foreach (var dir in Subdirectories(Path.Combine(options.ManagedRoot, "wine")))
+        foreach (var dir in options.ManagedRoots.SelectMany(root => Subdirectories(Path.Combine(root, "wine"))))
         {
             if (File.Exists(Path.Combine(dir, InstalledMarker)))
             {

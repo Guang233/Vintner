@@ -9,6 +9,7 @@
              xmlns:anim="using:Vintner.Animation"
              xmlns:controls="using:Vintner.Controls"
              xmlns:loc="using:Vintner.Localization"
+             xmlns:storage="using:Vintner.Core.Storage"
              xmlns:mi="using:Material.Icons.Avalonia"
              xmlns:vm="using:Vintner.ViewModels"
              xmlns:pages="using:Vintner.ViewModels.Pages"
@@ -311,6 +312,40 @@
                                         <Button Classes="Ghost Small" Content="{loc:Loc Common.Reset}" Command="{Binding ResetGamesDirectoryCommand}"
                                                 IsVisible="{Binding GamesDirectory, Converter={x:Static ObjectConverters.IsNotNull}}" />
                                         <Button Classes="Small" Content="{loc:Loc Common.Browse}" Command="{Binding ChooseGamesDirectoryCommand}" />
+                                    </StackPanel>
+                                </Grid>
+                                <Grid Classes="SettingRow" ColumnDefinitions="*,Auto" IsVisible="{Binding HasStorage}">
+                                    <StackPanel Margin="0,8,24,8">
+                                        <TextBlock Classes="RowTitle" Text="{loc:Loc Settings.Storage.Prefixes}" />
+                                        <TextBlock Classes="Hint" Text="{Binding PrefixDirectoryText}" />
+                                        <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding PrefixesElsewhere}">
+                                            <TextBlock Classes="Hint" Text="{Binding PrefixesElsewhereText}" VerticalAlignment="Center" />
+                                            <Button Classes="Ghost Small" Content="{loc:Loc Settings.Storage.Move}" Command="{Binding MoveStorageCommand}"
+                                                    CommandParameter="{x:Static storage:StorageKind.Prefixes}" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Classes="Actions" Orientation="Horizontal" Spacing="4">
+                                        <Button Classes="Ghost Small" Content="{loc:Loc Common.Reset}" Command="{Binding ResetStorageCommand}"
+                                                CommandParameter="{x:Static storage:StorageKind.Prefixes}" IsVisible="{Binding HasPrefixDirectory}" />
+                                        <Button Classes="Small" Content="{loc:Loc Common.Browse}" Command="{Binding ChooseStorageCommand}"
+                                                CommandParameter="{x:Static storage:StorageKind.Prefixes}" />
+                                    </StackPanel>
+                                </Grid>
+                                <Grid Classes="SettingRow" ColumnDefinitions="*,Auto" IsVisible="{Binding HasStorage}">
+                                    <StackPanel Margin="0,8,24,8">
+                                        <TextBlock Classes="RowTitle" Text="{loc:Loc Settings.Storage.Runners}" />
+                                        <TextBlock Classes="Hint" Text="{Binding RunnerDirectoryText}" />
+                                        <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding RunnersElsewhere}">
+                                            <TextBlock Classes="Hint" Text="{Binding RunnersElsewhereText}" VerticalAlignment="Center" />
+                                            <Button Classes="Ghost Small" Content="{loc:Loc Settings.Storage.Move}" Command="{Binding MoveStorageCommand}"
+                                                    CommandParameter="{x:Static storage:StorageKind.Runners}" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Classes="Actions" Orientation="Horizontal" Spacing="4">
+                                        <Button Classes="Ghost Small" Content="{loc:Loc Common.Reset}" Command="{Binding ResetStorageCommand}"
+                                                CommandParameter="{x:Static storage:StorageKind.Runners}" IsVisible="{Binding HasRunnerDirectory}" />
+                                        <Button Classes="Small" Content="{loc:Loc Common.Browse}" Command="{Binding ChooseStorageCommand}"
+                                                CommandParameter="{x:Static storage:StorageKind.Runners}" />
                                     </StackPanel>
                                 </Grid>
                                 <Grid Classes="SettingRow" ColumnDefinitions="*,Auto">

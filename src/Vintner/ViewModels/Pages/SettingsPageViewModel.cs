@@ -11,6 +11,7 @@ using Vintner.Core.Localization;
 using Vintner.Core.Metadata;
 using Vintner.Core.Platform;
 using Vintner.Core.Settings;
+using Vintner.Core.Storage;
 using Vintner.Core.Tasks;
 using Vintner.Localization;
 using Vintner.Services;
@@ -32,6 +33,7 @@ public sealed partial class SettingsPageViewModel : PageViewModel
     private readonly CollectionService _collections;
     private readonly IAutostart _autostart;
     private readonly ITrayHost _tray;
+    private readonly StorageService? _storage;
     private bool _syncing;
 
     public SettingsPageViewModel(
@@ -47,7 +49,8 @@ public sealed partial class SettingsPageViewModel : PageViewModel
         IAutostart autostart,
         ITrayHost tray,
         Core.Fonts.FontService? fonts = null,
-        Core.Prefixes.PrefixTemplateService? templates = null)
+        Core.Prefixes.PrefixTemplateService? templates = null,
+        StorageService? storage = null)
         : base("Nav.Settings", MaterialIconKind.Cog)
     {
         _templates = templates;
@@ -56,6 +59,7 @@ public sealed partial class SettingsPageViewModel : PageViewModel
             templates.Changed += (_, _) => Dispatcher.UIThread.Post(() => SyncGalgameTemplates(settings.Current));
         }
 
+        _storage = storage;
         _archives = archives;
         _collections = collections;
         _autostart = autostart;
@@ -104,6 +108,7 @@ public sealed partial class SettingsPageViewModel : PageViewModel
 
         SyncFrom(settings.Current);
         LoadFontsAsync().Forget();
+        CountElsewhereAsync().Forget();
         settings.Changed += (_, s) => Dispatcher.UIThread.Post(() => SyncFrom(s));
         Localizer.Instance.CultureChanged += (_, _) =>
         {
@@ -129,6 +134,15 @@ public sealed partial class SettingsPageViewModel : PageViewModel
     public partial OptionItem SelectedCategory { get; set; }
 
     /// <summary>Shows the category with this id (see <see cref="Categories"/>).</summary>
+    partial void OnSelectedCategoryChanged(OptionItem value)
+    {
+        // Prefixes and runners come and go elsewhere in the app.
+        if (value?.Value is "install")
+        {
+            CountElsewhereAsync().Forget();
+        }
+    }
+
     public void ShowCategory(string id) => SelectedCategory = Categories.First(c => (string)c.Value == id);
 
 
@@ -425,6 +439,113 @@ public sealed partial class SettingsPageViewModel : PageViewModel
 
     [RelayCommand]
     private void ResetGamesDirectory() => Save(s => s with { Install = s.Install with { GamesDirectory = null } });
+
+    // ---- Folders of prefixes and runners (Linux, docs/modules/03-prefix.md §2.1) ----
+    public bool HasStorage => _storage is not null;
+
+    [ObservableProperty]
+    public partial string? PrefixDirectoryText { get; set; }
+
+    [ObservableProperty]
+    public partial bool HasPrefixDirectory { get; set; }
+
+    [ObservableProperty]
+    public partial string? RunnerDirectoryText { get; set; }
+
+    [ObservableProperty]
+    public partial bool HasRunnerDirectory { get; set; }
+
+    /// <summary>Prefixes that are still in an earlier folder.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(PrefixesElsewhereText))]
+    public partial int PrefixesElsewhere { get; set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(RunnersElsewhereText))]
+    public partial int RunnersElsewhere { get; set; }
+
+    public string PrefixesElsewhereText => Format.Text("Settings.Storage.Elsewhere", ("count", PrefixesElsewhere));
+
+    public string RunnersElsewhereText => Format.Text("Settings.Storage.Elsewhere", ("count", RunnersElsewhere));
+
+    [RelayCommand]
+    private async Task ChooseStorage(StorageKind kind)
+    {
+        if (await UiShell.PickFolderAsync($"Settings.Storage.{kind}") is { } folder)
+        {
+            await UseStorageAsync(kind, folder);
+        }
+    }
+
+    [RelayCommand]
+    private Task ResetStorage(StorageKind kind) => UseStorageAsync(kind, null);
+
+    [RelayCommand]
+    private Task MoveStorage(StorageKind kind) => MoveStorageAsync(kind);
+
+    /// <summary>Uses a folder from now on, then asks what to do with what is in the earlier ones.</summary>
+    internal async Task UseStorageAsync(StorageKind kind, string? folder)
+    {
+        if (_storage is null)
+        {
+            return;
+        }
+
+        try
+        {
+            var root = await _storage.UseAsync(kind, folder);
+            await CountElsewhereAsync();
+            var count = kind == StorageKind.Prefixes ? PrefixesElsewhere : RunnersElsewhere;
+            if (count == 0)
+            {
+                return;
+            }
+
+            _shell.ShowDialog(dialog => new ConfirmDialogViewModel(
+                dialog,
+                Format.Text($"Settings.Storage.Move.{kind}", ("count", count)),
+                Format.Text("Settings.Storage.Move.Message", ("path", root)),
+                Localizer.Instance["Settings.Storage.Move"],
+                _ => MoveStorageAsync(kind),
+                isDanger: false,
+                cancelText: Localizer.Instance["Settings.Storage.Leave"]));
+        }
+        catch (Exception ex) when (ex is Core.Runners.RunnerException or IOException or UnauthorizedAccessException)
+        {
+            _shell.Error(ex);
+        }
+    }
+
+    private async Task MoveStorageAsync(StorageKind kind)
+    {
+        if (_storage is not null)
+        {
+            // Failures are shown by the task list.
+            var task = await _storage.MoveHereAsync(kind);
+            await task.Completion;
+            await CountElsewhereAsync();
+        }
+    }
+
+    private async Task CountElsewhereAsync()
+    {
+        if (_storage is not null)
+        {
+            PrefixesElsewhere = await _storage.CountElsewhereAsync(StorageKind.Prefixes);
+            RunnersElsewhere = await _storage.CountElsewhereAsync(StorageKind.Runners);
+        }
+    }
+
+    private void SyncStorage()
+    {
+        if (_storage is not null)
+        {
+            PrefixDirectoryText = _storage.Root(StorageKind.Prefixes);
+            HasPrefixDirectory = !_storage.IsDefault(StorageKind.Prefixes);
+            RunnerDirectoryText = _storage.Root(StorageKind.Runners);
+            HasRunnerDirectory = !_storage.IsDefault(StorageKind.Runners);
+        }
+    }
 
     // ---- Locale Emulator (Windows, docs/modules/03-prefix.md §7.2) ----
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1822", Justification = "Bound in XAML.")]
@@ -735,6 +856,7 @@ public sealed partial class SettingsPageViewModel : PageViewModel
                 LogTags = settings.Diagnostics.LogTags ?? string.Empty;
             }
             GamesDirectory = settings.Install.GamesDirectory;
+            SyncStorage();
             DeleteArchiveAfterExtract = settings.Install.DeleteArchiveAfterExtract;
             LocaleEmulatorPath = settings.LocaleEmulator.Path;
         }

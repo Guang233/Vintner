@@ -179,7 +179,7 @@ public sealed class RunnerDiscoveryTests : IDisposable
 
         var runners = RunnerDiscovery.Discover(new RunnerDiscoveryOptions
         {
-            ManagedRoot = managed,
+            ManagedRoots = [managed],
             SteamRoots = SteamLocator.FindRoots([steam, Path.Combine(_root, "nope")]),
             SystemCompatibilityToolDirectories = [system],
             CustomPaths = [custom],

@@ -97,7 +97,7 @@ public sealed partial class RunnerInstaller
 
         var typeDir = source.Component is { } component
             ? Path.Combine(Paths.ComponentsRoot, ComponentLayout.DirectoryName(component))
-            : Path.Combine(Paths.ManagedRoot, source.Type == RunnerType.Proton ? "proton" : "wine");
+            : Path.Combine(_runners.ManagedRoot, source.Type == RunnerType.Proton ? "proton" : "wine");
         var target = await ExtractAndPlaceAsync(archive, typeDir, top =>
         {
             var valid = source.Component is not null

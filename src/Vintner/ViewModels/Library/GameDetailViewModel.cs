@@ -17,7 +17,11 @@ using Vintner.ViewModels.Runtime;
 
 namespace Vintner.ViewModels.Library;
 
-public sealed record SessionRow(string Started, string Duration, string Note);
+/// <summary>A finished session. Time estimated from Steam can be removed but not changed.</summary>
+public sealed record SessionRow(PlaySession Session, string Started, string Duration, string Note)
+{
+    public bool CanEdit => Session.Source != SessionSource.SteamDelta;
+}
 
 public sealed record StatFact(string Label, string Value);
 
@@ -795,6 +799,31 @@ public sealed partial class GameDetailViewModel : ViewModelBase
         Rating = game.Rating;
     }
 
+    [RelayCommand]
+    private void AddSession() => _shell.ShowDialog(dialog => new SessionDialogViewModel(dialog, Item.Id, null, DateTimeOffset.Now, SaveSessionAsync));
+
+    [RelayCommand]
+    private void EditSession(SessionRow row) =>
+        _shell.ShowDialog(dialog => new SessionDialogViewModel(dialog, Item.Id, row.Session, DateTimeOffset.Now, SaveSessionAsync));
+
+    [RelayCommand]
+    private void DeleteSession(SessionRow row) => _shell.ShowDialog(dialog => new ConfirmDialogViewModel(
+        dialog,
+        Localizer.Instance["Session.Delete.Title"],
+        Format.Text("Session.Delete.Message", ("started", row.Started), ("duration", row.Duration)),
+        Localizer.Instance["Common.Delete"],
+        async _ =>
+        {
+            await _sessionRepository.DeleteAsync(row.Session.Id);
+            await _library.RefreshAsync(Item.Id);
+        }));
+
+    private async Task SaveSessionAsync(PlaySession session)
+    {
+        await _sessionRepository.ReviseAsync(session);
+        await _library.RefreshAsync(Item.Id);
+    }
+
     private async Task LoadSessionsAsync()
     {
         var sessions = await _sessionRepository.GetForGameAsync(Item.Id);
@@ -808,7 +837,7 @@ public sealed partial class GameDetailViewModel : ViewModelBase
                 { State: SessionState.Recovered } => Localizer.Instance["Detail.Sessions.Recovered"],
                 _ => string.Empty,
             };
-            Sessions.Add(new SessionRow(Format.DateTime(session.StartedAt), Format.Duration(session.DurationSeconds), note));
+            Sessions.Add(new SessionRow(session, Format.DateTime(session.StartedAt), Format.Duration(session.DurationSeconds), note));
         }
 
         SessionCount = Sessions.Count;
