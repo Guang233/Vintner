@@ -2853,4 +2853,7 @@
   <data name="Runtime.Updates.Automatic.Hint" xml:space="preserve">
     <value>检查已安装的运行器和图形组件有没有新版本，有就提示你，不会自动安装。</value>
   </data>
+  <data name="Task.Step.Restarting" xml:space="preserve">
+    <value>正在模拟重启以完成安装</value>
+  </data>
 </root>

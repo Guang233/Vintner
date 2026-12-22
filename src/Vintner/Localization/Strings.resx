@@ -2853,4 +2853,7 @@
   <data name="Runtime.Updates.Automatic.Hint" xml:space="preserve">
     <value>Looks for new versions of installed runners and graphics components and tells you. Nothing is installed by itself.</value>
   </data>
+  <data name="Task.Step.Restarting" xml:space="preserve">
+    <value>Restarting Windows to finish the installation</value>
+  </data>
 </root>

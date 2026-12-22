@@ -569,6 +569,39 @@ public sealed class RunnerAndPrefixServiceTests : IAsyncLifetime
         Assert.Equal("Prefix.Error.ComponentsWineOnly", Assert.IsType<RunnerException>(task.Error).UserMessage!.Key);
     }
 
+    [Theory]
+    [InlineData(1, 1)] // the restart finishes the setup
+    [InlineData(2, 2)] // its second part asks for another one
+    [InlineData(99, 3)] // an entry that keeps coming back
+    [InlineData(0, 0)]
+    public async Task An_installer_that_needs_a_restart_gets_one(int needed, int expected)
+    {
+        Assert.SkipUnless(OperatingSystem.IsLinux(), "Runners are Linux-only.");
+        AddFakeWine();
+        var wine = Path.Combine(_temp.Path, "data", "runners", "wine", "wine-test", "bin", "wine");
+        // The installer registers its second part; each "wineboot -r" uses up one restart.
+        await File.WriteAllTextAsync(wine, $$"""
+            #!/bin/sh
+            echo "$*" >> "$WINEPREFIX/calls.log"
+            key='[Software\\Microsoft\\Windows\\CurrentVersion\\RunOnce] 1797909556'
+            done=$(grep -c 'wineboot -r' "$WINEPREFIX/calls.log")
+            printf '%s\n' "$key" > "$WINEPREFIX/system.reg"
+            if [ "$done" -lt {{needed}} ]; then printf '%s\n' '"Setup"="C:\\part2.exe"' >> "$WINEPREFIX/system.reg"; fi
+            exit 194
+            """.Replace("exit 194", "case \"$*\" in *setup.exe*) exit 194;; esac", StringComparison.Ordinal), Ct);
+        var prefix = await Prefixes.CreateSharedAsync("Installer", RunnerRef.Default, Ct);
+        Directory.CreateDirectory(Path.Combine(prefix.Path, "drive_c", "windows"));
+        var installer = Path.Combine(_temp.Path, "setup.exe");
+        await File.WriteAllTextAsync(installer, "MZ", Ct);
+        var context = new FakeTaskContext();
+
+        Assert.Equal(194, await Prefixes.RunInstallerAsync(prefix, installer, context));
+
+        var calls = await File.ReadAllLinesAsync(Path.Combine(prefix.Path, "calls.log"), Ct);
+        Assert.Equal(expected, calls.Count(c => c == "wineboot -r"));
+        Assert.Equal(expected, context.Lines.Count(l => l.StartsWith("Waiting for a restart: RunOnce \"Setup\"", StringComparison.Ordinal)));
+    }
+
     private void AddRunner(string name, string? source = null, string? tag = null, string variant = "x86_64", string? version = null)
     {
         var dir = Path.Combine(_temp.Path, "data", "runners", "proton", name);

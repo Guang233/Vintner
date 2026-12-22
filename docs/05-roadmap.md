@@ -101,7 +101,6 @@ Bangumi 已在 M3 完成。留待后续：
 - IGDB（需要用户自行申请 Twitch 凭据）；
 - 光盘镜像（P2）；
 - 安装到 Prefix 外的盘符映射（M04 §3.2）；
-- 安装程序要求重启时的 `wineboot -r`；
 - 将 compatdata 复制为 Vintner 自有 Prefix（目前只支持复用）；
 - 一键下载 Noto CJK 字体。
 
@@ -110,6 +109,7 @@ Bangumi 已在 M3 完成。留待后续：
 - 数据看板（M08 §4）✅ 见 [M08 §4.3](modules/08-playtime.md)；
 - 收藏夹/智能收藏夹 ✅（[M01 §3](modules/01-library.md)）、批量添加 ✅（M01 §2.1）、快捷方式 ✅、命令行与单实例 ✅（M01 §5.3）；
 - Wine 运行器与组件管理（DXVK/VKD3D-Proton）✅ 见 [M02 §8](modules/02-runners.md)；
+- 安装程序要求重启时自动模拟重启 ✅ 见 [M04 §3.3](modules/04-installation.md)；
 - 运行器检查更新与清理旧版本 ✅ 见 [M02 §5](modules/02-runners.md)；
 - 自定义 Prefix 模板 ✅ 见 [M03 §4.1](modules/03-prefix.md)；
 - 首次启动向导 ✅ 见 [UI 设计 §4.12](06-ui-design.md)；导入导出 ✅ 见 [M01 §7](modules/01-library.md)；

@@ -2853,4 +2853,7 @@
   <data name="Runtime.Updates.Automatic.Hint" xml:space="preserve">
     <value>インストール済みのランナーとグラフィックスコンポーネントの新しいバージョンを確認して知らせます。自動ではインストールしません。</value>
   </data>
+  <data name="Task.Step.Restarting" xml:space="preserve">
+    <value>インストールを完了するため再起動しています</value>
+  </data>
 </root>

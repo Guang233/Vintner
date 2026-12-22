@@ -27,6 +27,8 @@ public enum PrefixTool
 /// </summary>
 public sealed partial class PrefixService : ILaunchContextProvider
 {
+    private const int MaxRestarts = 3;
+
     private readonly IPrefixRepository _prefixes;
     private readonly LibraryService _library;
     private readonly RunnerService _runners;
@@ -211,8 +213,48 @@ public sealed partial class PrefixService : ILaunchContextProvider
             ctx.Log,
             ctx.CancellationToken).ConfigureAwait(false);
         await WaitForWineServerAsync(context, ctx.CancellationToken).ConfigureAwait(false);
+        await RestartIfPendingAsync(context, env, ctx).ConfigureAwait(false);
         Changed?.Invoke(this, EventArgs.Empty);
         return result.ExitCode;
+    }
+
+    /// <summary>
+    /// Restarts Windows (<c>wineboot -r</c>) while an installer left work for the next start, so a
+    /// setup in two parts finishes now rather than when the game is first launched. A failure is
+    /// only logged: Wine does the same work at its next start.
+    /// </summary>
+    private async Task RestartIfPendingAsync(RunnerLaunchContext context, IReadOnlyDictionary<string, string> environment, ITaskContext ctx)
+    {
+        // The second part may ask for another restart; an entry that keeps coming back must not loop forever.
+        for (var i = 0; i < MaxRestarts && PrefixLayout.WinePrefix(context.Prefix.Path) is { } winePrefix; i++)
+        {
+            var pending = PendingRestart.Find(winePrefix);
+            if (pending.Count == 0)
+            {
+                return;
+            }
+
+            ctx.ReportProgress(null, LocalizableText.Of("Task.Step.Restarting"));
+            foreach (var item in pending)
+            {
+                ctx.Log($"Waiting for a restart: {item}");
+            }
+
+            var (command, env) = RunnerCommand.Run(context, "wineboot", ["-r"]);
+            foreach (var (name, value) in environment)
+            {
+                env.TryAdd(name, value);
+            }
+
+            ctx.Log("$ " + ShellWords.Join(command));
+            var result = await _processes.RunAsync(new ProcessSpec { Command = command, EnvironmentSet = env }, ctx.Log, ctx.CancellationToken).ConfigureAwait(false);
+            await WaitForWineServerAsync(context, ctx.CancellationToken).ConfigureAwait(false);
+            if (result.ExitCode != 0)
+            {
+                ctx.Log($"wineboot -r failed with code {result.ExitCode}; the work is done at the next start instead.");
+                return;
+            }
+        }
     }
 
     public async Task<Prefix> CreateSharedAsync(string name, RunnerRef runner, CancellationToken cancellationToken = default)
