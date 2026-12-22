@@ -90,6 +90,11 @@ public sealed class LibraryTests
         AppFixture.Pump();
         Assert.Equal(["Stardew Valley"], library.Visible.Select(v => v.Title));
 
+        library.SearchText = "nothing is called this";
+        AppFixture.Pump();
+        AppFixture.SaveScreenshot(window, "library-no-results-dark-zh");
+        Assert.Contains("没有符合条件的游戏", AppFixture.VisibleTexts(window));
+
         library.SearchText = string.Empty;
         library.SelectedFilter = library.Filters.Single(f => (LibraryFilter)f.Value == LibraryFilter.Favorites);
         AppFixture.Pump();

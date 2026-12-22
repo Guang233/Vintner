@@ -247,7 +247,7 @@
     <value>Add game folder…</value>
   </data>
   <data name="Library.NoResults" xml:space="preserve">
-    <value>No games match the current filter.</value>
+    <value>No matching games</value>
   </data>
   <data name="Library.Picker.File" xml:space="preserve">
     <value>Select the game executable</value>
@@ -3221,5 +3221,8 @@
   </data>
   <data name="Settings.About.Source" xml:space="preserve">
     <value>Source code</value>
+  </data>
+  <data name="Library.NoResults.Description" xml:space="preserve">
+    <value>Try other words or loosen the filters.</value>
   </data>
 </root>

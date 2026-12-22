@@ -277,6 +277,7 @@ internal sealed class AppFixture : IDisposable
     {
         // As Vintner does when it quits.
         Services.GetRequiredService<Vintner.Core.Tracking.GameSessionService>().StopTrackingAsync().GetAwaiter().GetResult();
+        Vintner.Localization.Localizer.Instance.ForgetSubscribers();
         ((IAsyncDisposable)Host).DisposeAsync().AsTask().GetAwaiter().GetResult();
         SqliteConnection.ClearAllPools();
         try

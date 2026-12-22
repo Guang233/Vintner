@@ -112,6 +112,7 @@
                 <Panel anim:Reveal.Kind="Step" anim:Reveal.Key="{Binding StepIndex}">
                     <!-- 1. Welcome and language -->
                     <StackPanel Spacing="10" IsVisible="{Binding IsWelcome}">
+                        <controls:Mascot Mood="Hello" Width="72" Height="72" HorizontalAlignment="Left" Margin="-6,0,0,0" />
                         <TextBlock Classes="StepTitle" Text="{loc:Loc Onboarding.Welcome.Title}" />
                         <TextBlock Classes="Body" Text="{loc:Loc Onboarding.Welcome.Body}" />
                         <ListBox ItemsSource="{Binding Settings.Languages}" SelectedItem="{Binding Settings.SelectedLanguage}" Margin="-14,6,-14,0">
@@ -238,7 +239,7 @@
 
                     <!-- 6. Done -->
                     <StackPanel Spacing="10" IsVisible="{Binding IsDone}">
-                        <mi:MaterialIcon Kind="CheckCircleOutline" Width="40" Height="40" HorizontalAlignment="Left" Foreground="{DynamicResource VtStatusSuccessFg}" />
+                        <controls:Mascot Mood="Happy" Width="72" Height="72" HorizontalAlignment="Left" Margin="-6,0,0,0" />
                         <TextBlock Classes="StepTitle" Text="{loc:Loc Onboarding.Done.Title}" />
                         <TextBlock Classes="Body" Text="{loc:Loc Onboarding.Done.Body}" />
                     </StackPanel>

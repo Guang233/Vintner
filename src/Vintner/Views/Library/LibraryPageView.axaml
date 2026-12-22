@@ -176,7 +176,7 @@
 
             <Panel Grid.Row="2">
                 <controls:EmptyState IsVisible="{Binding IsLibraryEmpty}"
-                                     Icon="GamepadVariantOutline"
+                                     Mascot="Curious"
                                      Title="{loc:Loc Library.Empty.Title}"
                                      Description="{loc:Loc Library.Empty.Description}">
                     <StackPanel Orientation="Horizontal" Spacing="8">
@@ -185,8 +185,8 @@
                     </StackPanel>
                 </controls:EmptyState>
 
-                <TextBlock IsVisible="{Binding HasNoResults}" Text="{loc:Loc Library.NoResults}"
-                           Opacity="0.6" HorizontalAlignment="Center" Margin="0,48,0,0" />
+                <controls:EmptyState IsVisible="{Binding HasNoResults}" Mascot="Searching" Title="{loc:Loc Library.NoResults}"
+                                     Description="{loc:Loc Library.NoResults.Description}" />
 
                 <!-- Grid view -->
                 <!-- The cards are sized (LibraryPageView.CoverWidthFor) so the columns always fill the row. -->

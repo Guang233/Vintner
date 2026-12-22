@@ -27,6 +27,16 @@ public class EmptyState : ContentControl
     public static readonly StyledProperty<string?> DescriptionProperty =
         AvaloniaProperty.Register<EmptyState, string?>(nameof(Description));
 
+    /// <summary>Shows the mascot instead of the icon.</summary>
+    public static readonly StyledProperty<MascotMood?> MascotProperty =
+        AvaloniaProperty.Register<EmptyState, MascotMood?>(nameof(Mascot));
+
+    public MascotMood? Mascot
+    {
+        get => GetValue(MascotProperty);
+        set => SetValue(MascotProperty, value);
+    }
+
     public MaterialIconKind Icon
     {
         get => GetValue(IconProperty);
@@ -49,6 +59,11 @@ public class EmptyState : ContentControl
     {
         base.OnApplyTemplate(e);
         _badge = e.NameScope.Find<Visual>("PART_Badge");
+        if (Mascot is { } mood && e.NameScope.Find<Mascot>("PART_Mascot") is { } mascot)
+        {
+            mascot.Mood = mood;
+        }
+
         _text = e.NameScope.Find<Visual>("PART_Text");
         _actions = e.NameScope.Find<Visual>("PART_Actions");
     }

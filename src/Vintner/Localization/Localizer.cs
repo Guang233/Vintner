@@ -42,6 +42,12 @@ public sealed class Localizer
         CultureChanged?.Invoke(this, EventArgs.Empty);
     }
 
+    /// <summary>
+    /// For tests, which start one app after another in the same process: the view models of
+    /// an app that is gone must not react to a language change in the next one.
+    /// </summary>
+    internal void ForgetSubscribers() => CultureChanged = null;
+
     /// <summary>Returns the translated string, falling back to English, then to the key itself.</summary>
     public string Get(string key) => Resources.GetString(key, Culture) ?? key;
 

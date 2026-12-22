@@ -9,12 +9,16 @@
         <Setter Property="Template">
             <ControlTemplate>
                 <StackPanel MaxWidth="440" Spacing="12" HorizontalAlignment="Center">
-                    <Border Name="PART_Badge" Width="88" Height="88" CornerRadius="44" HorizontalAlignment="Center"
-                            Background="{DynamicResource VtAccentSubtle}">
-                        <mi:MaterialIcon Width="44" Height="44"
-                                         Kind="{TemplateBinding Icon}"
-                                         Foreground="{DynamicResource VtTextAccent}" />
-                    </Border>
+                    <Panel Name="PART_Badge" HorizontalAlignment="Center">
+                        <Border Width="88" Height="88" CornerRadius="44" Background="{DynamicResource VtAccentSubtle}"
+                                IsVisible="{Binding Mascot, RelativeSource={RelativeSource TemplatedParent}, Converter={x:Static ObjectConverters.IsNull}}">
+                            <mi:MaterialIcon Width="44" Height="44"
+                                             Kind="{TemplateBinding Icon}"
+                                             Foreground="{DynamicResource VtTextAccent}" />
+                        </Border>
+                        <controls:Mascot Name="PART_Mascot" Width="112" Height="112"
+                                         IsVisible="{Binding Mascot, RelativeSource={RelativeSource TemplatedParent}, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    </Panel>
                     <StackPanel Name="PART_Text" Margin="0,8,0,0" Spacing="12">
                         <TextBlock HorizontalAlignment="Center"
                                    FontSize="20"
@@ -26,6 +30,7 @@
                                    Foreground="{DynamicResource VtTextSecondary}"
                                    TextAlignment="Center"
                                    TextWrapping="Wrap"
+                                   IsVisible="{Binding Description, RelativeSource={RelativeSource TemplatedParent}, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
                                    Text="{TemplateBinding Description}" />
                     </StackPanel>
                     <ContentPresenter Name="PART_Actions" Margin="0,8,0,0"

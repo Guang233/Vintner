@@ -247,7 +247,7 @@
     <value>选择游戏文件夹…</value>
   </data>
   <data name="Library.NoResults" xml:space="preserve">
-    <value>没有符合条件的游戏。</value>
+    <value>没有符合条件的游戏</value>
   </data>
   <data name="Library.Picker.File" xml:space="preserve">
     <value>选择游戏的可执行文件</value>
@@ -3221,5 +3221,8 @@
   </data>
   <data name="Settings.About.Source" xml:space="preserve">
     <value>源代码</value>
+  </data>
+  <data name="Library.NoResults.Description" xml:space="preserve">
+    <value>换个关键词，或者放宽筛选条件试试。</value>
   </data>
 </root>

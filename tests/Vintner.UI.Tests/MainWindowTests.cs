@@ -145,6 +145,7 @@ public sealed class MainWindowTests
 
         var texts = AppFixture.VisibleTexts(window).ToList();
         Assert.Contains("还没有游戏", texts);
+        AppFixture.SaveScreenshot(window, "library-empty-zh");
         Assert.DoesNotContain("Your library is empty", texts);
     });
 

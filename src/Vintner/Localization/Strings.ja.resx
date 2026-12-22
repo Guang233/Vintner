@@ -247,7 +247,7 @@
     <value>ゲームフォルダーを選択…</value>
   </data>
   <data name="Library.NoResults" xml:space="preserve">
-    <value>条件に一致するゲームはありません。</value>
+    <value>条件に合うゲームがありません</value>
   </data>
   <data name="Library.Picker.File" xml:space="preserve">
     <value>ゲームの実行ファイルを選択</value>
@@ -3221,5 +3221,8 @@
   </data>
   <data name="Settings.About.Source" xml:space="preserve">
     <value>ソースコード</value>
+  </data>
+  <data name="Library.NoResults.Description" xml:space="preserve">
+    <value>別の言葉で検索するか、絞り込みをゆるめてみてください。</value>
   </data>
 </root>
