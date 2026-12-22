@@ -143,6 +143,13 @@ public sealed partial class OnboardingViewModel : ViewModelBase
         }
     }
 
+    /// <summary>Back to the first step, to show the wizard once more.</summary>
+    public void Restart()
+    {
+        _runtimeLoaded = false;
+        StepIndex = 0;
+    }
+
     [RelayCommand]
     private void Next()
     {

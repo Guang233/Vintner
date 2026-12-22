@@ -3225,4 +3225,10 @@
   <data name="Library.NoResults.Description" xml:space="preserve">
     <value>別の言葉で検索するか、絞り込みをゆるめてみてください。</value>
   </data>
+  <data name="Settings.Developer.Onboarding" xml:space="preserve">
+    <value>初回ウィザードを表示</value>
+  </data>
+  <data name="Settings.Developer.Mascot" xml:space="preserve">
+    <value>マスコット</value>
+  </data>
 </root>

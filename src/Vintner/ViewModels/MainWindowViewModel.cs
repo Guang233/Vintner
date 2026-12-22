@@ -43,6 +43,11 @@ public sealed partial class MainWindowViewModel : ViewModelBase
             Onboarding = null;
             ActivePage = result.OpenSettings ? settingsPage : library;
         };
+        settingsPage.OnboardingRequested += (_, _) =>
+        {
+            onboarding.Restart();
+            Onboarding = onboarding;
+        };
         ShowOnboardingIfNewAsync(settings, libraryService, onboarding).Forget();
 
         _settings = settings;

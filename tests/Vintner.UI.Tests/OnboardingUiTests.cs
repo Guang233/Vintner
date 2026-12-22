@@ -75,6 +75,18 @@ public sealed class OnboardingUiTests
         Assert.False(main.HasOnboarding);
         Assert.True(app.Settings.Current.OnboardingCompleted);
         Assert.IsType<Vintner.ViewModels.Library.LibraryPageViewModel>(main.ActivePage);
+
+        // The developer page shows it again, from the start.
+        var settings = app.Services.GetRequiredService<SettingsPageViewModel>();
+        main.ActivePage = settings;
+        settings.SelectedCategory = settings.Categories.FirstOrDefault(c => c.Value is "developer") ?? settings.SelectedCategory;
+        AppFixture.Pump();
+        AppFixture.SaveScreenshot(window, "settings-developer-dark-zh");
+        settings.ShowOnboardingCommand.Execute(null);
+        Assert.True(main.HasOnboarding);
+        Assert.True(wizard.IsWelcome);
+        await wizard.SkipCommand.ExecuteAsync(null);
+        Assert.False(main.HasOnboarding);
     });
 
     [Fact]

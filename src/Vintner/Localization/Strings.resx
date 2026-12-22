@@ -3225,4 +3225,10 @@
   <data name="Library.NoResults.Description" xml:space="preserve">
     <value>Try other words or loosen the filters.</value>
   </data>
+  <data name="Settings.Developer.Onboarding" xml:space="preserve">
+    <value>Show the first-run wizard</value>
+  </data>
+  <data name="Settings.Developer.Mascot" xml:space="preserve">
+    <value>Mascot</value>
+  </data>
 </root>

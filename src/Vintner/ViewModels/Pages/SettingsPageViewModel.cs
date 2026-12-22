@@ -859,6 +859,12 @@ public sealed partial class SettingsPageViewModel : PageViewModel
         Services.UiShell.OpenFolder(path);
     }
 
+    /// <summary>The first-run wizard should be shown again (developer page).</summary>
+    public event EventHandler? OnboardingRequested;
+
+    [RelayCommand]
+    private void ShowOnboarding() => OnboardingRequested?.Invoke(this, EventArgs.Empty);
+
     [RelayCommand]
     private void RunDemoTask() => _tasks.Enqueue(new BackgroundTaskRequest
     {

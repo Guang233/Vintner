@@ -603,7 +603,17 @@
                         <StackPanel Orientation="Horizontal" Spacing="8">
                             <Button Content="{loc:Loc Settings.Developer.DemoTask}" Command="{Binding RunDemoTaskCommand}" />
                             <Button Content="{loc:Loc Settings.Developer.DemoFailingTask}" Command="{Binding RunFailingDemoTaskCommand}" />
+                            <Button Content="{loc:Loc Settings.Developer.Onboarding}" Command="{Binding ShowOnboardingCommand}" />
                         </StackPanel>
+                        <TextBlock Classes="GroupLabel" Text="{loc:Loc Settings.Developer.Mascot}" Margin="4,20,0,8" />
+                        <controls:Island Padding="24">
+                            <StackPanel Orientation="Horizontal" Spacing="24" HorizontalAlignment="Center">
+                                <controls:Mascot Mood="Hello" Width="112" Height="112" />
+                                <controls:Mascot Mood="Curious" Width="112" Height="112" />
+                                <controls:Mascot Mood="Searching" Width="112" Height="112" />
+                                <controls:Mascot Mood="Happy" Width="112" Height="112" />
+                            </StackPanel>
+                        </controls:Island>
                     </StackPanel>
                 </StackPanel>
                 </Grid>

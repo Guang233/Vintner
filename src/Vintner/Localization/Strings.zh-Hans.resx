@@ -3225,4 +3225,10 @@
   <data name="Library.NoResults.Description" xml:space="preserve">
     <value>换个关键词，或者放宽筛选条件试试。</value>
   </data>
+  <data name="Settings.Developer.Onboarding" xml:space="preserve">
+    <value>显示首次启动向导</value>
+  </data>
+  <data name="Settings.Developer.Mascot" xml:space="preserve">
+    <value>小角色</value>
+  </data>
 </root>

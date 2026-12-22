@@ -1,7 +1,12 @@
+using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Styling;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
+using Vintner.Animation;
 using Vintner.Services;
 
 namespace Vintner.Controls;
@@ -23,23 +28,50 @@ public enum MascotMood
 
 /// <summary>
 /// The drop of wine from Vintner's icon as a character, with a blush and an expression
-/// (docs/06-ui-design.md §2). For friendly moments only; never beside errors or crashes.
+/// (docs/06-ui-design.md §2, §6.2). For friendly moments only; never beside errors or crashes.
+/// It performs when it appears and now and then after that, and laughs when clicked. In between
+/// it stands still and asks for no frames, so a window left open costs nothing.
 /// </summary>
 public sealed class Mascot : Control
 {
+    private const double Ground = 224;
+    private const double Height0 = 191;
+    private const double Center = 128;
+
+    /// <summary>Lets the page arrive first.</summary>
+    private const double AppearDelay = 0.35;
+
+    /// <summary>Two blinks, then the performance again.</summary>
+    private const int RestsPerAct = 3;
+
+    private static readonly TimeSpan Rest = TimeSpan.FromSeconds(3.2);
     private static readonly IBrush LightBody = new SolidColorBrush(Color.FromRgb(0x86, 0x29, 0x4F)).ToImmutable();
     private static readonly IBrush DarkBody = new SolidColorBrush(Color.FromRgb(0xB5, 0x47, 0x72)).ToImmutable();
     private static readonly IBrush Eyes = new SolidColorBrush(Color.FromRgb(0xFF, 0xF3, 0xEE)).ToImmutable();
     private static readonly IBrush Blush = new SolidColorBrush(Color.FromRgb(0xF0, 0x8C, 0xA4)).ToImmutable();
     private static readonly IPen Lid = new Pen(Eyes, 12, lineCap: PenLineCap.Round).ToImmutable();
-    private static readonly Geometry Body = StreamGeometry.Parse(AppIcon.Body);
-    private static readonly Geometry Lids = StreamGeometry.Parse("M80 160Q97 136 114 160M142 160Q159 136 176 160");
+
+    /// <summary>The start of <see cref="AppIcon.Body"/>, then three points for each curve.</summary>
+    private static readonly Point[] Outline = ParseOutline(AppIcon.Body);
 
     public static readonly StyledProperty<MascotMood> MoodProperty = AvaloniaProperty.Register<Mascot, MascotMood>(nameof(Mood));
 
-    static Mascot() => AffectsRender<Mascot>(MoodProperty);
+    private readonly DispatcherTimer _rest;
+    private readonly List<Visual> _watched = [];
+    private MascotPose _pose = MascotPose.Upright;
+    private MascotPose _from;
+    private MascotAct? _act;
+    private double _time;
+    private TimeSpan? _lastFrame;
+    private bool _frameRequested;
+    private int _rests;
 
-    public Mascot() => ActualThemeVariantChanged += (_, _) => InvalidateVisual();
+    public Mascot()
+    {
+        _rest = new DispatcherTimer { Interval = Rest };
+        _rest.Tick += (_, _) => OnRested();
+        ActualThemeVariantChanged += (_, _) => InvalidateVisual();
+    }
 
     public MascotMood Mood
     {
@@ -47,32 +79,253 @@ public sealed class Mascot : Control
         set => SetValue(MoodProperty, value);
     }
 
+    /// <summary>How it stands right now.</summary>
+    internal MascotPose Pose
+    {
+        get => _pose;
+        set => SetPose(value);
+    }
+
+    internal bool IsPerforming => _act is not null;
+
+    private bool CanMove => IsEffectivelyVisible && TopLevel.GetTopLevel(this) is not null && !Motion.Reduced && !Choreo.IsInstant(this);
+
+    /// <summary>The still pose of a mood, also what is shown with reduced motion.</summary>
+    internal static MascotPose RestOf(MascotMood mood) => mood switch
+    {
+        MascotMood.Curious => new MascotPose(Turn: -12),
+        MascotMood.Searching => new MascotPose(LookX: 18),
+        MascotMood.Happy => new MascotPose(Smile: 1),
+        _ => MascotPose.Upright,
+    };
+
+    internal static MascotAct ActOf(MascotMood mood) => mood switch
+    {
+        MascotMood.Curious => MascotActs.Curious,
+        MascotMood.Searching => MascotActs.Searching,
+        MascotMood.Happy => MascotActs.Happy,
+        _ => MascotActs.Hello,
+    };
+
     public override void Render(DrawingContext context)
     {
-        // The shape is drawn on a 256 px grid with some room around it, enough for the tilt.
+        // Some room around the shape, enough for the tilt; jumps may leave the bounds.
         var scale = Math.Min(Bounds.Width, Bounds.Height) / 212;
-        var tilt = Mood == MascotMood.Curious ? Matrix.CreateRotation(-12 * Math.PI / 180) : Matrix.Identity;
+        var pose = _pose;
         using (context.PushTransform(
-            Matrix.CreateTranslation(-128, -128) * tilt * Matrix.CreateScale(scale, scale) * Matrix.CreateTranslation(Bounds.Width / 2, Bounds.Height / 2)))
+            Matrix.CreateTranslation(-Center, -Center - pose.Hop)
+            * Matrix.CreateRotation(pose.Turn * Math.PI / 180)
+            * Matrix.CreateScale(scale, scale)
+            * Matrix.CreateTranslation(Bounds.Width / 2, Bounds.Height / 2)))
         {
-            context.DrawGeometry(ActualThemeVariant == ThemeVariant.Dark ? DarkBody : LightBody, null, Body);
-            var look = Mood == MascotMood.Searching ? 18 : 0;
-            if (Mood == MascotMood.Happy)
-            {
-                context.DrawGeometry(null, Lid, Lids);
-            }
-            else
-            {
-                context.DrawEllipse(Eyes, null, new Point(97 + look, 153), 13, 20.5);
-                context.DrawEllipse(Eyes, null, new Point(159 + look, 153), 13, 20.5);
-            }
+            var body = BodyOf(pose);
+            context.DrawGeometry(ActualThemeVariant == ThemeVariant.Dark ? DarkBody : LightBody, null, body);
+            DrawEye(context, pose, 97);
+            DrawEye(context, pose, 159);
 
             // The cheeks turn with the face; the far one goes a little around the edge.
-            using (context.PushGeometryClip(Body))
+            using (context.PushGeometryClip(body))
             {
-                context.DrawEllipse(Blush, null, new Point(72 + look, 182), 13, 8);
-                context.DrawEllipse(Blush, null, new Point(184 + look, 182), 13, 8);
+                context.DrawEllipse(Blush, null, Soft(pose, new Point(72 + pose.LookX, 182 + (pose.LookY / 2))), 13, 8);
+                context.DrawEllipse(Blush, null, Soft(pose, new Point(184 + pose.LookX, 182 + (pose.LookY / 2))), 13, 8);
             }
         }
+    }
+
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+
+        // Pages and wizard steps are hidden and shown again around it, which only they notice.
+        _watched.AddRange(this.GetSelfAndVisualAncestors());
+        foreach (var visual in _watched)
+        {
+            visual.PropertyChanged += OnVisibilityChanged;
+        }
+
+        Appear();
+    }
+
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        foreach (var visual in _watched)
+        {
+            visual.PropertyChanged -= OnVisibilityChanged;
+        }
+
+        _watched.Clear();
+        Stop();
+        base.OnDetachedFromVisualTree(e);
+    }
+
+    private void OnVisibilityChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
+    {
+        if (e.Property == IsVisibleProperty)
+        {
+            Appear();
+        }
+    }
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == MoodProperty)
+        {
+            Appear();
+        }
+    }
+
+    protected override void OnPointerPressed(PointerPressedEventArgs e)
+    {
+        base.OnPointerPressed(e);
+        if (CanMove && e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+        {
+            Play(MascotActs.Poked);
+        }
+    }
+
+    private void Appear()
+    {
+        Stop();
+        _rests = 0;
+        if (CanMove)
+        {
+            Play(ActOf(Mood), AppearDelay);
+        }
+    }
+
+    private void Stop()
+    {
+        _rest.Stop();
+        _act = null;
+        SetPose(RestOf(Mood));
+    }
+
+    private void Play(MascotAct act, double delay = 0)
+    {
+        _rest.Stop();
+        _from = _pose;
+        _act = act;
+        _time = -delay;
+        _lastFrame = null;
+        RequestFrame();
+    }
+
+    private void OnRested()
+    {
+        if (!CanMove)
+        {
+            Stop();
+            return;
+        }
+
+        // Nobody is looking at a window in the background.
+        if (TopLevel.GetTopLevel(this) is Window { IsActive: false })
+        {
+            return;
+        }
+
+        _rests++;
+        Play(_rests % RestsPerAct == 0 ? ActOf(Mood) : MascotActs.Blinks);
+    }
+
+    private void RequestFrame()
+    {
+        if (!_frameRequested && TopLevel.GetTopLevel(this) is { } top)
+        {
+            _frameRequested = true;
+            top.RequestAnimationFrame(OnFrame);
+        }
+    }
+
+    private void OnFrame(TimeSpan now)
+    {
+        _frameRequested = false;
+        if (_act is not { } act)
+        {
+            return;
+        }
+
+        if (!CanMove)
+        {
+            Stop();
+            return;
+        }
+
+        // The first frame only records the time; a stalled window goes on where it was.
+        _time += Math.Min((now - (_lastFrame ?? now)).TotalSeconds, 0.05);
+        _lastFrame = now;
+        SetPose(act.PoseAt(_time, _from, RestOf(Mood)));
+        if (_time < act.Seconds)
+        {
+            RequestFrame();
+            return;
+        }
+
+        _act = null;
+        _rest.Start();
+    }
+
+    private void SetPose(MascotPose pose)
+    {
+        if (_pose != pose)
+        {
+            _pose = pose;
+            InvalidateVisual();
+        }
+    }
+
+    private static void DrawEye(DrawingContext context, MascotPose pose, double x)
+    {
+        var center = Soft(pose, new Point(x + pose.LookX, 153 + pose.LookY));
+        if (pose.Smile > 0.5)
+        {
+            var rise = 24 * ((pose.Smile * 2) - 1);
+            var lid = new StreamGeometry();
+            using (var path = lid.Open())
+            {
+                path.BeginFigure(center + new Point(-17, 7), isFilled: false);
+                path.QuadraticBezierTo(center + new Point(0, 7 - rise), center + new Point(17, 7));
+                path.EndFigure(isClosed: false);
+            }
+
+            context.DrawGeometry(null, Lid, lid);
+            return;
+        }
+
+        var open = Math.Min(pose.Eyes, 1 - (pose.Smile * 2));
+        context.DrawEllipse(Eyes, null, center, 13, Math.Max(20.5 * open, 3.5));
+    }
+
+    private static StreamGeometry BodyOf(MascotPose pose)
+    {
+        var body = new StreamGeometry();
+        using var path = body.Open();
+        path.BeginFigure(Soft(pose, Outline[0]), isFilled: true);
+        for (var i = 1; i < Outline.Length; i += 3)
+        {
+            path.CubicBezierTo(Soft(pose, Outline[i]), Soft(pose, Outline[i + 1]), Soft(pose, Outline[i + 2]));
+        }
+
+        path.EndFigure(isClosed: true);
+        return body;
+    }
+
+    /// <summary>Where a point of the body goes when it stretches and bends; the higher up, the further.</summary>
+    private static Point Soft(MascotPose pose, Point point)
+    {
+        var height = Ground - point.Y;
+        var share = height / Height0;
+        return new Point(
+            Center + ((point.X - Center) / Math.Sqrt(pose.Stretch)) + (pose.Bend * share * share),
+            Ground - (height * pose.Stretch));
+    }
+
+    private static Point[] ParseOutline(string path)
+    {
+        var numbers = path.Split(['M', 'C', 'Z', ' '], StringSplitOptions.RemoveEmptyEntries)
+            .Select(n => double.Parse(n, CultureInfo.InvariantCulture))
+            .ToArray();
+        return [.. numbers.Chunk(2).Select(p => new Point(p[0], p[1]))];
     }
 }
