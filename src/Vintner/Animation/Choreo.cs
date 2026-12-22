@@ -2,29 +2,33 @@ using System.Runtime.CompilerServices;
 using Avalonia;
 using Avalonia.Animation;
 using Avalonia.Animation.Easings;
+using Avalonia.Controls;
 using Avalonia.Data;
 using Avalonia.Diagnostics;
+using Avalonia.Media;
 using Avalonia.Media.Transformation;
 using Avalonia.Threading;
 
 namespace Vintner.Animation;
 
 /// <summary>
-/// One designed entrance: where an element comes from (offset, scale, opacity), which spring
+/// One designed entrance: where an element comes from (offset, scale, opacity), which curve
 /// carries the movement and how long the fade takes. Each place in the app has its own
 /// (docs/06-ui-design.md §6.1); this only describes them, <see cref="Choreo"/> plays them.
 /// </summary>
-/// <param name="Spring">Carries offset and scale; the fade has its own, shorter clock.</param>
+/// <param name="Curve">Carries offset and scale; the fade has its own, shorter clock.</param>
 /// <param name="Fade">How long the opacity takes to reach 1.</param>
+/// <param name="AsPicture">For whole pages: the content of the (content) control is drawn once and moved as a picture.</param>
 public sealed record Entrance(
-    SpringCurve Spring,
+    SettlingCurve Curve,
     TimeSpan Fade,
     double X = 0,
     double Y = 0,
     double Scale = 1,
     double Opacity = 0,
     double Rotate = 0,
-    RelativePoint? Origin = null)
+    RelativePoint? Origin = null,
+    bool AsPicture = false)
 {
     public bool Moves => X != 0 || Y != 0 || Scale != 1 || Rotate != 0;
 
@@ -90,11 +94,18 @@ public static class Choreo
             transitions.Add(new TransformOperationsTransition
             {
                 Property = Visual.RenderTransformProperty,
-                Duration = entrance.Spring.Duration,
+                Duration = entrance.Curve.Duration,
                 Delay = delay,
-                Easing = entrance.Spring,
+                Easing = entrance.Curve,
             });
-            length = TimeSpan.FromTicks(Math.Max(length.Ticks, (delay + entrance.Spring.Duration).Ticks));
+            length = TimeSpan.FromTicks(Math.Max(length.Ticks, (delay + entrance.Curve.Duration).Ticks));
+        }
+
+        // Not the visual itself: its own opacity and transform would have the picture redrawn every frame.
+        if (entrance is { AsPicture: true, Moves: true } && !reduced && visual is ContentControl { Presenter: { } content })
+        {
+            state.Picture = content;
+            content.CacheMode ??= new BitmapCache();
         }
 
         visual.Opacity = entrance.Opacity;
@@ -134,6 +145,9 @@ public static class Choreo
         public required bool HadLocalTransitions { get; init; }
 
         public IDisposable? Timer { get; set; }
+
+        /// <summary>What is drawn from a picture meanwhile.</summary>
+        public Visual? Picture { get; set; }
     }
 
     private static readonly ConditionalWeakTable<Visual, State> States = [];
@@ -149,6 +163,7 @@ public static class Choreo
     {
         state.Timer?.Dispose();
         States.Remove(visual);
+        state.Picture?.ClearValue(Visual.CacheModeProperty);
         if (state.HadLocalTransitions)
         {
             visual.Transitions = state.LocalTransitions;

@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Globalization;
 using System.Text.RegularExpressions;
 using Avalonia;
@@ -73,9 +74,12 @@ public sealed partial class StatFigure : TextBlock
         }
     }
 
+    private long _loaded;
+
     protected override void OnLoaded(RoutedEventArgs e)
     {
         base.OnLoaded(e);
+        _loaded = Stopwatch.GetTimestamp();
         _from = null;
         Count();
     }
@@ -91,7 +95,7 @@ public sealed partial class StatFigure : TextBlock
         }
 
         SetValue(CountProperty, 0.0);
-        Transitions = [new DoubleTransition { Property = CountProperty, Duration = Moves.CountDuration, Easing = CountEasing }];
+        Transitions = [new DoubleTransition { Property = CountProperty, Duration = Moves.CountDuration, Delay = Moves.FiguresDelay(_loaded), Easing = CountEasing }];
         SetValue(CountProperty, 1.0);
     }
 

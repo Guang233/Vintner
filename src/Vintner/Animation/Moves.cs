@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using Avalonia;
 
 namespace Vintner.Animation;
@@ -12,10 +13,10 @@ public static class Moves
     // ---- Navigation ----
 
     /// <summary>
-    /// A page from the sidebar: rises 14 px, as if the sidebar item below (or above) pushed it
-    /// into place; critically damped, no bounce, because pages are large.
+    /// A page from the sidebar: rises 22 px, as if the sidebar item below (or above) pushed it
+    /// into place; on the glide curve, because pages are large.
     /// </summary>
-    public static Entrance PageDown { get; } = new(new SpringCurve(0.42, 1.0), TimeSpan.FromMilliseconds(200), Y: 14);
+    public static Entrance PageDown { get; } = new(new GlideCurve(TimeSpan.FromMilliseconds(440)), TimeSpan.FromMilliseconds(200), Y: 22, AsPicture: true);
 
     /// <summary>Going to a page higher in the sidebar: the same move from above.</summary>
     public static Entrance PageUp { get; } = PageDown.Mirrored;
@@ -146,7 +147,7 @@ public static class Moves
     public static TimeSpan HeroTitleDelay { get; } = TimeSpan.FromMilliseconds(90);
 
     /// <summary>The hero folding to a bar when another tab is chosen, and opening again on the overview: large, so no bounce.</summary>
-    public static SpringCurve HeroFold { get; } = new(0.42, 1.0);
+    public static GlideCurve HeroFold { get; } = new(TimeSpan.FromMilliseconds(480));
 
     // ---- Bars ----
 
@@ -187,6 +188,19 @@ public static class Moves
 
     public static SpringCurve MarkerPop { get; } = new(0.30, 0.55);
 
+    /// <summary>
+    /// How long after their page was opened charts and figures begin: when it has all but arrived.
+    /// Moving at the same time they would have the whole page redrawn while it glides.
+    /// </summary>
+    public static TimeSpan FiguresWait { get; } = TimeSpan.FromMilliseconds(260);
+
+    /// <summary>What is left of <see cref="FiguresWait"/> for something loaded at <paramref name="loaded"/> (a <see cref="Stopwatch"/> timestamp).</summary>
+    public static TimeSpan FiguresDelay(long loaded)
+    {
+        var left = FiguresWait - Stopwatch.GetElapsedTime(loaded);
+        return left > TimeSpan.Zero ? left : TimeSpan.Zero;
+    }
+
     /// <summary>Heat cells ripple in column by column across 55 % of the entrance, each popping with a bounce.</summary>
     public const double HeatSpread = 0.55;
 
@@ -211,4 +225,7 @@ public static class Moves
 
     /// <summary>A tooltip: only rises 4 px while fading; tooltips should never draw attention.</summary>
     public static Entrance Tooltip { get; } = new(new SpringCurve(0.25, 1.0), TimeSpan.FromMilliseconds(110), Y: 4);
+
+    /// <summary>A closed popup of any kind: its picture fades, without moving.</summary>
+    public static TimeSpan PopupLeave { get; } = TimeSpan.FromMilliseconds(110);
 }

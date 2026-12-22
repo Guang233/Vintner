@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Globalization;
 using Avalonia;
 using Avalonia.Animation;
@@ -6,6 +7,7 @@ using Avalonia.Controls.Documents;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media;
+using Avalonia.Media.Immutable;
 using Avalonia.Styling;
 using Vintner.Animation;
 
@@ -82,9 +84,12 @@ public abstract class ChartControl : Control
     /// <summary>How long this chart's entrance runs.</summary>
     protected virtual TimeSpan GrowthDuration => TimeSpan.FromMilliseconds(600);
 
+    private long _loaded;
+
     protected override void OnLoaded(RoutedEventArgs e)
     {
         base.OnLoaded(e);
+        _loaded = Stopwatch.GetTimestamp();
         Replay();
     }
 
@@ -98,7 +103,7 @@ public abstract class ChartControl : Control
 
         Transitions = null;
         Growth = 0;
-        Transitions = [new DoubleTransition { Property = GrowthProperty, Duration = GrowthDuration }];
+        Transitions = [new DoubleTransition { Property = GrowthProperty, Duration = GrowthDuration, Delay = Moves.FiguresDelay(_loaded) }];
         Growth = 1;
     }
 
@@ -142,16 +147,16 @@ public abstract class ChartControl : Control
     protected IBrush Surface => ResourceBrush("VtBgElevated", IsDark ? Color.Parse("#212124") : Colors.White);
 
     /// <summary>Single-series marks (shares, one line) wear the accent.</summary>
-    protected IBrush Accent => new SolidColorBrush(AccentColor);
+    protected IBrush Accent => new ImmutableSolidColorBrush(AccentColor);
 
     protected Color AccentColor => (ResourceBrush("VtAccentDefault", IsDark ? Color.Parse("#b83f66") : Color.Parse("#8e2c48")) as ISolidColorBrush)?.Color ?? Color.Parse("#8e2c48");
 
     /// <summary>Recessive hairline for gridlines.</summary>
-    protected IPen GridPen => new Pen(new SolidColorBrush(IsDark ? Color.FromArgb(0x24, 0xFF, 0xFF, 0xFF) : Color.FromArgb(0x1C, 0x00, 0x00, 0x00)), 1);
+    protected IPen GridPen => new Pen(new ImmutableSolidColorBrush(IsDark ? Color.FromArgb(0x24, 0xFF, 0xFF, 0xFF) : Color.FromArgb(0x1C, 0x00, 0x00, 0x00)), 1);
 
-    protected IPen BaselinePen => new Pen(new SolidColorBrush(IsDark ? Color.FromArgb(0x50, 0xFF, 0xFF, 0xFF) : Color.FromArgb(0x40, 0x00, 0x00, 0x00)), 1);
+    protected IPen BaselinePen => new Pen(new ImmutableSolidColorBrush(IsDark ? Color.FromArgb(0x50, 0xFF, 0xFF, 0xFF) : Color.FromArgb(0x40, 0x00, 0x00, 0x00)), 1);
 
-    protected IBrush HoverWash => new SolidColorBrush(IsDark ? Color.FromArgb(0x14, 0xFF, 0xFF, 0xFF) : Color.FromArgb(0x0D, 0x00, 0x00, 0x00));
+    protected IBrush HoverWash => new ImmutableSolidColorBrush(IsDark ? Color.FromArgb(0x14, 0xFF, 0xFF, 0xFF) : Color.FromArgb(0x0D, 0x00, 0x00, 0x00));
 
     /// <summary>Fills the bounds transparently so the whole chart receives pointer events, not only its marks.</summary>
     protected void DrawHitArea(DrawingContext context) => context.FillRectangle(Brushes.Transparent, new Rect(Bounds.Size));
@@ -162,18 +167,39 @@ public abstract class ChartControl : Control
             ? value switch
             {
                 IBrush brush => brush,
-                Color color => new SolidColorBrush(color),
-                _ => new SolidColorBrush(fallback),
+                Color color => new ImmutableSolidColorBrush(color),
+                _ => new ImmutableSolidColorBrush(fallback),
             }
-            : new SolidColorBrush(fallback);
+            : new ImmutableSolidColorBrush(fallback);
 
     protected string FormatValue(double value) => ValueFormatter?.Invoke(value) ?? value.ToString("N0", CultureInfo.CurrentCulture);
 
     protected string FormatAxis(double value) => AxisFormatter?.Invoke(value) ?? FormatValue(value);
 
-    protected FormattedText Text(string text, double size, IBrush brush, FontWeight weight = FontWeight.Normal) =>
-        new(text, CultureInfo.CurrentUICulture, FlowDirection.LeftToRight,
-            new Typeface(GetValue(TextElement.FontFamilyProperty), FontStyle.Normal, weight), size, brush);
+    /// <summary>
+    /// Text ready to draw. A growing chart draws the same labels every frame, and laying out text
+    /// is most of what that costs, so each is kept.
+    /// </summary>
+    protected FormattedText Text(string text, double size, IBrush brush, FontWeight weight = FontWeight.Normal)
+    {
+        var key = (text, size, brush, weight, GetValue(TextElement.FontFamilyProperty));
+        if (_texts.TryGetValue(key, out var known))
+        {
+            return known;
+        }
+
+        if (_texts.Count >= MostTexts)
+        {
+            _texts.Clear();
+        }
+
+        return _texts[key] = new FormattedText(text, CultureInfo.CurrentUICulture, FlowDirection.LeftToRight,
+            new Typeface(key.Item5, FontStyle.Normal, weight), size, brush);
+    }
+
+    private const int MostTexts = 200;
+
+    private readonly Dictionary<(string Text, double Size, IBrush Brush, FontWeight Weight, FontFamily Family), FormattedText> _texts = [];
 
     protected override void OnPointerMoved(PointerEventArgs e)
     {
@@ -268,7 +294,7 @@ public abstract class ChartControl : Control
         // A small island (Figma "Tooltip"): the elevated surface, a hairline and a soft shadow.
         var border = IsDark ? Color.FromArgb(0x1A, 0xFF, 0xFF, 0xFF) : Color.FromArgb(0x14, 0x00, 0x00, 0x00);
         var shadow = new BoxShadows(new BoxShadow { OffsetY = 4, Blur = 12, Color = Color.FromArgb(0x24, 0x00, 0x00, 0x00) });
-        context.DrawRectangle(Surface, new Pen(new SolidColorBrush(border), 1), new RoundedRect(box, 10), shadow);
+        context.DrawRectangle(Surface, new Pen(new ImmutableSolidColorBrush(border), 1), new RoundedRect(box, 10), shadow);
 
         var cursor = y + pad;
         context.DrawText(header, new Point(x + pad, cursor));
@@ -281,7 +307,7 @@ public abstract class ChartControl : Control
             if (row.Key is { } key)
             {
                 // Line keys, not boxes.
-                context.DrawLine(new Pen(new SolidColorBrush(key), 3, lineCap: PenLineCap.Round), new Point(left + 1, cursor + (lineHeight / 2)), new Point(left + keyWidth - 1, cursor + (lineHeight / 2)));
+                context.DrawLine(new Pen(new ImmutableSolidColorBrush(key), 3, lineCap: PenLineCap.Round), new Point(left + 1, cursor + (lineHeight / 2)), new Point(left + keyWidth - 1, cursor + (lineHeight / 2)));
                 left += keyWidth + 6;
             }
 

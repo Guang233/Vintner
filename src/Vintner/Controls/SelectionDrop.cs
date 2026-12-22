@@ -284,7 +284,7 @@ public sealed class SelectionDrop : Control
         {
             var start = Scale(rect, entrance.Scale).Translate(new Vector(entrance.X, entrance.Y));
             var shape = new Shape(start) { Opacity = entrance.Opacity, _fadePerSecond = 1 / entrance.Fade.TotalSeconds };
-            shape.MoveTo(rect, entrance.Spring);
+            shape.MoveTo(rect, SpringOf(entrance));
             return shape;
         }
 
@@ -292,8 +292,11 @@ public sealed class SelectionDrop : Control
         public void Leave(Entrance entrance)
         {
             _fadePerSecond = -1 / entrance.Fade.TotalSeconds;
-            MoveTo(Scale(Current, entrance.Scale), entrance.Spring);
+            MoveTo(Scale(Current, entrance.Scale), SpringOf(entrance));
         }
+
+        /// <summary>The drop is simulated, not played along a curve, so its entrances have to be springs.</summary>
+        private static SpringCurve SpringOf(Entrance entrance) => (SpringCurve)entrance.Curve;
 
         /// <summary>Stretches towards <paramref name="rect"/>, then contracts onto it.</summary>
         public void FlowTo(Rect rect)

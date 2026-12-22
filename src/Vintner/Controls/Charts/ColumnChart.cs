@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Media;
+using Avalonia.Media.Immutable;
 using Vintner.Animation;
 
 namespace Vintner.Controls.Charts;
@@ -121,7 +122,7 @@ public sealed class ColumnChart : ChartControl
                 }
 
                 var color = ColorFor(series, s);
-                context.DrawGeometry(new SolidColorBrush(color), null, DataEndBar(new Rect(x, y1, barWidth, bottom - y1), roundTop: s == topIndex));
+                context.DrawGeometry(new ImmutableSolidColorBrush(color), null, DataEndBar(new Rect(x, y1, barWidth, bottom - y1), roundTop: s == topIndex));
             }
         }
 

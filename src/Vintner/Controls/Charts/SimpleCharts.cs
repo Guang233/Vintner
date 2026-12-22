@@ -2,6 +2,7 @@ using System.Globalization;
 using Avalonia;
 using Avalonia.Animation.Easings;
 using Avalonia.Media;
+using Avalonia.Media.Immutable;
 using Vintner.Animation;
 
 namespace Vintner.Controls.Charts;
@@ -60,9 +61,9 @@ public sealed class SegmentedBar : ChartControl
             var width = Math.Max(1, parts[i].Value / total * available);
             var rect = new Rect(x, 0, width, BarHeight);
             rects.Add(rect);
-            context.DrawRectangle(new SolidColorBrush(ChartPalette.Categorical(parts[i].Slot, IsDark)), null, rect, 4, 4);
+            context.DrawRectangle(new ImmutableSolidColorBrush(ChartPalette.Categorical(parts[i].Slot, IsDark)), null, rect, 4, 4);
 
-            var share = Text((parts[i].Value / total).ToString("P0", CultureInfo.CurrentCulture), 12, new SolidColorBrush(ChartPalette.TextOn(parts[i].Slot, IsDark)), FontWeight.SemiBold);
+            var share = Text((parts[i].Value / total).ToString("P0", CultureInfo.CurrentCulture), 12, new ImmutableSolidColorBrush(ChartPalette.TextOn(parts[i].Slot, IsDark)), FontWeight.SemiBold);
             if (share.Width + 16 <= width)
             {
                 context.DrawText(share, new Point(rect.Left + 8, (BarHeight - share.Height) / 2));
@@ -217,8 +218,8 @@ public sealed class LineChart : ChartControl
         var drawn = LineDraw.Ease(Growth);
         using (context.PushClip(new Rect(0, 0, plot.Left + (plot.Width * drawn) + 4, Bounds.Height)))
         {
-            context.DrawGeometry(new SolidColorBrush(color, 0.10), null, area);
-            context.DrawGeometry(null, new Pen(new SolidColorBrush(color), 2, lineCap: PenLineCap.Round, lineJoin: PenLineJoin.Round), line);
+            context.DrawGeometry(new ImmutableSolidColorBrush(color, 0.10), null, area);
+            context.DrawGeometry(null, new Pen(new ImmutableSolidColorBrush(color), 2, lineCap: PenLineCap.Round, lineJoin: PenLineJoin.Round), line);
         }
 
         // End marker with a 2px surface ring, and the end value as the one direct label.
@@ -226,7 +227,7 @@ public sealed class LineChart : ChartControl
         var arrived = Moves.MarkerPop.Ease(Math.Clamp((Growth - 0.7) / 0.3, 0, 1));
         if (arrived > 0)
         {
-            context.DrawEllipse(new SolidColorBrush(color), new Pen(Surface, 2), end, 5 * arrived, 5 * arrived);
+            context.DrawEllipse(new ImmutableSolidColorBrush(color), new Pen(Surface, 2), end, 5 * arrived, 5 * arrived);
             using (context.PushOpacity(Math.Clamp(arrived, 0, 1)))
             {
                 var endText = Text(FormatValue(points[^1].Y), 12, Ink, FontWeight.SemiBold);
@@ -248,7 +249,7 @@ public sealed class LineChart : ChartControl
             var nearest = points.MinBy(p => Math.Abs(At(p).X - pointer.X))!;
             var at = At(nearest);
             context.DrawLine(BaselinePen, new Point(Math.Round(at.X) + 0.5, plot.Top), new Point(Math.Round(at.X) + 0.5, plot.Bottom));
-            context.DrawEllipse(new SolidColorBrush(color), new Pen(Surface, 2), at, 5, 5);
+            context.DrawEllipse(new ImmutableSolidColorBrush(color), new Pen(Surface, 2), at, 5, 5);
             DrawTooltip(context, at, nearest.Title, [new TooltipRow(FormatValue(nearest.Y))]);
         }
     }

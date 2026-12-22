@@ -13,7 +13,7 @@ namespace Vintner.Animation;
 /// settles. This easing instead maps progress onto the spring's own settle time:
 /// give the animation <see cref="Duration"/> and the motion matches the Figma prototype.
 /// </remarks>
-public sealed class SpringCurve : Easing
+public sealed class SpringCurve : SettlingCurve
 {
     /// <summary>The spring counts as settled once it stays within this distance of the target (0.1 %).</summary>
     private const double SettleTolerance = 0.001;
@@ -64,7 +64,7 @@ public sealed class SpringCurve : Easing
     public double Damping => 4 * Math.PI * DampingRatio / Response;
 
     /// <summary>How long the animation should run for this curve to finish at rest.</summary>
-    public TimeSpan Duration
+    public override TimeSpan Duration
     {
         get
         {
@@ -150,7 +150,7 @@ public static class Springs
     /// <summary>Presses, toggles, tabs, hover.</summary>
     public static SpringCurve Snappy { get; } = new(0.30, 0.86);
 
-    /// <summary>Page changes, dialogs, sidebar, tab content, hero collapse.</summary>
+    /// <summary>Dialogs, sidebar, tab content.</summary>
     public static SpringCurve Smooth { get; } = new(0.45, 1.0);
 
     /// <summary>Cover lift, launch button morph, toasts, the selection drop settling, badges.</summary>

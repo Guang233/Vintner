@@ -1,5 +1,3 @@
-using Avalonia.Animation.Easings;
-
 namespace Vintner.Animation;
 
 /// <summary>
@@ -10,11 +8,11 @@ namespace Vintner.Animation;
 /// lags, so it starts gently, its top speed is lower and its tail shorter.
 /// </summary>
 /// <param name="settle">When it is within 0.1 % of the target.</param>
-public sealed class GlideCurve(TimeSpan settle) : Easing
+public sealed class GlideCurve(TimeSpan settle) : SettlingCurve
 {
     private const double SettleAt = 11.23; // of the unit curve below
 
-    public TimeSpan Duration { get; } = settle;
+    public override TimeSpan Duration { get; } = settle;
 
     public override double Ease(double progress)
     {

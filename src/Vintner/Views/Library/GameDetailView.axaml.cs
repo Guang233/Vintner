@@ -1,5 +1,4 @@
 using System.ComponentModel;
-using System.Diagnostics;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
@@ -183,9 +182,9 @@ public partial class GameDetailView : UserControl
         }
 
         var move = _move = new object();
-        var started = Stopwatch.GetTimestamp();
+        TimeSpan? started = null; // the time of the first frame, so building the new tab does not eat into the move
         var scrolled = Page.Offset.Y;
-        Frame(default);
+        top.RequestAnimationFrame(Frame);
 
         void Frame(TimeSpan now)
         {
@@ -194,7 +193,8 @@ public partial class GameDetailView : UserControl
                 return;
             }
 
-            var progress = Math.Min(1, Stopwatch.GetElapsedTime(started) / Moves.HeroFold.Duration);
+            started ??= now;
+            var progress = (now - started.Value) / Moves.HeroFold.Duration;
             var eased = Moves.HeroFold.Ease(progress);
             _open = from + ((open - from) * eased);
             if (Math.Abs(Page.Offset.Y - scrolled) < 1) // unless the user has scrolled meanwhile

@@ -1,10 +1,12 @@
 using Avalonia;
 using Avalonia.Animation;
+using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
 using Avalonia.Media;
 using Avalonia.Styling;
+using Avalonia.VisualTree;
 using Vintner.Animation;
 using Vintner.Controls;
 using Vintner.Controls.Charts;
@@ -168,6 +170,76 @@ public sealed class MotionTests
             return Task.CompletedTask;
         });
     }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public Task A_closed_popup_leaves_a_picture_that_fades(bool menu) => Ui.Run(async () =>
+    {
+        var button = new Button
+        {
+            Content = "Open",
+            Flyout = new MenuFlyout { Items = { new MenuItem { Header = "First" }, new MenuItem { Header = "Second" } } },
+        };
+        var select = new ComboBox { ItemsSource = new List<string> { "One", "Two", "Three" }, SelectedIndex = 1 };
+        AutomationProperties.SetName(select, "Number");
+        var window = Show(new StackPanel { Margin = new Thickness(40), Spacing = 12, Children = { menu ? button : select } });
+        for (var round = 0; round < 2; round++)
+        {
+            if (menu)
+            {
+                button.Flyout.ShowAt(button);
+            }
+            else
+            {
+                select.IsDropDownOpen = true;
+            }
+
+            AppFixture.Pump();
+            var content = window.GetVisualDescendants().OfType<OverlayPopupHost>().Single().Presenter!.Child!;
+            await Settle(() => content.Opacity == 1 && content.RenderTransform is null);
+            var place = content.TranslatePoint(default, window);
+            var size = content.Bounds.Size;
+            AppFixture.SaveScreenshot(window, $"popup-open-{menu}");
+
+            button.Flyout.Hide();
+            select.IsDropDownOpen = false;
+
+            Assert.Empty(window.GetVisualDescendants().OfType<OverlayPopupHost>()); // closed at once
+            var picture = Pictures(window).Single();
+            window.UpdateLayout();
+            Assert.Equal(place, picture.TranslatePoint(default, window));
+            Assert.Equal(size, picture.Bounds.Size);
+            Assert.False(picture.IsHitTestVisible);
+            if (round == 0)
+            {
+                AppFixture.Pump(); // the fade has begun; hold it at its first frame
+                var transitions = picture.Transitions;
+                picture.Transitions = null;
+                picture.Opacity = 1;
+                AppFixture.SaveScreenshot(window, $"popup-closing-{menu}");
+                picture.Transitions = transitions;
+            }
+
+            await Settle(() => !Pictures(window).Any());
+        }
+
+        window.Close();
+    });
+
+    [Fact]
+    public Task A_window_closed_with_an_open_menu_leaves_nothing_behind() => Ui.Run(async () =>
+    {
+        var button = new Button { Content = "Open", Flyout = new MenuFlyout { Items = { new MenuItem { Header = "First" } } } };
+        var window = Show(button);
+        button.Flyout.ShowAt(button);
+        AppFixture.Pump();
+        window.Close();
+        await Settle(() => !Pictures(window).Any());
+    });
+
+    private static IEnumerable<Border> Pictures(Window window) =>
+        window.GetVisualDescendants().OfType<Border>().Where(b => b.Name == "ClosingPopup");
 
     [Fact]
     public void Figures_count_between_values_with_their_own_decimals()

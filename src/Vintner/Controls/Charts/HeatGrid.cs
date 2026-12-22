@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Media;
+using Avalonia.Media.Immutable;
 using Vintner.Animation;
 
 namespace Vintner.Controls.Charts;
@@ -185,7 +186,7 @@ public sealed class HeatGrid : ChartControl
             var local = Phase(Growth, i / Rows, columns, Moves.HeatSpread);
             var scale = 0.4 + (0.6 * Moves.HeatCellPop.Ease(local));
             var shown = new Rect(rect.Center.X - (rect.Width * scale / 2), rect.Center.Y - (rect.Height * scale / 2), rect.Width * scale, rect.Height * scale);
-            context.DrawRectangle(new SolidColorBrush(ColorFor(value, max), Math.Clamp(local * 2.5, 0, 1)), null, shown, 2, 2);
+            context.DrawRectangle(new ImmutableSolidColorBrush(ColorFor(value, max), Math.Clamp(local * 2.5, 0, 1)), null, shown, 2, 2);
             if (HoverPoint is { } p && rect.Inflate(Gap / 2).Contains(p))
             {
                 hovered = i;
@@ -233,7 +234,7 @@ public sealed class HeatGrid : ChartControl
         for (var step = 0; step <= ChartPalette.SequentialSteps; step++)
         {
             var color = step == 0 ? ChartPalette.Empty(IsDark) : ChartPalette.Sequential(step, IsDark);
-            context.DrawRectangle(new SolidColorBrush(color), null, new Rect(x, middle - (size / 2), size, size), 2, 2);
+            context.DrawRectangle(new ImmutableSolidColorBrush(color), null, new Rect(x, middle - (size / 2), size, size), 2, 2);
             x += size + Gap;
         }
 
