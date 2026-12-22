@@ -652,6 +652,7 @@
             <Border x:Name="Hero" Height="330" CornerRadius="22" ClipToBounds="True" Background="{Binding Item.HeroBrush}">
                 <Grid>
                     <Image x:Name="HeroArt" Source="{Binding HeroImage}" Stretch="UniformToFill" IsVisible="{Binding HasHeroImage}"
+                           VerticalAlignment="Top" RenderOptions.BitmapInterpolationMode="MediumQuality"
                            Classes.Blurred="{Binding IsHeroBlurred}" />
                     <Border IsHitTestVisible="False">
                         <Border.Background>
@@ -661,14 +662,31 @@
                             </LinearGradientBrush>
                         </Border.Background>
                     </Border>
-                    <!-- The bar is all title and buttons, so its picture is darker throughout. -->
-                    <Border x:Name="HeroShade" Background="#66000000" Opacity="0" IsHitTestVisible="False" />
-                    <TextBlock Text="{Binding Item.Initials}" FontSize="160" FontWeight="Black" Foreground="White" Opacity="0.12"
-                               HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-16,40,0" IsVisible="{Binding !HasHeroImage}" />
+                    <!-- No strip of a picture is worth looking at, so the bar only keeps its colors: the artwork melted down to a few pixels, darkened for the title. -->
+                    <Panel x:Name="HeroTint" Opacity="0" IsHitTestVisible="False">
+                        <Image x:Name="HeroTintArt" Stretch="Fill" RenderOptions.BitmapInterpolationMode="HighQuality" />
+                        <Border Background="#8C000000" />
+                    </Panel>
+                    <TextBlock x:Name="HeroInitials" Text="{Binding Item.Initials}" FontSize="160" FontWeight="Black" Foreground="White" Opacity="0.12"
+                               HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-16,40,0" />
+                    <!-- The bar's own content: the whole cover, and in place of a logo (made for large sizes) the title as text. -->
+                    <StackPanel x:Name="BarContent" Orientation="Horizontal" Spacing="14" Height="60" Margin="12,0,0,12" VerticalAlignment="Bottom" HorizontalAlignment="Left"
+                                Opacity="0" IsVisible="False" IsHitTestVisible="False">
+                        <Border Width="40" Height="60" CornerRadius="10" ClipToBounds="True" Background="{Binding Item.CoverBrush}">
+                            <Panel>
+                                <TextBlock Text="{Binding Item.Initials}" FontSize="13" FontWeight="Bold" Foreground="White"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding Item.ShowPlaceholder}" />
+                                <Image Source="{Binding Item.CoverImage}" Stretch="UniformToFill" IsVisible="{Binding Item.HasCoverImage}"
+                                       Classes.Blurred="{Binding Item.IsCoverBlurred}" RenderOptions.BitmapInterpolationMode="HighQuality" />
+                            </Panel>
+                        </Border>
+                        <TextBlock x:Name="BarTitle" Text="{Binding Item.Title}" FontSize="22" FontWeight="Bold" Foreground="White" LetterSpacing="-0.2"
+                                   VerticalAlignment="Center" TextTrimming="CharacterEllipsis" IsVisible="{Binding HasLogoImage}" />
+                    </StackPanel>
                     <Grid x:Name="HeroBar" Margin="36,0,24,24" VerticalAlignment="Bottom" ColumnDefinitions="*,Auto">
                         <Panel x:Name="HeroTitleBox" VerticalAlignment="Bottom" Margin="0,0,24,0" RenderTransformOrigin="0%,100%">
                         <Panel x:Name="HeroTitle">
-                            <Image Source="{Binding LogoImage}" IsVisible="{Binding HasLogoImage}" MaxHeight="140" MaxWidth="420"
+                            <Image Source="{Binding LogoImage}" IsVisible="{Binding HasLogoImage}" MaxHeight="140" MaxWidth="420" RenderOptions.BitmapInterpolationMode="HighQuality"
                                    HorizontalAlignment="Left" Stretch="Uniform" ToolTip.Tip="{Binding Item.Title}" />
                             <TextBlock Text="{Binding Item.Title}" FontSize="40" FontWeight="Bold" Foreground="White" LetterSpacing="-0.6"
                                        TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" IsVisible="{Binding !HasLogoImage}" />

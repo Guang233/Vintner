@@ -314,6 +314,7 @@ public sealed class LibraryTests
         var shots = await app.AddScriptGameAsync("Screenshot Novel");
         shots.Cover = Image("cover-a", 600, 900, "#1e3c72", "#2a5298");
         shots.Screenshots = [Image("shot-a1", 1280, 720, "#000000", "#434343", safe: false), Image("shot-a2", 1280, 720, "#f7971e", "#ffd200")];
+        shots.Logo = Image("logo-a", 600, 200, "#ffffff", "#ffe0f0");
         await games.UpdateAsync(shots);
 
         // Only a cover (a local game, or a source without screenshots): the cover is the background.
@@ -377,22 +378,20 @@ public sealed class LibraryTests
         Assert.DoesNotContain("Shown", plate.Classes);
         AppFixture.SaveScreenshot(window, "detail-scrolled-dark-zh");
 
-        // With motion on, the hero folds and opens through the sizes in between.
+        // The bar names the game in text, not with its logo.
+        Assert.Contains("Screenshot Novel", AppFixture.VisibleTexts(hero));
+
+        // With motion on, the hero sets out from the size it has and arrives at the new one.
         page.Offset = default;
         AppFixture.Pump();
         Vintner.Animation.MotionScope.SetForce(window, true);
-        var heights = new List<double>();
         foreach (var (index, end) in new[] { (1, Vintner.Views.Library.GameDetailView.BarHeight), (0, full) })
         {
+            var start = hero.Bounds.Height;
             detail.SelectedTabIndex = index;
-            heights.Clear();
-            await AppFixture.WaitUntil(() =>
-            {
-                AvaloniaHeadlessPlatform.ForceRenderTimerTick();
-                heights.Add(hero.Bounds.Height);
-                return Math.Abs(hero.Bounds.Height - end) < 0.5;
-            });
-            Assert.Contains(heights, h => h > Vintner.Views.Library.GameDetailView.BarHeight + 5 && h < full - 5);
+            window.UpdateLayout();
+            Assert.True(Math.Abs(hero.Bounds.Height - start) < Math.Abs(hero.Bounds.Height - end), $"jumped from {start} to {hero.Bounds.Height}");
+            await AppFixture.WaitUntil(() => Math.Abs(hero.Bounds.Height - end) < 0.5);
         }
 
         Vintner.Animation.MotionScope.SetForce(window, false);

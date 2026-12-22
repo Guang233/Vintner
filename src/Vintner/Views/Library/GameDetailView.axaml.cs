@@ -4,6 +4,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Media;
+using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Vintner.Animation;
@@ -47,6 +48,7 @@ public partial class GameDetailView : UserControl
             _open = IsOverview ? 1 : 0;
             _move = null;
             Page.Offset = default;
+            UpdateTint();
             PlaceHero();
             PlayHero();
         }
@@ -99,12 +101,27 @@ public partial class GameDetailView : UserControl
         HeroBar.Height = _fullHeight - 24; // laid out as in the full hero whatever is left of it, so the title never reflows
 
         var shrunk = 1 - Math.Clamp((height - BarHeight) / (_fullHeight - BarHeight), 0, 1);
-        HeroShade.Opacity = shrunk;
-        var title = HeroTitleBox.Bounds.Height;
-        var small = _viewModel?.HasLogoImage == true && title > 0 ? Math.Min(1, 50 / title) : 0.55;
+        double Fade(double start, double end) => Math.Clamp((shrunk - start) / (end - start), 0, 1);
+
+        // The artwork keeps its size and slides up a little (faces are in its upper half) while it melts into its colors.
+        HeroArt.Height = _fullHeight;
+        HeroArt.Margin = new Thickness(0, (height - _fullHeight) * 0.3, 0, 0);
+        HeroTint.Opacity = Fade(0.3, 0.85);
+        HeroInitials.IsVisible = _viewModel?.HasHeroImage != true && shrunk < 1;
+        HeroInitials.Opacity = 0.12 * (1 - shrunk);
+        BarContent.Opacity = Fade(0.55, 1);
+        BarContent.IsVisible = shrunk > 0.55;
+        BarTitle.MaxWidth = Math.Max(0, Hero.Bounds.Width - HeroActions.Bounds.Width - 66 - 48);
+
+        // A title in text shrinks and moves beside the cover; a logo fades out for the bar's title.
+        var logo = _viewModel?.HasLogoImage == true;
+        var small = logo ? 0.8 : 0.55;
         var scale = 1 - ((1 - small) * shrunk);
-        var drop = (24 - ((BarHeight - (title * small)) / 2)) * shrunk;
-        HeroTitleBox.RenderTransform = shrunk == 0 ? null : new MatrixTransform(Matrix.CreateScale(scale, scale) * Matrix.CreateTranslation(0, drop));
+        var drop = (24 - ((BarHeight - (HeroTitleBox.Bounds.Height * small)) / 2)) * shrunk;
+        HeroTitleBox.Opacity = logo ? 1 - Fade(0.15, 0.6) : 1;
+        HeroTitleBox.RenderTransform = shrunk == 0
+            ? null
+            : new MatrixTransform(Matrix.CreateScale(scale, scale) * Matrix.CreateTranslation(logo ? 0 : 30 * shrunk, logo ? 0 : drop));
         HeroActions.RenderTransform = shrunk == 0 ? null : new TranslateTransform(0, (24 - ((BarHeight - 48) / 2)) * shrunk);
 
         if (_strip is not null && _plate is not null)
@@ -213,6 +230,19 @@ public partial class GameDetailView : UserControl
         }
     }
 
+    /// <summary>The artwork scaled down to a few pixels: stretched over the bar, a smooth wash of its colors that costs nothing to draw.</summary>
+    private void UpdateTint()
+    {
+        var old = _tint;
+        _tint = _viewModel?.HeroImage is { } art
+            ? art.CreateScaledBitmap(new PixelSize(16, Math.Max(2, (int)Math.Round(16.0 * art.PixelSize.Height / art.PixelSize.Width))), BitmapInterpolationMode.HighQuality)
+            : null;
+        HeroTintArt.Source = _tint;
+        old?.Dispose();
+    }
+
+    private Bitmap? _tint;
+
     // The artwork settles slowly from slightly enlarged; the title rises a beat later.
     private void PlayHero()
     {
@@ -244,6 +274,11 @@ public partial class GameDetailView : UserControl
         if (e.PropertyName == nameof(GameDetailViewModel.SelectedTabIndex))
         {
             OnTabChanged();
+        }
+
+        if (e.PropertyName == nameof(GameDetailViewModel.HeroImage))
+        {
+            UpdateTint();
         }
 
         if (e.PropertyName == nameof(GameDetailViewModel.HeroImage) && _viewModel?.HeroImage is not null)
