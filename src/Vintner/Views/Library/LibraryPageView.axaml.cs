@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Media;
 using Avalonia.VisualTree;
 using Vintner.Animation;
 using Vintner.Controls;
@@ -20,6 +21,7 @@ public partial class LibraryPageView : UserControl
         SortButton.Click += (_, _) => ShowSortMenu();
         GridRepeater.ElementPrepared += (_, e) => Deal(e.Element, e.Index, Moves.CardDeal, Moves.CardStagger);
         ListRepeater.ElementPrepared += (_, e) => Deal(e.Element, e.Index, Moves.RowDeal, Moves.RowStagger);
+        Loaded += (_, _) => PrepareLater();
         DataContextChanged += (_, _) => Attach(DataContext as LibraryPageViewModel);
         GridScroller.SizeChanged += (_, e) => FitCovers(e.NewSize.Width - GridScroller.Padding.Left - GridScroller.Padding.Right);
     }
@@ -73,7 +75,6 @@ public partial class LibraryPageView : UserControl
         {
             _library.Dealt -= OnDealt;
             _library.PropertyChanged -= OnLibraryChanged;
-            _library.PropertyChanging -= OnLibraryChanging;
         }
 
         _library = library;
@@ -81,12 +82,10 @@ public partial class LibraryPageView : UserControl
         {
             library.Dealt += OnDealt;
             library.PropertyChanged += OnLibraryChanged;
-            library.PropertyChanging += OnLibraryChanging;
         }
 
-        Flight.Stop();
-        LibraryRoot.IsVisible = library?.HasDetail != true;
-        DetailHost.IsVisible = library?.HasDetail == true;
+        DetailView?.CoverFlight.Stop();
+        ShowDetail(library?.Detail);
     }
 
     // The next round of prepared elements (the new filter's games) is dealt in.
@@ -110,28 +109,54 @@ public partial class LibraryPageView : UserControl
         }
     }
 
-    /// <summary>Where the page being closed leaves its cover, taken before its view is gone.</summary>
-    private (GameItemViewModel Item, FlightLook Look, FlightPose Pose)? _leaving;
+    /// <summary>A page made before it is asked for: building one takes long enough to be felt between the click and the first frame.</summary>
+    internal GameDetailView? Spare => _spare;
 
-    private void OnLibraryChanging(object? sender, System.ComponentModel.PropertyChangingEventArgs e)
+    private GameDetailView? _spare;
+    private IDisposable? _preparing;
+
+    private GameDetailView? DetailView => DetailHost.Content as GameDetailView;
+
+    private bool CanFly => IsLoaded && IsEffectivelyVisible && !Motion.Reduced && !Choreo.IsInstant(this);
+
+    // Built, styled and laid out while nothing else happens, but without a game and never drawn.
+    // A page is not used for a second game: its fields could write one game's values into the other.
+    private void PrepareLater()
     {
-        if (e.PropertyName != nameof(LibraryPageViewModel.Detail))
+        _preparing?.Dispose();
+        _preparing = Avalonia.Threading.DispatcherTimer.RunOnce(
+            () =>
+            {
+                if (_spare is not null || DetailHost.Content is not null || !CanFly)
+                {
+                    return;
+                }
+
+                DetailHost.Content = _spare = new GameDetailView { DataContext = null };
+                DetailHost.IsVisible = true;
+                DetailHost.UpdateLayout();
+                DetailHost.IsVisible = false;
+                DetailHost.Content = null; // before it counts as loaded: that is for when it has a game (AutomationNames reads its texts then)
+            },
+            TimeSpan.FromMilliseconds(400),
+            Avalonia.Threading.DispatcherPriority.ApplicationIdle);
+    }
+
+    private void ShowDetail(GameDetailViewModel? detail)
+    {
+        LibraryRoot.IsVisible = detail is null;
+        DetailHost.IsVisible = detail is not null;
+        if (detail is null)
         {
+            DetailHost.Content = null;
+            PrepareLater();
             return;
         }
 
-        _leaving = null;
-        if (_library?.Detail is not { } detail || !CanFly || DetailView is not { } view)
-        {
-            return;
-        }
-
-        var (part, isHero) = view.FlightEnd;
-        var pose = Flight.IsFlying ? Flight.Pose : PoseOf(part, isHero ? 1 : 0); // closed while still opening: turns round where it is
-        if (pose is { } from)
-        {
-            _leaving = (detail.Item, LookOf(detail.Item, detail), from);
-        }
+        var view = _spare ?? new GameDetailView();
+        _spare = null;
+        view.DataContext = detail;
+        DetailHost.Content = view;
     }
 
     // Opening a game brings its page forward, going back settles the library into place; the
@@ -143,99 +168,127 @@ public partial class LibraryPageView : UserControl
             return;
         }
 
-        var leaving = _leaving;
-        _leaving = null;
-        Flight.Stop();
-        DetailHost.IsVisible = _library.HasDetail;
         if (_library.Detail is { } detail)
         {
-            if (!IsLoaded || !LibraryRoot.IsVisible || !CanFly || !Open(detail))
+            DetailView?.CoverFlight.Stop();
+            var cover = LibraryRoot.IsVisible && CanFly ? CoverOf(detail.Item) : null;
+            var from = cover is null ? null : PoseOf(cover, 0);
+            ShowDetail(detail);
+            if (cover is not null && from is { } pose)
             {
-                LibraryRoot.IsVisible = false;
-                if (IsLoaded)
-                {
-                    Choreo.Enter(DetailHost, Moves.DetailOpen);
-                }
+                Open(detail, DetailView!, cover, pose);
+            }
+            else if (IsLoaded)
+            {
+                Choreo.Enter(DetailHost, Moves.DetailOpen);
             }
 
             return;
         }
 
-        LibraryRoot.IsVisible = true;
-        if (IsLoaded && !(leaving is { } from && Return(from.Item, from.Look, from.Pose)))
+        if (!CanFly || DetailView is not { DataContext: GameDetailViewModel closed } view || !Return(closed, view))
         {
-            Choreo.Enter(LibraryRoot, Moves.LibraryReturn);
-        }
-    }
-
-    private bool CanFly => IsEffectivelyVisible && !Motion.Reduced && !Choreo.IsInstant(this);
-
-    private GameDetailView? DetailView => DetailHost.GetVisualDescendants().OfType<GameDetailView>().FirstOrDefault();
-
-    private bool Open(GameDetailViewModel detail)
-    {
-        if (CoverOf(detail.Item) is not { } cover || PoseOf(cover, 0) is not { } from)
-        {
-            return false;
-        }
-
-        DetailHost.UpdateLayout();
-        if (DetailView is not { } view)
-        {
-            return false;
-        }
-
-        view.AwaitCover();
-        Choreo.Settle(LibraryRoot);
-        Choreo.Enter(DetailHost, Moves.AroundCover, Moves.AroundCoverDelay);
-        cover.Opacity = 0;
-        LibraryRoot.IsHitTestVisible = false;
-        detail.PropertyChanged += OnDetailChanged;
-        Flight.Fly(
-            LookOf(detail.Item, detail), from,
-            () => PoseOf(view.FlightEnd.Part, 1),
-            Moves.CoverOpen, Moves.CoverHandover,
-            elapsed =>
+            DetailView?.CoverFlight.Stop();
+            ShowDetail(null);
+            if (IsLoaded)
             {
-                LibraryRoot.Opacity = Math.Max(0, 1 - (elapsed / Moves.LibraryLeave));
-                LibraryRoot.IsVisible = LibraryRoot.Opacity > 0;
-            },
-            view.CoverLanded,
-            () =>
-            {
-                detail.PropertyChanged -= OnDetailChanged;
-                view.CoverLanded();
-                cover.ClearValue(OpacityProperty);
-                LibraryRoot.ClearValue(OpacityProperty);
-                LibraryRoot.ClearValue(IsHitTestVisibleProperty);
-                LibraryRoot.IsVisible = _library?.HasDetail != true;
-            });
-        return true;
-
-        void OnDetailChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
-        {
-            if (e.PropertyName == nameof(GameDetailViewModel.HeroImage))
-            {
-                Flight.ShowHero(detail.HeroImage, detail.IsHeroBlurred);
+                Choreo.Enter(LibraryRoot, Moves.LibraryReturn);
             }
         }
     }
 
-    private bool Return(GameItemViewModel item, FlightLook look, FlightPose from)
+    private void Open(GameDetailViewModel detail, GameDetailView view, Border cover, FlightPose from)
     {
+        LibraryRoot.IsVisible = true;
+        LibraryRoot.IsHitTestVisible = false;
+        Choreo.Settle(LibraryRoot);
+        DetailHost.UpdateLayout();
+        view.AwaitCover();
+        _away = cover;
+        cover.Opacity = 0;
+        var parts = PageParts;
+        view.CoverFlight.Fly(
+            LookOf(detail), from,
+            () => PoseOf(view.FlightEnd.Part, 1),
+            Moves.CoverOpen, parts,
+            elapsed =>
+            {
+                view.Arrive(elapsed);
+                PutLibrary(from, 1 - (elapsed / Moves.LibraryLeave), Moves.CoverOpen.At(elapsed));
+                LibraryRoot.IsVisible = elapsed < Moves.LibraryLeave;
+            },
+            () =>
+            {
+                view.CoverLanded();
+                RestLibrary();
+                LibraryRoot.IsVisible = _library?.HasDetail != true;
+            });
+    }
+
+    /// <summary>Until the last part of the page is in place, which is after the cover.</summary>
+    private static TimeSpan PageParts => Moves.FollowDelay + (Moves.FollowStagger * 4) + Moves.Follow.Duration;
+
+    private bool Return(GameDetailViewModel detail, GameDetailView view)
+    {
+        // Closed while still opening, it turns round where it is.
+        var (part, isHero) = view.FlightEnd;
+        var pose = view.CoverFlight.IsFlying ? view.CoverFlight.Pose : PoseOf(part, isHero ? 1 : 0);
+        var shown = LibraryRoot.IsVisible ? LibraryRoot.Opacity : 0;
+        var depart = view.Depart();
+        view.CoverFlight.Stop(keep: true);
+
+        Choreo.Settle(LibraryRoot);
+        LibraryRoot.IsVisible = true;
+        RestLibrary();
         LibraryRoot.UpdateLayout(); // the window may have changed its size since the library was last shown
-        if (CoverOf(item) is not { } cover)
+        if (pose is not { } from || CoverOf(detail.Item) is not { } cover || PoseOf(cover, 0) is not { } home)
         {
             return false;
         }
 
-        Choreo.Enter(LibraryRoot, Moves.AroundCover);
+        _away = cover;
         cover.Opacity = 0;
-        Flight.Fly(
-            look, from, () => PoseOf(cover, 0), Moves.CoverReturn, TimeSpan.Zero, _ => { },
-            () => { },
-            () => cover.ClearValue(OpacityProperty));
+        view.CoverFlight.Fly(
+            LookOf(detail), from,
+            () => home,
+            Moves.CoverReturn, Moves.CoverReturn.Duration,
+            elapsed =>
+            {
+                depart(elapsed);
+                var progress = Moves.CoverReturn.At(elapsed);
+                PutLibrary(home, shown + ((1 - shown) * Math.Min(1, progress * 1.6)), 1 - progress);
+            },
+            () =>
+            {
+                RestLibrary();
+                if (_library?.HasDetail != true)
+                {
+                    ShowDetail(null);
+                }
+            });
         return true;
+    }
+
+    /// <summary>The library around a flying cover: <paramref name="closer"/> 0 is in place, 1 is as near as it comes.</summary>
+    private void PutLibrary(FlightPose around, double opacity, double closer)
+    {
+        LibraryRoot.Opacity = Math.Clamp(opacity, 0, 1);
+        var scale = 1 + ((Moves.LibraryCloser - 1) * closer);
+        var center = around.Frame.Center - LibraryRoot.Bounds.Position;
+        LibraryRoot.RenderTransformOrigin = new RelativePoint(center, RelativeUnit.Absolute);
+        LibraryRoot.RenderTransform = new ScaleTransform(scale, scale);
+    }
+
+    private Border? _away; // the cover that flies; there is only one of it
+
+    private void RestLibrary()
+    {
+        _away?.ClearValue(OpacityProperty);
+        _away = null;
+        LibraryRoot.ClearValue(OpacityProperty);
+        LibraryRoot.ClearValue(RenderTransformProperty);
+        LibraryRoot.ClearValue(RenderTransformOriginProperty);
+        LibraryRoot.ClearValue(IsHitTestVisibleProperty);
     }
 
     /// <summary>The cover of <paramref name="item"/> in the grid or list, if enough of it is in view for a flight to make sense.</summary>
@@ -255,12 +308,15 @@ public partial class LibraryPageView : UserControl
     }
 
     private FlightPose? PoseOf(Control part, double hero) =>
-        part.Bounds.Width > 0 && part.TransformToVisual(Flight) is { } matrix
+        part.Bounds.Width > 0 && part.TransformToVisual(this) is { } matrix
             ? new FlightPose(new Rect(part.Bounds.Size).TransformToAABB(matrix), (part as Border)?.CornerRadius.TopLeft ?? 0, hero)
             : null;
 
-    private static FlightLook LookOf(GameItemViewModel item, GameDetailViewModel detail) =>
-        new(item.CoverBrush, item.CoverImage, item.IsCoverBlurred, item.Initials, item.HeroBrush, detail.HeroImage, detail.IsHeroBlurred);
+    private static FlightLook LookOf(GameDetailViewModel detail)
+    {
+        var item = detail.Item;
+        return new(item.CoverBrush, item.CoverImage, item.IsCoverBlurred, item.Initials, item.HeroBrush, detail.HeroImage, detail.IsHeroBlurred);
+    }
 
     // The sort orders as a menu with the current one checked.
     private void ShowSortMenu()

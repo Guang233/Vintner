@@ -23,36 +23,41 @@ public sealed class CoverFlightTests
     public Task A_cover_flies_into_its_page_and_back(bool list) => Ui.Run(async () =>
     {
         using var app = new AppFixture();
-        var (window, page, view, flight) = await ShowAsync(app);
-        var clock = new StepClock();
-        flight.Clock = clock;
+        var (window, page, view) = await ShowAsync(app);
         page.IsListView = list;
         AppFixture.Pump();
+        await AppFixture.WaitUntil(() => view.Spare is not null); // prepared before it is needed
+        var prepared = view.Spare!;
         var item = page.Visible.Single(v => v.Title == "Game 3");
         var cover = Cover(view, item);
-        var place = Place(cover, flight);
+        var place = Place(cover, view);
+        var clock = new StepClock();
 
+        prepared.CoverFlight.Clock = clock;
         item.ShowDetailsCommand.Execute(null);
+        Assert.Same(prepared, Host(view).Content);
+        var detail = prepared;
+        var flight = detail.CoverFlight;
         Assert.True(flight.IsFlying);
         Near(place, flight.Pose.Frame, 1);
         Assert.Equal(0, cover.Opacity); // there is only one of it
-        var detail = view.GetVisualDescendants().OfType<GameDetailView>().Single();
-        var hero = detail.GetVisualDescendants().OfType<Border>().Single(b => b.Name == "Hero");
-        Assert.Equal(0, hero.Opacity);
-        var host = view.GetVisualDescendants().OfType<ContentControl>().Single(c => c.Name == "DetailHost");
-        Assert.Equal(0, host.Opacity); // the page around it fades in later
+        Assert.Equal(0, Part(detail, "HeroPicture").Opacity);
+        Assert.Equal(0, Part(detail, "BackRow").Opacity);
         await FilmAsync(window, flight, clock, list ? "flight-list-open" : "flight-open");
-        Assert.Equal(1, hero.Opacity);
+        Assert.Equal(1, Part(detail, "HeroPicture").Opacity);
+        Assert.Equal(1, Part(detail, "BackRow").Opacity);
+        Assert.Null(Part(detail, "HeroBar").RenderTransform);
         Assert.False(Root(view).IsVisible);
-        Near(Place(hero, flight), flight.Pose.Frame, 12);
+        Near(Place(Part(detail, "Hero"), view), flight.Pose.Frame, 1);
 
         page.Detail!.BackCommand.Execute(null);
         Assert.True(flight.IsFlying);
-        Assert.True(Root(view).IsVisible);
         Assert.Equal(0, cover.Opacity);
         await FilmAsync(window, flight, clock, list ? "flight-list-back" : "flight-back");
-        Near(place, flight.Pose.Frame, 12);
+        Near(place, flight.Pose.Frame, 1);
         Assert.Equal(1, cover.Opacity);
+        AssertLibraryAtRest(view);
+        Assert.False(Host(view).IsVisible);
         window.Close();
     });
 
@@ -60,27 +65,38 @@ public sealed class CoverFlightTests
     public Task Closing_while_opening_turns_round_and_a_bar_gives_back_its_small_cover() => Ui.Run(async () =>
     {
         using var app = new AppFixture();
-        var (window, page, view, flight) = await ShowAsync(app);
+        var (window, page, view) = await ShowAsync(app);
         var item = page.Visible[1];
 
         item.ShowDetailsCommand.Execute(null);
+        var flight = ((GameDetailView)Host(view).Content!).CoverFlight;
         await AppFixture.WaitUntil(() => flight.Pose.Hero > 0.2);
+        var turned = flight.Pose.Frame;
         page.Detail!.BackCommand.Execute(null);
-        Assert.InRange(flight.Pose.Hero, 0.2, 1);
+        Near(turned, flight.Pose.Frame, 1);
         await AppFixture.WaitUntil(() => !flight.IsFlying);
         Assert.Equal(1, Cover(view, item).Opacity);
-        Assert.True(Root(view).IsHitTestVisible);
-        await AppFixture.WaitUntil(() => Root(view).Opacity == 1);
+        AssertLibraryAtRest(view);
 
         item.ShowDetailsCommand.Execute(null);
+        var detail = (GameDetailView)Host(view).Content!;
+        Assert.NotSame(flight, detail.CoverFlight); // a page is not used for a second game
+        flight = detail.CoverFlight;
         await AppFixture.WaitUntil(() => !flight.IsFlying);
         page.Detail!.SelectedTabIndex = 1;
-        var bar = view.GetVisualDescendants().OfType<Border>().Single(b => b.Name == "Hero");
-        await AppFixture.WaitUntil(() => Math.Abs(bar.Bounds.Height - GameDetailView.BarHeight) < 0.5);
+        await AppFixture.WaitUntil(() => Math.Abs(Part(detail, "Hero").Bounds.Height - GameDetailView.BarHeight) < 0.5);
         page.Detail.BackCommand.Execute(null);
         Assert.Equal(40, flight.Pose.Frame.Width, 1.0);
         Assert.Equal(0, flight.Pose.Hero);
+
+        // Another game opened before that one is home.
+        page.Visible[2].ShowDetailsCommand.Execute(null);
+        Assert.False(flight.IsFlying);
+        Assert.Equal(1, Cover(view, item).Opacity);
+        flight = ((GameDetailView)Host(view).Content!).CoverFlight;
+        Assert.True(flight.IsFlying);
         await AppFixture.WaitUntil(() => !flight.IsFlying);
+        Assert.True(page.HasDetail && Host(view).IsVisible && !Root(view).IsVisible);
         window.Close();
     });
 
@@ -88,21 +104,45 @@ public sealed class CoverFlightTests
     public Task A_page_opened_for_a_game_the_library_does_not_show_just_appears() => Ui.Run(async () =>
     {
         using var app = new AppFixture();
-        var (window, page, view, flight) = await ShowAsync(app);
+        var (window, page, view) = await ShowAsync(app);
         var item = page.Visible[0];
         page.SearchText = "no such game";
         await AppFixture.WaitUntil(() => page.Visible.Count == 0);
 
         item.ShowDetailsCommand.Execute(null);
+        var flight = ((GameDetailView)Host(view).Content!).CoverFlight;
         Assert.False(flight.IsFlying);
         Assert.False(Root(view).IsVisible);
         page.Detail!.BackCommand.Execute(null);
         Assert.False(flight.IsFlying);
         Assert.True(Root(view).IsVisible);
+        Assert.False(Host(view).IsVisible);
         window.Close();
     });
 
-    private static async Task<(MainWindow Window, LibraryPageViewModel Page, LibraryPageView View, CoverFlight Flight)> ShowAsync(AppFixture app)
+    [Fact]
+    public void A_glide_starts_gently_and_never_turns_back()
+    {
+        var steps = Enumerable.Range(0, 101).Select(i => Moves.CoverOpen.Ease(i / 100.0)).ToList();
+        var speeds = steps.Zip(steps.Skip(1), (a, b) => b - a).ToList();
+        Assert.All(speeds, s => Assert.True(s >= 0));
+        Assert.True(speeds[0] < speeds.Max() / 20);
+        Assert.Equal(0.999, steps[99], 0.001);
+    }
+
+    private static ContentControl Host(LibraryPageView view) => view.GetVisualDescendants().OfType<ContentControl>().Single(c => c.Name == "DetailHost");
+
+    private static Control Part(GameDetailView detail, string name) => detail.GetVisualDescendants().OfType<Control>().Single(c => c.Name == name);
+
+    private static void AssertLibraryAtRest(LibraryPageView view)
+    {
+        var root = Root(view);
+        Assert.True(root.IsVisible && root.IsHitTestVisible);
+        Assert.Equal(1, root.Opacity);
+        Assert.Null(root.RenderTransform);
+    }
+
+    private static async Task<(MainWindow Window, LibraryPageViewModel Page, LibraryPageView View)> ShowAsync(AppFixture app)
     {
         await app.ApplySettingsAsync(s => s with { Language = "zh-Hans", Appearance = s.Appearance with { Theme = ThemeMode.Dark, Accent = AccentMode.Brand } });
         app.InitializeAppearance();
@@ -125,7 +165,7 @@ public sealed class CoverFlightTests
         AppFixture.Pump();
         MotionScope.SetForce(window, true);
         var view = window.GetVisualDescendants().OfType<LibraryPageView>().Single();
-        return (window, page, view, view.GetVisualDescendants().OfType<CoverFlight>().Single());
+        return (window, page, view);
     }
 
     private static Grid Root(LibraryPageView view) => view.GetVisualDescendants().OfType<Grid>().Single(g => g.Name == "LibraryRoot");
@@ -148,7 +188,7 @@ public sealed class CoverFlightTests
     {
         for (var shot = 0; flight.IsFlying; shot++)
         {
-            Assert.True(shot < 40, "The flight does not end.");
+            Assert.True(shot < 60, "The flight does not end.");
             AppFixture.SaveScreenshot(window, $"{name}-{shot:00}");
             clock.Now += TimeSpan.FromMilliseconds(50);
             await Task.Delay(20);

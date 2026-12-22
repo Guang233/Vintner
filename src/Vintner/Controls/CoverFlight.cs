@@ -20,13 +20,20 @@ public sealed record FlightLook(IBrush CoverBrush, Bitmap? Cover, bool BlurCover
 /// </summary>
 public sealed class CoverFlight : Canvas
 {
-    /// <summary>How close to the end (of 1) the frame counts as arrived; the rest of the spring is not visible.</summary>
-    private const double Arrived = 0.99;
-
     private readonly Border _frame;
     private readonly Border _coverLayer;
     private readonly Image _cover = new() { Stretch = Stretch.UniformToFill };
     private readonly Image _hero = new() { Stretch = Stretch.UniformToFill };
+    private readonly Border _shade = new() // the hero's own (GameDetailView), so nothing changes when it takes over
+    {
+        Background = new LinearGradientBrush
+        {
+            StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative),
+            EndPoint = new RelativePoint(0, 1, RelativeUnit.Relative),
+            GradientStops = { new GradientStop(Color.FromArgb(0, 0, 0, 0), 0.35), new GradientStop(Color.FromArgb(0x8C, 0, 0, 0), 1) },
+        },
+    };
+
     private readonly TextBlock _initials = new()
     {
         FontWeight = FontWeight.Bold,
@@ -44,14 +51,15 @@ public sealed class CoverFlight : Canvas
     {
         IsHitTestVisible = false;
         IsVisible = false;
+        UseLayoutRounding = false; // each edge snapping to whole pixels by itself makes a slow frame shiver
         _coverLayer = new Border { Child = new Panel { Children = { _initials, _cover } } };
-        _frame = new Border { ClipToBounds = true, Child = new Panel { Children = { _hero, _coverLayer } } };
+        _frame = new Border { ClipToBounds = true, Child = new Panel { Children = { _hero, _shade, _coverLayer } } };
         Children.Add(_frame);
         DetachedFromVisualTree += (_, _) => Stop();
     }
 
-    /// <summary>Tests step through a flight with their own clock.</summary>
-    internal TimeProvider Clock { get; set; } = TimeProvider.System;
+    /// <summary>Tests step through a flight with their own clock; otherwise it follows the time of each frame.</summary>
+    internal TimeProvider? Clock { get; set; }
 
     public bool IsFlying => _flight is not null;
 
@@ -67,19 +75,21 @@ public sealed class CoverFlight : Canvas
     }
 
     /// <summary>Flies from <paramref name="from"/> to wherever <paramref name="target"/> is; it is asked every frame, since pages lay out and scroll meanwhile.</summary>
-    /// <param name="tick">Called every frame with the time since the start.</param>
-    /// <param name="landed">The frame lies on its target, which can be shown; the flight then fades over <paramref name="fade"/>.</param>
+    /// <param name="length">How long to go on: at least the curve's own time, longer if what follows the cover takes longer.</param>
+    /// <param name="tick">Called every frame, once the cover is placed, with the time since the first.</param>
     /// <param name="finish">Always called once, also when the flight is stopped on its way.</param>
-    public void Fly(FlightLook look, FlightPose from, Func<FlightPose?> target, SpringCurve spring, TimeSpan fade, Action<TimeSpan> tick, Action landed, Action finish)
+    public void Fly(FlightLook look, FlightPose from, Func<FlightPose?> target, GlideCurve curve, TimeSpan length, Action<TimeSpan> tick, Action finish)
     {
         ArgumentNullException.ThrowIfNull(look);
         ArgumentNullException.ThrowIfNull(target);
-        ArgumentNullException.ThrowIfNull(spring);
+        ArgumentNullException.ThrowIfNull(curve);
+        ArgumentNullException.ThrowIfNull(tick);
         Stop();
+        _finish = finish;
+        var flight = _flight = new object();
         if (TopLevel.GetTopLevel(this) is not { } top)
         {
-            landed();
-            finish();
+            Stop();
             return;
         }
 
@@ -90,14 +100,11 @@ public sealed class CoverFlight : Canvas
         _initials.Text = look.Initials;
         _initials.IsVisible = look.Cover is null;
         ShowHero(look.Hero, look.BlurHero);
-        Opacity = 1;
         IsVisible = true;
         Place(from);
+        tick(TimeSpan.Zero);
 
-        var flight = _flight = new object();
-        _finish = finish;
-        long? started = null; // the first frame: laying out the new page must not eat the beginning
-        TimeSpan? landedAt = null;
+        TimeSpan? started = null; // the first frame: laying out the new page must not eat the beginning
         top.RequestAnimationFrame(Frame);
 
         void Frame(TimeSpan now)
@@ -107,15 +114,17 @@ public sealed class CoverFlight : Canvas
                 return;
             }
 
+            // The time the frame is for, not the time this code runs: that is what makes the steps even.
+            now = Clock is { } clock ? clock.GetElapsedTime(0) : now;
+            started ??= now;
+            var elapsed = now - started.Value;
             if (target() is not { } to)
             {
                 Stop();
                 return;
             }
 
-            started ??= Clock.GetTimestamp();
-            var elapsed = Clock.GetElapsedTime(started.Value);
-            var progress = spring.Ease(elapsed / spring.Duration);
+            var progress = curve.At(elapsed);
             Place(new FlightPose(
                 new Rect(
                     Between(from.Frame.X, to.Frame.X, progress),
@@ -125,33 +134,27 @@ public sealed class CoverFlight : Canvas
                 Between(from.Radius, to.Radius, progress),
                 Between(from.Hero, to.Hero, progress)));
             tick(elapsed);
-            if (landedAt is null && progress >= Arrived)
+            if (elapsed >= length)
             {
-                landedAt = elapsed;
-                landed();
-            }
-
-            if (landedAt is { } at)
-            {
-                var left = fade > TimeSpan.Zero ? 1 - ((elapsed - at) / fade) : 0;
-                if (left <= 0)
-                {
-                    Stop();
-                    return;
-                }
-
-                Opacity = left;
+                Stop();
+                return;
             }
 
             top.RequestAnimationFrame(Frame);
         }
     }
 
-    public void Stop()
+    /// <param name="keep">Without telling the flight's owner, who is about to start another from here.</param>
+    public void Stop(bool keep = false)
     {
         if (_flight is null)
         {
             return;
+        }
+
+        if (keep)
+        {
+            _finish = null;
         }
 
         _flight = null;
@@ -174,6 +177,7 @@ public sealed class CoverFlight : Canvas
         _initials.FontSize = Math.Max(1, Math.Min(pose.Frame.Width, pose.Frame.Height) * 0.31);
         // The cover is gone before the frame is so wide that only a strip of it would show.
         _coverLayer.Opacity = 1 - Math.Clamp((pose.Hero - 0.1) / 0.45, 0, 1);
+        _shade.Opacity = Math.Clamp((pose.Hero - 0.4) / 0.6, 0, 1);
         _coverLayer.IsVisible = _coverLayer.Opacity > 0;
     }
 

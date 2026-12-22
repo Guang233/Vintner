@@ -42,25 +42,35 @@ public static class Moves
         Scale: 1.012, Origin: new RelativePoint(0.5, 0, RelativeUnit.Relative));
 
     /// <summary>
-    /// The clicked cover growing into the hero of its page, and back into its place in the library:
-    /// one object the eye can follow. Large at one end, so no bounce.
+    /// The clicked cover growing into the hero of its page. Everything else on the way in moves on
+    /// the same curve, a little later: the library comes closer around the cover and fades, the
+    /// page's parts rise into place one after another.
     /// </summary>
-    public static SpringCurve CoverOpen { get; } = new(0.40, 1.0);
+    public static GlideCurve CoverOpen { get; } = new(TimeSpan.FromMilliseconds(600));
 
     /// <summary>The way back is a little quicker: the user is done with the page.</summary>
-    public static SpringCurve CoverReturn { get; } = new(0.36, 1.0);
+    public static GlideCurve CoverReturn { get; } = new(TimeSpan.FromMilliseconds(500));
 
-    /// <summary>The flying picture giving way to the hero with its title and buttons.</summary>
-    public static TimeSpan CoverHandover { get; } = TimeSpan.FromMilliseconds(140);
+    /// <summary>The library seen past a cover that has been opened: this much closer, as if walking up to it.</summary>
+    public const double LibraryCloser = 1.06;
 
-    /// <summary>The rest of the library leaving under a cover that has been opened.</summary>
-    public static TimeSpan LibraryLeave { get; } = TimeSpan.FromMilliseconds(130);
+    /// <summary>The rest of the library fading under a cover that has been opened.</summary>
+    public static TimeSpan LibraryLeave { get; } = TimeSpan.FromMilliseconds(170);
 
-    /// <summary>The page around a cover that flies: only fades, the cover is the movement.</summary>
-    public static Entrance AroundCover { get; } = new(new SpringCurve(0.40, 1.0), TimeSpan.FromMilliseconds(220));
+    /// <summary>The first part of the page to follow the cover, and the time to the next one.</summary>
+    public static TimeSpan FollowDelay { get; } = TimeSpan.FromMilliseconds(110);
 
-    /// <summary>The library is mostly gone before the page appears, so their texts do not mix.</summary>
-    public static TimeSpan AroundCoverDelay { get; } = TimeSpan.FromMilliseconds(80);
+    public static TimeSpan FollowStagger { get; } = TimeSpan.FromMilliseconds(40);
+
+    /// <summary>A part of the page rises this far, in this time.</summary>
+    public const double FollowRise = 36;
+
+    public static GlideCurve Follow { get; } = new(TimeSpan.FromMilliseconds(480));
+
+    /// <summary>The page's parts leaving on the way back: quickly, sinking a little.</summary>
+    public static TimeSpan FollowLeave { get; } = TimeSpan.FromMilliseconds(120);
+
+    public const double FollowSink = 14;
 
     /// <summary>Tab content (detail, runtime, Steam sections): slides 18 px in the direction of the tab, a quick, light spring.</summary>
     public static Entrance TabForward { get; } = new(new SpringCurve(0.34, 0.92), TimeSpan.FromMilliseconds(160), X: 18);

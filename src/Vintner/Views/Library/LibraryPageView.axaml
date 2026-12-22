@@ -268,9 +268,7 @@
         </Grid>
 
         <!-- ================= Detail ================= -->
-        <ContentControl x:Name="DetailHost" Content="{Binding Detail}" />
-
-        <!-- The cover on its way between the two. -->
-        <controls:CoverFlight x:Name="Flight" />
+        <!-- Filled by the code: the view is prepared before it is needed and stays for its way out. -->
+        <ContentControl x:Name="DetailHost" />
     </Panel>
 </UserControl>

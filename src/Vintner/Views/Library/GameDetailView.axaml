@@ -57,6 +57,10 @@
         <Style Selector="Border:pointerover > Image.Blurred">
             <Setter Property="Effect" Value="{x:Null}" />
         </Style>
+        <!-- Clear while a cover flies beneath it. -->
+        <Style Selector="Border#HeroPlate.Solid">
+            <Setter Property="Background" Value="{DynamicResource VtBgApp}" />
+        </Style>
         <Style Selector="Button.Back">
             <Setter Property="Background" Value="{DynamicResource VtAccentSubtle}" />
             <Setter Property="Foreground" Value="{DynamicResource VtTextAccent}" />
@@ -116,7 +120,7 @@
 
     <Grid RowDefinitions="Auto,*">
             <!-- Back to the library, on the header line the window controls share; the rest of the row moves the window. -->
-            <StackPanel Orientation="Horizontal" Spacing="12" HorizontalAlignment="Left" Height="{StaticResource VtHeaderHeight}" Margin="32,18,20,16">
+            <StackPanel x:Name="BackRow" Orientation="Horizontal" Spacing="12" HorizontalAlignment="Left" Height="{StaticResource VtHeaderHeight}" Margin="32,18,20,16">
                 <Button Classes="Icon Back" Command="{Binding BackCommand}" ToolTip.Tip="{loc:Loc Common.Back}">
                     <mi:MaterialIcon Kind="ArrowLeft" />
                 </Button>
@@ -664,8 +668,11 @@
         </StackPanel>
         </ScrollViewer>
 
+        <!-- The cover on its way from or to the library: over the page, under the hero's title and buttons. -->
+        <controls:CoverFlight x:Name="Flight" Grid.RowSpan="2" />
+
         <!-- Page content passes beneath this plate; it leaves the scroll bar on the right and the sidebar's shadow on the left free. -->
-        <Border x:Name="HeroPlate" Grid.Row="1" Background="{DynamicResource VtBgApp}" Padding="16,0,8,0" Margin="16,0,12,0" VerticalAlignment="Top">
+        <Border x:Name="HeroPlate" Grid.Row="1" Classes="Solid" Padding="16,0,8,0" Margin="16,0,12,0" VerticalAlignment="Top">
             <!-- Hero (Figma "Detail v2"): artwork, logo or title, the launch button and the action island. -->
             <!-- Its height follows the window (GameDetailView.HeroHeight), shrinks to a bar as the page scrolls and is that bar on every tab but the overview. -->
             <Border x:Name="Hero" Height="330" CornerRadius="22" ClipToBounds="True">

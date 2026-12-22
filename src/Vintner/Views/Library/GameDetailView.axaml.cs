@@ -7,6 +7,7 @@ using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Vintner.Animation;
+using Vintner.Controls;
 using Vintner.Services;
 using Vintner.ViewModels.Library;
 
@@ -94,6 +95,11 @@ public partial class GameDetailView : UserControl
     /// </summary>
     private void PlaceHero()
     {
+        if (!IsHitTestVisible)
+        {
+            return; // on its way out
+        }
+
         var space = Math.Round(SpaceHeight, 2);
         var height = Math.Max(BarHeight, space - Page.Offset.Y);
         HeroSpace.Height = space;
@@ -101,6 +107,7 @@ public partial class GameDetailView : UserControl
         HeroBar.Height = _fullHeight - 24; // laid out as in the full hero whatever is left of it, so the title never reflows
 
         var shrunk = 1 - Math.Clamp((height - BarHeight) / (_fullHeight - BarHeight), 0, 1);
+        _shrunk = shrunk;
         double Fade(double start, double end) => Math.Clamp((shrunk - start) / (end - start), 0, 1);
 
         // The artwork keeps its size and slides up a little (faces are in its upper half) while it gives way to its color.
@@ -109,7 +116,7 @@ public partial class GameDetailView : UserControl
         HeroTint.Opacity = Fade(0.3, 0.85);
         HeroPicture.IsVisible = HeroTint.Opacity < 1 || _viewModel?.HasHeroImage != true; // else it shines through at the round corners
         HeroInitials.IsVisible = _viewModel?.HasHeroImage != true && shrunk < 1;
-        HeroInitials.Opacity = 0.12 * (1 - shrunk);
+        HeroInitials.Opacity = 0.12 * (1 - shrunk) * _initials;
         BarContent.Opacity = Fade(0.55, 1);
         BarContent.IsVisible = shrunk > 0.55;
         BarTitle.MaxWidth = Math.Max(0, Hero.Bounds.Width - HeroActions.Bounds.Width - 66 - 48);
@@ -123,7 +130,7 @@ public partial class GameDetailView : UserControl
         HeroTitleBox.RenderTransform = shrunk == 0
             ? null
             : new MatrixTransform(Matrix.CreateScale(scale, scale) * Matrix.CreateTranslation(logo ? 0 : 30 * shrunk, logo ? 0 : drop));
-        HeroActions.RenderTransform = shrunk == 0 ? null : new TranslateTransform(0, (24 - ((BarHeight - 48) / 2)) * shrunk);
+        PlaceActions();
 
         if (_strip is not null && _plate is not null)
         {
@@ -235,30 +242,126 @@ public partial class GameDetailView : UserControl
     private void UpdateTint() =>
         HeroTint.Background = _viewModel?.HeroImage is { } art ? ArtworkColor.Surface(ArtworkColor.Of(art)) : new SolidColorBrush(Colors.Black, 0.45);
 
+    internal CoverFlight CoverFlight => Flight;
+
     /// <summary>What a cover flies to and from: the hero, or the small cover in it once it is a bar.</summary>
     internal (Border Part, bool IsHero) FlightEnd => BarContent.Opacity > 0.5 ? (BarCover, false) : (Hero, true);
 
-    /// <summary>The hero comes as a flying cover (<see cref="Controls.CoverFlight"/>): it stays away until that is in its place.</summary>
+    /// <summary>The hero comes as a flying cover: only its title and buttons are its own until that is in its place.</summary>
     internal void AwaitCover()
     {
-        _awaitsCover = true;
+        _coverFlies = true;
         Choreo.Settle(HeroArt);
         Choreo.Settle(HeroTitle);
-        Hero.Opacity = 0;
+        Hero.ClipToBounds = false; // its title and buttons are where the cover is
+        HeroPlate.Classes.Set("Solid", false);
+        HeroPicture.Opacity = 0;
+        Arrive(TimeSpan.Zero);
     }
 
-    /// <summary>The flying cover lies on the hero, which takes over; the title rises on it.</summary>
+    /// <summary>The page <paramref name="elapsed"/> after the cover has started: its parts follow one after another.</summary>
+    internal void Arrive(TimeSpan elapsed)
+    {
+        var at = 0;
+        foreach (var part in Parts())
+        {
+            var progress = Moves.Follow.At(elapsed - Moves.FollowDelay - (Moves.FollowStagger * at++));
+            Put(part, progress, part == BackRow ? 0 : part == HeroBar ? Ride() : (1 - progress) * Moves.FollowRise);
+        }
+
+        _initials = HeroBar.Opacity;
+        HeroInitials.Opacity = 0.12 * (1 - _shrunk) * _initials;
+    }
+
+    /// <summary>The page is closed and its cover flies home: everything else sinks away from where it is.</summary>
+    internal Action<TimeSpan> Depart()
+    {
+        var parts = Parts().Select(p => (Part: p, p.Opacity, Y: (p.RenderTransform as TranslateTransform)?.Y ?? 0)).ToList();
+        _coverFlies = true;
+        IsHitTestVisible = false;
+        HeroPlate.Classes.Set("Solid", false);
+        HeroPicture.Opacity = 0;
+        BarCover.Opacity = 0;
+        _initials = 0;
+        HeroInitials.Opacity = 0;
+        var tint = HeroTint.Opacity;
+        var rides = FlightEnd.IsHero;
+        Hero.ClipToBounds = !rides;
+        return elapsed =>
+        {
+            var gone = Math.Clamp(elapsed / Moves.FollowLeave, 0, 1);
+            foreach (var (part, opacity, y) in parts)
+            {
+                Put(part, opacity * (1 - gone), y + (part == BackRow ? 0 : Moves.FollowSink * gone));
+            }
+
+            if (rides)
+            {
+                Put(HeroBar, HeroBar.Opacity, Ride());
+            }
+
+            HeroTint.Opacity = tint * (1 - gone);
+            BarTitle.Opacity = 1 - gone;
+        };
+    }
+
+    /// <summary>The cover lies on the hero, which looks the same and takes over.</summary>
     internal void CoverLanded()
     {
-        if (_awaitsCover)
+        _coverFlies = false;
+        _ride = 0;
+        Hero.ClipToBounds = true;
+        _initials = 1;
+        HeroPlate.Classes.Set("Solid", true);
+        HeroPicture.ClearValue(OpacityProperty);
+        foreach (var part in Parts())
         {
-            _awaitsCover = false;
-            Hero.Opacity = 1;
-            Choreo.Enter(HeroTitle, Moves.HeroTitle);
+            part.ClearValue(OpacityProperty);
+            part.ClearValue(RenderTransformProperty);
         }
+
+        PlaceHero();
     }
 
-    private bool _awaitsCover;
+    /// <summary>The title and the buttons lie on the flying cover: they keep their distance to its edges. Returns how far down that is from their place.</summary>
+    private double Ride()
+    {
+        if (Hero.TranslatePoint(new Point(Hero.Bounds.Width, Hero.Bounds.Height), Flight) is not { } corner)
+        {
+            return 0;
+        }
+
+        _ride = Flight.Pose.Frame.Right - corner.X;
+        PlaceActions();
+        return Flight.Pose.Frame.Bottom - corner.Y;
+    }
+
+    private void PlaceActions()
+    {
+        var drop = (24 - ((BarHeight - 48) / 2)) * _shrunk;
+        HeroActions.RenderTransform = _shrunk == 0 && _ride == 0 ? null : new TranslateTransform(_ride, drop);
+    }
+
+    private double _ride;
+    private bool _coverFlies;
+    private double _initials = 1; // how much of the hero's large initials a flying cover leaves
+    private double _shrunk;
+
+    /// <summary>What moves on its own when the page arrives, in order: the hero's title and buttons, then downwards.</summary>
+    private IEnumerable<Control> Parts() => PageContent.Children.Skip(1).Prepend(HeroBar).Prepend(BackRow);
+
+    private static void Put(Control part, double opacity, double y)
+    {
+        part.Opacity = opacity;
+        if (part.RenderTransform is TranslateTransform move)
+        {
+            move.Y = y;
+        }
+        else
+        {
+            part.RenderTransform = new TranslateTransform(0, y);
+        }
+    }
 
     // The artwork settles slowly from slightly enlarged; the title rises a beat later.
     private void PlayHero()
@@ -295,6 +398,7 @@ public partial class GameDetailView : UserControl
 
         if (e.PropertyName == nameof(GameDetailViewModel.HeroImage))
         {
+            Flight.ShowHero(_viewModel?.HeroImage, _viewModel?.IsHeroBlurred == true);
             UpdateTint();
         }
 
@@ -303,7 +407,7 @@ public partial class GameDetailView : UserControl
             PlaceHero();
         }
 
-        if (e.PropertyName == nameof(GameDetailViewModel.HeroImage) && _viewModel?.HeroImage is not null && !_awaitsCover)
+        if (e.PropertyName == nameof(GameDetailViewModel.HeroImage) && _viewModel?.HeroImage is not null && !_coverFlies)
         {
             Choreo.Enter(HeroArt, Moves.HeroSettle);
         }
