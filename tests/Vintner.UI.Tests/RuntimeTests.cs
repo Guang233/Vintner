@@ -300,6 +300,7 @@ public sealed class RuntimeTests
         library.Visible[0].ShowDetailsCommand.Execute(null);
         await AppFixture.WaitUntil(() => library.Detail?.Runtime?.Prefix is not null);
         var runtime = library.Detail!.Runtime!;
+        AppFixture.Pump();
         window.GetVisualDescendantsOfType<TabControl>().First().SelectedIndex = 3;
         AppFixture.Pump();
 
