@@ -217,6 +217,8 @@ public sealed class MainWindowTests
         // One category at a time.
         settings.ShowCategory("about");
         AppFixture.Pump();
+        AppFixture.SaveScreenshot(window, "settings-about-light-zh");
+        AppFixture.Pump();
         Assert.Contains("数据目录", AppFixture.VisibleTexts(window));
         settings.ShowCategory("network");
         settings.SelectedProxyMode = settings.ProxyModes[^1];
