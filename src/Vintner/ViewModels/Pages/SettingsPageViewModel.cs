@@ -271,6 +271,19 @@ public sealed partial class SettingsPageViewModel : PageViewModel
 
     partial void OnAutoGalgameTemplateChanged(bool value) => Save(s => s with { Fonts = s.Fonts with { AutoGalgameTemplate = value } });
 
+    // ---- Saves (docs/modules/10-saves.md) ----
+    [ObservableProperty]
+    public partial bool AutoBackupSaves { get; set; }
+
+    partial void OnAutoBackupSavesChanged(bool value) => Save(s => s with { Saves = s.Saves with { AutoBackup = value } });
+
+    public IReadOnlyList<int> KeepSavesOptions { get; } = [5, 10, 20, 50];
+
+    [ObservableProperty]
+    public partial int KeepSaves { get; set; }
+
+    partial void OnKeepSavesChanged(int value) => Save(s => value > 0 ? s with { Saves = s.Saves with { KeepAutomatic = value } } : s);
+
     /// <summary>"Automatic" (Galgame Japanese or Chinese from the title), then every template.</summary>
     [ObservableProperty]
     public partial List<OptionItem> GalgameTemplates { get; set; } = [];
@@ -710,6 +723,8 @@ public sealed partial class SettingsPageViewModel : PageViewModel
             SteamAutoImport = settings.Steam.AutoImportNew;
             SelectedPlaytimeMode = PlaytimeModes.FirstOrDefault(o => (PlaytimeMode)o.Value == settings.Steam.PlaytimeMode) ?? PlaytimeModes[^1];
             SteamCustomRoot = settings.Steam.CustomRoot;
+            AutoBackupSaves = settings.Saves.AutoBackup;
+            KeepSaves = settings.Saves.KeepAutomatic;
             AutoGalgameTemplate = settings.Fonts.AutoGalgameTemplate;
             SyncGalgameTemplates(settings);
             VerboseLogging = settings.Diagnostics.VerboseLogging;

@@ -25,6 +25,8 @@ public sealed record AppSettings
 
     public RunnerSettings Runners { get; init; } = new();
 
+    public SaveSettings Saves { get; init; } = new();
+
     public NetworkSettings Network { get; init; } = new();
 
     public MetadataSettings Metadata { get; init; } = new();
@@ -165,6 +167,16 @@ public sealed record RunnerSettings
         && CustomPaths.SequenceEqual(other.CustomPaths, StringComparer.Ordinal);
 
     public override int GetHashCode() => HashCode.Combine(DefaultRunner, UseUmu, CheckUpdates, CustomPaths.Count, AnnouncedUpdates.Count);
+}
+
+/// <summary>Save data backups (docs/modules/10-saves.md).</summary>
+public sealed record SaveSettings
+{
+    /// <summary>Back up the confirmed locations after playing, when something changed.</summary>
+    public bool AutoBackup { get; init; } = true;
+
+    /// <summary>Automatic backups kept per game; the user's own do not count.</summary>
+    public int KeepAutomatic { get; init; } = 10;
 }
 
 public sealed record NetworkSettings

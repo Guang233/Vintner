@@ -193,6 +193,26 @@
                                         Content="{loc:Loc Common.Save}" Command="{Binding SaveLaunchDefaultsCommand}" />
                             </StackPanel>
                         </controls:Island>
+
+                        <TextBlock Classes="GroupLabel" Text="{loc:Loc Settings.Saves}" Margin="4,20,0,8" />
+                        <controls:Island Classes="Group">
+                            <StackPanel>
+                                <Grid Classes="SettingRow" ColumnDefinitions="*,Auto">
+                                    <StackPanel>
+                                        <TextBlock Classes="RowTitle" Text="{loc:Loc Settings.Saves.Auto}" />
+                                        <TextBlock Classes="Hint" Text="{loc:Loc Settings.Saves.Auto.Hint}" />
+                                    </StackPanel>
+                                    <ToggleSwitch Grid.Column="1" IsChecked="{Binding AutoBackupSaves}" />
+                                </Grid>
+                                <Grid Classes="SettingRow" ColumnDefinitions="*,Auto" IsEnabled="{Binding AutoBackupSaves}">
+                                    <StackPanel>
+                                        <TextBlock Classes="RowTitle" Text="{loc:Loc Settings.Saves.Keep}" />
+                                        <TextBlock Classes="Hint" Text="{loc:Loc Settings.Saves.Keep.Hint}" />
+                                    </StackPanel>
+                                    <ComboBox Grid.Column="1" ItemsSource="{Binding KeepSavesOptions}" SelectedItem="{Binding KeepSaves}" VerticalAlignment="Center" />
+                                </Grid>
+                            </StackPanel>
+                        </controls:Island>
                     </StackPanel>
 
                     <!-- ================= Metadata ================= -->

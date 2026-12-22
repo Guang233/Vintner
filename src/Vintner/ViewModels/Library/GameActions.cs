@@ -24,6 +24,7 @@ public sealed partial class GameActions
     private readonly GameSessionService _sessions;
     private readonly UiShell _shell;
     private readonly PrefixService? _prefixes;
+    private readonly Core.Saves.SaveBackupService _saves;
     private readonly UmuSetup? _umu;
     private readonly ISettingsService _settings;
     private readonly CollectionService _collections;
@@ -40,12 +41,21 @@ public sealed partial class GameActions
         CollectionService collections,
         Core.Platform.DesktopShortcuts shortcuts,
         Core.Platform.IAppPaths paths,
+        Core.Saves.SaveBackupService saves,
         PrefixService? prefixes = null,
         UmuSetup? umu = null,
         Microsoft.Extensions.Logging.ILogger<GameActions>? logger = null)
     {
         _logger = logger ?? Microsoft.Extensions.Logging.Abstractions.NullLogger<GameActions>.Instance;
         _umu = umu;
+        _saves = saves;
+        _saves.Found += (_, e) => Dispatcher.UIThread.Post(() => shell.Info(
+            Format.Text("Saves.Found", ("title", e.Title)),
+            Localizer.Instance["Saves.Found.Detail"],
+            Localizer.Instance["Saves.Found.Show"],
+            () => SavesRequested?.Invoke(this, e.GameId)));
+        _saves.Failed += (_, e) => Dispatcher.UIThread.Post(() => shell.Error(
+            Format.Text("Saves.AutoFailed", ("title", e.Title)), UiShell.Describe(e.Error)));
         _shortcuts = shortcuts;
         _paths = paths;
         _collections = collections;
@@ -103,6 +113,9 @@ public sealed partial class GameActions
 
     /// <summary>Opens the game's detail page on its launch logs.</summary>
     public event EventHandler<Guid>? LogsRequested;
+
+    /// <summary>Opens the game's detail page on its save locations.</summary>
+    public event EventHandler<Guid>? SavesRequested;
 
     public void ShowLogs(Guid gameId) => LogsRequested?.Invoke(this, gameId);
 
@@ -199,6 +212,7 @@ public sealed partial class GameActions
             dialog,
             item.Game,
             _prefixes is not null && item.Game.PrefixId is not null,
+            _saves.HasBackups(item.Id) ? _saves.DirectoryOf(item.Id) : null,
             (deleteFiles, deletePrefix) => RemoveAsync(item, deleteFiles, deletePrefix)));
 
     private async Task RemoveAsync(GameItemViewModel item, bool deleteFiles, bool deletePrefix)
@@ -211,6 +225,12 @@ public sealed partial class GameActions
 
         try
         {
+            if (deleteFiles || deletePrefix)
+            {
+                // The latest saves go into a backup first; when that fails, nothing is deleted.
+                await _saves.BackupAsync(item.Id, Core.Saves.SaveBackupTrigger.Manual);
+            }
+
             if (_prefixes is not null)
             {
                 // Keep the files unless asked: prefixes hold save games.

@@ -205,6 +205,12 @@ public sealed class MainWindowTests
         vm.ActivePage = settings;
         AppFixture.Pump();
         AppFixture.SaveScreenshot(window, "settings-light-zh");
+
+        settings.ShowCategory("launch");
+        AppFixture.Pump();
+        window.GetVisualDescendants().OfType<TextBlock>().First(t => t.Text == "存档").BringIntoView(new Rect(0, 0, 10, 300));
+        AppFixture.Pump();
+        AppFixture.SaveScreenshot(window, "settings-saves-light-zh");
         Assert.Contains("外观", AppFixture.VisibleTexts(window));
         Assert.DoesNotContain("数据目录", AppFixture.VisibleTexts(window));
 

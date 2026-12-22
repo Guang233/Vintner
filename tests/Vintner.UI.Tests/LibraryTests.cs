@@ -179,6 +179,50 @@ public sealed class LibraryTests
     });
 
     [Fact]
+    public Task Saves_found_after_playing_are_confirmed_backed_up_and_restored() => Ui.Run(async () =>
+    {
+        Assert.SkipUnless(OperatingSystem.IsLinux(), "End-to-end launch uses a shell script.");
+        var (app, window, library) = await StartAsync();
+        using var _ = app;
+        var saves = app.Services.GetRequiredService<Vintner.Core.Saves.SaveBackupService>();
+        saves.Attach();
+        await app.AddScriptGameAsync("Saving Game", "mkdir -p savedata config; sleep 1.5; echo progress > savedata/slot1.dat; echo x=1 > config/game.ini");
+        await AppFixture.WaitUntil(() => library.Visible.Count == 1);
+        var item = library.Visible[0];
+
+        await item.LaunchCommand.ExecuteAsync(null);
+        var toasts = app.Services.GetRequiredService<Vintner.Services.Shell.ToastManager>();
+        await AppFixture.WaitUntil(() => toasts.Toasts.Any(t => t.Title == "找到《Saving Game》可能的存档"), seconds: 30);
+        toasts.Toasts.Single(t => t.Title == "找到《Saving Game》可能的存档").PrimaryAction!.Run();
+        await AppFixture.WaitUntil(() => library.Detail is { Saves.HasCandidates: true });
+        var detail = library.Detail!;
+        Assert.Equal(GameDetailViewModel.SavesTabIndex, detail.SelectedTabIndex);
+        Assert.Equal(["config", "savedata"], detail.Saves.Candidates.Select(c => c.Name));
+        Assert.Equal([true, false], detail.Saves.Candidates.Select(c => c.IsDoubtful));
+
+        await detail.Saves.Candidates[1].ConfirmCommand.ExecuteAsync(null);
+        await AppFixture.WaitUntil(() => detail.Saves.Backups.Count == 1);
+        Assert.Equal("savedata", Assert.Single(detail.Saves.Locations).Name);
+        AppFixture.Pump();
+        AppFixture.SaveScreenshot(window, "detail-saves-dark-zh");
+
+        var slot = Path.Combine(item.Game.InstallDirectory, "savedata", "slot1.dat");
+        await File.WriteAllTextAsync(slot, "lost");
+        detail.Saves.Backups[0].RestoreCommand.Execute(null);
+        AppFixture.Pump();
+        var dialogs = app.Services.GetRequiredService<Vintner.Services.Shell.DialogManager>();
+        await Assert.IsType<ConfirmDialogViewModel>(Assert.Single(dialogs.Open).Content).ConfirmCommand.ExecuteAsync(null);
+        Assert.Equal("progress\n", await File.ReadAllTextAsync(slot));
+        await AppFixture.WaitUntil(() => detail.Saves.Backups.Count == 2);
+        Assert.Contains("恢复之前", detail.Saves.Backups.Select(b => b.TriggerText));
+        AppFixture.Pump();
+        window.GetVisualDescendants().OfType<Vintner.Views.Library.GameSavesView>().Single().GetVisualDescendants()
+            .OfType<Button>().Last(b => b.IsEffectivelyVisible).BringIntoView();
+        AppFixture.Pump();
+        AppFixture.SaveScreenshot(window, "detail-saves-backups-dark-zh");
+    });
+
+    [Fact]
     public Task Launch_button_shows_the_preparation_and_can_cancel_it() => Ui.Run(async () =>
     {
         var (app, window, library) = await StartAsync();

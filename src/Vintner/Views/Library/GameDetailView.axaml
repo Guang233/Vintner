@@ -570,6 +570,11 @@
                     <ContentControl Content="{Binding Runtime}" />
                 </TabItem>
 
+                <!-- Save data -->
+                <TabItem Header="{loc:Loc Detail.Tab.Saves}">
+                    <ContentControl Content="{Binding Saves}" />
+                </TabItem>
+
                 <!-- Logs: one file per launch, with the diagnosis (docs/modules/05-launch-and-tracking.md §7) -->
                 <TabItem Header="{loc:Loc Detail.Tab.Logs}">
                     <Grid ColumnDefinitions="220,24,*" Margin="0,12,0,0">

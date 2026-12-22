@@ -82,6 +82,7 @@ public sealed partial class GameDetailViewModel : ViewModelBase
         Runtime = OperatingSystem.IsLinux() && item.Game.Kind != GameKind.Steam
             ? Microsoft.Extensions.DependencyInjection.ActivatorUtilities.CreateInstance<GameRuntimeViewModel>(services, item.Game)
             : null;
+        Saves = Microsoft.Extensions.DependencyInjection.ActivatorUtilities.CreateInstance<GameSavesViewModel>(services, item);
         LoadSessionsAsync().Forget();
         LoadLogs();
         LoadMetadataAsync().Forget();
@@ -281,6 +282,9 @@ public sealed partial class GameDetailViewModel : ViewModelBase
 
     public bool HasRuntime => Runtime is not null;
 
+    /// <summary>Save locations and backups.</summary>
+    public GameSavesViewModel Saves { get; }
+
     /// <summary>Raised when the user navigates back to the library.</summary>
     public event EventHandler? CloseRequested;
 
@@ -461,7 +465,11 @@ public sealed partial class GameDetailViewModel : ViewModelBase
 
     private long _liveLength = -1;
 
-    public const int LogsTabIndex = 4;
+    public const int LogsTabIndex = 5;
+
+    public const int SavesTabIndex = 4;
+
+    public void ShowSaves() => SelectedTabIndex = SavesTabIndex;
 
     /// <summary>Switches to the launch logs (e.g. from a "game crashed" notification).</summary>
     public void ShowLogs()
@@ -644,6 +652,7 @@ public sealed partial class GameDetailViewModel : ViewModelBase
     private void Back()
     {
         Runtime?.Detach();
+        Saves.Detach();
         CloseRequested?.Invoke(this, EventArgs.Empty);
     }
 

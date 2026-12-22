@@ -2856,4 +2856,163 @@
   <data name="Task.Step.Restarting" xml:space="preserve">
     <value>Restarting Windows to finish the installation</value>
   </data>
+  <data name="Detail.Tab.Saves" xml:space="preserve">
+    <value>Saves</value>
+  </data>
+  <data name="Remove.SaveBackups" xml:space="preserve">
+    <value>Save backups are kept in {path}. They can be imported after adding the game again.</value>
+  </data>
+  <data name="Saves.Locations" xml:space="preserve">
+    <value>Save locations</value>
+  </data>
+  <data name="Saves.Detect" xml:space="preserve">
+    <value>Find saves</value>
+  </data>
+  <data name="Saves.Detect.Hint" xml:space="preserve">
+    <value>Lists what the game changed since it was last started.</value>
+  </data>
+  <data name="Saves.Detect.NeverPlayed" xml:space="preserve">
+    <value>Start the game and save once first.</value>
+  </data>
+  <data name="Saves.Detect.None" xml:space="preserve">
+    <value>Nothing new was found. If the game did save, add its folder yourself.</value>
+  </data>
+  <data name="Saves.AddFolder" xml:space="preserve">
+    <value>Add folder</value>
+  </data>
+  <data name="Saves.AddFolder.Picker" xml:space="preserve">
+    <value>Choose the folder with the saves</value>
+  </data>
+  <data name="Saves.Empty.Title" xml:space="preserve">
+    <value>No saves found yet</value>
+  </data>
+  <data name="Saves.Empty.Description" xml:space="preserve">
+    <value>Start the game, save once and quit. Vintner then lists the places that changed, and you choose which ones to back up.</value>
+  </data>
+  <data name="Saves.Location.Contents" xml:space="preserve">
+    <value>{count} files, {size}</value>
+  </data>
+  <data name="Saves.Location.Empty" xml:space="preserve">
+    <value>No files there now</value>
+  </data>
+  <data name="Saves.Location.Remove" xml:space="preserve">
+    <value>Stop backing up</value>
+  </data>
+  <data name="Saves.Candidates" xml:space="preserve">
+    <value>Possible saves</value>
+  </data>
+  <data name="Saves.Candidates.Hint" xml:space="preserve">
+    <value>These changed while the game ran. Confirmed locations are backed up after playing.</value>
+  </data>
+  <data name="Saves.Candidates.Doubtful" xml:space="preserve">
+    <value>Probably settings, or too large to be saves</value>
+  </data>
+  <data name="Saves.Candidates.Ignore" xml:space="preserve">
+    <value>Ignore</value>
+  </data>
+  <data name="Saves.Candidates.Confirm" xml:space="preserve">
+    <value>Back this up</value>
+  </data>
+  <data name="Saves.Root.Game" xml:space="preserve">
+    <value>Game folder</value>
+  </data>
+  <data name="Saves.Root.User" xml:space="preserve">
+    <value>User folder</value>
+  </data>
+  <data name="Saves.Root.Absolute" xml:space="preserve">
+    <value>Other folder</value>
+  </data>
+  <data name="Saves.Backups" xml:space="preserve">
+    <value>Backups</value>
+  </data>
+  <data name="Saves.Backups.None" xml:space="preserve">
+    <value>No backups yet.</value>
+  </data>
+  <data name="Saves.BackUp" xml:space="preserve">
+    <value>Back up now</value>
+  </data>
+  <data name="Saves.BackUp.Done" xml:space="preserve">
+    <value>Saves backed up.</value>
+  </data>
+  <data name="Saves.BackUp.Unchanged" xml:space="preserve">
+    <value>Nothing changed since the last backup.</value>
+  </data>
+  <data name="Saves.Import" xml:space="preserve">
+    <value>Import</value>
+  </data>
+  <data name="Saves.Import.Picker" xml:space="preserve">
+    <value>Choose a save backup</value>
+  </data>
+  <data name="Saves.Trigger.Automatic" xml:space="preserve">
+    <value>Automatic</value>
+  </data>
+  <data name="Saves.Trigger.Manual" xml:space="preserve">
+    <value>Manual</value>
+  </data>
+  <data name="Saves.Trigger.BeforeRestore" xml:space="preserve">
+    <value>Before a restore</value>
+  </data>
+  <data name="Saves.Trigger.Imported" xml:space="preserve">
+    <value>Imported</value>
+  </data>
+  <data name="Saves.Restore" xml:space="preserve">
+    <value>Restore</value>
+  </data>
+  <data name="Saves.Restore.Title" xml:space="preserve">
+    <value>Restore the saves of {date}?</value>
+  </data>
+  <data name="Saves.Restore.Message" xml:space="preserve">
+    <value>The current saves are backed up first, then files of the same name are replaced. Saves made later under other names are kept.</value>
+  </data>
+  <data name="Saves.Restore.Done" xml:space="preserve">
+    <value>{count} save files restored.</value>
+  </data>
+  <data name="Saves.Restore.Skipped" xml:space="preserve">
+    <value>{count} files were left out because they are outside the save locations. Add their folder to restore them too.</value>
+  </data>
+  <data name="Saves.Delete.Title" xml:space="preserve">
+    <value>Delete the backup of {date}?</value>
+  </data>
+  <data name="Saves.Delete.Message" xml:space="preserve">
+    <value>The game’s current saves are not touched.</value>
+  </data>
+  <data name="Saves.Found" xml:space="preserve">
+    <value>Possible saves of {title} found</value>
+  </data>
+  <data name="Saves.Found.Detail" xml:space="preserve">
+    <value>Confirm them to back them up after playing.</value>
+  </data>
+  <data name="Saves.Found.Show" xml:space="preserve">
+    <value>View</value>
+  </data>
+  <data name="Saves.AutoFailed" xml:space="preserve">
+    <value>The saves of {title} could not be backed up</value>
+  </data>
+  <data name="Saves.Error.TooBroad" xml:space="preserve">
+    <value>{path} holds much more than saves. Choose the folder with only the saves.</value>
+  </data>
+  <data name="Saves.Error.Running" xml:space="preserve">
+    <value>Quit {title} before restoring saves.</value>
+  </data>
+  <data name="Saves.Error.NoPrefix" xml:space="preserve">
+    <value>The game’s prefix does not exist yet. Start the game once, then restore.</value>
+  </data>
+  <data name="Saves.Error.NotABackup" xml:space="preserve">
+    <value>{file} is not a save backup, or it is damaged.</value>
+  </data>
+  <data name="Settings.Saves" xml:space="preserve">
+    <value>Saves</value>
+  </data>
+  <data name="Settings.Saves.Auto" xml:space="preserve">
+    <value>Back up saves after playing</value>
+  </data>
+  <data name="Settings.Saves.Auto.Hint" xml:space="preserve">
+    <value>For games whose save locations you confirmed, and only when something changed.</value>
+  </data>
+  <data name="Settings.Saves.Keep" xml:space="preserve">
+    <value>Automatic backups to keep</value>
+  </data>
+  <data name="Settings.Saves.Keep.Hint" xml:space="preserve">
+    <value>Per game. Manual and imported backups are never removed.</value>
+  </data>
 </root>

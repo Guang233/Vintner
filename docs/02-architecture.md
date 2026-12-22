@@ -247,6 +247,7 @@ Vintner.slnx
 ├─ runners/wine/<name>/     # Vintner 管理的 Wine
 ├─ components/<type>/<ver>/ # DXVK、VKD3D-Proton 等
 ├─ prefixes/<prefixId>/     # Prefix（根目录可配置）
+├─ saves/<gameId>/          # 存档备份（modules/10）
 ├─ fonts/                   # 用户字体库
 └─ tools/                   # umu-launcher（zipapp）、winetricks 脚本等
 ```

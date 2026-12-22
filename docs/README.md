@@ -26,6 +26,7 @@
 | M07 | [Steam 集成](modules/07-steam.md) | 一键导入 Steam 游戏、Steam 启动、Steam 时长 |
 | M08 | [游玩时长统计与数据看板](modules/08-playtime.md) | 会话记录、统计口径、看板 |
 | M09 | [国际化与本地化](modules/09-i18n.md) | 界面多语言、元数据语言、字体回退 |
+| M10 | [存档备份](modules/10-saves.md) | 查找、备份、恢复存档 |
 
 ## 推荐阅读顺序
 

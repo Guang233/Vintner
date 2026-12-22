@@ -145,6 +145,7 @@ internal static class AppHost
         Localizer.Instance.CultureChanged += (_, _) => options.Language = Localizer.Instance.Culture.Name;
         services.GetRequiredService<MetadataService>().AttachToLibrary();
         services.GetService<Vintner.Core.Prefixes.GalgameAutoSetup>()?.Attach();
+        services.GetRequiredService<Vintner.Core.Saves.SaveBackupService>().Attach();
     }
 
     /// <summary>

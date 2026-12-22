@@ -2856,4 +2856,163 @@
   <data name="Task.Step.Restarting" xml:space="preserve">
     <value>正在模拟重启以完成安装</value>
   </data>
+  <data name="Detail.Tab.Saves" xml:space="preserve">
+    <value>存档</value>
+  </data>
+  <data name="Remove.SaveBackups" xml:space="preserve">
+    <value>存档备份会保留在 {path}。重新添加游戏后可以导入。</value>
+  </data>
+  <data name="Saves.Locations" xml:space="preserve">
+    <value>存档位置</value>
+  </data>
+  <data name="Saves.Detect" xml:space="preserve">
+    <value>查找存档</value>
+  </data>
+  <data name="Saves.Detect.Hint" xml:space="preserve">
+    <value>列出这个游戏上次启动以来改动过的文件。</value>
+  </data>
+  <data name="Saves.Detect.NeverPlayed" xml:space="preserve">
+    <value>请先启动游戏并存一次档。</value>
+  </data>
+  <data name="Saves.Detect.None" xml:space="preserve">
+    <value>没有找到新的存档位置。如果游戏确实存过档，可以手动添加文件夹。</value>
+  </data>
+  <data name="Saves.AddFolder" xml:space="preserve">
+    <value>添加文件夹</value>
+  </data>
+  <data name="Saves.AddFolder.Picker" xml:space="preserve">
+    <value>选择存档所在的文件夹</value>
+  </data>
+  <data name="Saves.Empty.Title" xml:space="preserve">
+    <value>还没有找到存档</value>
+  </data>
+  <data name="Saves.Empty.Description" xml:space="preserve">
+    <value>启动游戏，存一次档再退出。Vintner 会列出有变化的位置，由你决定备份哪些。</value>
+  </data>
+  <data name="Saves.Location.Contents" xml:space="preserve">
+    <value>{count} 个文件，{size}</value>
+  </data>
+  <data name="Saves.Location.Empty" xml:space="preserve">
+    <value>现在没有文件</value>
+  </data>
+  <data name="Saves.Location.Remove" xml:space="preserve">
+    <value>不再备份</value>
+  </data>
+  <data name="Saves.Candidates" xml:space="preserve">
+    <value>可能是存档</value>
+  </data>
+  <data name="Saves.Candidates.Hint" xml:space="preserve">
+    <value>游戏运行期间这些位置有变化。确认后，每次玩完会自动备份。</value>
+  </data>
+  <data name="Saves.Candidates.Doubtful" xml:space="preserve">
+    <value>可能只是设置，或者太大，不像存档</value>
+  </data>
+  <data name="Saves.Candidates.Ignore" xml:space="preserve">
+    <value>忽略</value>
+  </data>
+  <data name="Saves.Candidates.Confirm" xml:space="preserve">
+    <value>备份这里</value>
+  </data>
+  <data name="Saves.Root.Game" xml:space="preserve">
+    <value>游戏目录</value>
+  </data>
+  <data name="Saves.Root.User" xml:space="preserve">
+    <value>用户目录</value>
+  </data>
+  <data name="Saves.Root.Absolute" xml:space="preserve">
+    <value>其他文件夹</value>
+  </data>
+  <data name="Saves.Backups" xml:space="preserve">
+    <value>备份</value>
+  </data>
+  <data name="Saves.Backups.None" xml:space="preserve">
+    <value>还没有备份。</value>
+  </data>
+  <data name="Saves.BackUp" xml:space="preserve">
+    <value>立即备份</value>
+  </data>
+  <data name="Saves.BackUp.Done" xml:space="preserve">
+    <value>存档已备份。</value>
+  </data>
+  <data name="Saves.BackUp.Unchanged" xml:space="preserve">
+    <value>和上次备份相比没有变化。</value>
+  </data>
+  <data name="Saves.Import" xml:space="preserve">
+    <value>导入</value>
+  </data>
+  <data name="Saves.Import.Picker" xml:space="preserve">
+    <value>选择存档备份文件</value>
+  </data>
+  <data name="Saves.Trigger.Automatic" xml:space="preserve">
+    <value>自动</value>
+  </data>
+  <data name="Saves.Trigger.Manual" xml:space="preserve">
+    <value>手动</value>
+  </data>
+  <data name="Saves.Trigger.BeforeRestore" xml:space="preserve">
+    <value>恢复之前</value>
+  </data>
+  <data name="Saves.Trigger.Imported" xml:space="preserve">
+    <value>导入</value>
+  </data>
+  <data name="Saves.Restore" xml:space="preserve">
+    <value>恢复</value>
+  </data>
+  <data name="Saves.Restore.Title" xml:space="preserve">
+    <value>恢复 {date} 的存档？</value>
+  </data>
+  <data name="Saves.Restore.Message" xml:space="preserve">
+    <value>会先备份当前的存档，再覆盖同名文件。之后新增的其他存档文件会保留。</value>
+  </data>
+  <data name="Saves.Restore.Done" xml:space="preserve">
+    <value>已恢复 {count} 个存档文件。</value>
+  </data>
+  <data name="Saves.Restore.Skipped" xml:space="preserve">
+    <value>有 {count} 个文件不在当前的存档位置里，没有恢复。添加对应的文件夹后可以再试。</value>
+  </data>
+  <data name="Saves.Delete.Title" xml:space="preserve">
+    <value>删除 {date} 的备份？</value>
+  </data>
+  <data name="Saves.Delete.Message" xml:space="preserve">
+    <value>游戏当前的存档不受影响。</value>
+  </data>
+  <data name="Saves.Found" xml:space="preserve">
+    <value>找到《{title}》可能的存档</value>
+  </data>
+  <data name="Saves.Found.Detail" xml:space="preserve">
+    <value>确认后，每次玩完会自动备份。</value>
+  </data>
+  <data name="Saves.Found.Show" xml:space="preserve">
+    <value>查看</value>
+  </data>
+  <data name="Saves.AutoFailed" xml:space="preserve">
+    <value>《{title}》的存档自动备份失败</value>
+  </data>
+  <data name="Saves.Error.TooBroad" xml:space="preserve">
+    <value>{path} 里不只有存档，请选择只放存档的文件夹。</value>
+  </data>
+  <data name="Saves.Error.Running" xml:space="preserve">
+    <value>请先退出《{title}》再恢复存档。</value>
+  </data>
+  <data name="Saves.Error.NoPrefix" xml:space="preserve">
+    <value>这个游戏的 Prefix 还没有创建。先启动一次游戏，再恢复存档。</value>
+  </data>
+  <data name="Saves.Error.NotABackup" xml:space="preserve">
+    <value>{file} 不是存档备份，或者已损坏。</value>
+  </data>
+  <data name="Settings.Saves" xml:space="preserve">
+    <value>存档</value>
+  </data>
+  <data name="Settings.Saves.Auto" xml:space="preserve">
+    <value>玩完后自动备份存档</value>
+  </data>
+  <data name="Settings.Saves.Auto.Hint" xml:space="preserve">
+    <value>只备份你确认过存档位置的游戏，没有变化时不备份。</value>
+  </data>
+  <data name="Settings.Saves.Keep" xml:space="preserve">
+    <value>保留的自动备份数量</value>
+  </data>
+  <data name="Settings.Saves.Keep.Hint" xml:space="preserve">
+    <value>按每个游戏计算。手动和导入的备份不会自动删除。</value>
+  </data>
 </root>

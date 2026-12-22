@@ -101,8 +101,13 @@ public sealed partial class AddGameDialogViewModel : ViewModelBase
     }
 }
 
-public sealed partial class RemoveGameDialogViewModel(IDialog dialog, Game game, bool hasPrefix, Func<bool, bool, Task> confirm) : ViewModelBase
+public sealed partial class RemoveGameDialogViewModel(IDialog dialog, Game game, bool hasPrefix, string? saveBackups, Func<bool, bool, Task> confirm) : ViewModelBase
 {
+    /// <summary>Save backups stay when the game goes; this says where.</summary>
+    public string? SaveBackupsText { get; } = saveBackups is null ? null : Format.Text("Remove.SaveBackups", ("path", saveBackups));
+
+    public bool HasSaveBackups => SaveBackupsText is not null;
+
     /// <summary>The game has a dedicated Wine prefix that may contain save data.</summary>
     public bool HasPrefix { get; } = hasPrefix;
 

@@ -109,6 +109,7 @@ Bangumi 已在 M3 完成。留待后续：
 - 数据看板（M08 §4）✅ 见 [M08 §4.3](modules/08-playtime.md)；
 - 收藏夹/智能收藏夹 ✅（[M01 §3](modules/01-library.md)）、批量添加 ✅（M01 §2.1）、快捷方式 ✅、命令行与单实例 ✅（M01 §5.3）；
 - Wine 运行器与组件管理（DXVK/VKD3D-Proton）✅ 见 [M02 §8](modules/02-runners.md)；
+- 存档备份 ✅ 见 [M10](modules/10-saves.md)；
 - 安装程序要求重启时自动模拟重启 ✅ 见 [M04 §3.3](modules/04-installation.md)；
 - 运行器检查更新与清理旧版本 ✅ 见 [M02 §5](modules/02-runners.md)；
 - 自定义 Prefix 模板 ✅ 见 [M03 §4.1](modules/03-prefix.md)；
@@ -122,7 +123,6 @@ Bangumi 已在 M3 完成。留待后续：
 | 项 | 说明 |
 |---|---|
 | 其他游戏平台 | Heroic（Epic/GOG/Amazon）、Lutris、itch.io、GOG Galaxy（Windows）库的导入与启动 |
-| 存档备份 | 集成 Ludusavi（基于 PCGamingWiki 的存档位置数据库） |
 | 外部启动检测 | 对非 Steam 游戏按安装目录匹配 |
 | 前台时长 | 仅统计窗口处于前台的时间（Windows 可行；Linux Wayland 下无通用方案，需调研） |
 | 光盘镜像安装 | M04 §5 |

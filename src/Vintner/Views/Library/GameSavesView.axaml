@@ -1,0 +1,128 @@
+<!-- The saves tab of a game: where the saves are, and their backups (docs/modules/10-saves.md). -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="using:Vintner.Controls"
+             xmlns:loc="using:Vintner.Localization"
+             xmlns:mi="using:Material.Icons.Avalonia"
+             xmlns:lib="using:Vintner.ViewModels.Library"
+             x:Class="Vintner.Views.Library.GameSavesView"
+             x:DataType="lib:GameSavesViewModel">
+
+    <UserControl.Styles>
+        <Style Selector="TextBlock.Section">
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="TextBlock.Hint">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Foreground" Value="{DynamicResource VtTextTertiary}" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style Selector="TextBlock.RowTitle">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        </Style>
+        <Style Selector="Grid.Row">
+            <Setter Property="MinHeight" Value="48" />
+        </Style>
+    </UserControl.Styles>
+
+    <StackPanel Spacing="16" Margin="0,12,0,0" IsEnabled="{Binding IsIdle}">
+        <!-- Locations -->
+        <controls:Island>
+            <StackPanel Spacing="8">
+                <Grid ColumnDefinitions="*,Auto,Auto">
+                    <TextBlock Classes="Section" Text="{loc:Loc Saves.Locations}" />
+                    <Button Grid.Column="1" Classes="Ghost Small" Command="{Binding DetectCommand}" Content="{loc:Loc Saves.Detect}" ToolTip.Tip="{loc:Loc Saves.Detect.Hint}" />
+                    <Button Grid.Column="2" Classes="Ghost Small" Command="{Binding AddFolderCommand}" Content="{loc:Loc Saves.AddFolder}" />
+                </Grid>
+                <controls:EmptyState IsVisible="{Binding IsEmpty}" Icon="ContentSaveOutline" MinHeight="180"
+                                     Title="{loc:Loc Saves.Empty.Title}"
+                                     Description="{loc:Loc Saves.Empty.Description}" />
+                <ItemsControl ItemsSource="{Binding Locations}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="lib:SaveLocationViewModel">
+                            <Grid Classes="Row" ColumnDefinitions="*,Auto,Auto,Auto">
+                                <StackPanel VerticalAlignment="Center" Spacing="1">
+                                    <TextBlock Classes="RowTitle" Text="{Binding Name}" ToolTip.Tip="{Binding HostPath}" />
+                                    <TextBlock Classes="Hint" Text="{Binding Detail}" />
+                                </StackPanel>
+                                <Border Grid.Column="1" Classes="Badge" Margin="8,0" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding RootText}" />
+                                </Border>
+                                <Button Grid.Column="2" Classes="Icon Small" Command="{Binding OpenFolderCommand}" ToolTip.Tip="{loc:Loc Common.OpenFolder}">
+                                    <mi:MaterialIcon Kind="FolderOpenOutline" />
+                                </Button>
+                                <Button Grid.Column="3" Classes="Icon Small" Command="{Binding RemoveCommand}" ToolTip.Tip="{loc:Loc Saves.Location.Remove}">
+                                    <mi:MaterialIcon Kind="Close" />
+                                </Button>
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <StackPanel IsVisible="{Binding HasCandidates}" Spacing="4" Margin="0,4,0,0">
+                    <TextBlock Classes="RowTitle" Text="{loc:Loc Saves.Candidates}" />
+                    <TextBlock Classes="Hint" Text="{loc:Loc Saves.Candidates.Hint}" />
+                    <ItemsControl ItemsSource="{Binding Candidates}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="lib:SaveLocationViewModel">
+                                <Grid Classes="Row" ColumnDefinitions="*,Auto,Auto,Auto,Auto">
+                                    <StackPanel VerticalAlignment="Center" Spacing="1">
+                                        <TextBlock Classes="RowTitle" Text="{Binding Name}" ToolTip.Tip="{Binding HostPath}" />
+                                        <TextBlock Classes="Hint" Text="{Binding Detail}" />
+                                        <TextBlock Classes="Hint" Text="{loc:Loc Saves.Candidates.Doubtful}" IsVisible="{Binding IsDoubtful}" />
+                                    </StackPanel>
+                                    <Border Grid.Column="1" Classes="Badge" Margin="8,0" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding RootText}" />
+                                    </Border>
+                                    <Button Grid.Column="2" Classes="Icon Small" Command="{Binding OpenFolderCommand}" ToolTip.Tip="{loc:Loc Common.OpenFolder}">
+                                        <mi:MaterialIcon Kind="FolderOpenOutline" />
+                                    </Button>
+                                    <Button Grid.Column="3" Classes="Ghost Small" Command="{Binding IgnoreCommand}" Content="{loc:Loc Saves.Candidates.Ignore}" VerticalAlignment="Center" />
+                                    <Button Grid.Column="4" Classes="Small" Command="{Binding ConfirmCommand}" Content="{loc:Loc Saves.Candidates.Confirm}" VerticalAlignment="Center" />
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </StackPanel>
+        </controls:Island>
+
+        <!-- Backups -->
+        <controls:Island>
+            <StackPanel Spacing="8">
+                <Grid ColumnDefinitions="*,Auto,Auto,Auto">
+                    <TextBlock Classes="Section" Text="{loc:Loc Saves.Backups}" />
+                    <Button Grid.Column="1" Classes="Ghost Small" Command="{Binding BackUpCommand}" IsEnabled="{Binding HasLocations}" Content="{loc:Loc Saves.BackUp}" />
+                    <Button Grid.Column="2" Classes="Ghost Small" Command="{Binding ImportCommand}" Content="{loc:Loc Saves.Import}" />
+                    <Button Grid.Column="3" Classes="Icon Small" Command="{Binding OpenBackupFolderCommand}" ToolTip.Tip="{loc:Loc Common.OpenFolder}">
+                        <mi:MaterialIcon Kind="FolderOpenOutline" />
+                    </Button>
+                </Grid>
+                <TextBlock Classes="Hint" Text="{loc:Loc Saves.Backups.None}" IsVisible="{Binding !HasBackups}" />
+                <ItemsControl ItemsSource="{Binding Backups}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="lib:SaveBackupViewModel">
+                            <Grid Classes="Row" ColumnDefinitions="*,Auto,Auto,Auto">
+                                <StackPanel VerticalAlignment="Center" Spacing="1">
+                                    <TextBlock Classes="RowTitle" Text="{Binding Created}" FontFeatures="tnum" />
+                                    <TextBlock Classes="Hint" Text="{Binding Detail}" />
+                                </StackPanel>
+                                <Border Grid.Column="1" Classes="Badge" Margin="8,0" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding TriggerText}" />
+                                </Border>
+                                <Button Grid.Column="2" Classes="Small" Command="{Binding RestoreCommand}" Content="{loc:Loc Saves.Restore}" VerticalAlignment="Center" />
+                                <Button Grid.Column="3" Classes="Icon Small" Command="{Binding DeleteCommand}" ToolTip.Tip="{loc:Loc Common.Delete}">
+                                    <mi:MaterialIcon Kind="DeleteOutline" />
+                                </Button>
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </controls:Island>
+    </StackPanel>
+</UserControl>

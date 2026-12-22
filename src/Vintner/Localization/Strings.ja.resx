@@ -2856,4 +2856,163 @@
   <data name="Task.Step.Restarting" xml:space="preserve">
     <value>インストールを完了するため再起動しています</value>
   </data>
+  <data name="Detail.Tab.Saves" xml:space="preserve">
+    <value>セーブデータ</value>
+  </data>
+  <data name="Remove.SaveBackups" xml:space="preserve">
+    <value>セーブデータのバックアップは {path} に残ります。ゲームを再度追加した後にインポートできます。</value>
+  </data>
+  <data name="Saves.Locations" xml:space="preserve">
+    <value>セーブデータの場所</value>
+  </data>
+  <data name="Saves.Detect" xml:space="preserve">
+    <value>セーブデータを探す</value>
+  </data>
+  <data name="Saves.Detect.Hint" xml:space="preserve">
+    <value>前回の起動以降にゲームが変更したファイルを一覧にします。</value>
+  </data>
+  <data name="Saves.Detect.NeverPlayed" xml:space="preserve">
+    <value>先にゲームを起動して一度セーブしてください。</value>
+  </data>
+  <data name="Saves.Detect.None" xml:space="preserve">
+    <value>新しい場所は見つかりませんでした。セーブした場合は、フォルダーを手動で追加してください。</value>
+  </data>
+  <data name="Saves.AddFolder" xml:space="preserve">
+    <value>フォルダーを追加</value>
+  </data>
+  <data name="Saves.AddFolder.Picker" xml:space="preserve">
+    <value>セーブデータのフォルダーを選択</value>
+  </data>
+  <data name="Saves.Empty.Title" xml:space="preserve">
+    <value>セーブデータはまだ見つかっていません</value>
+  </data>
+  <data name="Saves.Empty.Description" xml:space="preserve">
+    <value>ゲームを起動し、一度セーブして終了してください。変更された場所を一覧にするので、バックアップするものを選べます。</value>
+  </data>
+  <data name="Saves.Location.Contents" xml:space="preserve">
+    <value>{count} 個のファイル、{size}</value>
+  </data>
+  <data name="Saves.Location.Empty" xml:space="preserve">
+    <value>現在ファイルはありません</value>
+  </data>
+  <data name="Saves.Location.Remove" xml:space="preserve">
+    <value>バックアップをやめる</value>
+  </data>
+  <data name="Saves.Candidates" xml:space="preserve">
+    <value>セーブデータの候補</value>
+  </data>
+  <data name="Saves.Candidates.Hint" xml:space="preserve">
+    <value>ゲームの実行中に変更された場所です。確認した場所はプレイ後にバックアップされます。</value>
+  </data>
+  <data name="Saves.Candidates.Doubtful" xml:space="preserve">
+    <value>設定ファイルのみか、セーブデータとしては大きすぎます</value>
+  </data>
+  <data name="Saves.Candidates.Ignore" xml:space="preserve">
+    <value>無視</value>
+  </data>
+  <data name="Saves.Candidates.Confirm" xml:space="preserve">
+    <value>ここをバックアップ</value>
+  </data>
+  <data name="Saves.Root.Game" xml:space="preserve">
+    <value>ゲームフォルダー</value>
+  </data>
+  <data name="Saves.Root.User" xml:space="preserve">
+    <value>ユーザーフォルダー</value>
+  </data>
+  <data name="Saves.Root.Absolute" xml:space="preserve">
+    <value>その他のフォルダー</value>
+  </data>
+  <data name="Saves.Backups" xml:space="preserve">
+    <value>バックアップ</value>
+  </data>
+  <data name="Saves.Backups.None" xml:space="preserve">
+    <value>バックアップはまだありません。</value>
+  </data>
+  <data name="Saves.BackUp" xml:space="preserve">
+    <value>今すぐバックアップ</value>
+  </data>
+  <data name="Saves.BackUp.Done" xml:space="preserve">
+    <value>セーブデータをバックアップしました。</value>
+  </data>
+  <data name="Saves.BackUp.Unchanged" xml:space="preserve">
+    <value>前回のバックアップから変更はありません。</value>
+  </data>
+  <data name="Saves.Import" xml:space="preserve">
+    <value>インポート</value>
+  </data>
+  <data name="Saves.Import.Picker" xml:space="preserve">
+    <value>セーブデータのバックアップを選択</value>
+  </data>
+  <data name="Saves.Trigger.Automatic" xml:space="preserve">
+    <value>自動</value>
+  </data>
+  <data name="Saves.Trigger.Manual" xml:space="preserve">
+    <value>手動</value>
+  </data>
+  <data name="Saves.Trigger.BeforeRestore" xml:space="preserve">
+    <value>復元前</value>
+  </data>
+  <data name="Saves.Trigger.Imported" xml:space="preserve">
+    <value>インポート</value>
+  </data>
+  <data name="Saves.Restore" xml:space="preserve">
+    <value>復元</value>
+  </data>
+  <data name="Saves.Restore.Title" xml:space="preserve">
+    <value>{date} のセーブデータを復元しますか？</value>
+  </data>
+  <data name="Saves.Restore.Message" xml:space="preserve">
+    <value>現在のセーブデータをバックアップしてから、同じ名前のファイルを置き換えます。後から作成した別名のファイルは残ります。</value>
+  </data>
+  <data name="Saves.Restore.Done" xml:space="preserve">
+    <value>{count} 個のファイルを復元しました。</value>
+  </data>
+  <data name="Saves.Restore.Skipped" xml:space="preserve">
+    <value>{count} 個のファイルは現在の場所の外にあるため復元していません。フォルダーを追加すると復元できます。</value>
+  </data>
+  <data name="Saves.Delete.Title" xml:space="preserve">
+    <value>{date} のバックアップを削除しますか？</value>
+  </data>
+  <data name="Saves.Delete.Message" xml:space="preserve">
+    <value>ゲームの現在のセーブデータには影響しません。</value>
+  </data>
+  <data name="Saves.Found" xml:space="preserve">
+    <value>「{title}」のセーブデータの候補が見つかりました</value>
+  </data>
+  <data name="Saves.Found.Detail" xml:space="preserve">
+    <value>確認すると、プレイ後に自動でバックアップします。</value>
+  </data>
+  <data name="Saves.Found.Show" xml:space="preserve">
+    <value>表示</value>
+  </data>
+  <data name="Saves.AutoFailed" xml:space="preserve">
+    <value>「{title}」のセーブデータをバックアップできませんでした</value>
+  </data>
+  <data name="Saves.Error.TooBroad" xml:space="preserve">
+    <value>{path} にはセーブデータ以外も含まれています。セーブデータだけのフォルダーを選択してください。</value>
+  </data>
+  <data name="Saves.Error.Running" xml:space="preserve">
+    <value>復元する前に「{title}」を終了してください。</value>
+  </data>
+  <data name="Saves.Error.NoPrefix" xml:space="preserve">
+    <value>ゲームの Prefix がまだありません。一度起動してから復元してください。</value>
+  </data>
+  <data name="Saves.Error.NotABackup" xml:space="preserve">
+    <value>{file} はセーブデータのバックアップではないか、破損しています。</value>
+  </data>
+  <data name="Settings.Saves" xml:space="preserve">
+    <value>セーブデータ</value>
+  </data>
+  <data name="Settings.Saves.Auto" xml:space="preserve">
+    <value>プレイ後にセーブデータをバックアップ</value>
+  </data>
+  <data name="Settings.Saves.Auto.Hint" xml:space="preserve">
+    <value>場所を確認したゲームのみが対象で、変更がないときは行いません。</value>
+  </data>
+  <data name="Settings.Saves.Keep" xml:space="preserve">
+    <value>残す自動バックアップの数</value>
+  </data>
+  <data name="Settings.Saves.Keep.Hint" xml:space="preserve">
+    <value>ゲームごとの数です。手動とインポートのバックアップは自動では削除されません。</value>
+  </data>
 </root>

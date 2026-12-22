@@ -133,6 +133,11 @@ public sealed partial class LibraryPageViewModel : PageViewModel
             OpenDetails(id);
             Detail?.ShowLogs();
         };
+        _actions.SavesRequested += (_, id) =>
+        {
+            OpenDetails(id);
+            Detail?.ShowSaves();
+        };
         Flow.GameAdded += (_, game) => OpenDetails(game.Id);
         Localizer.Instance.CultureChanged += (_, _) =>
         {
