@@ -21,26 +21,6 @@ public class AccentPaletteTests
     }
 
     [Theory]
-    [InlineData("#FFF6A0")] // very light yellow
-    [InlineData("#050510")] // nearly black
-    [InlineData("#FFFFFF")]
-    public void Normalize_clamps_lightness_into_readable_range(string hex)
-    {
-        var normalized = AccentPalette.Normalize(RgbColor.FromHex(hex));
-        var (_, _, l) = AccentPalette.ToHsl(normalized);
-
-        Assert.InRange(l, AccentPalette.MinLightness - 0.01, AccentPalette.MaxLightness + 0.01);
-    }
-
-    [Fact]
-    public void Normalize_keeps_colors_already_in_range()
-    {
-        var brand = AccentPalette.Brand;
-
-        Assert.Equal(brand, AccentPalette.Normalize(brand));
-    }
-
-    [Theory]
     [InlineData("#8e2c48", true)]
     [InlineData("8E2C48", true)]
     [InlineData("#8E2C4", false)]

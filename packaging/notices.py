@@ -16,7 +16,7 @@ with open(os.path.join(publish, "Vintner.deps.json"), encoding="utf-8") as file:
     libraries = json.load(file)["libraries"]
 
 # Not stated in their packages.
-KNOWN = {"SukiUI": "MIT", "AvaloniaUI.DiagnosticsSupport": None}
+KNOWN = {"AvaloniaUI.DiagnosticsSupport": None}
 parts = [
     "Vintner contains the following third-party software.\n"
     "Vintner itself is licensed under the GNU General Public License, version 3 or later (see LICENSE).\n"

@@ -5,9 +5,6 @@ using Avalonia.Platform;
 using Avalonia.Styling;
 using Avalonia.Threading;
 using Microsoft.Extensions.Logging;
-using SukiUI;
-using SukiUI.Enums;
-using SukiUI.Models;
 using Vintner.Core.Appearance;
 using Vintner.Core.Localization;
 using Vintner.Core.Settings;
@@ -22,8 +19,6 @@ namespace Vintner.Services;
 /// </summary>
 public sealed partial class AppearanceService(ISettingsService settings, ILogger<AppearanceService> logger) : IDisposable
 {
-    private const string CustomThemeName = "Vintner";
-
     private readonly ILogger<AppearanceService> _logger = logger;
     private IPlatformSettings? _platformSettings;
 
@@ -58,21 +53,7 @@ public sealed partial class AppearanceService(ISettingsService settings, ILogger
         }
     }
 
-    private void OnActualThemeVariantChanged(object? sender, EventArgs e)
-    {
-        var actual = Application.Current?.ActualThemeVariant;
-        var suki = SukiTheme.GetInstance().ActiveBaseTheme;
-        LogActualThemeChanged(actual, suki);
-
-        // SukiUI follows the OS light/dark preference when the platform reports it
-        // (e.g. via the XDG desktop portal shortly after startup). An explicit user
-        // choice must win, so re-apply it whenever the variant drifts away.
-        var desired = ToVariant(settings.Current.Appearance.Theme);
-        if (desired != ThemeVariant.Default && suki != desired)
-        {
-            Dispatcher.UIThread.Post(() => SukiTheme.GetInstance().ChangeBaseTheme(desired));
-        }
-    }
+    private void OnActualThemeVariantChanged(object? sender, EventArgs e) => LogActualThemeChanged(Application.Current?.ActualThemeVariant);
 
     private void OnSettingsChanged(object? sender, AppSettings e) => Dispatcher.UIThread.Post(() => Apply(e));
 
@@ -88,58 +69,41 @@ public sealed partial class AppearanceService(ISettingsService settings, ILogger
     {
         Localizer.Instance.SetCulture(UiLanguage.ResolveSetting(current.Language, () => SystemLanguages.Preferences));
 
-        var theme = SukiTheme.GetInstance();
-        theme.ChangeBaseTheme(ToVariant(current.Appearance.Theme));
+        if (Application.Current is { } app)
+        {
+            app.RequestedThemeVariant = ToVariant(current.Appearance.Theme);
+        }
+
         Animation.Motion.Reduced = current.Appearance.ReduceMotion;
 
-        LogBaseTheme(current.Appearance.Theme, theme.ActiveBaseTheme, Application.Current?.ActualThemeVariant);
+        LogBaseTheme(current.Appearance.Theme, Application.Current?.ActualThemeVariant);
         ApplyAccent(current.Appearance);
     }
 
     private void ApplyAccent(AppearanceSettings appearance)
     {
-        var theme = SukiTheme.GetInstance();
-        SukiColor? named = appearance.Accent switch
-        {
-            AccentMode.Blue => SukiColor.Blue,
-            AccentMode.Green => SukiColor.Green,
-            AccentMode.Red => SukiColor.Red,
-            AccentMode.Orange => SukiColor.Orange,
-            _ => null,
-        };
-        if (named is { } color)
-        {
-            theme.ChangeColorTheme(color);
-            var primaryColor = theme.ActiveColorTheme?.Primary ?? ToColor(AccentPalette.Brand);
-            var namedSource = new RgbColor(primaryColor.R, primaryColor.G, primaryColor.B);
-            ApplyAccentTokens(namedSource);
-            var namedHex = namedSource.ToHex();
-            LogAccentApplied(appearance.Accent, namedHex);
-            return;
-        }
-
         var source = appearance.Accent switch
         {
+            AccentMode.Blue => NamedAccents.Blue,
+            AccentMode.Green => NamedAccents.Green,
+            AccentMode.Red => NamedAccents.Red,
+            AccentMode.Orange => NamedAccents.Orange,
             AccentMode.System => GetSystemAccent() ?? AccentPalette.Brand,
             AccentMode.Custom when RgbColor.TryParseHex(appearance.CustomAccentColor, out var custom) => custom,
             _ => AccentPalette.Brand,
         };
-
-        var primary = AccentPalette.Normalize(source);
-        var secondary = AccentPalette.DeriveSecondary(primary);
-        var colorTheme = new SukiColorTheme(CustomThemeName, ToColor(primary), ToColor(secondary));
-
-        var existing = theme.ColorThemes.FirstOrDefault(t => t.DisplayName == CustomThemeName && t.Primary == colorTheme.Primary);
-        if (existing is null)
-        {
-            theme.AddColorTheme(colorTheme);
-            existing = colorTheme;
-        }
-
-        theme.ChangeColorTheme(existing);
         ApplyAccentTokens(source);
         var hex = source.ToHex();
         LogAccentApplied(appearance.Accent, hex);
+    }
+
+    /// <summary>The fixed choices in Settings.</summary>
+    private static class NamedAccents
+    {
+        public static readonly RgbColor Blue = new(0x0A, 0x59, 0xF7);
+        public static readonly RgbColor Green = new(0x53, 0x78, 0x34);
+        public static readonly RgbColor Red = new(0xD0, 0x3A, 0x2F);
+        public static readonly RgbColor Orange = new(0xD4, 0x88, 0x06);
     }
 
     /// <summary>
@@ -198,13 +162,11 @@ public sealed partial class AppearanceService(ISettingsService settings, ILogger
         _ => ThemeVariant.Default,
     };
 
-    private static Color ToColor(RgbColor color) => Color.FromRgb(color.R, color.G, color.B);
+    [LoggerMessage(Level = LogLevel.Debug, Message = "Application theme variant changed: {Actual}")]
+    private partial void LogActualThemeChanged(ThemeVariant? actual);
 
-    [LoggerMessage(Level = LogLevel.Debug, Message = "Application theme variant changed: actual={Actual}, suki={SukiTheme}")]
-    private partial void LogActualThemeChanged(ThemeVariant? actual, ThemeVariant sukiTheme);
-
-    [LoggerMessage(Level = LogLevel.Debug, Message = "Base theme applied ({Mode}): Suki={SukiTheme}, actual={Actual}")]
-    private partial void LogBaseTheme(ThemeMode mode, ThemeVariant sukiTheme, ThemeVariant? actual);
+    [LoggerMessage(Level = LogLevel.Debug, Message = "Base theme applied ({Mode}): {Actual}")]
+    private partial void LogBaseTheme(ThemeMode mode, ThemeVariant? actual);
 
     [LoggerMessage(Level = LogLevel.Debug, Message = "Accent color applied ({Mode}): {Color}")]
     private partial void LogAccentApplied(AccentMode mode, string color);

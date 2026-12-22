@@ -137,7 +137,7 @@ public sealed class ControlThemeTests
             Assert.True(primary.TryFindResource("VtAccentDefault", theme, out var accent));
             Assert.Equal(((ISolidColorBrush)accent!).Color, ((ISolidColorBrush)primary.Background!).Color);
 
-            // SukiUI's plain styles for these controls are removed, so Vintner's templates apply.
+            // Vintner's own templates apply.
             var all = window.GetVisualDescendants().ToList();
             Assert.All(all.OfType<CheckBox>(), c => Assert.Contains(c.GetVisualDescendants(), v => v is Border { Name: "Box" }));
             Assert.All(all.OfType<RadioButton>(), r => Assert.Contains(r.GetVisualDescendants(), v => v is Border { Name: "Box" }));
@@ -146,6 +146,36 @@ public sealed class ControlThemeTests
             window.Close();
         }
 
+        return Task.CompletedTask;
+    });
+
+    [Fact]
+    public Task Popups_selectable_text_and_validation_messages_have_a_look() => Ui.Run(() =>
+    {
+        var combo = new ComboBox { ItemsSource = new List<string> { "One", "Two" }, SelectedIndex = 0 };
+        var field = new TextBox { Text = "abc" };
+        var text = new SelectableTextBlock { Text = "Selectable" };
+        var window = new Window { Width = 400, Height = 300, Content = new StackPanel { Spacing = 12, Children = { combo, field, text } } };
+        window.Show();
+        DataValidationErrors.SetError(field, new InvalidOperationException("Not a number"));
+        AppFixture.Pump();
+        Assert.Contains("Not a number", AppFixture.VisibleTexts(window));
+
+        combo.IsDropDownOpen = true;
+        AppFixture.Pump();
+        Assert.True(((Control)combo.ContainerFromIndex(1)!).Bounds.Height > 20);
+        AppFixture.AssertControlsHaveTemplates(TopLevel.GetTopLevel(combo.ContainerFromIndex(1)!)!, "drop-down");
+        combo.IsDropDownOpen = false;
+
+        text.SelectAll();
+        var menu = Assert.IsType<MenuFlyout>(text.ContextFlyout);
+        menu.ShowAt(text);
+        AppFixture.Pump();
+        var item = menu.Items.OfType<MenuItem>().Single();
+        Assert.True(item.Bounds.Height > 20);
+        AppFixture.AssertControlsHaveTemplates(TopLevel.GetTopLevel(item)!, "menu");
+        AppFixture.AssertControlsHaveTemplates(window, "window");
+        window.Close();
         return Task.CompletedTask;
     });
 

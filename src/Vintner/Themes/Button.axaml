@@ -9,7 +9,7 @@
       Danger            solid danger fill, white text
       Small             30 px high instead of 40
       Icon              round icon-only button, neutral (40 px, 30 px with Small)
-    Flat and Basic are the SukiUI names still used by older views.
+    Flat and Basic are older names for Primary and Ghost.
 -->
 <ResourceDictionary xmlns="https://github.com/avaloniaui"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -124,22 +124,6 @@
             <Setter Property="Background" Value="{DynamicResource VtFillHover}" />
         </Style>
         <Style Selector="^.Icon:pressed /template/ Border#PART_Root">
-            <Setter Property="Background" Value="{DynamicResource VtFillPressed}" />
-        </Style>
-
-        <!-- Title bar buttons of SukiWindow: neutral, like icon buttons. -->
-        <Style Selector="^.WindowControlsButton">
-            <Setter Property="Background" Value="Transparent" />
-            <Setter Property="Foreground" Value="{DynamicResource VtTextSecondary}" />
-            <Setter Property="Padding" Value="0" />
-            <Setter Property="MinHeight" Value="0" />
-            <Setter Property="Width" Value="{StaticResource VtSizeControlSm}" />
-            <Setter Property="Height" Value="{StaticResource VtSizeControlSm}" />
-        </Style>
-        <Style Selector="^.WindowControlsButton:pointerover /template/ Border#PART_Root">
-            <Setter Property="Background" Value="{DynamicResource VtFillHover}" />
-        </Style>
-        <Style Selector="^.WindowControlsButton:pressed /template/ Border#PART_Root">
             <Setter Property="Background" Value="{DynamicResource VtFillPressed}" />
         </Style>
 

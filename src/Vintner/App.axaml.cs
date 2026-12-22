@@ -32,9 +32,6 @@ public partial class App : Application
         Animation.ScrollIndicator.Register();
         Controls.SidewaysWheel.Register();
         Controls.AutomationNames.Register();
-
-        var removed = Styles.OfType<SukiUI.SukiTheme>().Sum(Themes.SukiStyleFilter.Apply);
-        Serilog.Log.Debug("Removed {Count} SukiUI styles of controls drawn by Vintner's themes", removed);
     }
 
     public override void OnFrameworkInitializationCompleted()

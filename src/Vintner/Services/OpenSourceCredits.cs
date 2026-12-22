@@ -10,7 +10,6 @@ public static class OpenSourceCredits
     [
         new(".NET", "MIT", "https://github.com/dotnet/runtime"),
         new("Avalonia", "MIT", "https://github.com/AvaloniaUI/Avalonia"),
-        new("SukiUI", "MIT", "https://github.com/kikipoulet/SukiUI"),
         new("Material Design Icons", "Apache-2.0", "https://github.com/Templarian/MaterialDesign"),
         new("Material.Icons.Avalonia", "MIT", "https://github.com/AvaloniaUtils/Material.Icons.Avalonia"),
         new("Inter", "OFL-1.1", "https://github.com/rsms/inter"),

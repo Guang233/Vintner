@@ -15,7 +15,7 @@ using Vintner.Services;
 namespace Vintner.UI.Tests;
 
 /// <summary>
-/// The app uses process-wide singletons (Localizer, SukiTheme), so all UI tests
+/// The app uses process-wide singletons (Localizer, the application's resources), so all UI tests
 /// live in one test class and therefore run sequentially.
 /// Builds the real composition root against a temporary data directory and
 /// offers helpers to render and inspect windows headlessly.
@@ -203,6 +203,7 @@ internal sealed class AppFixture : IDisposable
         SettleDrops(topLevel);
         AssertFieldsHaveRoom(topLevel, name);
         AssertControlsHaveNames(topLevel, name);
+        AssertControlsHaveTemplates(topLevel, name);
         Directory.CreateDirectory(ScreenshotDirectory);
         var path = Path.Combine(ScreenshotDirectory, name + ".png");
         using var frame = topLevel.CaptureRenderedFrame() ?? throw new InvalidOperationException("No frame rendered.");
@@ -212,6 +213,20 @@ internal sealed class AppFixture : IDisposable
 
     /// <summary>Screenshot while a dialog is open (kept as its own name for the tests that use it).</summary>
     public static string SaveDialogScreenshot(TopLevel topLevel, string name) => SaveScreenshot(topLevel, name);
+
+    /// <summary>
+    /// Vintner has no base theme behind its own: a control type without a control theme
+    /// (Themes/*.axaml) would show nothing at all.
+    /// </summary>
+    internal static void AssertControlsHaveTemplates(TopLevel topLevel, string name)
+    {
+        var bare = topLevel.GetVisualDescendants().OfType<Avalonia.Controls.Primitives.TemplatedControl>()
+            .Where(c => c.IsEffectivelyVisible && c.Template is null)
+            .Select(c => c.GetType().Name)
+            .Distinct()
+            .ToList();
+        Assert.True(bare.Count == 0, $"{name}: no control theme for {string.Join(", ", bare)}");
+    }
 
     /// <summary>
     /// A field's focus ring reaches 4.5 px out of it; whatever is next to the field stays 8 px away,

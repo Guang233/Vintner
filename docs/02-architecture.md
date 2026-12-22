@@ -15,7 +15,7 @@
 |---|---|---|
 | 运行时 | .NET（当前工程为 `net11.0`） | 既定 |
 | UI | Avalonia 12 | 既定；跨平台、支持 Wayland/X11/Windows |
-| UI 主题/控件库 | SukiUI 7.x（替换当前工程中的 `Avalonia.Themes.Fluent2`） | 既定；7.0.1 起支持 Avalonia 12。游戏封面墙等大列表需自行确认虚拟化性能，必要时自定义控件 |
+| UI 主题/控件库 | 自有主题（`src/Vintner/Themes`），不依赖控件库 | 起初使用 SukiUI，控件逐个重画后于 2026-12 移除。没有基础主题兜底：新用到的控件类型必须在 `Themes` 里有控件主题，否则不显示任何内容；界面测试在每次截图时检查 |
 | MVVM | CommunityToolkit.Mvvm | 已引入；源生成器减少样板代码 |
 | 依赖注入/配置/日志 | Microsoft.Extensions.Hosting（DI、Options、Logging） | 标准化，便于测试 |
 | 日志落地 | Serilog（文件滚动 sink） | 结构化日志、按游戏分文件的启动日志 |

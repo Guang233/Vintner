@@ -8,13 +8,18 @@
         xmlns:mi="using:Material.Icons.Avalonia"
         xmlns:loc="using:Vintner.Localization">
 
-    <!-- Inter with the CJK fallbacks from FontManagerOptions (SukiUI would set Quicksand). -->
-    <!-- SukiUI sets its font on TextBlock and on every templated control, so override at the same level. -->
+    <!-- Inter with the CJK fallbacks from FontManagerOptions. -->
     <Style Selector=":is(TemplatedControl), :is(TextBlock)">
         <Setter Property="TextElement.FontFamily" Value="{x:Static loc:UiFonts.InterFamily}" />
     </Style>
     <Style Selector=":is(TopLevel)">
         <Setter Property="Foreground" Value="{DynamicResource VtTextPrimary}" />
+    </Style>
+
+    <!-- Tooltips sit a little below and left of the pointer. -->
+    <Style Selector=":is(Control)">
+        <Setter Property="ToolTip.VerticalOffset" Value="10" />
+        <Setter Property="ToolTip.HorizontalOffset" Value="-5" />
     </Style>
 
     <Style Selector=":is(TextBlock).Display">

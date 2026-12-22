@@ -43,30 +43,13 @@ public readonly record struct AccentToken(string Name, RgbColor Color, byte Alph
 
 /// <summary>
 /// Derives the theme palette from an accent color (docs/06-ui-design.md §2.2).
-/// System accent colors can be very light or very dark; they are normalized so
-/// that text on and around them stays readable in both light and dark themes.
+/// System accent colors can be very light or very dark; the ramp keeps the lightness of the
+/// brand's, so text on and around them stays readable in both light and dark themes.
 /// </summary>
 public static class AccentPalette
 {
     /// <summary>Brand fallback color ("wine red").</summary>
     public static RgbColor Brand { get; } = new(0x8E, 0x2C, 0x48);
-
-    public const double MinLightness = 0.32;
-    public const double MaxLightness = 0.60;
-
-    /// <summary>Clamps lightness into a readable range, keeping hue and saturation.</summary>
-    public static RgbColor Normalize(RgbColor color)
-    {
-        var (h, s, l) = ToHsl(color);
-        return FromHsl(h, s, Math.Clamp(l, MinLightness, MaxLightness));
-    }
-
-    /// <summary>A companion color for secondary highlights: rotated hue, slightly lighter.</summary>
-    public static RgbColor DeriveSecondary(RgbColor primary)
-    {
-        var (h, s, l) = ToHsl(primary);
-        return FromHsl((h + 35) % 360, s, Math.Clamp(l + 0.06, 0, MaxLightness + 0.08));
-    }
 
     /// <summary>
     /// The brand ramp from the Figma "wine" primitives, lightest first (100 to 900).

@@ -1,7 +1,6 @@
 <Application xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:local="using:Vintner"
-             xmlns:suki="https://github.com/kikipoulet/SukiUI"
              xmlns:mi="using:Material.Icons.Avalonia"
              x:Class="Vintner.App"
              Name="Vintner"
@@ -15,6 +14,7 @@
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
                 <ResourceInclude Source="avares://Vintner/Themes/Tokens.axaml" />
+                <ResourceInclude Source="avares://Vintner/Themes/Base.axaml" />
                 <ResourceInclude Source="avares://Vintner/Themes/Button.axaml" />
                 <ResourceInclude Source="avares://Vintner/Themes/ToggleSwitch.axaml" />
                 <ResourceInclude Source="avares://Vintner/Themes/Menus.axaml" />
@@ -43,7 +43,6 @@
     </Application.Resources>
 
     <Application.Styles>
-        <suki:SukiTheme ThemeColor="Blue" />
         <mi:MaterialIconStyles />
         <StyleInclude Source="avares://Vintner/Themes/Typography.axaml" />
         <StyleInclude Source="avares://Vintner/Themes/Badges.axaml" />
