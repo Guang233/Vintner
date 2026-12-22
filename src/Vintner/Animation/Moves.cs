@@ -111,6 +111,9 @@ public static class Moves
     /// <summary>How long the hero title waits for the artwork.</summary>
     public static TimeSpan HeroTitleDelay { get; } = TimeSpan.FromMilliseconds(90);
 
+    /// <summary>The hero folding to a bar when another tab is chosen, and opening again on the overview: large, so no bounce.</summary>
+    public static SpringCurve HeroFold { get; } = new(0.42, 1.0);
+
     // ---- Bars ----
 
     /// <summary>A floating bar taking its new width when its content switches: a quick stretch with a little give.</summary>

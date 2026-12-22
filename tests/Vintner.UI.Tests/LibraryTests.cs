@@ -1,3 +1,4 @@
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.VisualTree;
@@ -357,17 +358,61 @@ public sealed class LibraryTests
         window.MouseUp(new Avalonia.Point(640, 400), Avalonia.Input.MouseButton.Left);
         Assert.Empty(dialogs.Open);
 
-        // Scrolled beneath the window buttons, the hero no longer swallows them.
+        // Scrolled, the hero shrinks to a bar that stays, with the tabs under it, clear of the window buttons.
         var plate = window.GetVisualDescendants().OfType<Border>().Single(b => b.Name == "WindowControlsPlate");
-        Assert.DoesNotContain("Shown", plate.Classes);
         var page = window.GetVisualDescendants().OfType<ScrollViewer>().Single(s => s.Name == "Page");
+        var hero = window.GetVisualDescendants().OfType<Border>().Single(b => b.Name == "Hero");
+        var tab = window.GetVisualDescendants().OfType<TabItem>().First();
+        double Top(Avalonia.Visual v) => v.TranslatePoint(default, page)!.Value.Y;
+        window.Height = 640;
+        AppFixture.Pump();
+        var full = hero.Bounds.Height;
         page.Offset = new Avalonia.Vector(0, 70);
         AppFixture.Pump();
-        Assert.Contains("Shown", plate.Classes);
+        Assert.Equal(full - 70, hero.Bounds.Height, 1.0);
+        page.Offset = new Avalonia.Vector(0, 5000);
+        AppFixture.Pump();
+        Assert.Equal(Vintner.Views.Library.GameDetailView.BarHeight, hero.Bounds.Height, 0.5);
+        Assert.Equal(hero.Bounds.Height + 12, Top(tab), 1.0);
+        Assert.DoesNotContain("Shown", plate.Classes);
         AppFixture.SaveScreenshot(window, "detail-scrolled-dark-zh");
+
+        // With motion on, the hero folds and opens through the sizes in between.
         page.Offset = default;
         AppFixture.Pump();
-        Assert.DoesNotContain("Shown", plate.Classes);
+        Vintner.Animation.MotionScope.SetForce(window, true);
+        var heights = new List<double>();
+        foreach (var (index, end) in new[] { (1, Vintner.Views.Library.GameDetailView.BarHeight), (0, full) })
+        {
+            detail.SelectedTabIndex = index;
+            heights.Clear();
+            await AppFixture.WaitUntil(() =>
+            {
+                AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+                heights.Add(hero.Bounds.Height);
+                return Math.Abs(hero.Bounds.Height - end) < 0.5;
+            });
+            Assert.Contains(heights, h => h > Vintner.Views.Library.GameDetailView.BarHeight + 5 && h < full - 5);
+        }
+
+        Vintner.Animation.MotionScope.SetForce(window, false);
+        page.Offset = new Avalonia.Vector(0, 5000);
+        AppFixture.Pump();
+
+        // Another tab keeps the bar; back on the overview the hero is whole again.
+        detail.SelectedTabIndex = 1;
+        AppFixture.Pump();
+        Assert.Equal(Vintner.Views.Library.GameDetailView.BarHeight, hero.Bounds.Height, 0.5);
+        detail.SelectedTabIndex = 0;
+        AppFixture.Pump();
+        Assert.Equal(0, page.Offset.Y);
+        Assert.Equal(full, hero.Bounds.Height, 1.0);
+        window.MouseWheel(hero.TranslatePoint(new Avalonia.Point(60, 40), window)!.Value, new Avalonia.Vector(0, -1));
+        AppFixture.Pump();
+        Assert.Equal(50, page.Offset.Y, 1.0);
+        page.Offset = default;
+        window.Height = 800;
+        AppFixture.Pump();
 
         // A native game's options use the whole page.
         if (detail.Runtime is not null)

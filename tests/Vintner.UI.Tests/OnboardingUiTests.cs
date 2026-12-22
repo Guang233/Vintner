@@ -1,3 +1,6 @@
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.VisualTree;
 using Microsoft.Extensions.DependencyInjection;
 using Vintner.Core.Net;
 using Vintner.Core.Settings;
@@ -39,6 +42,8 @@ public sealed class OnboardingUiTests
         var wizard = main.Onboarding!;
         AppFixture.Pump();
         AppFixture.SaveScreenshot(window, "onboarding-welcome-dark-zh");
+        double ButtonLine() => window.GetVisualDescendants().OfType<Button>().First(b => b.Command == wizard.NextCommand).TranslatePoint(default, window)!.Value.Y;
+        var line = ButtonLine();
         Assert.Contains("欢迎使用 Vintner", AppFixture.VisibleTexts(window));
 
         wizard.NextCommand.Execute(null);
@@ -48,6 +53,7 @@ public sealed class OnboardingUiTests
         await AppFixture.WaitUntil(() => wizard.Steam.NotImportedCount == 2);
         await AppFixture.WaitUntil(() => AppFixture.VisibleTexts(window).Contains("找到 2 款尚未加入游戏库的已安装游戏。"));
         AppFixture.SaveScreenshot(window, "onboarding-steam-dark-zh");
+        Assert.Equal(line, ButtonLine(), 1.0); // the buttons stay where they are from step to step
         await wizard.Steam.ImportAllCommand.ExecuteAsync(null);
         await AppFixture.WaitUntil(() => wizard.Steam.ImportedCount == 2);
 

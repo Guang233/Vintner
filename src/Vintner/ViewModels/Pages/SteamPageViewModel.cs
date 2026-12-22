@@ -141,7 +141,7 @@ public sealed partial class SteamPageViewModel : PageViewModel
 
     // ---- Non-Steam games ----
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsGamesSection), nameof(IsShortcutsSection), nameof(ShowEmpty), nameof(ShowsActionBar), nameof(ShowsShortcutBar))]
+    [NotifyPropertyChangedFor(nameof(IsGamesSection), nameof(IsShortcutsSection), nameof(ShowEmpty), nameof(ShowsActionBar), nameof(ShowsShortcutBar), nameof(HasBottomBar))]
     public partial int Section { get; set; }
 
     public bool IsGamesSection => IsFound && Section == 0;
@@ -156,7 +156,7 @@ public sealed partial class SteamPageViewModel : PageViewModel
     public partial bool ReusePrefixes { get; set; } = true;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ShortcutSelectionText), nameof(ShowsShortcutBar))]
+    [NotifyPropertyChangedFor(nameof(ShortcutSelectionText), nameof(ShowsShortcutBar), nameof(HasBottomBar))]
     public partial int ShortcutSelectedCount { get; private set; }
 
     public string ShortcutSelectionText => Format.Text("Steam.Selected", ("count", ShortcutSelectedCount));
@@ -179,6 +179,8 @@ public sealed partial class SteamPageViewModel : PageViewModel
 
     /// <summary>The floating import bar of the non-Steam section, while something is ticked.</summary>
     public bool ShowsShortcutBar => IsShortcutsSection && ShortcutSelectedCount > 0;
+
+    public override bool HasBottomBar => ShowsActionBar || ShowsShortcutBar;
 
     private void UpdateShortcutSelection()
     {
@@ -262,15 +264,15 @@ public sealed partial class SteamPageViewModel : PageViewModel
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowNotFound), nameof(ShowEmpty), nameof(StatusText), nameof(IsFound), nameof(IsGamesSection), nameof(IsShortcutsSection),
-        nameof(GameCountText), nameof(SummaryText), nameof(ShowsActionBar), nameof(ShowsShortcutBar))]
+        nameof(GameCountText), nameof(SummaryText), nameof(ShowsActionBar), nameof(ShowsShortcutBar), nameof(HasBottomBar))]
     public partial SteamScanResult? Scan { get; private set; }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasSelection), nameof(SelectionText), nameof(ShowsActionBar))]
+    [NotifyPropertyChangedFor(nameof(HasSelection), nameof(SelectionText), nameof(ShowsActionBar), nameof(HasBottomBar))]
     public partial int SelectedCount { get; private set; }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasNotImported), nameof(PendingText), nameof(ShowsActionBar))]
+    [NotifyPropertyChangedFor(nameof(HasNotImported), nameof(PendingText), nameof(ShowsActionBar), nameof(HasBottomBar))]
     public partial int NotImportedCount { get; private set; }
 
     [ObservableProperty]

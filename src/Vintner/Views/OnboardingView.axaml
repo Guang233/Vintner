@@ -12,6 +12,7 @@
              xmlns:loc="using:Vintner.Localization"
              xmlns:mi="using:Material.Icons.Avalonia"
              xmlns:vm="using:Vintner.ViewModels"
+             xmlns:views="using:Vintner.Views"
              xmlns:pages="using:Vintner.Views.Pages"
              x:Class="Vintner.Views.OnboardingView"
              x:DataType="vm:OnboardingViewModel">
@@ -88,9 +89,9 @@
     </UserControl.DataTemplates>
 
     <Panel>
-        <!-- Brand; the window can be dragged by this strip (MainWindow puts a drag area over it). -->
-        <StackPanel Orientation="Horizontal" Spacing="10" Margin="24,24,0,0" HorizontalAlignment="Left" VerticalAlignment="Top">
-            <Path Data="{x:Static services:AppIcon.Glyph}" Stretch="Uniform" Width="22" Height="22" Fill="{DynamicResource VtAccentDefault}" />
+        <!-- Brand, where the sidebar has it and on the line of the window controls; the window can be dragged by this strip (MainWindow puts a drag area over it). -->
+        <StackPanel Orientation="Horizontal" Spacing="10" Height="40" Margin="30,27,0,0" HorizontalAlignment="Left" VerticalAlignment="Top">
+            <Path Data="{x:Static services:AppIcon.Glyph}" Stretch="Uniform" Width="22" Height="22" VerticalAlignment="Center" Fill="{DynamicResource VtAccentDefault}" />
             <TextBlock Text="Vintner" FontSize="17" FontWeight="Bold" VerticalAlignment="Center" />
         </StackPanel>
 
@@ -109,7 +110,9 @@
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
 
-                <Panel anim:Reveal.Kind="Step" anim:Reveal.Key="{Binding StepIndex}">
+                <!-- Every step gets the same room, so the buttons below stay where they are; a taller step stretches the card. -->
+                <controls:MorphBox Margin="-20,-6">
+                <Panel MinHeight="{x:Static views:OnboardingView.StepHeight}" Margin="20,6" anim:Reveal.Kind="Step" anim:Reveal.Key="{Binding StepIndex}">
                     <!-- 1. Welcome and language -->
                     <StackPanel Spacing="10" IsVisible="{Binding IsWelcome}">
                         <controls:Mascot Mood="Hello" Width="72" Height="72" HorizontalAlignment="Left" Margin="-6,0,0,0" />
@@ -244,6 +247,7 @@
                         <TextBlock Classes="Body" Text="{loc:Loc Onboarding.Done.Body}" />
                     </StackPanel>
                 </Panel>
+                </controls:MorphBox>
 
                 <!-- Navigation -->
                 <Grid ColumnDefinitions="Auto,*,Auto,Auto" Margin="0,8,0,0">

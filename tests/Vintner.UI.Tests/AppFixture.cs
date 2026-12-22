@@ -237,7 +237,8 @@ internal sealed class AppFixture : IDisposable
         static bool IsField(Visual v) => v is TextBox or ComboBox;
         static object? Scope(Visual v) => (
             v.GetVisualAncestors().OfType<Avalonia.Controls.Presenters.ScrollContentPresenter>().FirstOrDefault(),
-            v.GetVisualAncestors().OfType<UserControl>().LastOrDefault());
+            v.GetVisualAncestors().OfType<UserControl>().LastOrDefault(),
+            v.GetVisualAncestors().OfType<Panel>().FirstOrDefault(p => p.Name == "PART_Strip")); // pinned tabs: content scrolls beneath them
         Rect Area(Visual v) => new(v.TranslatePoint(default, topLevel)!.Value, v.Bounds.Size);
         var shown = topLevel.GetVisualDescendants().Where(v => v.IsEffectivelyVisible && v.Bounds.Width > 0 && v.Bounds.Height > 0).ToList();
         var neighbours = shown

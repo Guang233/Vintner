@@ -71,6 +71,17 @@
         <Style Selector="Border#WindowControlsPlate.Shown">
             <Setter Property="Opacity" Value="1" />
         </Style>
+        <Style Selector="controls|ToastHost#Toasts">
+            <Setter Property="Margin" Value="0,0,0,28" />
+            <Setter Property="Transitions">
+                <Transitions>
+                    <ThicknessTransition Property="Margin" Duration="{x:Static anim:Springs.SmoothDuration}" Easing="{x:Static anim:Springs.Smooth}" />
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="controls|ToastHost#Toasts.Raised">
+            <Setter Property="Margin" Value="0,0,0,92" />
+        </Style>
         <Style Selector="Border.DragArea">
             <Setter Property="Background" Value="Transparent" />
         </Style>
@@ -98,7 +109,7 @@
     </Window.Styles>
 
     <Panel>
-        <Grid ColumnDefinitions="Auto,*" IsVisible="{Binding !HasOnboarding}">
+        <Grid x:Name="Pages" ColumnDefinitions="Auto,*" IsVisible="{Binding !HasOnboarding}">
             <!-- Sidebar island -->
             <controls:Island x:Name="Sidebar"
                              Classes.Collapsed="{Binding IsSidebarCollapsed}"
@@ -198,7 +209,10 @@
             <Border Tag="SouthEast" Width="8" Height="8" HorizontalAlignment="Right" VerticalAlignment="Bottom" Background="Transparent" Cursor="BottomRightCorner" />
         </Panel>
 
-        <controls:ToastHost Manager="{Binding ToastManager}" Margin="0,0,0,28" />
+        <!-- Toasts are centred on the page, not the window (the sidebar's width is added in code), and stand above a page's own bottom bar. -->
+        <Panel x:Name="ToastArea">
+            <controls:ToastHost x:Name="Toasts" Manager="{Binding ToastManager}" Classes.Raised="{Binding ActivePage.HasBottomBar, FallbackValue=False}" />
+        </Panel>
         <controls:DialogHost Manager="{Binding DialogManager}" />
     </Panel>
 </Window>

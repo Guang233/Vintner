@@ -1,6 +1,11 @@
 using System.ComponentModel;
+using System.Diagnostics;
+using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Media;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using Vintner.Animation;
 using Vintner.ViewModels.Library;
 
@@ -13,6 +18,15 @@ public partial class GameDetailView : UserControl
     public GameDetailView()
     {
         InitializeComponent();
+        Tabs.TemplateApplied += (_, e) =>
+        {
+            _strip = e.NameScope.Find<Panel>("PART_Strip");
+            _plate = e.NameScope.Find<Control>("PART_Plate");
+        };
+        Tabs.AddHandler(RequestBringIntoViewEvent, OnBringIntoView);
+        Page.ScrollChanged += (_, _) => PlaceHero();
+        Page.LayoutUpdated += (_, _) => PlaceHero();
+        HeroPlate.PointerWheelChanged += OnHeroWheel;
     }
 
     protected override void OnDataContextChanged(EventArgs e)
@@ -30,6 +44,10 @@ public partial class GameDetailView : UserControl
             _viewModel.PropertyChanged += OnViewModelChanged;
             _viewModel.Item.PropertyChanged += OnItemChanged;
             _favorite = _viewModel.Item.IsFavorite;
+            _open = IsOverview ? 1 : 0;
+            _move = null;
+            Page.Offset = default;
+            PlaceHero();
             PlayHero();
         }
     }
@@ -46,8 +64,154 @@ public partial class GameDetailView : UserControl
     private const double MinHeroHeight = 220, MaxHeroHeight = 480;
 
     // The page's side margins (32 and 20) are what the hero is narrower than the page.
-    private void OnPageSizeChanged(object? sender, SizeChangedEventArgs e) =>
-        Hero.Height = HeroHeight(e.NewSize.Width - 52, e.NewSize.Height);
+    private void OnPageSizeChanged(object? sender, SizeChangedEventArgs e)
+    {
+        _fullHeight = HeroHeight(e.NewSize.Width - 52, e.NewSize.Height + PageHeader);
+        PlaceHero();
+    }
+
+    /// <summary>The hero as a bar: its 48 px buttons with 18 px around them.</summary>
+    internal const double BarHeight = 84;
+
+    private const double PageHeader = 92; // the line above the hero
+    private const double StripGap = 12; // between the bar and the tabs pinned under it
+
+    private Panel? _strip;
+    private Control? _plate;
+    private double _fullHeight = 330;
+    private double _open = 1; // 1 on the overview (full artwork), 0 on the other tabs (a bar)
+    private object? _move; // the running move; a new one replaces it
+
+    private bool IsOverview => _viewModel is null or { SelectedTabIndex: 0 };
+
+    private double SpaceHeight => BarHeight + ((_fullHeight - BarHeight) * _open);
+
+    /// <summary>
+    /// Follows the page: the hero gives up height as fast as the page scrolls until only the bar
+    /// is left, which stays; the tabs scroll up to it and stay under it.
+    /// </summary>
+    private void PlaceHero()
+    {
+        var space = Math.Round(SpaceHeight, 2);
+        var height = Math.Max(BarHeight, space - Page.Offset.Y);
+        HeroSpace.Height = space;
+        Hero.Height = height;
+        HeroBar.Height = _fullHeight - 24; // laid out as in the full hero whatever is left of it, so the title never reflows
+
+        var shrunk = 1 - Math.Clamp((height - BarHeight) / (_fullHeight - BarHeight), 0, 1);
+        HeroShade.Opacity = shrunk;
+        var title = HeroTitleBox.Bounds.Height;
+        var small = _viewModel?.HasLogoImage == true && title > 0 ? Math.Min(1, 50 / title) : 0.55;
+        var scale = 1 - ((1 - small) * shrunk);
+        var drop = (24 - ((BarHeight - (title * small)) / 2)) * shrunk;
+        HeroTitleBox.RenderTransform = shrunk == 0 ? null : new MatrixTransform(Matrix.CreateScale(scale, scale) * Matrix.CreateTranslation(0, drop));
+        HeroActions.RenderTransform = shrunk == 0 ? null : new TranslateTransform(0, (24 - ((BarHeight - 48) / 2)) * shrunk);
+
+        if (_strip is not null && _plate is not null)
+        {
+            // Where the tabs are in the viewport, against where they stop.
+            var pinned = Math.Max(0, height + StripGap - (PageContent.Margin.Top + Tabs.Bounds.Y - Page.Offset.Y));
+            if (pinned != ((_strip.RenderTransform as TranslateTransform)?.Y ?? 0))
+            {
+                _strip.RenderTransform = pinned == 0 ? null : new TranslateTransform(0, pinned);
+            }
+
+            _plate.Opacity = pinned > 0 ? 1 : 0;
+        }
+    }
+
+    /// <summary>The scroll position at which the tabs reach the bar, for the hero's present size.</summary>
+    private double PinOffset => Math.Max(0, Tabs.Bounds.Y - HeroSpace.Bounds.Height + SpaceHeight - BarHeight - StripGap);
+
+    /// <summary>
+    /// Another tab starts at its top: the overview opens the hero, the others fold it to the bar.
+    /// Between tabs that are both under the bar nothing above the content moves.
+    /// </summary>
+    private void OnTabChanged()
+    {
+        var pinned = Page.Offset.Y >= PinOffset - 1;
+        double open = IsOverview ? 1 : 0, from = _open;
+        var offset = Page.Offset.Y;
+        if (pinned && !IsOverview)
+        {
+            _move = null;
+            _open = 0;
+            offset = PinOffset;
+            PlaceHero();
+            Page.Offset = new Vector(0, offset);
+            return;
+        }
+
+        offset = Math.Min(offset, PinOffset);
+        if (from == open && offset == 0)
+        {
+            return;
+        }
+
+        if (Choreo.IsInstant(this) || Motion.Reduced || TopLevel.GetTopLevel(this) is not { } top)
+        {
+            _move = null;
+            _open = open;
+            Page.Offset = default;
+            PlaceHero();
+            return;
+        }
+
+        var move = _move = new object();
+        var started = Stopwatch.GetTimestamp();
+        var scrolled = Page.Offset.Y;
+        Frame(default);
+
+        void Frame(TimeSpan now)
+        {
+            if (_move != move)
+            {
+                return;
+            }
+
+            var progress = Math.Min(1, Stopwatch.GetElapsedTime(started) / Moves.HeroFold.Duration);
+            var eased = Moves.HeroFold.Ease(progress);
+            _open = from + ((open - from) * eased);
+            if (Math.Abs(Page.Offset.Y - scrolled) < 1) // unless the user has scrolled meanwhile
+            {
+                Page.Offset = new Vector(0, offset * (1 - eased));
+                scrolled = Page.Offset.Y;
+            }
+
+            PlaceHero();
+            if (progress < 1)
+            {
+                top.RequestAnimationFrame(Frame);
+            }
+            else
+            {
+                _move = null;
+            }
+        }
+    }
+
+    // The hero lies over the page, so the wheel on it is passed on.
+    private void OnHeroWheel(object? sender, PointerWheelEventArgs e)
+    {
+        var most = Math.Max(0, Page.Extent.Height - Page.Viewport.Height);
+        Page.Offset = new Vector(0, Math.Clamp(Page.Offset.Y - (e.Delta.Y * 50), 0, most));
+        e.Handled = true;
+    }
+
+    // A field reached with the keyboard is scrolled clear of the bar and the tabs, not beneath them.
+    private void OnBringIntoView(object? sender, RequestBringIntoViewEventArgs e)
+    {
+        if (_strip is null || e.TargetObject is not { } target || target == _strip || _strip.IsVisualAncestorOf(target))
+        {
+            return;
+        }
+
+        var covered = BarHeight + StripGap + _strip.Bounds.Height + 16;
+        if (e.TargetRect.Height + covered < Page.Viewport.Height)
+        {
+            e.TargetRect = new Rect(e.TargetRect.X, e.TargetRect.Y - covered, e.TargetRect.Width, e.TargetRect.Height + covered);
+        }
+    }
 
     // The artwork settles slowly from slightly enlarged; the title rises a beat later.
     private void PlayHero()
@@ -77,6 +241,11 @@ public partial class GameDetailView : UserControl
     /// <summary>New artwork settles in; a running game's log is followed at its end, like <c>tail -f</c>.</summary>
     private void OnViewModelChanged(object? sender, PropertyChangedEventArgs e)
     {
+        if (e.PropertyName == nameof(GameDetailViewModel.SelectedTabIndex))
+        {
+            OnTabChanged();
+        }
+
         if (e.PropertyName == nameof(GameDetailViewModel.HeroImage) && _viewModel?.HeroImage is not null)
         {
             Choreo.Enter(HeroArt, Moves.HeroSettle);

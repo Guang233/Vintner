@@ -1,3 +1,4 @@
+using Avalonia;
 using Avalonia.Controls;
 using Microsoft.Extensions.DependencyInjection;
 using Vintner.Core.Games;
@@ -72,6 +73,20 @@ public sealed class SteamUiTests
         AppFixture.SaveScreenshot(window, "steam-selected-dark-zh");
         Assert.Contains("已选择 1 个游戏", AppFixture.VisibleTexts(window));
         Assert.Contains("导入所选", AppFixture.VisibleTexts(window));
+
+        // A toast stands above the import bar, on the same centre line.
+        var toasts = app.Services.GetRequiredService<Vintner.Services.Shell.ToastManager>();
+        toasts.Show(Vintner.Services.Shell.ToastKind.Info, "提示", null, [], TimeSpan.FromMinutes(1));
+        Avalonia.Rect Area(Avalonia.Visual v) => new(v.TranslatePoint(default, window)!.Value, v.Bounds.Size);
+        var bar = window.GetVisualDescendantsOfType<Avalonia.Controls.Border>().Single(b => b.IsEffectivelyVisible && b.Classes.Contains("ActionBar"));
+        await AppFixture.WaitUntil(() =>
+        {
+            Avalonia.Headless.AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+            var card = window.GetVisualDescendantsOfType<Vintner.Views.Shell.ToastView>().SingleOrDefault();
+            return card is { Opacity: 1 } && Area(card).Bottom <= Area(bar).Top && Math.Abs(Area(card).Center.X - Area(bar).Center.X) < 1.5;
+        });
+        AppFixture.SaveScreenshot(window, "steam-toast-dark-zh");
+        toasts.Toasts.Clear();
 
         // Select all, then the same button selects none.
         page.SelectAllCommand.Execute(null);

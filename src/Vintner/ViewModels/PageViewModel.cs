@@ -19,6 +19,9 @@ public abstract class PageViewModel : ViewModelBase
 
     public string Title => Localizer.Instance[TitleKey];
 
+    /// <summary>A floating bar stands at the bottom of the page; toasts then stay above it.</summary>
+    public virtual bool HasBottomBar => false;
+
     /// <summary>Called each time the page is shown.</summary>
     public virtual void OnActivated()
     {

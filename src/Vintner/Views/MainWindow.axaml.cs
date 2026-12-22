@@ -51,6 +51,21 @@ public partial class MainWindow : Window
             }
         };
 
+        Sidebar.PropertyChanged += (_, e) =>
+        {
+            if (e.Property == BoundsProperty)
+            {
+                CenterToasts();
+            }
+        };
+        Pages.PropertyChanged += (_, e) =>
+        {
+            if (e.Property == IsVisibleProperty)
+            {
+                CenterToasts();
+            }
+        };
+
         UpdateMaximizeButton();
         Localizer.Instance.CultureChanged += (_, _) => UpdateMaximizeButton();
     }
@@ -93,6 +108,9 @@ public partial class MainWindow : Window
 
         WindowControlsPlate.Classes.Set("Shown", _beneath is not null);
     }
+
+    /// <summary>Keeps toasts centred on the page, right of the sidebar; the wizard has no sidebar.</summary>
+    private void CenterToasts() => ToastArea.Margin = new Thickness(Pages.IsVisible ? Sidebar.Bounds.Right : 0, 0, 0, 0);
 
     private bool IsBeneathControls(ScrollViewer viewer) =>
         viewer is { Offset.Y: > 8, IsEffectivelyVisible: true }

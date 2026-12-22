@@ -79,10 +79,10 @@
         </Style>
     </ControlTheme>
 
-    <!-- Figma "Chip": tinted fill; solid accent while selected (chips have no drop). -->
+    <!-- Figma "Chip": a neutral fill, so an unticked chip never looks chosen; solid accent while selected (chips have no drop). -->
     <ControlTheme x:Key="VtChip" TargetType="ListBoxItem" BasedOn="{StaticResource VtListRow}">
-        <Setter Property="Background" Value="{DynamicResource VtAccentSubtle}" />
-        <Setter Property="Foreground" Value="{DynamicResource VtTextAccent}" />
+        <Setter Property="Background" Value="{DynamicResource VtFillField}" />
+        <Setter Property="Foreground" Value="{DynamicResource VtTextSecondary}" />
         <Setter Property="CornerRadius" Value="{StaticResource VtRadiusFull}" />
         <Setter Property="Padding" Value="12,0" />
         <Setter Property="MinHeight" Value="32" />
@@ -100,13 +100,13 @@
             </Transitions>
         </Setter>
         <Style Selector="^:pointerover /template/ Border#PART_Root">
-            <Setter Property="Background" Value="{DynamicResource VtAccentSubtleHover}" />
+            <Setter Property="Background" Value="{DynamicResource VtFillFieldHover}" />
         </Style>
         <Style Selector="^:pressed">
             <Setter Property="RenderTransform" Value="scale(0.94)" />
         </Style>
         <Style Selector="^:pressed /template/ Border#PART_Root">
-            <Setter Property="Background" Value="{DynamicResource VtAccentSubtlePressed}" />
+            <Setter Property="Background" Value="{DynamicResource VtFillFieldHover}" />
         </Style>
         <Style Selector="^:selected">
             <Setter Property="Foreground" Value="{DynamicResource VtTextOnAccent}" />

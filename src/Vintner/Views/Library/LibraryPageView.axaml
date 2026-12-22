@@ -47,8 +47,13 @@
         <Style Selector="TextBlock.ListColumn.Status">
             <Setter Property="Width" Value="96" />
         </Style>
-        <Style Selector="ScrollViewer.Wide TextBlock.ListColumn.Developer, ScrollViewer.Wider TextBlock.ListColumn.Status">
+        <Style Selector="Grid.Wide TextBlock.ListColumn.Developer, Grid.Wider TextBlock.ListColumn.Status">
             <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="Grid.ListHeader TextBlock">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Foreground" Value="{DynamicResource VtTextTertiary}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
         </Style>
     </UserControl.Styles>
 
@@ -209,8 +214,16 @@
 
                 <!-- List view -->
                 <!-- Wider lists show more columns: the developer from 1000 px, the play status from 1300 px. -->
-                <ScrollViewer controls:ScrollFade.IsEnabled="True" IsVisible="{Binding IsListView}" Margin="-16,-12,-16,0" Padding="16,16,16,32"
-                              controls:Responsive.Classes="Wide:1000 Wider:1300">
+                <Grid RowDefinitions="Auto,*" IsVisible="{Binding IsListView}" Margin="-16,-12,-16,0" controls:Responsive.Classes="Wide:1000 Wider:1300">
+                <!-- Column names; the columns are those of the rows below (row padding 8, cover 60 wide). -->
+                <Grid Classes="ListHeader" ColumnDefinitions="*,Auto,Auto,160,140,48" Margin="84,8,24,0" Height="24" IsVisible="{Binding !!Visible.Count}">
+                    <TextBlock Text="{loc:Loc Library.Sort.Title}" />
+                    <TextBlock Grid.Column="1" Classes="ListColumn Developer" Text="{loc:Loc Detail.Developers}" />
+                    <TextBlock Grid.Column="2" Classes="ListColumn Status" Text="{loc:Loc Collection.Field.Status}" />
+                    <TextBlock Grid.Column="3" Text="{loc:Loc Library.Sort.LastPlayed}" />
+                    <TextBlock Grid.Column="4" Text="{loc:Loc Library.Sort.Playtime}" />
+                </Grid>
+                <ScrollViewer Grid.Row="1" controls:ScrollFade.IsEnabled="True" Padding="16,4,16,32">
                     <ItemsRepeater x:Name="ListRepeater" ItemsSource="{Binding Visible}">
                         <ItemsRepeater.Layout>
                             <StackLayout Spacing="2" />
@@ -218,7 +231,7 @@
                         <ItemsRepeater.ItemTemplate>
                             <DataTemplate x:DataType="lib:GameItemViewModel">
                                 <Border Classes="Row" Height="64" Tapped="OnItemTapped" ContextMenu="{StaticResource GameMenu}">
-                                <Grid ColumnDefinitions="Auto,*,Auto,Auto,160,140,Auto">
+                                <Grid ColumnDefinitions="Auto,*,Auto,Auto,160,140,48">
                                     <Border Width="36" Height="54" CornerRadius="6" Margin="8,0,16,0" ClipToBounds="True" Background="{Binding CoverBrush}">
                                         <Panel>
                                             <TextBlock Text="{Binding Initials}" FontSize="13" FontWeight="Bold" Foreground="White"
@@ -250,6 +263,7 @@
                         </ItemsRepeater.ItemTemplate>
                     </ItemsRepeater>
                 </ScrollViewer>
+                </Grid>
             </Panel>
         </Grid>
 

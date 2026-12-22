@@ -113,72 +113,19 @@
         </Style>
     </UserControl.Styles>
 
-    <ScrollViewer controls:ScrollFade.IsEnabled="True" x:Name="Page" SizeChanged="OnPageSizeChanged">
-        <StackPanel Margin="32,18,20,32" Spacing="16">
+    <Grid RowDefinitions="Auto,*">
             <!-- Back to the library, on the header line the window controls share; the rest of the row moves the window. -->
-            <StackPanel Orientation="Horizontal" Spacing="12" HorizontalAlignment="Left" Height="{StaticResource VtHeaderHeight}">
+            <StackPanel Orientation="Horizontal" Spacing="12" HorizontalAlignment="Left" Height="{StaticResource VtHeaderHeight}" Margin="32,18,20,16">
                 <Button Classes="Icon Back" Command="{Binding BackCommand}" ToolTip.Tip="{loc:Loc Common.Back}">
                     <mi:MaterialIcon Kind="ArrowLeft" />
                 </Button>
                 <TextBlock Text="{loc:Loc Nav.Library}" FontSize="14" Foreground="{DynamicResource VtTextSecondary}" VerticalAlignment="Center" />
             </StackPanel>
 
-            <!-- Hero (Figma "Detail v2"): artwork, logo or title, the launch button and the action island. -->
-            <!-- Its height follows the window (GameDetailView.HeroHeight): the artwork's own shape where there is room, never more than ~45 % of the window. -->
-            <Border x:Name="Hero" Height="330" CornerRadius="22" ClipToBounds="True" Background="{Binding Item.HeroBrush}">
-                <Grid>
-                    <Image x:Name="HeroArt" Source="{Binding HeroImage}" Stretch="UniformToFill" IsVisible="{Binding HasHeroImage}"
-                           Classes.Blurred="{Binding IsHeroBlurred}" />
-                    <Border IsHitTestVisible="False">
-                        <Border.Background>
-                            <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
-                                <GradientStop Color="#00000000" Offset="0.35" />
-                                <GradientStop Color="#8C000000" Offset="1" />
-                            </LinearGradientBrush>
-                        </Border.Background>
-                    </Border>
-                    <TextBlock Text="{Binding Item.Initials}" FontSize="160" FontWeight="Black" Foreground="White" Opacity="0.12"
-                               HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-16,40,0" IsVisible="{Binding !HasHeroImage}" />
-                    <Grid Margin="36,0,24,24" VerticalAlignment="Bottom" ColumnDefinitions="*,Auto">
-                        <Panel x:Name="HeroTitle" VerticalAlignment="Bottom" Margin="0,0,24,0">
-                            <Image Source="{Binding LogoImage}" IsVisible="{Binding HasLogoImage}" MaxHeight="140" MaxWidth="420"
-                                   HorizontalAlignment="Left" Stretch="Uniform" ToolTip.Tip="{Binding Item.Title}" />
-                            <TextBlock Text="{Binding Item.Title}" FontSize="40" FontWeight="Bold" Foreground="White" LetterSpacing="-0.6"
-                                       TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" IsVisible="{Binding !HasLogoImage}" />
-                        </Panel>
-                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Bottom">
-                            <views:LaunchButtonView />
-                            <Border Classes="ActionIsland">
-                                <StackPanel Orientation="Horizontal" Spacing="2">
-                                    <Button Classes="Icon" Command="{Binding Item.ToggleFavoriteCommand}" ToolTip.Tip="{Binding Item.FavoriteMenuText}">
-                                        <mi:MaterialIcon x:Name="FavoriteIcon" Kind="{Binding Item.IsFavorite, Converter={x:Static lib:DetailIcons.Favorite}}" />
-                                    </Button>
-                                    <Button Classes="Icon" Command="{Binding EditInfoCommand}" ToolTip.Tip="{loc:Loc Detail.EditInfo}">
-                                        <mi:MaterialIcon Kind="PencilOutline" />
-                                    </Button>
-                                    <Button Classes="Icon" ToolTip.Tip="{loc:Loc Detail.More}">
-                                        <mi:MaterialIcon Kind="DotsHorizontal" />
-                                        <Button.Flyout>
-                                            <MenuFlyout Placement="BottomEdgeAlignedRight">
-                                                <MenuItem Header="{loc:Loc Metadata.Match}" Command="{Binding MatchCommand}" />
-                                                <MenuItem Header="{loc:Loc Game.Menu.Collections}" Command="{Binding Item.ManageCollectionsCommand}" />
-                                                <MenuItem Header="{loc:Loc Game.Menu.Shortcut}">
-                                                    <MenuItem Header="{loc:Loc Game.Menu.Shortcut.Menu}" Command="{Binding Item.CreateMenuShortcutCommand}" />
-                                                    <MenuItem Header="{loc:Loc Game.Menu.Shortcut.Desktop}" Command="{Binding Item.CreateDesktopShortcutCommand}" />
-                                                </MenuItem>
-                                                <MenuItem Header="{loc:Loc Game.Menu.OpenFolder}" Command="{Binding Item.OpenFolderCommand}" />
-                                                <MenuItem Header="{Binding Item.HiddenMenuText}" Command="{Binding Item.ToggleHiddenCommand}" />
-                                                <Separator />
-                                                <MenuItem Header="{loc:Loc Game.Menu.Remove}" Command="{Binding Item.RemoveCommand}" />
-                                            </MenuFlyout>
-                                        </Button.Flyout>
-                                    </Button>
-                                </StackPanel>
-                            </Border>
-                        </StackPanel>
-                    </Grid>
-                </Grid>
-            </Border>
+        <ScrollViewer Grid.Row="1" controls:ScrollFade.IsEnabled="True" x:Name="Page" SizeChanged="OnPageSizeChanged">
+        <StackPanel x:Name="PageContent" Margin="32,0,20,32" Spacing="16">
+            <!-- The room of the hero, which itself stays at the top (HeroPlate below). -->
+            <Border x:Name="HeroSpace" Height="330" />
 
             <!-- Facts: label and value side by side, groups apart. -->
             <StackPanel Orientation="Horizontal" Spacing="18" Margin="4,0,0,0">
@@ -212,7 +159,7 @@
                 </StackPanel>
             </controls:Island>
 
-            <TabControl SelectedIndex="{Binding SelectedTabIndex}">
+            <TabControl x:Name="Tabs" Theme="{StaticResource VtPinnedTabs}" SelectedIndex="{Binding SelectedTabIndex}">
                 <!-- Overview -->
                 <TabItem Header="{loc:Loc Detail.Tab.Overview}">
                     <StackPanel Spacing="16" Margin="0,4,0,0">
@@ -696,5 +643,70 @@
             </TabControl>
 
         </StackPanel>
-    </ScrollViewer>
+        </ScrollViewer>
+
+        <!-- Page content passes beneath this plate; it leaves the scroll bar on the right free. -->
+        <Border x:Name="HeroPlate" Grid.Row="1" Background="{DynamicResource VtBgApp}" Padding="32,0,8,0" Margin="0,0,12,0" VerticalAlignment="Top">
+            <!-- Hero (Figma "Detail v2"): artwork, logo or title, the launch button and the action island. -->
+            <!-- Its height follows the window (GameDetailView.HeroHeight), shrinks to a bar as the page scrolls and is that bar on every tab but the overview. -->
+            <Border x:Name="Hero" Height="330" CornerRadius="22" ClipToBounds="True" Background="{Binding Item.HeroBrush}">
+                <Grid>
+                    <Image x:Name="HeroArt" Source="{Binding HeroImage}" Stretch="UniformToFill" IsVisible="{Binding HasHeroImage}"
+                           Classes.Blurred="{Binding IsHeroBlurred}" />
+                    <Border IsHitTestVisible="False">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                                <GradientStop Color="#00000000" Offset="0.35" />
+                                <GradientStop Color="#8C000000" Offset="1" />
+                            </LinearGradientBrush>
+                        </Border.Background>
+                    </Border>
+                    <!-- The bar is all title and buttons, so its picture is darker throughout. -->
+                    <Border x:Name="HeroShade" Background="#66000000" Opacity="0" IsHitTestVisible="False" />
+                    <TextBlock Text="{Binding Item.Initials}" FontSize="160" FontWeight="Black" Foreground="White" Opacity="0.12"
+                               HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-16,40,0" IsVisible="{Binding !HasHeroImage}" />
+                    <Grid x:Name="HeroBar" Margin="36,0,24,24" VerticalAlignment="Bottom" ColumnDefinitions="*,Auto">
+                        <Panel x:Name="HeroTitleBox" VerticalAlignment="Bottom" Margin="0,0,24,0" RenderTransformOrigin="0%,100%">
+                        <Panel x:Name="HeroTitle">
+                            <Image Source="{Binding LogoImage}" IsVisible="{Binding HasLogoImage}" MaxHeight="140" MaxWidth="420"
+                                   HorizontalAlignment="Left" Stretch="Uniform" ToolTip.Tip="{Binding Item.Title}" />
+                            <TextBlock Text="{Binding Item.Title}" FontSize="40" FontWeight="Bold" Foreground="White" LetterSpacing="-0.6"
+                                       TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" IsVisible="{Binding !HasLogoImage}" />
+                        </Panel>
+                        </Panel>
+                        <StackPanel x:Name="HeroActions" Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Bottom">
+                            <views:LaunchButtonView />
+                            <Border Classes="ActionIsland">
+                                <StackPanel Orientation="Horizontal" Spacing="2">
+                                    <Button Classes="Icon" Command="{Binding Item.ToggleFavoriteCommand}" ToolTip.Tip="{Binding Item.FavoriteMenuText}">
+                                        <mi:MaterialIcon x:Name="FavoriteIcon" Kind="{Binding Item.IsFavorite, Converter={x:Static lib:DetailIcons.Favorite}}" />
+                                    </Button>
+                                    <Button Classes="Icon" Command="{Binding EditInfoCommand}" ToolTip.Tip="{loc:Loc Detail.EditInfo}">
+                                        <mi:MaterialIcon Kind="PencilOutline" />
+                                    </Button>
+                                    <Button Classes="Icon" ToolTip.Tip="{loc:Loc Detail.More}">
+                                        <mi:MaterialIcon Kind="DotsHorizontal" />
+                                        <Button.Flyout>
+                                            <MenuFlyout Placement="BottomEdgeAlignedRight">
+                                                <MenuItem Header="{loc:Loc Metadata.Match}" Command="{Binding MatchCommand}" />
+                                                <MenuItem Header="{loc:Loc Game.Menu.Collections}" Command="{Binding Item.ManageCollectionsCommand}" />
+                                                <MenuItem Header="{loc:Loc Game.Menu.Shortcut}">
+                                                    <MenuItem Header="{loc:Loc Game.Menu.Shortcut.Menu}" Command="{Binding Item.CreateMenuShortcutCommand}" />
+                                                    <MenuItem Header="{loc:Loc Game.Menu.Shortcut.Desktop}" Command="{Binding Item.CreateDesktopShortcutCommand}" />
+                                                </MenuItem>
+                                                <MenuItem Header="{loc:Loc Game.Menu.OpenFolder}" Command="{Binding Item.OpenFolderCommand}" />
+                                                <MenuItem Header="{Binding Item.HiddenMenuText}" Command="{Binding Item.ToggleHiddenCommand}" />
+                                                <Separator />
+                                                <MenuItem Header="{loc:Loc Game.Menu.Remove}" Command="{Binding Item.RemoveCommand}" />
+                                            </MenuFlyout>
+                                        </Button.Flyout>
+                                    </Button>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </Grid>
+                </Grid>
+            </Border>
+        </Border>
+    </Grid>
 </UserControl>

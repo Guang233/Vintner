@@ -158,4 +158,40 @@
             </ControlTemplate>
         </Setter>
     </ControlTheme>
+
+    <!--
+        Tabs whose strip can stay in view while the content scrolls on beneath it (the detail page
+        moves PART_Strip). The plate hides what passes under the strip and fades out at its lower
+        edge; its margins reach over the page's own.
+    -->
+    <ControlTheme x:Key="VtPinnedTabs" TargetType="TabControl" BasedOn="{StaticResource {x:Type TabControl}}">
+        <Setter Property="Template">
+            <ControlTemplate>
+                <DockPanel Background="{TemplateBinding Background}">
+                    <Panel Name="PART_Strip" DockPanel.Dock="Top" Margin="0,0,0,12" ZIndex="1">
+                        <DockPanel Name="PART_Plate" Margin="-32,-16,-8,-20" Opacity="0" IsHitTestVisible="False">
+                            <Border DockPanel.Dock="Bottom" Height="14" Background="{DynamicResource VtBgApp}">
+                                <Border.OpacityMask>
+                                    <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                                        <GradientStop Color="Black" Offset="0" />
+                                        <GradientStop Color="Transparent" Offset="1" />
+                                    </LinearGradientBrush>
+                                </Border.OpacityMask>
+                            </Border>
+                            <Border Background="{DynamicResource VtBgApp}" />
+                        </DockPanel>
+                        <Panel HorizontalAlignment="Left">
+                            <controls:SelectionDrop Fill="{DynamicResource VtAccentSubtle}" />
+                            <ItemsPresenter Name="PART_ItemsPresenter" ItemsPanel="{TemplateBinding ItemsPanel}" />
+                        </Panel>
+                    </Panel>
+                    <ContentPresenter Name="PART_SelectedContentHost"
+                                      anim:Reveal.Key="{TemplateBinding SelectedIndex}"
+                                      Margin="{TemplateBinding Padding}"
+                                      HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                      VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+                </DockPanel>
+            </ControlTemplate>
+        </Setter>
+    </ControlTheme>
 </ResourceDictionary>
