@@ -133,11 +133,11 @@ public sealed partial class MatchDialogViewModel : ViewModelBase
 /// <summary>An artwork candidate tile.</summary>
 public sealed partial class ArtworkRow : ViewModelBase
 {
-    public ArtworkRow(MediaRef media, ImageLoader images, bool blurNsfw)
+    public ArtworkRow(MediaRef media, ImageLoader images, bool blurNsfw, int width = 240)
     {
         Media = media;
         IsBlurred = blurNsfw && media.IsNsfw;
-        LoadAsync(images).Forget();
+        LoadAsync(images, width).Forget();
     }
 
     public MediaRef Media { get; }
@@ -149,7 +149,7 @@ public sealed partial class ArtworkRow : ViewModelBase
     [ObservableProperty]
     public partial Bitmap? Thumbnail { get; set; }
 
-    private async Task LoadAsync(ImageLoader images) => Thumbnail = await images.LoadAsync(Media.ThumbnailUrl ?? Media.Display, 240);
+    private async Task LoadAsync(ImageLoader images, int width) => Thumbnail = await images.LoadAsync(Media.ThumbnailUrl ?? Media.Display, width);
 }
 
 /// <summary>Cover / background / logo picker (FR-META-06).</summary>

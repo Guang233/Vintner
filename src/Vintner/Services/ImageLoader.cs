@@ -14,12 +14,15 @@ namespace Vintner.Services;
 /// </summary>
 public sealed partial class ImageLoader(VintnerHttp http, IAppPaths paths, ILogger<ImageLoader> logger)
 {
+    /// <summary>For <see cref="LoadAsync"/>: decode at the picture's own size.</summary>
+    public const int FullSize = 0;
+
     private readonly ConcurrentDictionary<string, WeakReference<Bitmap>> _bitmaps = new(StringComparer.Ordinal);
     private readonly ConcurrentDictionary<string, Task<string?>> _downloads = new(StringComparer.Ordinal);
     private readonly string _cache = Path.Combine(paths.CacheDirectory, "images");
 
     /// <param name="source">A local path or an http(s) URL.</param>
-    /// <param name="width">Decode width in pixels.</param>
+    /// <param name="width">Decode width in pixels; <see cref="FullSize"/> keeps the picture's own size.</param>
     public async Task<Bitmap?> LoadAsync(string? source, int width, CancellationToken cancellationToken = default)
     {
         if (string.IsNullOrEmpty(source))
@@ -46,7 +49,7 @@ public sealed partial class ImageLoader(VintnerHttp http, IAppPaths paths, ILogg
                 () =>
                 {
                     using var stream = File.OpenRead(file);
-                    return Bitmap.DecodeToWidth(stream, width, BitmapInterpolationMode.HighQuality);
+                    return width == FullSize ? new Bitmap(stream) : Bitmap.DecodeToWidth(stream, width, BitmapInterpolationMode.HighQuality);
                 },
                 cancellationToken).ConfigureAwait(false);
             _bitmaps[key] = new WeakReference<Bitmap>(bitmap);

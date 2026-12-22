@@ -2,6 +2,8 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Chrome;
 using Avalonia.Input;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
 using Vintner.Localization;
 using Vintner.ViewModels;
 
@@ -38,6 +40,17 @@ public partial class MainWindow : Window
             grip.PointerPressed += OnGripPressed;
         }
 
+        PageHost.AddHandler(ScrollViewer.ScrollChangedEvent, (_, e) => UpdateControlsPlate(e.Source as ScrollViewer), handledEventsToo: true);
+        PageHost.LayoutUpdated += (_, _) => UpdateControlsPlate(null);
+        PageHost.PropertyChanged += (_, e) =>
+        {
+            if (e.Property == ContentControl.ContentProperty)
+            {
+                // A page may come back scrolled as it was left.
+                Dispatcher.UIThread.Post(() => UpdateControlsPlate(PageHost.GetVisualDescendants().OfType<ScrollViewer>().FirstOrDefault(IsBeneathControls)), DispatcherPriority.Background);
+            }
+        };
+
         UpdateMaximizeButton();
         Localizer.Instance.CultureChanged += (_, _) => UpdateMaximizeButton();
     }
@@ -58,6 +71,34 @@ public partial class MainWindow : Window
             UpdateNarrow();
         }
     }
+
+    /// <summary>The viewer whose content was last seen scrolled beneath the window buttons.</summary>
+    private ScrollViewer? _beneath;
+
+    /// <summary>
+    /// The window buttons float on the empty page header; once a page's content is scrolled up to
+    /// them, they stand on a plate so they stay readable on any picture.
+    /// </summary>
+    /// <param name="scrolled">A viewer that may have come beneath them; null only checks the known one.</param>
+    private void UpdateControlsPlate(ScrollViewer? scrolled)
+    {
+        if (scrolled is not null && IsBeneathControls(scrolled))
+        {
+            _beneath = scrolled;
+        }
+        else if (_beneath is not null && !IsBeneathControls(_beneath))
+        {
+            _beneath = null;
+        }
+
+        WindowControlsPlate.Classes.Set("Shown", _beneath is not null);
+    }
+
+    private bool IsBeneathControls(ScrollViewer viewer) =>
+        viewer is { Offset.Y: > 8, IsEffectivelyVisible: true }
+        && viewer.TranslatePoint(new Point(viewer.Bounds.Width, 0), this) is { } corner
+        && WindowControls.TranslatePoint(default, this) is { } controls
+        && corner.X > controls.X && corner.Y < controls.Y + WindowControls.Bounds.Height;
 
     // Narrow windows collapse the sidebar to icons (the user's own choice is kept for later).
     private void UpdateNarrow()

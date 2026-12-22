@@ -3066,4 +3066,19 @@
   <data name="Prefix.Move.LinkedFiles" xml:space="preserve">
     <value>Wine の「ドキュメント」などはご自身のホームフォルダーを指しています。そこからは、もう一方の Prefix にすでにあるゲームのフォルダーだけをコピーします。</value>
   </data>
+  <data name="Viewer.Open" xml:space="preserve">
+    <value>拡大表示</value>
+  </data>
+  <data name="Viewer.Previous" xml:space="preserve">
+    <value>前の画像</value>
+  </data>
+  <data name="Viewer.Next" xml:space="preserve">
+    <value>次の画像</value>
+  </data>
+  <data name="Viewer.Position" xml:space="preserve">
+    <value>{count} 枚中 {index} 枚目</value>
+  </data>
+  <data name="Viewer.Failed" xml:space="preserve">
+    <value>元の画像を読み込めませんでした。</value>
+  </data>
 </root>

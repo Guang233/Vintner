@@ -1,0 +1,65 @@
+<!-- A screenshot over the whole window. A click anywhere closes it, the arrow keys go through the others. -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Vintner.Localization"
+             xmlns:mi="using:Material.Icons.Avalonia"
+             xmlns:d="using:Vintner.ViewModels.Dialogs"
+             x:Class="Vintner.Views.Dialogs.ImageViewerDialogView"
+             x:DataType="d:ImageViewerDialogViewModel"
+             Focusable="True" Background="Transparent">
+
+    <UserControl.KeyBindings>
+        <KeyBinding Gesture="Left" Command="{Binding PreviousCommand}" />
+        <KeyBinding Gesture="Right" Command="{Binding NextCommand}" />
+    </UserControl.KeyBindings>
+
+    <UserControl.Styles>
+        <!-- On the dark scrim in both themes, so the colors are fixed. -->
+        <Style Selector="Button.Viewer">
+            <Setter Property="Width" Value="44" />
+            <Setter Property="Height" Value="44" />
+            <Setter Property="Background" Value="#99202023" />
+            <Setter Property="Foreground" Value="White" />
+        </Style>
+        <Style Selector="Button.Viewer:pointerover /template/ Border#PART_Root">
+            <Setter Property="Background" Value="#CC3A3A3E" />
+        </Style>
+        <Style Selector="Button.Viewer:disabled">
+            <Setter Property="Opacity" Value="0.35" />
+        </Style>
+        <Style Selector="TextBlock.OnScrim">
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+    </UserControl.Styles>
+
+    <Panel>
+        <Border Background="#B3000000" />
+        <!-- The close button takes the place of the window's own (47 px down, 40 px in). -->
+        <Grid ColumnDefinitions="80,*,80" RowDefinitions="94,*,64">
+            <Border Grid.Row="1" Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Center" CornerRadius="14" ClipToBounds="True">
+                <Image x:Name="PictureImage" Source="{Binding Picture}" Stretch="Uniform" RenderOptions.BitmapInterpolationMode="HighQuality" />
+            </Border>
+
+            <Button Grid.Row="1" Classes="Icon Viewer" HorizontalAlignment="Center" IsVisible="{Binding HasSeveral}"
+                    ToolTip.Tip="{loc:Loc Viewer.Previous}" Command="{Binding PreviousCommand}">
+                <mi:MaterialIcon Kind="ChevronLeft" />
+            </Button>
+            <Button Grid.Row="1" Grid.Column="2" Classes="Icon Viewer" HorizontalAlignment="Center" IsVisible="{Binding HasSeveral}"
+                    ToolTip.Tip="{loc:Loc Viewer.Next}" Command="{Binding NextCommand}">
+                <mi:MaterialIcon Kind="ChevronRight" />
+            </Button>
+            <Button Grid.Column="2" Classes="Icon Viewer" HorizontalAlignment="Center" VerticalAlignment="Center" IsCancel="True"
+                    ToolTip.Tip="{loc:Loc Common.Close}" Command="{Binding CloseCommand}">
+                <mi:MaterialIcon Kind="Close" />
+            </Button>
+
+            <StackPanel Grid.Row="2" Grid.Column="1" Orientation="Horizontal" Spacing="16" HorizontalAlignment="Center">
+                <TextBlock Classes="OnScrim" Text="{Binding PositionText}" IsVisible="{Binding HasSeveral}" />
+                <ProgressBar IsIndeterminate="True" Width="60" VerticalAlignment="Center" IsVisible="{Binding IsLoading}" />
+                <TextBlock Classes="OnScrim" Text="{loc:Loc Viewer.Failed}" IsVisible="{Binding HasFailed}" />
+            </StackPanel>
+        </Grid>
+    </Panel>
+</UserControl>

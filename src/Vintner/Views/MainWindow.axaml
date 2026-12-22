@@ -54,6 +54,22 @@
         <Style Selector="Button.WindowControl#CloseButton:pointerover Path.Glyph">
             <Setter Property="Stroke" Value="White" />
         </Style>
+        <Style Selector="Border#WindowControlsPlate">
+            <Setter Property="Margin" Value="-4" />
+            <Setter Property="CornerRadius" Value="24" />
+            <Setter Property="Background" Value="{DynamicResource VtBgElevated}" />
+            <Setter Property="BoxShadow" Value="{DynamicResource VtShadowFloat}" />
+            <Setter Property="IsHitTestVisible" Value="False" />
+            <Setter Property="Opacity" Value="0" />
+            <Setter Property="Transitions">
+                <Transitions>
+                    <DoubleTransition Property="Opacity" Duration="{StaticResource VtDurationFast}" Easing="CubicEaseOut" />
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Border#WindowControlsPlate.Shown">
+            <Setter Property="Opacity" Value="1" />
+        </Style>
         <Style Selector="Border.DragArea">
             <Setter Property="Background" Value="Transparent" />
         </Style>
@@ -121,7 +137,7 @@
             <Panel Grid.Column="1">
                 <Border Classes="DragArea" x:Name="ContentDragArea" Height="74" VerticalAlignment="Top" />
                 <!-- A page rises into place from the side of the sidebar item that was chosen (Moves.PageDown / PageUp). -->
-                <ContentControl Content="{Binding ActivePage}" Margin="-12,0,0,0"
+                <ContentControl x:Name="PageHost" Content="{Binding ActivePage}" Margin="-12,0,0,0"
                                 anim:Reveal.Kind="Page" anim:Reveal.Key="{Binding ActivePageIndex}" />
             </Panel>
         </Grid>
@@ -134,7 +150,10 @@
             Window controls: tasks, minimize, maximize, close. 40 px like the toolbar's own buttons,
             centred on the page header line: 18 px down plus half of what the header (58) has over them.
         -->
-        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,27,20,0">
+        <Panel x:Name="WindowControls" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,27,20,0">
+        <!-- While a page's content is scrolled beneath them (a bright hero, for one) they get an island of their own. -->
+        <Border x:Name="WindowControlsPlate" />
+        <StackPanel Orientation="Horizontal">
             <Button Classes="Icon WindowControl" ToolTip.Tip="{loc:Loc Tasks.Title}" IsVisible="{Binding !HasOnboarding}">
                 <Panel>
                     <mi:MaterialIcon Kind="ProgressClock" />
@@ -164,6 +183,7 @@
                 <Path Classes="Glyph" Data="M3.75,3.75 L12.25,12.25 M12.25,3.75 L3.75,12.25" />
             </Button>
         </StackPanel>
+        </Panel>
 
         <!-- Resize grips, for platforms where the window has no system frame (Linux). -->
         <Panel x:Name="ResizeGrips" IsVisible="False">

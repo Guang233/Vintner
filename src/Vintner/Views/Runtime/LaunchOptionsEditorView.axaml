@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="using:Vintner.Controls"
              xmlns:loc="using:Vintner.Localization"
              xmlns:vm="using:Vintner.ViewModels"
              xmlns:rt="using:Vintner.ViewModels.Runtime"
@@ -41,15 +42,26 @@
     </UserControl.DataTemplates>
 
     <StackPanel>
-        <TextBlock Classes="Hint" Margin="0,0,0,6" Text="{loc:Loc Runtime.LaunchOptions.Hint}" />
+        <TextBlock Classes="Hint" Margin="0,0,0,10" Text="{loc:Loc Runtime.LaunchOptions.Hint}" />
         <TextBox Text="{Binding Text}" FontFamily="monospace" TextWrapping="Wrap" PlaceholderText="%command%" />
         <TextBlock Classes="Warning" Margin="0,4,0,0" Text="{Binding Error}"
                    IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
 
-        <ItemsControl ItemsSource="{Binding Groups}" IsEnabled="{Binding IsValid}">
+        <!-- Groups side by side where there is room for it (a native game's options span the page). -->
+        <ItemsControl Classes="Groups" ItemsSource="{Binding Groups}" IsEnabled="{Binding IsValid}">
+            <ItemsControl.Styles>
+                <Style Selector="ItemsControl.Groups > ContentPresenter" x:DataType="rt:LaunchOptionGroupViewModel">
+                    <Setter Property="IsVisible" Value="{Binding IsVisible}" />
+                </Style>
+            </ItemsControl.Styles>
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <controls:AdaptiveGrid MinItemWidth="440" MaxColumns="2" Spacing="40" RowSpacing="0" />
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
             <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="rt:LaunchOptionGroupViewModel">
-                    <StackPanel IsVisible="{Binding IsVisible}">
+                    <StackPanel>
                         <TextBlock Classes="Group" Text="{Binding Title}" />
                         <ItemsControl ItemsSource="{Binding Items}">
                             <ItemsControl.ItemTemplate>

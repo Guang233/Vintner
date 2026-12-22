@@ -9,6 +9,7 @@ namespace Vintner.Controls;
 /// stacked, the side content follows the main content at full width. Children marked
 /// <c>SplitPanel.IsSide="True"</c> go in the side column, the rest in the main one (several
 /// children in one column share it, as in a single grid cell; usually only one is visible).
+/// A column without visible children leaves its width to the other.
 /// The side column is <see cref="SideWidth"/> wide, or, when that is not set,
 /// <see cref="SideShare"/> of the width.
 /// </summary>
@@ -79,6 +80,11 @@ public sealed class SplitPanel : Panel
 
     private (double Main, double Side) Widths(double width)
     {
+        if (!Column(side: false).Any() || !Column(side: true).Any())
+        {
+            return (width, width);
+        }
+
         var side = double.IsNaN(SideWidth) ? (width - Spacing) * SideShare : SideWidth;
         return (Math.Max(0, width - Spacing - side), side);
     }

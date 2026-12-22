@@ -40,7 +40,8 @@
         </DataTemplate>
     </UserControl.DataTemplates>
 
-    <Grid ColumnDefinitions="*,16,*" Margin="0,12,0,0">
+    <!-- A native game has no prefix: its options take the whole width. -->
+    <controls:SplitPanel SideShare="0.5" StackBelow="760" Margin="0,12,0,0">
         <!-- Prefix, runner, tools, winetricks (translated games only) -->
         <StackPanel Spacing="12" IsVisible="{Binding IsTranslated}">
             <controls:Island>
@@ -169,7 +170,7 @@
         </StackPanel>
 
         <!-- Locale and launch options (all games on Linux, docs/modules/05-launch-and-tracking.md §2.3.1) -->
-        <controls:Island Grid.Column="2" VerticalAlignment="Top">
+        <controls:Island controls:SplitPanel.IsSide="True" VerticalAlignment="Top">
             <StackPanel>
                 <Grid ColumnDefinitions="*,Auto">
                     <TextBlock Classes="Section" Text="{loc:Loc Runtime.Environment}" VerticalAlignment="Center" />
@@ -187,5 +188,5 @@
                 <ContentControl Content="{Binding LaunchOptions}" />
             </StackPanel>
         </controls:Island>
-    </Grid>
+    </controls:SplitPanel>
 </UserControl>

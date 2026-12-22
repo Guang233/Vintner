@@ -31,6 +31,7 @@ public sealed class ViewLocator : IDataTemplate
         [typeof(ConfirmDialogViewModel)] = () => new ConfirmDialogView(),
         [typeof(CloseChoiceDialogViewModel)] = () => new CloseChoiceDialogView(),
         [typeof(MatchDialogViewModel)] = () => new MatchDialogView(),
+        [typeof(ImageViewerDialogViewModel)] = () => new ImageViewerDialogView(),
         [typeof(ArtworkDialogViewModel)] = () => new ArtworkDialogView(),
         [typeof(CreatePrefixDialogViewModel)] = () => new CreatePrefixDialogView(),
         [typeof(TemplateEditorDialogViewModel)] = () => new TemplateEditorDialogView(),

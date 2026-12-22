@@ -121,6 +121,16 @@ public sealed class DialogHost : Panel
                     new TransformOperationsTransition { Property = RenderTransformProperty, Duration = Springs.SmoothDuration, Easing = Springs.Smooth },
                 ],
         };
+        if (entry.Content is ViewModels.Dialogs.ImageViewerDialogViewModel)
+        {
+            // A picture takes the whole window and brings its own background.
+            island.Classes.Set("Dialog", false);
+            island.Classes.Set("Viewer", true);
+            island.HorizontalAlignment = HorizontalAlignment.Stretch;
+            island.VerticalAlignment = VerticalAlignment.Stretch;
+            island.Margin = default;
+        }
+
         _islands[entry] = island;
         Children.Add(island);
 

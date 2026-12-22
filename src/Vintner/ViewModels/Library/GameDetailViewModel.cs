@@ -225,6 +225,11 @@ public sealed partial class GameDetailViewModel : ViewModelBase
     [RelayCommand]
     private Task UnlockFields() => SaveAsync(g => g.LockedFields.Clear());
 
+    /// <summary>Shows a screenshot large, with the others before and after it.</summary>
+    [RelayCommand]
+    private void OpenScreenshot(ArtworkRow row) =>
+        _shell.ShowDialog(dialog => new ImageViewerDialogViewModel(dialog, [.. Screenshots], row, _actions.Images));
+
     [RelayCommand]
     private static void OpenLink(MetadataLinkRow row) => UiShell.OpenUrl(row.Url);
 
@@ -264,7 +269,7 @@ public sealed partial class GameDetailViewModel : ViewModelBase
         Screenshots.Clear();
         foreach (var shot in game.Screenshots.Where(s => !(s.IsNsfw && _actions.NsfwMode == NsfwMode.Hide)))
         {
-            Screenshots.Add(new ArtworkRow(shot, _actions.Images, _actions.NsfwMode == NsfwMode.Blur));
+            Screenshots.Add(new ArtworkRow(shot, _actions.Images, _actions.NsfwMode == NsfwMode.Blur, 600));
         }
 
         Links.Clear();

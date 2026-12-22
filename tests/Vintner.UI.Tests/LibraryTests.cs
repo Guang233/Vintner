@@ -320,6 +320,64 @@ public sealed class LibraryTests
         Assert.EndsWith("shot-a2.png", HeroArtwork.For(detail.Item.Game)!.LocalPath, StringComparison.Ordinal);
         AppFixture.SaveScreenshot(window, "detail-hero-screenshot-dark-zh");
 
+        // Labels and values stand on one line, digits and CJK alike.
+        foreach (var fact in window.GetVisualDescendants().OfType<Vintner.Controls.BaselineRow>().Where(f => f.IsEffectivelyVisible))
+        {
+            var lines = fact.Children.OfType<TextBlock>().Select(t => t.Bounds.Y + t.TextLayout.Baseline).ToList();
+            Assert.Equal(lines[0], lines[1], 0.51);
+        }
+
+        // A click shows it large; the arrow keys go through the others and Escape closes it.
+        var previews = window.GetVisualDescendants().OfType<Button>().Where(b => b.Classes.Contains("Preview")).ToList();
+        Assert.Equal(2, previews.Count);
+        previews[0].Command!.Execute(previews[0].CommandParameter);
+        var dialogs = app.Services.GetRequiredService<Vintner.Services.Shell.DialogManager>();
+        var viewer = Assert.IsType<Vintner.ViewModels.Dialogs.ImageViewerDialogViewModel>(Assert.Single(dialogs.Open).Content);
+        await AppFixture.WaitUntil(() => !viewer.IsLoading);
+        Assert.Equal(1280, viewer.Picture!.PixelSize.Width);
+        Assert.Equal("第 1 张，共 2 张", viewer.PositionText);
+        Assert.False(viewer.PreviousCommand.CanExecute(null));
+        AppFixture.Pump();
+        window.KeyPressQwerty(Avalonia.Input.PhysicalKey.ArrowRight, Avalonia.Input.RawInputModifiers.None);
+        await AppFixture.WaitUntil(() => viewer is { Index: 1, IsLoading: false });
+        AppFixture.SaveDialogScreenshot(window, "detail-viewer-dark-zh");
+        window.KeyPressQwerty(Avalonia.Input.PhysicalKey.Escape, Avalonia.Input.RawInputModifiers.None);
+        AppFixture.Pump();
+        Assert.Empty(dialogs.Open);
+        detail.OpenScreenshotCommand.Execute(detail.Screenshots[0]);
+        AppFixture.Pump();
+        window.MouseDown(new Avalonia.Point(640, 400), Avalonia.Input.MouseButton.Left);
+        window.MouseUp(new Avalonia.Point(640, 400), Avalonia.Input.MouseButton.Left);
+        Assert.Empty(dialogs.Open);
+
+        // Scrolled beneath the window buttons, the hero no longer swallows them.
+        var plate = window.GetVisualDescendants().OfType<Border>().Single(b => b.Name == "WindowControlsPlate");
+        Assert.DoesNotContain("Shown", plate.Classes);
+        var page = window.GetVisualDescendants().OfType<ScrollViewer>().Single(s => s.Name == "Page");
+        page.Offset = new Avalonia.Vector(0, 70);
+        AppFixture.Pump();
+        Assert.Contains("Shown", plate.Classes);
+        AppFixture.SaveScreenshot(window, "detail-scrolled-dark-zh");
+        page.Offset = default;
+        AppFixture.Pump();
+        Assert.DoesNotContain("Shown", plate.Classes);
+
+        // A native game's options use the whole page.
+        if (detail.Runtime is not null)
+        {
+            window.GetVisualDescendants().OfType<TabControl>().First().SelectedIndex = 3;
+            window.Width = 1600;
+            window.Height = 1300;
+            AppFixture.Pump();
+            window.GetVisualDescendants().OfType<TextBox>().First(t => t.IsEffectivelyVisible && t.PlaceholderText == "%command%").Focus();
+            AppFixture.Pump();
+            AppFixture.SaveScreenshot(window, "detail-runtime-native-dark-zh");
+            window.GetVisualDescendants().OfType<TabControl>().First().SelectedIndex = 0;
+            window.Width = 1280;
+            window.Height = 800;
+            AppFixture.Pump();
+        }
+
         // A screenshot chosen from its menu becomes the background for good.
         await detail.UseAsHeroCommand.ExecuteAsync(detail.Screenshots[0]);
         var chosen = (await games.GetAsync(shots.Id))!;

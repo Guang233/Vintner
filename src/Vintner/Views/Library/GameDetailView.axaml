@@ -12,6 +12,26 @@
              x:Class="Vintner.Views.Library.GameDetailView"
              x:DataType="lib:GameDetailViewModel">
 
+    <UserControl.Resources>
+        <!-- A picture that opens large: nothing but the picture, and the focus halo around it. -->
+        <ControlTheme x:Key="PreviewButton" TargetType="Button">
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border Name="PART_Root" CornerRadius="10" Background="Transparent">
+                        <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}" />
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+            <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+                <Setter Property="Opacity" Value="0.88" />
+            </Style>
+            <Style Selector="^:focus-visible /template/ Border#PART_Root">
+                <Setter Property="BoxShadow" Value="{DynamicResource VtShadowFocusHalo}" />
+            </Style>
+        </ControlTheme>
+    </UserControl.Resources>
+
     <UserControl.Styles>
         <Style Selector="TextBlock.Label">
             <Setter Property="Opacity" Value="0.65" />
@@ -52,27 +72,26 @@
         <Style Selector="Border.ActionIsland Button.Icon">
             <Setter Property="Foreground" Value="{DynamicResource VtTextPrimary}" />
         </Style>
-        <Style Selector="StackPanel.Fact">
-            <Setter Property="Orientation" Value="Horizontal" />
-            <Setter Property="Spacing" Value="6" />
-        </Style>
-        <Style Selector="StackPanel.Fact > TextBlock">
+        <Style Selector="controls|BaselineRow.Fact > TextBlock">
             <Setter Property="FontSize" Value="13" />
             <Setter Property="Foreground" Value="{DynamicResource VtTextTertiary}" />
         </Style>
-        <Style Selector="StackPanel.Fact > TextBlock.Value">
+        <Style Selector="controls|BaselineRow.Fact > TextBlock.Value">
             <Setter Property="FontWeight" Value="SemiBold" />
             <Setter Property="Foreground" Value="{DynamicResource VtTextPrimary}" />
         </Style>
         <Style Selector="StackPanel.Info">
             <Setter Property="Spacing" Value="2" />
         </Style>
+        <!-- Fixed line heights: a value in a fallback font (CJK) does not make its row taller. -->
         <Style Selector="StackPanel.Info > TextBlock">
             <Setter Property="FontSize" Value="12" />
+            <Setter Property="LineHeight" Value="18" />
             <Setter Property="Foreground" Value="{DynamicResource VtTextTertiary}" />
         </Style>
         <Style Selector="StackPanel.Info > TextBlock.InfoValue">
             <Setter Property="FontSize" Value="14" />
+            <Setter Property="LineHeight" Value="22" />
             <Setter Property="Foreground" Value="{DynamicResource VtTextPrimary}" />
             <Setter Property="TextWrapping" Value="Wrap" />
         </Style>
@@ -162,26 +181,26 @@
 
             <!-- Facts: label and value side by side, groups apart. -->
             <StackPanel Orientation="Horizontal" Spacing="18" Margin="4,0,0,0">
-                <StackPanel Classes="Fact">
+                <controls:BaselineRow Classes="Fact">
                     <TextBlock Text="{loc:Loc Detail.TotalPlaytime}" />
                     <TextBlock Classes="Value" Text="{Binding Item.PlaytimeText}" />
-                </StackPanel>
-                <StackPanel Classes="Fact">
+                </controls:BaselineRow>
+                <controls:BaselineRow Classes="Fact">
                     <TextBlock Text="{loc:Loc Detail.LastPlayed}" />
                     <TextBlock Classes="Value" Text="{Binding Item.LastPlayedText}" />
-                </StackPanel>
-                <StackPanel Classes="Fact">
+                </controls:BaselineRow>
+                <controls:BaselineRow Classes="Fact">
                     <TextBlock Text="{loc:Loc Detail.SessionCount}" />
                     <TextBlock Classes="Value" Text="{Binding SessionCount}" />
-                </StackPanel>
-                <StackPanel Classes="Fact">
+                </controls:BaselineRow>
+                <controls:BaselineRow Classes="Fact">
                     <TextBlock Text="{loc:Loc Detail.Kind}" />
                     <TextBlock Classes="Value" Text="{Binding Item.KindText}" />
-                </StackPanel>
-                <StackPanel Classes="Fact" IsVisible="{Binding ReleaseYearText, Converter={x:Static ObjectConverters.IsNotNull}}">
+                </controls:BaselineRow>
+                <controls:BaselineRow Classes="Fact" IsVisible="{Binding ReleaseYearText, Converter={x:Static ObjectConverters.IsNotNull}}">
                     <TextBlock Text="{loc:Loc Detail.Released}" />
                     <TextBlock Classes="Value" Text="{Binding ReleaseYearText}" />
-                </StackPanel>
+                </controls:BaselineRow>
             </StackPanel>
 
             <!-- Not playable yet: a hint island under the hero. -->
@@ -243,16 +262,21 @@
                             </ItemsControl.ItemsPanel>
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="d:ArtworkRow">
-                                    <Border Width="300" Height="169" CornerRadius="10" ClipToBounds="True" Background="#22000000">
-                                        <Border.ContextMenu>
+                                    <Button Classes="Preview" Theme="{StaticResource PreviewButton}"
+                                            ToolTip.Tip="{loc:Loc Viewer.Open}"
+                                            Command="{Binding $parent[ItemsControl].((lib:GameDetailViewModel)DataContext).OpenScreenshotCommand}"
+                                            CommandParameter="{Binding}">
+                                        <Button.ContextMenu>
                                             <ContextMenu>
                                                 <MenuItem Header="{loc:Loc Metadata.UseAsHero}"
                                                           Command="{Binding $parent[ItemsControl].((lib:GameDetailViewModel)DataContext).UseAsHeroCommand}"
                                                           CommandParameter="{Binding}" />
                                             </ContextMenu>
-                                        </Border.ContextMenu>
-                                        <Image Source="{Binding Thumbnail}" Stretch="UniformToFill" Classes.Blurred="{Binding IsBlurred}" />
-                                    </Border>
+                                        </Button.ContextMenu>
+                                        <Border Width="300" Height="169" CornerRadius="10" ClipToBounds="True" Background="#22000000">
+                                            <Image Source="{Binding Thumbnail}" Stretch="UniformToFill" Classes.Blurred="{Binding IsBlurred}" />
+                                        </Border>
+                                    </Button>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
@@ -315,7 +339,7 @@
                                 </StackPanel>
                                 <StackPanel Classes="Info">
                                     <TextBlock Text="{loc:Loc Detail.Status}" />
-                                    <ComboBox HorizontalAlignment="Stretch" Margin="-14,0,0,0" ItemsSource="{Binding Statuses}" SelectedItem="{Binding SelectedStatus}">
+                                    <ComboBox HorizontalAlignment="Stretch" Margin="0,4,0,0" ItemsSource="{Binding Statuses}" SelectedItem="{Binding SelectedStatus}">
                                         <ComboBox.ItemTemplate>
                                             <DataTemplate x:DataType="vm:OptionItem">
                                                 <TextBlock Text="{Binding Label}" />
@@ -325,7 +349,7 @@
                                 </StackPanel>
                                 <StackPanel Classes="Info">
                                     <TextBlock Text="{loc:Loc Detail.Rating}" />
-                                    <ComboBox HorizontalAlignment="Stretch" Margin="-14,0,0,0" ItemsSource="{Binding RatingOptions}" SelectedItem="{Binding SelectedRating}">
+                                    <ComboBox HorizontalAlignment="Stretch" Margin="0,4,0,0" ItemsSource="{Binding RatingOptions}" SelectedItem="{Binding SelectedRating}">
                                         <ComboBox.ItemTemplate>
                                             <DataTemplate x:DataType="vm:OptionItem">
                                                 <TextBlock Text="{Binding Label}" />

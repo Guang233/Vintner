@@ -32,5 +32,15 @@
         <Style Selector="^.Dialog /template/ Border#PART_Surface">
             <Setter Property="BoxShadow" Value="{DynamicResource VtShadowLarge}" />
         </Style>
+
+        <!-- A picture over the whole window: no island at all. -->
+        <Style Selector="^.Viewer">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="CornerRadius" Value="0" />
+            <Setter Property="Padding" Value="0" />
+        </Style>
+        <Style Selector="^.Viewer /template/ Border#PART_Surface">
+            <Setter Property="BoxShadow" Value="none" />
+        </Style>
     </ControlTheme>
 </ResourceDictionary>

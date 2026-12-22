@@ -3066,4 +3066,19 @@
   <data name="Prefix.Move.LinkedFiles" xml:space="preserve">
     <value>Wine keeps Documents and similar folders in your own home folder. From there, only game folders that the other prefix already has are copied.</value>
   </data>
+  <data name="Viewer.Open" xml:space="preserve">
+    <value>View large</value>
+  </data>
+  <data name="Viewer.Previous" xml:space="preserve">
+    <value>Previous</value>
+  </data>
+  <data name="Viewer.Next" xml:space="preserve">
+    <value>Next</value>
+  </data>
+  <data name="Viewer.Position" xml:space="preserve">
+    <value>{index} of {count}</value>
+  </data>
+  <data name="Viewer.Failed" xml:space="preserve">
+    <value>The full picture could not be loaded.</value>
+  </data>
 </root>

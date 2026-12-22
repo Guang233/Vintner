@@ -20,9 +20,12 @@ public sealed class AdaptiveGrid : Panel
     public static readonly StyledProperty<double> SpacingProperty =
         AvaloniaProperty.Register<AdaptiveGrid, double>(nameof(Spacing), 16);
 
+    public static readonly StyledProperty<double> RowSpacingProperty =
+        AvaloniaProperty.Register<AdaptiveGrid, double>(nameof(RowSpacing), double.NaN);
+
     static AdaptiveGrid()
     {
-        AffectsMeasure<AdaptiveGrid>(MinItemWidthProperty, MaxColumnsProperty, SpacingProperty);
+        AffectsMeasure<AdaptiveGrid>(MinItemWidthProperty, MaxColumnsProperty, SpacingProperty, RowSpacingProperty);
     }
 
     public double MinItemWidth
@@ -42,6 +45,15 @@ public sealed class AdaptiveGrid : Panel
         get => GetValue(SpacingProperty);
         set => SetValue(SpacingProperty, value);
     }
+
+    /// <summary>Between rows; the same as <see cref="Spacing"/> unless set.</summary>
+    public double RowSpacing
+    {
+        get => GetValue(RowSpacingProperty);
+        set => SetValue(RowSpacingProperty, value);
+    }
+
+    private double RowGap => double.IsNaN(RowSpacing) ? Spacing : RowSpacing;
 
     /// <summary>How many columns <paramref name="count"/> items get in <paramref name="width"/>.</summary>
     internal static int ColumnsFor(int count, double width, double minItemWidth, double spacing, int maxColumns)
@@ -80,7 +92,7 @@ public sealed class AdaptiveGrid : Panel
             _rowHeights[i / columns] = Math.Max(_rowHeights[i / columns], shown[i].DesiredSize.Height);
         }
 
-        return new Size(width, _rowHeights.Sum() + ((rows - 1) * Spacing));
+        return new Size(width, _rowHeights.Sum() + ((rows - 1) * RowGap));
     }
 
     protected override Size ArrangeOverride(Size finalSize)
@@ -104,7 +116,7 @@ public sealed class AdaptiveGrid : Panel
 
             if (i > 0 && i % columns == 0)
             {
-                y += _rowHeights[row - 1] + Spacing;
+                y += _rowHeights[row - 1] + RowGap;
             }
 
             shown[i].Arrange(new Rect((i % columns) * (itemWidth + Spacing), y, itemWidth, _rowHeights[row]));

@@ -3066,4 +3066,19 @@
   <data name="Prefix.Move.LinkedFiles" xml:space="preserve">
     <value>Wine 的“文档”等文件夹就是你个人的文件夹，那里只会复制另一个 Prefix 中已有的游戏文件夹。</value>
   </data>
+  <data name="Viewer.Open" xml:space="preserve">
+    <value>查看大图</value>
+  </data>
+  <data name="Viewer.Previous" xml:space="preserve">
+    <value>上一张</value>
+  </data>
+  <data name="Viewer.Next" xml:space="preserve">
+    <value>下一张</value>
+  </data>
+  <data name="Viewer.Position" xml:space="preserve">
+    <value>第 {index} 张，共 {count} 张</value>
+  </data>
+  <data name="Viewer.Failed" xml:space="preserve">
+    <value>无法加载原图。</value>
+  </data>
 </root>
