@@ -23,7 +23,7 @@ public partial class LibraryPageView : UserControl
         ListRepeater.ElementPrepared += (_, e) => Deal(e.Element, e.Index, Moves.RowDeal, Moves.RowStagger);
         Loaded += (_, _) => PrepareLater();
         DataContextChanged += (_, _) => Attach(DataContext as LibraryPageViewModel);
-        GridScroller.SizeChanged += (_, e) => FitCovers(e.NewSize.Width - GridScroller.Padding.Left - GridScroller.Padding.Right);
+        GridScroller.SizeChanged += (_, _) => FitCovers();
     }
 
     /// <summary>The width a cover card aims for, the least it may shrink to, and the gap between cards.</summary>
@@ -47,14 +47,35 @@ public partial class LibraryPageView : UserControl
         return Math.Max(MinCoverWidth, Width(columns));
     }
 
-    private void FitCovers(double available)
+    /// <summary>
+    /// How much wider the page is about to become (the sidebar is moving). The covers are laid out
+    /// for that width at once and glide there; following the sidebar they would change their size
+    /// every frame and jump whenever another column fits.
+    /// </summary>
+    internal double WidthToCome { get; set; }
+
+    private int _columns;
+
+    /// <summary>Lays the covers out for the space there is, or is going to be.</summary>
+    internal void FitCovers()
     {
-        if (available <= 0)
+        var available = GridScroller.Bounds.Width - GridScroller.Padding.Left - GridScroller.Padding.Right + WidthToCome;
+        var fitted = GridRepeater.Width; // NaN at first
+        if (GridScroller.Bounds.Width <= 0 || available <= 0 || Math.Abs(available - fitted) < (WidthToCome == 0 ? 0.01 : 2))
         {
-            return;
+            return; // on the way the sum differs by the rounding of its parts
         }
 
         var width = CoverWidthFor(available);
+        var columns = Math.Max(1, (int)((available + CoverGap) / (width + CoverGap)));
+        if (_columns > 0 && (columns != _columns || Math.Abs(available - fitted) > 40) && CanFly && GridScroller.IsEffectivelyVisible
+            && DateTime.UtcNow >= _dealUntil && (DetailView is null || DetailView == _spare))
+        {
+            Reflow(_columns, columns);
+        }
+
+        _columns = columns;
+        GridRepeater.Width = available;
         if (GridRepeater.Resources["VtCoverWidth"] is double current && current == width)
         {
             return;
@@ -67,6 +88,81 @@ public partial class LibraryPageView : UserControl
 
         GridRepeater.Resources["VtCoverWidth"] = width;
         GridRepeater.Resources["VtCoverHeight"] = Math.Round(width * 1.5);
+    }
+
+    private EventHandler? _reflow;
+
+    // Notes where the covers are now, and once they are laid out anew has them glide from there.
+    // The first game in view stays in the first row in view.
+    private void Reflow(int columnsBefore, int columns)
+    {
+        GridRepeater.LayoutUpdated -= _reflow;
+        var before = new Dictionary<object, (int Index, Point At, double Width)>(ReferenceEqualityComparer.Instance);
+        var scrolled = GridScroller.Offset.Y;
+        var first = int.MaxValue;
+        foreach (var card in GridRepeater.Children)
+        {
+            var index = GridRepeater.GetElementIndex(card);
+            if (index < 0 || card.Bounds.Width <= 0 || card.DataContext is not { } game)
+            {
+                continue;
+            }
+
+            var moved = card.RenderTransform?.Value ?? Matrix.Identity; // still on its way from the last time
+            before[game] = (index, card.Bounds.Position + new Point(moved.M31, moved.M32 - scrolled), card.Bounds.Width * moved.M11);
+            if (scrolled > 0 && card.Bounds.Center.Y > scrolled)
+            {
+                first = Math.Min(first, index);
+            }
+        }
+
+        var anchor = first == int.MaxValue ? 0 : first / columns;
+        var anchorY = first == int.MaxValue ? 0 : GridRepeater.TryGetElement(first)!.Bounds.Y - scrolled;
+        var pitchBefore = GridRepeater.Children.Select(c => c.Bounds.Height).DefaultIfEmpty().Max() + CoverGap; // every card is as high as the others
+        var placed = first == int.MaxValue;
+        _reflow = (_, _) =>
+        {
+            var pitch = GridRepeater.Children.Select(c => c.Bounds.Height).DefaultIfEmpty().Max() + CoverGap;
+            if (!placed)
+            {
+                placed = true;
+                var offset = Math.Max(0, (anchor * pitch) - anchorY);
+                if (Math.Abs(offset - GridScroller.Offset.Y) > 0.5)
+                {
+                    GridScroller.Offset = new Vector(0, offset);
+                    GridScroller.InvalidateArrange();
+                    return; // the covers there are laid out next
+                }
+            }
+
+            GridRepeater.LayoutUpdated -= _reflow;
+            var cards = GridRepeater.Children
+                .Select(card => (Card: card, Index: GridRepeater.GetElementIndex(card)))
+                .Where(c => c.Index >= 0 && c.Card.Bounds.Width > 0 && c.Card.DataContext is not null);
+            foreach (var row in cards.GroupBy(c => (int)Math.Round((c.Card.Bounds.Y / pitch) - anchor)))
+            {
+                // Rows are told by where they are: after a long jump the grid may not begin them at a multiple of the columns.
+                bool Stays(object game) => before.TryGetValue(game, out var old) && (int)Math.Round((old.At.Y - anchorY) / pitchBefore) == row.Key;
+                var neighbour = row.FirstOrDefault(c => Stays(c.Card.DataContext!)).Card is { } one ? before[one.DataContext!] : default;
+                foreach (var (card, index) in row)
+                {
+                    var stays = Stays(card.DataContext!);
+                    var at = card.Bounds.Position - new Point(0, GridScroller.Offset.Y);
+                    if (neighbour.Width == 0)
+                    {
+                        // A row of other games: more columns bring them from the right, fewer from the left.
+                        Choreo.Enter(card, Moves.ReflowRow with { X = (columns >= columnsBefore ? 1 : -1) * (card.Bounds.Width + CoverGap) });
+                        continue;
+                    }
+
+                    // One from another row comes in at the end, in step with the row as if it had always been part of it.
+                    var from = stays ? before[card.DataContext!].At : neighbour.At + new Point((index - neighbour.Index) * (neighbour.Width + CoverGap), 0);
+                    var scale = neighbour.Width / card.Bounds.Width; // an entrance scales its offset too
+                    Choreo.Enter(card, (stays ? Moves.Reflow : Moves.ReflowRow) with { X = (from.X - at.X) / scale, Y = (from.Y - at.Y) / scale, Scale = scale });
+                }
+            }
+        };
+        GridRepeater.LayoutUpdated += _reflow;
     }
 
     private void Attach(LibraryPageViewModel? library)

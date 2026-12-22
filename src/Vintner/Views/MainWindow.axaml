@@ -88,17 +88,17 @@
         <!-- Collapsed sidebar: icons only. -->
         <!-- size/sidebar (232) includes the 12 px margin; collapsed, the island fits one 40 px item. -->
         <Style Selector="controls|Island#Sidebar">
-            <Setter Property="Width" Value="220" />
+            <Setter Property="Width" Value="{x:Static views:MainWindow.SidebarWidth}" />
             <Setter Property="Transitions">
                 <Transitions>
                     <DoubleTransition Property="Width"
-                                      Duration="{x:Static anim:Springs.SmoothDuration}"
-                                      Easing="{x:Static anim:Springs.Smooth}" />
+                                      Duration="{x:Static anim:Moves.SidebarDuration}"
+                                      Easing="{x:Static anim:Moves.Sidebar}" />
                 </Transitions>
             </Setter>
         </Style>
         <Style Selector="controls|Island#Sidebar.Collapsed">
-            <Setter Property="Width" Value="60" />
+            <Setter Property="Width" Value="{x:Static views:MainWindow.SidebarFoldedWidth}" />
         </Style>
         <Style Selector="controls|Island#Sidebar.Collapsed :is(TextBlock).SidebarLabel">
             <Setter Property="IsVisible" Value="False" />

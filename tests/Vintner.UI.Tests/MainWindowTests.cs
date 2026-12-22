@@ -108,7 +108,7 @@ public sealed class MainWindowTests
         AppFixture.SaveScreenshot(window, "shell-settings-light-zh");
 
         vm.ToggleSidebarCommand.Execute(null);
-        await Task.Delay(800, TestContext.Current.CancellationToken); // smooth spring, about 660 ms
+        await Task.Delay(800, TestContext.Current.CancellationToken); // glide, 440 ms
         Avalonia.Headless.AvaloniaHeadlessPlatform.ForceRenderTimerTick();
         AppFixture.Pump();
         Assert.Equal(60, island.Bounds.Width);

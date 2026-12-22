@@ -150,7 +150,7 @@ public static class Springs
     /// <summary>Presses, toggles, tabs, hover.</summary>
     public static SpringCurve Snappy { get; } = new(0.30, 0.86);
 
-    /// <summary>Dialogs, sidebar, tab content.</summary>
+    /// <summary>Dialogs, tab content.</summary>
     public static SpringCurve Smooth { get; } = new(0.45, 1.0);
 
     /// <summary>Cover lift, launch button morph, toasts, the selection drop settling, badges.</summary>

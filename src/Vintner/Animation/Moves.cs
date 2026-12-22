@@ -116,6 +116,20 @@ public static class Moves
     /// <summary>Entries closing the gap one of them left: from where they were, plainly, without a fade or a bounce.</summary>
     public static Entrance CloseUp { get; } = new(new SpringCurve(0.36, 1.0), TimeSpan.FromMilliseconds(1), Opacity: 1);
 
+    /// <summary>
+    /// The sidebar unfolding or folding, and the library's covers going to where they fit beside it:
+    /// one curve for both, or the covers would drift against the edge they follow.
+    /// </summary>
+    public static GlideCurve Sidebar { get; } = new(TimeSpan.FromMilliseconds(440));
+
+    public static TimeSpan SidebarDuration => Sidebar.Duration;
+
+    /// <summary>A cover staying in its row while the number of columns changes: from its old place and size (set where it is played).</summary>
+    public static Entrance Reflow { get; } = new(Sidebar, TimeSpan.FromMilliseconds(1), Opacity: 1, Origin: RelativePoint.TopLeft);
+
+    /// <summary>A cover that goes to another row comes in at its end, instead of crossing the whole page.</summary>
+    public static Entrance ReflowRow { get; } = new(Sidebar, TimeSpan.FromMilliseconds(260), Origin: RelativePoint.TopLeft);
+
     /// <summary>A new task in the task panel: drops in from 8 px above, where new things appear.</summary>
     public static Entrance TaskRow { get; } = new(new SpringCurve(0.38, 0.9), TimeSpan.FromMilliseconds(180), Y: -8);
 

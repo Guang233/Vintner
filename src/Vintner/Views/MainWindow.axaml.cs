@@ -1,9 +1,11 @@
+using System.ComponentModel;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Chrome;
 using Avalonia.Input;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using Vintner.Animation;
 using Vintner.Localization;
 using Vintner.ViewModels;
 
@@ -56,6 +58,10 @@ public partial class MainWindow : Window
             if (e.Property == BoundsProperty)
             {
                 CenterToasts();
+                if (LibraryView is { } library)
+                {
+                    library.WidthToCome = PageWidthToCome;
+                }
             }
         };
         Pages.PropertyChanged += (_, e) =>
@@ -83,7 +89,23 @@ public partial class MainWindow : Window
         }
         else if (change.Property == ClientSizeProperty || change.Property == DataContextProperty)
         {
+            if (change.Property == DataContextProperty)
+            {
+                (change.OldValue as MainWindowViewModel)?.PropertyChanged -= OnShellChanged;
+                (change.NewValue as MainWindowViewModel)?.PropertyChanged += OnShellChanged;
+            }
+
             UpdateNarrow();
+        }
+    }
+
+    // The library is told at once where the sidebar is going, and moves its covers along with it.
+    private void OnShellChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(MainWindowViewModel.IsSidebarCollapsed) && LibraryView is { } library)
+        {
+            library.WidthToCome = PageWidthToCome;
+            library.FitCovers();
         }
     }
 
@@ -108,6 +130,16 @@ public partial class MainWindow : Window
 
         WindowControlsPlate.Classes.Set("Shown", _beneath is not null);
     }
+
+    /// <summary>The sidebar island's width, and folded to icons.</summary>
+    public const double SidebarWidth = 220, SidebarFoldedWidth = 60;
+
+    private Library.LibraryPageView? LibraryView => PageHost.Presenter?.Child as Library.LibraryPageView;
+
+    /// <summary>How much wider the page will be when the sidebar has finished moving (negative: narrower).</summary>
+    private double PageWidthToCome => Motion.Reduced || Choreo.IsInstant(this) || DataContext is not MainWindowViewModel vm
+        ? 0
+        : Sidebar.Bounds.Width - (vm.IsSidebarCollapsed ? SidebarFoldedWidth : SidebarWidth);
 
     /// <summary>Keeps toasts centred on the page, right of the sidebar; the wizard has no sidebar.</summary>
     private void CenterToasts() => ToastArea.Margin = new Thickness(Pages.IsVisible ? Sidebar.Bounds.Right : 0, 0, 0, 0);
