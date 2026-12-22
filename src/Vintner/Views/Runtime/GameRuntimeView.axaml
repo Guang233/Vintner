@@ -185,6 +185,11 @@
                 <TextBlock Classes="Warning" Margin="0,4,0,0" Text="{Binding LocaleWarning}"
                            IsVisible="{Binding LocaleWarning, Converter={x:Static ObjectConverters.IsNotNull}}" />
 
+                <StackPanel Margin="0,18,0,0" Spacing="4" IsVisible="{Binding OffersAsciiPath}">
+                    <CheckBox Content="{loc:Loc Runtime.AsciiPath}" IsChecked="{Binding AsciiPath}" />
+                    <TextBlock Classes="Hint" Text="{loc:Loc Runtime.AsciiPath.Hint}" TextWrapping="Wrap" />
+                </StackPanel>
+
                 <TextBlock Classes="Label" Margin="0,18,0,4" Text="{loc:Loc Runtime.LaunchOptions}" />
                 <ContentControl Content="{Binding LaunchOptions}" />
             </StackPanel>

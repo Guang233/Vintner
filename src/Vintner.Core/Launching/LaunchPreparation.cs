@@ -12,12 +12,14 @@ namespace Vintner.Core.Launching;
 /// of Wine's own (<see cref="GameDlls"/>);</item>
 /// <item>fonts that come with the game are installed in the prefix (<see cref="GameFonts"/>);</item>
 /// <item>a locale the system does not have is reported: Wine then falls back to English and
-/// Japanese/Chinese text turns into mojibake.</item>
+/// Japanese/Chinese text turns into mojibake;</item>
+/// <item>a game that cannot handle the characters of its folder starts through a link
+/// (<see cref="PathAlias"/>), when its settings ask for that.</item>
 /// </list>
 /// </summary>
 public static class LaunchPreparation
 {
-    public static (LaunchPlan Plan, IReadOnlyList<LocalizableText> Warnings) Prepare(LaunchPlan plan, ISystemLocales? locales)
+    public static (LaunchPlan Plan, IReadOnlyList<LocalizableText> Warnings) Prepare(LaunchPlan plan, ISystemLocales? locales, string? aliasRoot = null)
     {
         ArgumentNullException.ThrowIfNull(plan);
         if (!plan.UsesRunner)
@@ -52,7 +54,14 @@ public static class LaunchPreparation
             warnings.Add(LocalizableText.Of("Launch.Warning.LocaleMissing", ("locale", locale)));
         }
 
-        return (plan with { Notes = notes, EnvironmentSet = environment }, warnings);
+        plan = plan with { Notes = notes, EnvironmentSet = environment };
+        if (plan.AsciiPath && aliasRoot is not null && PathAlias.IsNeeded(plan.ExecutablePath))
+        {
+            plan = PathAlias.Apply(plan, aliasRoot)
+                   ?? plan with { Notes = [.. notes, $"Warning:   no path without special characters is possible (links would be in {aliasRoot}); started from its folder"] };
+        }
+
+        return (plan, warnings);
     }
 
     private static void AddDllOverrides(string executable, Dictionary<string, string> environment, List<string> notes)

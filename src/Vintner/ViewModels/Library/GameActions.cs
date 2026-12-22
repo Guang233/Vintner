@@ -155,6 +155,19 @@ public sealed partial class GameActions
         }
     }
 
+    /// <summary>Starts the game through an ASCII-only path from now on, and starts it.</summary>
+    public async Task UseAsciiPathAsync(Guid gameId)
+    {
+        if (await _library.GetAsync(gameId) is not { } game)
+        {
+            return;
+        }
+
+        game.Settings = game.Settings with { AsciiPath = true };
+        await _library.UpdateAsync(game);
+        await LaunchAsync(gameId, null);
+    }
+
     /// <summary>Says why the game did not start, with a button to the place where that can be fixed.</summary>
     private void ReportLaunchError(Guid gameId, LaunchException ex)
     {
@@ -296,7 +309,16 @@ public sealed partial class GameActions
         var game = await _library.GetAsync(e.GameId);
         var title = game?.Title ?? string.Empty;
         var problem = e.Findings.FirstOrDefault(f => f.IsCrash) ?? e.Findings.LastOrDefault(f => f.ExplainsExit) ?? e.Findings.FirstOrDefault(f => f.IsProblem);
-        if (problem is not null && e.Reason != MonitorEndReason.NeverStarted)
+        if (problem is { Kind: LaunchFindingKind.PathCharacters } && game is { Kind: GameKind.Translated })
+        {
+            var gameId = e.GameId;
+            _shell.Warning(
+                Format.Text("Launch.Problems", ("title", title)),
+                Localizer.Instance.Format(problem.Message),
+                Localizer.Instance["Launch.Fix.AsciiPath"],
+                () => UseAsciiPathAsync(gameId).Forget());
+        }
+        else if (problem is not null && (e.Reason != MonitorEndReason.NeverStarted || problem.Kind != LaunchFindingKind.EarlyExit))
         {
             // The launch log explains it; the toast leads there (docs/modules/05-launch-and-tracking.md §7).
             var gameId = e.GameId;

@@ -3321,4 +3321,16 @@
   <data name="Launch.Fix.Verb.Queued" xml:space="preserve">
     <value>{verb} をインストールしています。完了したらゲームを起動し直してください。</value>
   </data>
+  <data name="Launch.Finding.PathCharacters" xml:space="preserve">
+    <value>{dll} を読み込めませんでした。ゲームがフォルダーのパスに含まれる文字を扱えません。ランナーを変えても直りませんが、英字のパスから起動すれば動きます。</value>
+  </data>
+  <data name="Launch.Fix.AsciiPath" xml:space="preserve">
+    <value>英字のパスで起動</value>
+  </data>
+  <data name="Runtime.AsciiPath" xml:space="preserve">
+    <value>英字のパスで起動する</value>
+  </data>
+  <data name="Runtime.AsciiPath.Hint" xml:space="preserve">
+    <value>一部の翻訳パッチなど、フォルダーのパスに含まれる文字を扱えないゲーム向けです。Vintner のデータフォルダー内のリンクから起動し、ゲームのフォルダーは変更しません。</value>
+  </data>
 </root>

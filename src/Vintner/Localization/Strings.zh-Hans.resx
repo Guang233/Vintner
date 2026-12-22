@@ -3321,4 +3321,16 @@
   <data name="Launch.Fix.Verb.Queued" xml:space="preserve">
     <value>正在安装 {verb}，完成后重新启动游戏即可。</value>
   </data>
+  <data name="Launch.Finding.PathCharacters" xml:space="preserve">
+    <value>无法加载 {dll}：游戏处理不了所在路径中的中文等字符。换运行器没有用，改用英文路径启动即可。</value>
+  </data>
+  <data name="Launch.Fix.AsciiPath" xml:space="preserve">
+    <value>改用英文路径启动</value>
+  </data>
+  <data name="Runtime.AsciiPath" xml:space="preserve">
+    <value>用英文路径启动</value>
+  </data>
+  <data name="Runtime.AsciiPath.Hint" xml:space="preserve">
+    <value>适用于路径里有中文等字符就无法运行的游戏，例如装了某些汉化补丁的游戏。Vintner 会通过自己数据目录中的链接启动游戏，游戏文件夹不会改变。</value>
+  </data>
 </root>

@@ -286,6 +286,14 @@ public sealed partial class GameRuntimeViewModel : ViewModelBase
     [NotifyPropertyChangedFor(nameof(IsDirty), nameof(CanSave))]
     public partial OptionItem? SelectedLocale { get; set; }
 
+    /// <summary>Start through an ASCII-only path (<see cref="PathAlias"/>).</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsDirty), nameof(CanSave))]
+    public partial bool AsciiPath { get; set; }
+
+    /// <summary>Only a folder with other characters has a use for it.</summary>
+    public bool OffersAsciiPath => IsTranslated && (AsciiPath || PathAlias.IsNeeded(_game.InstallDirectory));
+
     [ObservableProperty]
     public partial string? LocaleWarning { get; set; }
 
@@ -297,6 +305,7 @@ public sealed partial class GameRuntimeViewModel : ViewModelBase
 
     public bool IsDirty =>
         Normalize((string?)SelectedLocale?.Value) != _game.Settings.Locale
+        || AsciiPath != (_game.Settings.AsciiPath == true)
         || Normalize(LaunchOptions.Text) != _loadedLaunchOptions;
 
     public bool CanSave => IsDirty && LaunchOptions.IsValid;
@@ -310,6 +319,12 @@ public sealed partial class GameRuntimeViewModel : ViewModelBase
 
     public void Update(Game game)
     {
+        // Switched on from a notification or a finding: not an edit made here.
+        if (AsciiPath == (_game.Settings.AsciiPath == true))
+        {
+            AsciiPath = game.Settings.AsciiPath == true;
+        }
+
         _game = game;
         OnPropertyChanged(nameof(IsDirty));
         OnPropertyChanged(nameof(CanSave));
@@ -330,6 +345,7 @@ public sealed partial class GameRuntimeViewModel : ViewModelBase
         {
             Locale = Normalize((string?)SelectedLocale?.Value),
             CommandTemplate = line,
+            AsciiPath = AsciiPath ? true : null,
             GameMode = null,
             MangoHud = null,
             Gamescope = null,
@@ -606,6 +622,7 @@ public sealed partial class GameRuntimeViewModel : ViewModelBase
 
     private void LoadWrappers(Game game)
     {
+        AsciiPath = game.Settings.AsciiPath == true;
         var locale = game.Settings.Locale ?? string.Empty;
         SelectedLocale = LocaleOptions.FirstOrDefault(o => (string)o.Value == locale) ?? OptionItem.Fixed(locale, locale);
         LoadLaunchOptions(game.Settings);

@@ -3321,4 +3321,16 @@
   <data name="Launch.Fix.Verb.Queued" xml:space="preserve">
     <value>Installing {verb}. Start the game again when it is done.</value>
   </data>
+  <data name="Launch.Finding.PathCharacters" xml:space="preserve">
+    <value>{dll} could not be loaded: the game cannot handle the characters in its folder's path. Changing the runner does not help; starting it through an English path does.</value>
+  </data>
+  <data name="Launch.Fix.AsciiPath" xml:space="preserve">
+    <value>Start through an English path</value>
+  </data>
+  <data name="Runtime.AsciiPath" xml:space="preserve">
+    <value>Start through an English path</value>
+  </data>
+  <data name="Runtime.AsciiPath.Hint" xml:space="preserve">
+    <value>For games that cannot handle the characters in their folder's path, such as some translation patches. Vintner starts them through a link in its own data folder; the game's folder does not change.</value>
+  </data>
 </root>

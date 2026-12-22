@@ -607,6 +607,12 @@ public sealed partial class GameDetailViewModel : ViewModelBase
                 }));
             }
 
+            if (finding.Kind == LaunchFindingKind.PathCharacters)
+            {
+                yield return Action("Launch.Fix.AsciiPath", () => _actions.UseAsciiPathAsync(Item.Id).Forget());
+                yield break;
+            }
+
             if (finding.Kind == LaunchFindingKind.LocaleMissing)
             {
                 yield return Action("Launch.Fix.Locale", ShowRuntime);
@@ -640,6 +646,7 @@ public sealed partial class GameDetailViewModel : ViewModelBase
             return;
         }
 
+        Runtime?.Update(game);
         if (!IsInfoDirty)
         {
             LoadInfo(game);

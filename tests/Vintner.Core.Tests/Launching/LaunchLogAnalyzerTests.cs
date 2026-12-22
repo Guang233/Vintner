@@ -145,6 +145,21 @@ public class LaunchLogAnalyzerTests
     }
 
     [Fact]
+    public void A_dll_with_an_unreadable_path_is_a_path_problem_not_a_missing_dll()
+    {
+        // 樱花萌放: SakuraChs.exe injects filter.dll with its full path in GBK.
+        const string log = """
+            0218:err:module:import_dll Library S:\my games\\u04e3\ufffd\ufffd\ufffd\u0237\ufffd\filter.dll (which is needed by L"S:\\my games\\\6a31\82b1\840c\653e\\Sakura.exe") not found
+            """;
+        var finding = Assert.Single(LaunchLogAnalyzer.Analyze(log.Replace(@"\u04e3\ufffd\ufffd\ufffd\u0237\ufffd", "\u04e3\ufffd\ufffd\ufffd\u0237\ufffd", StringComparison.Ordinal), 0, TimeSpan.FromSeconds(10)));
+
+        Assert.Equal(LaunchFindingKind.PathCharacters, finding.Kind);
+        Assert.True(finding.IsProblem);
+        Assert.Equal("filter.dll", finding.Message.Arguments!["dll"]);
+        Assert.Contains(@"S:\my games\樱花萌放\Sakura.exe", finding.Summary, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void Message_boxes_are_decoded_and_explain_an_early_end()
     {
         // As Wine prints it with WINEDEBUG=+msgbox (and with a debug launch's time stamps).

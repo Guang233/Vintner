@@ -57,6 +57,8 @@ public sealed partial class GameSessionService : IAsyncDisposable
     private readonly CancellationTokenSource _shutdown = new();
     private int _stopped;
 
+    private readonly string? _aliasRoot;
+
     public GameSessionService(
         IGameRepository games,
         IPlaySessionRepository sessions,
@@ -68,8 +70,10 @@ public sealed partial class GameSessionService : IAsyncDisposable
         ILogger<GameSessionService> logger,
         ILaunchContextProvider? contexts = null,
         ISteamLaunchProvider? steam = null,
-        ISystemLocales? locales = null)
+        ISystemLocales? locales = null,
+        Platform.IAppPaths? paths = null)
     {
+        _aliasRoot = paths is null ? null : Path.Combine(paths.DataDirectory, "links");
         _locales = locales;
         _contexts = contexts;
         _steam = steam;
@@ -157,7 +161,7 @@ public sealed partial class GameSessionService : IAsyncDisposable
         IReadOnlyList<LocalizableText> warnings;
         try
         {
-            (plan, warnings) = LaunchPreparation.Prepare(built, _locales);
+            (plan, warnings) = LaunchPreparation.Prepare(built, _locales, _aliasRoot);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {

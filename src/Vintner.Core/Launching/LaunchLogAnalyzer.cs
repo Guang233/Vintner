@@ -41,6 +41,9 @@ public enum LaunchFindingKind
 
     /// <summary>The game closed by itself right after the start and reported success.</summary>
     QuickExit,
+
+    /// <summary>A DLL was looked up by a full path whose characters Wine cannot read (<see cref="PathAlias"/>).</summary>
+    PathCharacters,
 }
 
 /// <param name="Evidence">The log lines the finding is based on (a backtrace or traceback for crashes).</param>
@@ -61,7 +64,7 @@ public sealed record LaunchFinding(LaunchFindingKind Kind, LocalizableText Messa
 
     /// <summary>Worth telling the user about when the game ends.</summary>
     public bool IsProblem => IsCrash || ExplainsExit
-        || Kind is LaunchFindingKind.MissingDll or LaunchFindingKind.VulkanUnavailable or LaunchFindingKind.LocaleMissing;
+        || Kind is LaunchFindingKind.PathCharacters or LaunchFindingKind.MissingDll or LaunchFindingKind.VulkanUnavailable or LaunchFindingKind.LocaleMissing;
 }
 
 /// <summary>
@@ -210,7 +213,20 @@ public static partial class LaunchLogAnalyzer
                     var by = dll.Groups["by"].Value.Trim();
                     if (by.StartsWith("L\"", StringComparison.Ordinal) && by.EndsWith('"'))
                     {
-                        by = by[2..^1].Replace(@"\\", @"\", StringComparison.Ordinal);
+                        by = DecodeWineString(by[2..^1]) ?? by;
+                    }
+
+                    // A patch's loader wrote the DLL's full path in the Windows code page: Wine reads
+                    // only ASCII there, the DLL itself is where it should be.
+                    if (name.Contains('\\', StringComparison.Ordinal) && PathAlias.IsNeeded(name))
+                    {
+                        var file = name[(name.LastIndexOf('\\') + 1)..];
+                        findings.Add(new LaunchFinding(
+                            LaunchFindingKind.PathCharacters,
+                            LocalizableText.Of("Launch.Finding.PathCharacters", ("dll", file)),
+                            $"{file} cannot be loaded because the game's path is not ASCII (needed by {by})",
+                            line.Trim()));
+                        continue;
                     }
 
                     var verb = VerbFor(name);
@@ -332,7 +348,7 @@ public static partial class LaunchLogAnalyzer
                 $"killed by signal {signal} ({SignalName(signal)})"));
         }
         else if (exitCode is { } code && ranFor is { } duration && duration < EarlyEnd
-                 && !findings.Any(f => f.IsCrash || f.ExplainsExit))
+                 && !findings.Any(f => f.IsCrash || f.ExplainsExit || f.Kind == LaunchFindingKind.PathCharacters || (code == 0 && f.IsProblem)))
         {
             var seconds = Math.Max(1, (int)Math.Round(duration.TotalSeconds));
             findings.Add(code == 0
@@ -533,7 +549,7 @@ public static partial class LaunchLogAnalyzer
     [GeneratedRegex(@"^Warning:\s+locale (\S+) is not installed on this system")]
     private static partial Regex LocaleMissing();
 
-    [GeneratedRegex(@"err:module:import_dll (?:Library|Loading library) (?<dll>[^\s()]+?\.(?:dll|drv|ocx|ax|exe)) \(which is needed by (?<by>.+?)\) not found", RegexOptions.IgnoreCase)]
+    [GeneratedRegex(@"err:module:import_dll (?:Library|Loading library) (?<dll>[A-Z]:\\.+?|[^\s()]+?)(?<=\.(?:dll|drv|ocx|ax|exe)) \(which is needed by (?<by>.+?)\) not found", RegexOptions.IgnoreCase)]
     private static partial Regex MissingDll();
 
     [GeneratedRegex(@"Unhandled page fault on (\w+) access to (0x[0-9A-Fa-f]+|[0-9A-Fa-f]+) at address (0x[0-9A-Fa-f]+|[0-9A-Fa-f]+)")]

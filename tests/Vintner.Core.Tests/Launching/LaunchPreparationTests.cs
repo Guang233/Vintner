@@ -116,6 +116,72 @@ public sealed class LaunchPreparationTests : IDisposable
     }
 }
 
+public sealed class PathAliasTests : IDisposable
+{
+    private readonly string _root = Directory.CreateTempSubdirectory("vintner-alias-").FullName;
+
+    public void Dispose() => Directory.Delete(_root, recursive: true);
+
+    private LaunchPlan Plan(string directory, string executable)
+    {
+        var path = Path.Combine(_root, directory, executable);
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        File.WriteAllText(path, string.Empty);
+        return new LaunchPlan
+        {
+            GameId = Guid.NewGuid(),
+            ProfileId = Guid.NewGuid(),
+            GameTitle = directory,
+            InstallDirectory = Path.Combine(_root, directory),
+            ExecutablePath = path,
+            Command = ["umu-run", path, "-windowed"],
+            WorkingDirectory = Path.GetDirectoryName(path)!,
+            UsesRunner = true,
+            AsciiPath = true,
+        };
+    }
+
+    [Fact]
+    public void The_game_starts_through_a_link_and_its_folder_stays_as_it_is()
+    {
+        Assert.SkipWhen(OperatingSystem.IsWindows(), "Links are used on Linux only.");
+        var plan = Plan("樱花萌放", "bin/SakuraChs.exe");
+        var links = Path.Combine(_root, "links");
+        Directory.CreateDirectory(links);
+        Directory.CreateSymbolicLink(Path.Combine(links, "old"), Path.Combine(_root, "removed game"));
+
+        var (prepared, _) = LaunchPreparation.Prepare(plan, null, links);
+
+        var link = Path.Combine(links, plan.GameId.ToString("N"));
+        Assert.Equal(["umu-run", Path.Combine(link, "bin", "SakuraChs.exe"), "-windowed"], prepared.Command);
+        Assert.Equal(Path.Combine(link, "bin"), prepared.WorkingDirectory);
+        Assert.True(File.Exists(prepared.Command[1]));
+        Assert.Equal(plan.ExecutablePath, prepared.ExecutablePath);
+        Assert.Equal([link], Directory.GetFileSystemEntries(links));
+
+        // The folder was renamed: the link follows.
+        Directory.Move(plan.InstallDirectory, Path.Combine(_root, "樱花"));
+        var moved = Plan("樱花", "bin/SakuraChs.exe") with { GameId = plan.GameId };
+        LaunchPreparation.Prepare(moved, null, links);
+        Assert.Equal(moved.InstallDirectory, new DirectoryInfo(link).LinkTarget);
+    }
+
+    [Fact]
+    public void A_subfolder_with_such_a_name_is_linked_itself_and_a_program_with_one_is_left_alone()
+    {
+        Assert.SkipWhen(OperatingSystem.IsWindows(), "Links are used on Linux only.");
+        var links = Path.Combine(_root, "links");
+        var sub = Plan("游戏", "汉化/Game.exe");
+        Assert.EndsWith(sub.GameId.ToString("N") + "/Game.exe", LaunchPreparation.Prepare(sub, null, links).Plan.Command[1], StringComparison.Ordinal);
+
+        var named = Plan("游戏", "游戏.exe");
+        Assert.Equal(named.Command, LaunchPreparation.Prepare(named, null, links).Plan.Command);
+
+        var off = sub with { AsciiPath = false };
+        Assert.Equal(off.Command, LaunchPreparation.Prepare(off, null, links).Plan.Command);
+    }
+}
+
 public class LocaleGuessTests
 {
     [Theory]

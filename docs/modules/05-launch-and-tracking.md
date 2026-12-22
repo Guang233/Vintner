@@ -280,6 +280,7 @@ Environment (non-inherited): KEY=VALUE ...（凭据类变量脱敏）
 | 发现 | 依据 | 说明 |
 |---|---|---|
 | 缺少 DLL | `err:module:import_dll Library X.dll (which is needed by …) not found` | 常见 DLL 给出对应的 winetricks 组件（d3dx9、vcrun2022、quartz、xact 等） |
+| 路径中的字符 | 缺少的 DLL 带完整路径，且路径含非 ASCII 字符 | 汉化补丁的加载器（如《樱花，萌放。》的 `SakuraChs.exe`）把 DLL 的完整路径以 GBK 写进游戏的导入表，Wine 在这里只认 ASCII，任何运行器都会失败。通知和卡片提供“改用英文路径启动”：保存到游戏设置（`AsciiPath`）并重新启动。Vintner 在数据目录 `links/<游戏 ID>` 建立指向游戏目录的符号链接，从链接启动；不改动游戏目录。可在“运行环境”标签关闭 |
 | Wine 中崩溃 | `wine: Unhandled page fault/exception`、winedbg 的 `Unhandled exception:` | 附 winedbg 的寄存器和 Backtrace（调用堆栈），不含模块列表；常见异常码给出名称（如 `0eedfade` = Delphi 异常） |
 | Python 错误 | `Traceback (most recent call last):`、Ren'Py 的 `Full traceback:` | 附完整的 traceback，直到错误行 |
 | .NET 异常 | `Unhandled exception. System.…` | 附 `at …` 堆栈 |

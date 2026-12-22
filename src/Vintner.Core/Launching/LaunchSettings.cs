@@ -37,11 +37,14 @@ public sealed record LaunchSettings
     /// <summary>Arguments placed before <c>--</c> in the gamescope command, e.g. <c>-W 1920 -H 1080 -f</c>.</summary>
     public string? GamescopeArguments { get; init; }
 
+    /// <summary>Start the game through a path of ASCII characters only (<see cref="PathAlias"/>). Read from the game's own settings; Linux only.</summary>
+    public bool? AsciiPath { get; init; }
+
     public bool IsEmpty =>
         WorkingDirectory is null && (Environment is null || Environment.Count == 0)
                                  && string.IsNullOrWhiteSpace(ExtraArguments) && string.IsNullOrWhiteSpace(CommandTemplate)
                                  && Locale is null && GameMode is null && MangoHud is null && Gamescope is null
-                                 && GamescopeArguments is null;
+                                 && GamescopeArguments is null && AsciiPath is null;
 
     public bool Equals(LaunchSettings? other) =>
         other is not null
@@ -53,6 +56,7 @@ public sealed record LaunchSettings
         && MangoHud == other.MangoHud
         && Gamescope == other.Gamescope
         && GamescopeArguments == other.GamescopeArguments
+        && AsciiPath == other.AsciiPath
         && EnvironmentEquals(Environment, other.Environment);
 
     public override int GetHashCode() =>

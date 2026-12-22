@@ -223,7 +223,23 @@ public sealed class LibraryTests
         AppFixture.Pump();
         AppFixture.SaveScreenshot(window, "detail-logs-remedies-dark-zh");
 
+        // The folder's name is not ASCII: the runtime tab offers the English path.
+        Assert.True(detail.Runtime!.OffersAsciiPath);
+        await File.WriteAllTextAsync(Path.Combine(logs, "20261222-215847.log"), """
+            === Output ===
+            018c:err:module:import_dll Library S:\galgame\ӣȷ\filter.dll (which is needed by L"S:\\galgame\\\6a31\82b1\\Sakura.exe") not found
+            === Ended: reason=Exited, exit code=0, ran for 00:00:10, played=00:00:08 ===
+            """, TestContext.Current.CancellationToken);
+        detail.ShowLogs();
+        detail.SelectedLog = detail.Logs.Single(l => l.Info.Path.EndsWith("215847.log", StringComparison.Ordinal));
+        Assert.Equal(["改用英文路径启动"], Assert.Single(detail.Findings).Actions.Select(a => a.Label));
+        AppFixture.Pump();
+        AppFixture.SaveScreenshot(window, "detail-logs-path-dark-zh");
+        detail.SelectedLog = detail.Logs.Single(l => l.Info.Path.EndsWith("195236.log", StringComparison.Ordinal));
+
         detail.Findings[1].Actions.Single().Command.Execute(null);
+        AppFixture.Pump();
+        AppFixture.SaveScreenshot(window, "detail-runtime-ascii-path-dark-zh");
         Assert.Equal(GameDetailViewModel.RuntimeTabIndex, detail.SelectedTabIndex);
 
         await AppFixture.WaitUntil(() => detail.Runtime!.Prefix is not null);
