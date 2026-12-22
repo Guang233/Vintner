@@ -52,6 +52,10 @@ public static class Format
         };
     }
 
+    /// <summary>With seconds, where two entries can fall into the same minute.</summary>
+    public static string DateTimeSeconds(DateTimeOffset value) =>
+        value.ToLocalTime().ToString("G", Localizer.Instance.Culture);
+
     public static string DateTime(DateTimeOffset value) =>
         value.ToLocalTime().ToString("g", Localizer.Instance.Culture);
 

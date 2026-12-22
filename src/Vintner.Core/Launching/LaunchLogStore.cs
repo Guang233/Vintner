@@ -119,8 +119,21 @@ public sealed partial class LaunchLogStore(IAppPaths paths, TimeProvider timePro
 
         return new DirectoryInfo(directory).GetFiles("*.log")
             .OrderByDescending(f => f.Name, StringComparer.Ordinal)
-            .Select(f => new LaunchLogInfo(f.FullName, new DateTimeOffset(f.CreationTimeUtc, TimeSpan.Zero), f.Length))
+            .Select(f => new LaunchLogInfo(f.FullName, StartOf(f), f.Length))
             .ToList();
+    }
+
+    /// <summary>The start of the launch, which the name carries; the file's own times change when it is copied or restored.</summary>
+    private DateTimeOffset StartOf(FileInfo file)
+    {
+        const string format = "yyyyMMdd-HHmmss";
+        if (file.Name.Length < format.Length
+            || !DateTime.TryParseExact(file.Name.AsSpan(0, format.Length), format, CultureInfo.InvariantCulture, DateTimeStyles.None, out var local))
+        {
+            return new DateTimeOffset(file.CreationTimeUtc, TimeSpan.Zero);
+        }
+
+        return new DateTimeOffset(local, timeProvider.LocalTimeZone.GetUtcOffset(local));
     }
 
     public void Prune(Guid gameId, int keep = KeepPerGame)

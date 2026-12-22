@@ -3261,4 +3261,31 @@
   <data name="Settings.About.Credits" xml:space="preserve">
     <value>使用的开源项目</value>
   </data>
+  <data name="Settings.Metadata.FetchMissing.Start" xml:space="preserve">
+    <value>立即获取</value>
+  </data>
+  <data name="Settings.Fonts.Library" xml:space="preserve">
+    <value>CJK 字体</value>
+  </data>
+  <data name="Settings.Network.Test.Title" xml:space="preserve">
+    <value>与 GitHub 的连接</value>
+  </data>
+  <data name="Settings.Network.Test.Hint" xml:space="preserve">
+    <value>Proton、Wine 和 umu 都从那里下载。</value>
+  </data>
+  <data name="Settings.Backup.Export.Title" xml:space="preserve">
+    <value>保存一份备份</value>
+  </data>
+  <data name="Settings.Backup.Import.Title" xml:space="preserve">
+    <value>从备份恢复</value>
+  </data>
+  <data name="Settings.Diagnostics.Files" xml:space="preserve">
+    <value>日志文件</value>
+  </data>
+  <data name="Detail.RecentSessions" xml:space="preserve">
+    <value>最近的游玩</value>
+  </data>
+  <data name="Detail.RecentSessions.All" xml:space="preserve">
+    <value>查看全部</value>
+  </data>
 </root>

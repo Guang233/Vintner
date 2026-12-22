@@ -80,20 +80,20 @@ public sealed partial class SettingsPageViewModel : PageViewModel
         Paths = paths;
         Categories =
         [
-            OptionItem.Localized("appearance", "Settings.Appearance"),
-            OptionItem.Localized("system", "Settings.System"),
-            OptionItem.Localized("launch", "Settings.Launch"),
-            OptionItem.Localized("metadata", "Settings.Metadata"),
-            .. fonts is null ? Array.Empty<OptionItem>() : [OptionItem.Localized("fonts", "Settings.Fonts")],
-            OptionItem.Localized("install", "Settings.Install"),
-            .. OperatingSystem.IsWindows() ? [OptionItem.Fixed("localeEmulator", "Locale Emulator")] : Array.Empty<OptionItem>(),
-            OptionItem.Fixed("steam", "Steam"),
-            OptionItem.Localized("network", "Settings.Network"),
-            OptionItem.Localized("credentials", "Settings.Credentials"),
-            OptionItem.Localized("backup", "Settings.Backup"),
-            OptionItem.Localized("diagnostics", "Settings.Diagnostics"),
-            OptionItem.Localized("about", "Settings.About"),
-            .. IsDeveloperMode ? [OptionItem.Localized("developer", "Settings.Developer")] : Array.Empty<OptionItem>(),
+            new SettingsCategory("appearance", MaterialIconKind.PaletteOutline, "Settings.Appearance"),
+            new SettingsCategory("system", MaterialIconKind.Monitor, "Settings.System"),
+            new SettingsCategory("launch", MaterialIconKind.RocketLaunchOutline, "Settings.Launch", startsGroup: true),
+            new SettingsCategory("metadata", MaterialIconKind.TagTextOutline, "Settings.Metadata"),
+            .. fonts is null ? Array.Empty<SettingsCategory>() : [new SettingsCategory("fonts", MaterialIconKind.FormatFont, "Settings.Fonts")],
+            new SettingsCategory("install", MaterialIconKind.FolderOutline, "Settings.Install"),
+            .. OperatingSystem.IsWindows() ? [new SettingsCategory("localeEmulator", MaterialIconKind.Translate, null, "Locale Emulator")] : Array.Empty<SettingsCategory>(),
+            new SettingsCategory("steam", MaterialIconKind.Steam, null, "Steam", startsGroup: true),
+            new SettingsCategory("network", MaterialIconKind.Web, "Settings.Network"),
+            new SettingsCategory("credentials", MaterialIconKind.KeyOutline, "Settings.Credentials"),
+            new SettingsCategory("backup", MaterialIconKind.ArchiveOutline, "Settings.Backup", startsGroup: true),
+            new SettingsCategory("diagnostics", MaterialIconKind.TextBoxSearchOutline, "Settings.Diagnostics"),
+            new SettingsCategory("about", MaterialIconKind.InformationOutline, "Settings.About"),
+            .. IsDeveloperMode ? [new SettingsCategory("developer", MaterialIconKind.CodeTags, "Settings.Developer")] : Array.Empty<SettingsCategory>(),
         ];
         SelectedCategory = Categories[0];
         TitleLanguages = Enum.GetValues<TitleLanguage>().Select(v => OptionItem.Localized(v, $"Settings.TitleLanguage.{v}")).ToList();
@@ -135,7 +135,7 @@ public sealed partial class SettingsPageViewModel : PageViewModel
     public IReadOnlyList<OptionItem> Accents { get; }
 
     /// <summary>The settings categories in the page's left island (Figma "Settings v2"); one is shown at a time.</summary>
-    public IReadOnlyList<OptionItem> Categories { get; }
+    public IReadOnlyList<SettingsCategory> Categories { get; }
 
     [ObservableProperty]
     public partial OptionItem SelectedCategory { get; set; }
@@ -849,8 +849,14 @@ public sealed partial class SettingsPageViewModel : PageViewModel
         }
     }
 
-    [RelayCommand]
-    private async Task SaveLaunchDefaults()
+    private bool _launchLoaded; // once, see SyncFrom
+
+    partial void OnGlobalCommandTemplateChanged(string? value) => SaveLaunchDefaults();
+
+    partial void OnGlobalExtraArgumentsChanged(string? value) => SaveLaunchDefaults();
+
+    /// <summary>Saves the global launch options as they are typed; while they do not parse (an open quote) the last valid ones stay.</summary>
+    private void SaveLaunchDefaults()
     {
         try
         {
@@ -864,14 +870,9 @@ public sealed partial class SettingsPageViewModel : PageViewModel
         }
 
         LaunchError = null;
-        await _settings.UpdateAsync(s => s with
-        {
-            Launch = s.Launch with
-            {
-                CommandTemplate = string.IsNullOrWhiteSpace(GlobalCommandTemplate) ? null : GlobalCommandTemplate.Trim(),
-                ExtraArguments = string.IsNullOrWhiteSpace(GlobalExtraArguments) ? null : GlobalExtraArguments.Trim(),
-            },
-        });
+        var template = string.IsNullOrWhiteSpace(GlobalCommandTemplate) ? null : GlobalCommandTemplate.Trim();
+        var arguments = string.IsNullOrWhiteSpace(GlobalExtraArguments) ? null : GlobalExtraArguments.Trim();
+        Save(s => s with { Launch = s.Launch with { CommandTemplate = template, ExtraArguments = arguments } });
     }
 
     [RelayCommand]
@@ -929,8 +930,13 @@ public sealed partial class SettingsPageViewModel : PageViewModel
             CustomAccentColor = settings.Appearance.CustomAccentColor ?? AccentPalette.Brand.ToHex();
             ReduceMotion = settings.Appearance.ReduceMotion;
             CloseToTray = settings.Tray.CloseToTray;
-            GlobalCommandTemplate = settings.Launch.CommandTemplate;
-            GlobalExtraArguments = settings.Launch.ExtraArguments;
+            if (!_launchLoaded)
+            {
+                _launchLoaded = true;
+                GlobalCommandTemplate = settings.Launch.CommandTemplate;
+                GlobalExtraArguments = settings.Launch.ExtraArguments;
+            }
+
             AutoFetchMetadata = settings.Metadata.AutoFetch;
             AutoAdoptMetadata = settings.Metadata.AutoAdopt;
             SelectedTitleLanguage = TitleLanguages.First(o => (TitleLanguage)o.Value == settings.Metadata.TitleLanguage);

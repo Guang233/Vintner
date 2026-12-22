@@ -196,7 +196,7 @@
                 <!-- Grid view -->
                 <!-- The cards are sized (LibraryPageView.CoverWidthFor) so the columns always fill the row. -->
                 <ScrollViewer controls:ScrollFade.IsEnabled="True" x:Name="GridScroller" IsVisible="{Binding !IsListView}" Margin="-20,-16,-20,0" Padding="20,20,20,32">
-                    <ItemsRepeater x:Name="GridRepeater" ItemsSource="{Binding Visible}">
+                    <ItemsRepeater x:Name="GridRepeater" anim:CloseUp.IsEnabled="True" ItemsSource="{Binding Visible}">
                         <ItemsRepeater.Resources>
                             <x:Double x:Key="VtCoverWidth">180</x:Double>
                             <x:Double x:Key="VtCoverHeight">270</x:Double>
@@ -216,7 +216,7 @@
                 <!-- Wider lists show more columns: the developer from 1000 px, the play status from 1300 px. -->
                 <Grid RowDefinitions="Auto,*" IsVisible="{Binding IsListView}" Margin="-16,-12,-16,0" controls:Responsive.Classes="Wide:1000 Wider:1300">
                 <!-- Column names; the columns are those of the rows below (row padding 8, cover 60 wide). -->
-                <Grid Classes="ListHeader" ColumnDefinitions="*,Auto,Auto,160,140,48" Margin="84,8,24,0" Height="24" IsVisible="{Binding !!Visible.Count}">
+                <Grid Classes="ListHeader" ColumnDefinitions="*,Auto,Auto,160,140,48" Margin="84,16,24,0" Height="24" IsVisible="{Binding !!Visible.Count}">
                     <TextBlock Text="{loc:Loc Library.Sort.Title}" />
                     <TextBlock Grid.Column="1" Classes="ListColumn Developer" Text="{loc:Loc Detail.Developers}" />
                     <TextBlock Grid.Column="2" Classes="ListColumn Status" Text="{loc:Loc Collection.Field.Status}" />
@@ -224,7 +224,7 @@
                     <TextBlock Grid.Column="4" Text="{loc:Loc Library.Sort.Playtime}" />
                 </Grid>
                 <ScrollViewer Grid.Row="1" controls:ScrollFade.IsEnabled="True" Padding="16,4,16,32">
-                    <ItemsRepeater x:Name="ListRepeater" ItemsSource="{Binding Visible}">
+                    <ItemsRepeater x:Name="ListRepeater" anim:CloseUp.IsEnabled="True" ItemsSource="{Binding Visible}">
                         <ItemsRepeater.Layout>
                             <StackLayout Spacing="2" />
                         </ItemsRepeater.Layout>

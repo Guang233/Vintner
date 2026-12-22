@@ -1,8 +1,7 @@
 <!--
     Runtime (Figma "Runtime v2", docs/06-ui-design.md §4.9). The tabs are a segmented island;
     on the runners tab the default runner sits at the right of that row. Each tab is islands:
-    a list island per kind of thing, and on the runners tab a narrow "get more" island that
-    opens the downloads tab on a source. Row actions that are rare live in a "more" menu.
+    a list island per kind of thing. Row actions that are rare live in a "more" menu.
 -->
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -103,8 +102,8 @@
 
         <!-- Tabs, and on the runners tab the default runner. -->
         <!-- Negative margin and padding leave room for the segmented island's shadow. -->
-        <DockPanel DockPanel.Dock="Top" Margin="-16,4,-16,-12">
-            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center" Margin="0,0,16,8"
+        <DockPanel DockPanel.Dock="Top" Margin="-16,4,-16,-4">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center" Margin="0,0,16,12"
                         IsVisible="{Binding IsRunnersTab}" ToolTip.Tip="{loc:Loc Runtime.DefaultRunner.Hint}">
                 <TextBlock Classes="Callout Tertiary" Text="{loc:Loc Runtime.DefaultRunner}" VerticalAlignment="Center" />
                 <ComboBox Classes="Default" MinWidth="220" ItemsSource="{Binding DefaultChoices}" SelectedItem="{Binding SelectedDefault}" />
@@ -121,8 +120,6 @@
         <Panel anim:Reveal.Key="{Binding SelectedTab}">
             <!-- ================= Runners ================= -->
             <ScrollViewer controls:ScrollFade.IsEnabled="True" IsVisible="{Binding IsRunnersTab}" Margin="-16,-12,-16,0" Padding="16,12,16,24">
-                <!-- The catalog goes below the installed runners in a narrow window. -->
-                <controls:SplitPanel SideWidth="300">
                     <StackPanel Spacing="16">
                         <!-- Newer builds of what is installed -->
                         <controls:Island Classes="List" IsVisible="{Binding HasUpdates}">
@@ -153,23 +150,24 @@
 
                         <controls:Island Classes="List">
                             <StackPanel>
-                                <Grid Classes="IslandHeader" ColumnDefinitions="*,Auto,Auto,Auto,Auto">
+                                <Grid Classes="IslandHeader" ColumnDefinitions="*,Auto,Auto,Auto,Auto,Auto">
                                     <TextBlock Classes="SectionTitle" Text="{loc:Loc Runtime.Installed}" />
-                                    <Button Grid.Column="1" Classes="Ghost Small" Command="{Binding CheckForUpdatesCommand}" Content="{loc:Loc Runtime.Updates.Check}" />
-                                    <Button Grid.Column="2" Classes="Icon Small" Command="{Binding CleanUpCommand}" ToolTip.Tip="{loc:Loc Runtime.CleanUp}">
+                                    <Button Grid.Column="1" Classes="Ghost Small" Command="{Binding GetMoreCommand}" Content="{loc:Loc Runtime.GetMore}" />
+                                    <Button Grid.Column="2" Classes="Ghost Small" Command="{Binding CheckForUpdatesCommand}" Content="{loc:Loc Runtime.Updates.Check}" />
+                                    <Button Grid.Column="3" Classes="Icon Small" Command="{Binding CleanUpCommand}" ToolTip.Tip="{loc:Loc Runtime.CleanUp}">
                                         <mi:MaterialIcon Kind="Broom" />
                                     </Button>
-                                    <Button Grid.Column="3" Classes="Icon Small" Command="{Binding RefreshCommand}" ToolTip.Tip="{loc:Loc Common.Refresh}">
+                                    <Button Grid.Column="4" Classes="Icon Small" Command="{Binding RefreshCommand}" ToolTip.Tip="{loc:Loc Common.Refresh}">
                                         <mi:MaterialIcon Kind="Refresh" />
                                     </Button>
-                                    <Button Grid.Column="4" Classes="Icon Small" Command="{Binding AddCustomCommand}" ToolTip.Tip="{loc:Loc Runtime.AddCustom}">
+                                    <Button Grid.Column="5" Classes="Icon Small" Command="{Binding AddCustomCommand}" ToolTip.Tip="{loc:Loc Runtime.AddCustom}">
                                         <mi:MaterialIcon Kind="FolderPlusOutline" />
                                     </Button>
                                 </Grid>
                                 <controls:EmptyState IsVisible="{Binding !HasRunners}" Mascot="Waiting" MinHeight="260"
                                                      Title="{loc:Loc Runtime.NoRunners.Title}"
                                                      Description="{loc:Loc Runtime.NoRunners.Description}" />
-                                <ItemsControl ItemsSource="{Binding Installed}">
+                                <ItemsControl ItemsSource="{Binding Installed}" anim:CloseUp.IsEnabled="True">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate x:DataType="rt:RunnerItemViewModel">
                                             <Border Classes="Row">
@@ -220,7 +218,7 @@
                                     <TextBlock Classes="Hint" Text="{loc:Loc Runtime.Components.Hint}" />
                                     <TextBlock Classes="Hint" IsVisible="{Binding !HasComponents}" Text="{loc:Loc Runtime.Components.None}" Margin="0,8,0,4" />
                                 </StackPanel>
-                                <ItemsControl ItemsSource="{Binding Components}">
+                                <ItemsControl ItemsSource="{Binding Components}" anim:CloseUp.IsEnabled="True">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate x:DataType="rt:ComponentItemViewModel">
                                             <Border Classes="Row">
@@ -255,35 +253,6 @@
                             </StackPanel>
                         </controls:Island>
                     </StackPanel>
-
-                    <!-- Get more: each source opens the downloads tab. -->
-                    <controls:Island controls:SplitPanel.IsSide="True" Classes="List">
-                        <StackPanel>
-                            <Grid Classes="IslandHeader">
-                                <TextBlock Classes="SectionTitle" Text="{loc:Loc Runtime.GetMore}" />
-                            </Grid>
-                            <ItemsControl ItemsSource="{Binding SourceLinks}">
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate x:DataType="rt:SourceLink">
-                                        <Border Classes="Row" MinHeight="44" Padding="12,6,6,6">
-                                            <Grid ColumnDefinitions="*,Auto">
-                                                <StackPanel VerticalAlignment="Center" Spacing="1">
-                                                    <TextBlock Classes="RowTitle" Text="{Binding Name}" />
-                                                    <TextBlock Classes="RowDetail" Text="{Binding Repository}" />
-                                                </StackPanel>
-                                                <Button Grid.Column="1" Classes="Icon Small" Foreground="{DynamicResource VtTextAccent}" ToolTip.Tip="{Binding Option.Label}"
-                                                        Command="{Binding $parent[UserControl].((rt:RuntimePageViewModel)DataContext).BrowseSourceCommand}"
-                                                        CommandParameter="{Binding}">
-                                                    <mi:MaterialIcon Kind="TrayArrowDown" />
-                                                </Button>
-                                            </Grid>
-                                        </Border>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                        </StackPanel>
-                    </controls:Island>
-                </controls:SplitPanel>
             </ScrollViewer>
 
             <!-- ================= Downloads ================= -->
@@ -298,7 +267,7 @@
                     </StackPanel>
                     <StackPanel Spacing="2" Margin="4,0">
                         <TextBlock Classes="Callout" Text="{Binding SourceDescription}" TextWrapping="Wrap" />
-                        <Button Classes="Ghost Small" HorizontalAlignment="Left" Margin="-10,0,0,0" Content="{Binding SourceRepository}" Command="{Binding OpenSourceRepositoryCommand}" />
+                        <Button Classes="Ghost Small" HorizontalAlignment="Left" Margin="-12,0,0,0" Content="{Binding SourceRepository}" Command="{Binding OpenSourceRepositoryCommand}" />
                         <TextBlock Classes="Hint" Text="{loc:Loc Runtime.Downloads.Hint}" />
                     </StackPanel>
                 </StackPanel>
@@ -359,7 +328,7 @@
                                              Title="{loc:Loc Runtime.NoPrefixes.Title}"
                                              Description="{loc:Loc Runtime.NoPrefixes.Description}" />
 
-                        <ItemsControl ItemsSource="{Binding Prefixes}">
+                        <ItemsControl ItemsSource="{Binding Prefixes}" anim:CloseUp.IsEnabled="True">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="rt:PrefixItemViewModel">
                                     <Border Classes="Row">
@@ -437,7 +406,7 @@
                                                  Title="{loc:Loc Runtime.NoTemplates.Title}"
                                                  Description="{loc:Loc Runtime.NoTemplates.Description}" />
 
-                            <ItemsControl ItemsSource="{Binding UserTemplates}">
+                            <ItemsControl ItemsSource="{Binding UserTemplates}" anim:CloseUp.IsEnabled="True">
                                 <ItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="rt:TemplateItemViewModel">
                                     <Border Classes="Row">
@@ -524,6 +493,7 @@
             <ScrollViewer controls:ScrollFade.IsEnabled="True" IsVisible="{Binding IsToolsTab}" Margin="-16,-12,-16,0" Padding="16,12,16,24">
                 <StackPanel Spacing="16">
                     <controls:Island Padding="20,14">
+                        <StackPanel Spacing="18">
                         <Grid ColumnDefinitions="*,Auto">
                             <StackPanel VerticalAlignment="Center" Spacing="2">
                                 <TextBlock Classes="BodyStrong" Text="{loc:Loc Runtime.UseUmu}" />
@@ -531,9 +501,6 @@
                             </StackPanel>
                             <ToggleSwitch Grid.Column="1" IsChecked="{Binding UseUmu}" Margin="16,0,0,0" />
                         </Grid>
-                    </controls:Island>
-
-                    <controls:Island Padding="20,14">
                         <Grid ColumnDefinitions="*,Auto">
                             <StackPanel VerticalAlignment="Center" Spacing="2">
                                 <TextBlock Classes="BodyStrong" Text="{loc:Loc Runtime.Updates.Automatic}" />
@@ -541,6 +508,7 @@
                             </StackPanel>
                             <ToggleSwitch Grid.Column="1" IsChecked="{Binding CheckUpdates}" Margin="16,0,0,0" />
                         </Grid>
+                        </StackPanel>
                     </controls:Island>
 
                     <controls:Island Classes="List" Padding="6">

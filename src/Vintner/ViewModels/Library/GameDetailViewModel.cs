@@ -416,6 +416,13 @@ public sealed partial class GameDetailViewModel : ViewModelBase
 
     public bool HasSessions => Sessions.Count > 0;
 
+    /// <summary>The latest few, on the overview.</summary>
+    [ObservableProperty]
+    public partial IReadOnlyList<SessionRow> RecentSessions { get; private set; } = [];
+
+    [RelayCommand]
+    private void ShowSessions() => SelectedTabIndex = SessionsTabIndex;
+
     /// <summary>Totals for this game (docs/modules/08-playtime.md §4.1).</summary>
     [ObservableProperty]
     public partial IReadOnlyList<StatFact> PlayFacts { get; set; } = [];
@@ -475,6 +482,8 @@ public sealed partial class GameDetailViewModel : ViewModelBase
     private long _liveLength = -1;
 
     public const int LogsTabIndex = 5;
+
+    public const int SessionsTabIndex = 1;
 
     public const int SavesTabIndex = 4;
 
@@ -827,7 +836,7 @@ public sealed partial class GameDetailViewModel : ViewModelBase
     private async Task LoadSessionsAsync()
     {
         var sessions = await _sessionRepository.GetForGameAsync(Item.Id);
-        Sessions.Clear();
+        var rows = new List<SessionRow>();
         foreach (var session in sessions.Where(s => s.State != SessionState.Running))
         {
             var note = session switch
@@ -837,9 +846,11 @@ public sealed partial class GameDetailViewModel : ViewModelBase
                 { State: SessionState.Recovered } => Localizer.Instance["Detail.Sessions.Recovered"],
                 _ => string.Empty,
             };
-            Sessions.Add(new SessionRow(session, Format.DateTime(session.StartedAt), Format.Duration(session.DurationSeconds), note));
+            rows.Add(new SessionRow(session, Format.DateTime(session.StartedAt), Format.Duration(session.DurationSeconds), note));
         }
 
+        Sessions.Load(rows, r => r.Session.Id);
+        RecentSessions = rows.Take(3).ToList();
         SessionCount = Sessions.Count;
         OnPropertyChanged(nameof(HasSessions));
 
@@ -866,7 +877,7 @@ public sealed partial class GameDetailViewModel : ViewModelBase
         Logs.Clear();
         foreach (var log in _logs.List(Item.Id))
         {
-            Logs.Add(new LogRow(log, Path.GetFileNameWithoutExtension(log.Path)));
+            Logs.Add(new LogRow(log, Format.DateTimeSeconds(log.CreatedAt)));
         }
 
         SelectedLog = Logs.FirstOrDefault(l => l.Info.Path == selected) ?? Logs.FirstOrDefault();

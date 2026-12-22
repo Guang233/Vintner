@@ -277,8 +277,11 @@
         </Style>
 
         <!-- In-page navigation (settings categories): sidebar items stacked from the top. -->
+        <!-- In a low window the list scrolls. -->
+        <Style Selector="^.Nav /template/ ScrollViewer#PART_ScrollViewer">
+            <Setter Property="controls:ScrollFade.IsEnabled" Value="True" />
+        </Style>
         <Style Selector="^.Nav">
-            <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Disabled" />
             <Setter Property="ItemContainerTheme" Value="{StaticResource VtSidebarItem}" />
             <Setter Property="ItemsPanel">
                 <ItemsPanelTemplate>

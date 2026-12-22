@@ -3261,4 +3261,31 @@
   <data name="Settings.About.Credits" xml:space="preserve">
     <value>使用しているオープンソース</value>
   </data>
+  <data name="Settings.Metadata.FetchMissing.Start" xml:space="preserve">
+    <value>今すぐ取得</value>
+  </data>
+  <data name="Settings.Fonts.Library" xml:space="preserve">
+    <value>CJK フォント</value>
+  </data>
+  <data name="Settings.Network.Test.Title" xml:space="preserve">
+    <value>GitHub への接続</value>
+  </data>
+  <data name="Settings.Network.Test.Hint" xml:space="preserve">
+    <value>Proton、Wine、umu のダウンロード元です。</value>
+  </data>
+  <data name="Settings.Backup.Export.Title" xml:space="preserve">
+    <value>バックアップを保存</value>
+  </data>
+  <data name="Settings.Backup.Import.Title" xml:space="preserve">
+    <value>バックアップから復元</value>
+  </data>
+  <data name="Settings.Diagnostics.Files" xml:space="preserve">
+    <value>ログファイル</value>
+  </data>
+  <data name="Detail.RecentSessions" xml:space="preserve">
+    <value>最近のプレイ</value>
+  </data>
+  <data name="Detail.RecentSessions.All" xml:space="preserve">
+    <value>すべて表示</value>
+  </data>
 </root>

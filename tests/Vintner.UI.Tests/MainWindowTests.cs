@@ -194,6 +194,27 @@ public sealed class MainWindowTests
     });
 
     [Fact]
+    public Task Launch_options_are_saved_while_typing_unless_a_quote_is_open() => Ui.Run(async () =>
+    {
+        using var app = new AppFixture();
+        ShowMainWindow(app);
+        var settings = app.Services.GetRequiredService<SettingsPageViewModel>();
+
+        settings.GlobalExtraArguments = "-windowed";
+        await AppFixture.WaitUntil(() => app.Settings.Current.Launch.ExtraArguments == "-windowed");
+
+        settings.GlobalExtraArguments = "-windowed \"-title";
+        AppFixture.Pump();
+        Assert.NotNull(settings.LaunchError);
+        Assert.Equal("-windowed", app.Settings.Current.Launch.ExtraArguments);
+
+        settings.GlobalExtraArguments = "-windowed \"-title\"";
+        await AppFixture.WaitUntil(() => app.Settings.Current.Launch.ExtraArguments == "-windowed \"-title\"");
+        Assert.Null(settings.LaunchError);
+        Assert.Equal("-windowed \"-title\"", settings.GlobalExtraArguments);
+    });
+
+    [Fact]
     public Task Settings_page_renders() => Ui.Run(async () =>
     {
         using var app = new AppFixture();

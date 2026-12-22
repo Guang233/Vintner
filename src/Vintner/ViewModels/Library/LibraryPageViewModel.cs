@@ -664,7 +664,11 @@ public sealed partial class LibraryPageViewModel : PageViewModel
         };
 
         var list = items.ToList();
-        if (!list.SequenceEqual(Visible))
+        if (!deal)
+        {
+            Visible.Load(list, i => i.Id); // a removed game's neighbours close up
+        }
+        else if (!list.SequenceEqual(Visible))
         {
             Visible.Clear();
             foreach (var item in list)

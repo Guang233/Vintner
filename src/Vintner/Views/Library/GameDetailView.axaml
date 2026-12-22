@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:anim="using:Vintner.Animation"
              xmlns:controls="using:Vintner.Controls"
              xmlns:charts="using:Vintner.Controls.Charts"
              xmlns:loc="using:Vintner.Localization"
@@ -229,6 +230,24 @@
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
                     </ScrollViewer>
+                            <!-- The latest sessions; the rest is on its own tab. -->
+                            <StackPanel Margin="0,12,0,0" IsVisible="{Binding HasSessions}">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Classes="Title3" Text="{loc:Loc Detail.RecentSessions}" VerticalAlignment="Center" />
+                                    <Button Grid.Column="1" Classes="Ghost Small" Content="{loc:Loc Detail.RecentSessions.All}" Command="{Binding ShowSessionsCommand}" />
+                                </Grid>
+                                <ItemsControl ItemsSource="{Binding RecentSessions}" Margin="0,4,0,0">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="lib:SessionRow">
+                                            <Grid ColumnDefinitions="200,*,Auto" Height="34">
+                                                <TextBlock Text="{Binding Started}" Foreground="{DynamicResource VtTextSecondary}" VerticalAlignment="Center" />
+                                                <TextBlock Grid.Column="1" Text="{Binding Duration}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                                <TextBlock Grid.Column="2" Text="{Binding Note}" FontSize="12" Foreground="{DynamicResource VtTextTertiary}" VerticalAlignment="Center" />
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
                         </StackPanel>
 
                         <!-- Edit: the same information as fields. -->
@@ -453,7 +472,7 @@
                                     </StackPanel>
                                 </Button>
                             </Grid>
-                            <ItemsControl ItemsSource="{Binding Sessions}" IsVisible="{Binding HasSessions}">
+                            <ItemsControl anim:CloseUp.IsEnabled="True" ItemsSource="{Binding Sessions}" IsVisible="{Binding HasSessions}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate x:DataType="lib:SessionRow">
                                         <Grid ColumnDefinitions="220,*,Auto,40,32" Height="36">
@@ -575,7 +594,7 @@
                             <ListBox ItemsSource="{Binding Logs}" SelectedItem="{Binding SelectedLog}" IsVisible="{Binding HasLogs}">
                                 <ListBox.ItemTemplate>
                                     <DataTemplate x:DataType="lib:LogRow">
-                                        <TextBlock Text="{Binding Name}" FontFamily="monospace" FontSize="12" />
+                                        <TextBlock Text="{Binding Name}" FontSize="13" FontFeatures="tnum" ToolTip.Tip="{Binding Info.Path}" />
                                     </DataTemplate>
                                 </ListBox.ItemTemplate>
                             </ListBox>

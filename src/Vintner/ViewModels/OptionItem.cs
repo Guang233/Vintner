@@ -6,7 +6,7 @@ namespace Vintner.ViewModels;
 /// A selectable option whose label is either localized (<paramref name="labelKey"/>)
 /// or fixed (e.g. language names, which are always shown in their own language).
 /// </summary>
-public sealed class OptionItem(object value, string? labelKey, string? fixedLabel = null) : ViewModelBase
+public class OptionItem(object value, string? labelKey, string? fixedLabel = null) : ViewModelBase
 {
     public object Value { get; } = value;
 

@@ -170,9 +170,6 @@ public sealed partial class ToolItemViewModel(ToolStatus status, string descript
     private void Install() => install?.Invoke();
 }
 
-/// <summary>A download source in the runners tab's "get more" island.</summary>
-public sealed record SourceLink(OptionItem Option, string Name, string Repository);
-
 /// <summary>Runners, prefixes and tools (docs/06-ui-design.md §4.5). Linux only.</summary>
 [System.Diagnostics.CodeAnalysis.SuppressMessage(
     "Reliability",
@@ -213,9 +210,6 @@ public sealed partial class RuntimePageViewModel : PageViewModel
 
         Sources = RunnerSources.All.Where(s => !s.Deprecated)
             .Select(s => OptionItem.Fixed(s, $"{s.Family} ({(s.Component is null ? s.Type.ToString() : Localizer.Instance["Runtime.Component"])})"))
-            .ToList();
-        SourceLinks = Sources.Select(o => (RunnerSource)o.Value)
-            .Select((source, i) => new SourceLink(Sources[i], source.Family, source.Repo.Split('/')[0]))
             .ToList();
         _runners.Changed += (_, _) => Dispatcher.UIThread.Post(() =>
         {
@@ -268,13 +262,8 @@ public sealed partial class RuntimePageViewModel : PageViewModel
 
     public bool IsToolsTab => SelectedTab == 4;
 
-    /// <summary>Opens the downloads tab on <paramref name="link"/>'s source.</summary>
     [RelayCommand]
-    private void BrowseSource(SourceLink link)
-    {
-        SelectedSource = link.Option;
-        SelectedTab = DownloadsTab;
-    }
+    private void GetMore() => SelectedTab = DownloadsTab;
 
     partial void OnSelectedTabChanged(int value)
     {
@@ -439,8 +428,6 @@ public sealed partial class RuntimePageViewModel : PageViewModel
 
     // ---- Downloads ----
     public IReadOnlyList<OptionItem> Sources { get; }
-
-    public IReadOnlyList<SourceLink> SourceLinks { get; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(SourceDescription), nameof(SourceRepository))]
@@ -722,18 +709,10 @@ public sealed partial class RuntimePageViewModel : PageViewModel
 
     private void RebuildRunners()
     {
-        Installed.Clear();
-        foreach (var runner in _runners.Runners)
-        {
-            Installed.Add(new RunnerItemViewModel(runner, this));
-        }
+        Installed.Load([.. _runners.Runners.Select(r => new RunnerItemViewModel(r, this))], r => r.Location);
 
         OnPropertyChanged(nameof(HasRunners));
-        Components.Clear();
-        foreach (var component in _runners.Components)
-        {
-            Components.Add(new ComponentItemViewModel(component, this));
-        }
+        Components.Load([.. _runners.Components.Select(c => new ComponentItemViewModel(c, this))], c => c.Location);
 
         OnPropertyChanged(nameof(HasComponents));
         _syncing = true;
@@ -779,15 +758,17 @@ public sealed partial class RuntimePageViewModel : PageViewModel
     {
         var all = await _prefixes.GetAllAsync();
         var counts = await _prefixes.CountGamesAsync();
-        Prefixes.Clear();
+        var rows = new List<PrefixItemViewModel>();
         foreach (var prefix in all.OrderByDescending(p => p.IsShared).ThenBy(p => p.Name, StringComparer.CurrentCultureIgnoreCase))
         {
             var runner = _runners.Resolve(prefix.ParsedRunnerRef, PrefixLayout.IsInitialized(prefix.Path) ? prefix.RunnerType : null);
             var runnerText = prefix.ParsedRunnerRef.Kind == RunnerRefKind.Default
                 ? Format.Parenthetical(Localizer.Instance["Runner.Choice.Default"], runner?.DisplayName ?? "—")
                 : runner?.DisplayName ?? prefix.RunnerRef;
-            Prefixes.Add(new PrefixItemViewModel(prefix, counts.GetValueOrDefault(prefix.Id), runnerText, this));
+            rows.Add(new PrefixItemViewModel(prefix, counts.GetValueOrDefault(prefix.Id), runnerText, this));
         }
+
+        Prefixes.Load(rows, p => p.Prefix.Id);
 
         OnPropertyChanged(nameof(HasPrefixes));
         _prefixList = all;
@@ -812,11 +793,7 @@ public sealed partial class RuntimePageViewModel : PageViewModel
             BuiltInTemplates.Add(Item(template));
         }
 
-        UserTemplates.Clear();
-        foreach (var template in _templates.User)
-        {
-            UserTemplates.Add(Item(template));
-        }
+        UserTemplates.Load([.. _templates.User.Select(Item)], t => t.Name);
 
         OnPropertyChanged(nameof(HasUserTemplates));
     }

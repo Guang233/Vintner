@@ -166,11 +166,25 @@ public sealed class LayoutSweepTests
             await AppFixture.WaitUntil(() => runtime.Installed.Count > 0);
             await Shot(window, $"layout-{name}-runtime");
             AssertOneHeaderLine(window, "runtime");
-            AssertColumnsStackWhenNarrow(window, name);
 
             main.ActivePage = settings;
             await Shot(window, $"layout-{name}-settings");
             AssertOneHeaderLine(window, "settings");
+            if (name == "min")
+            {
+                // The categories do not all fit in a low window: the list scrolls to the last one.
+                var categoryList = Shown(window).OfType<ListBox>().Single(l => l.Name == "CategoryList");
+                var first = settings.SelectedCategory;
+                settings.SelectedCategory = settings.Categories[^1];
+                AppFixture.Pump();
+                var last = categoryList.ContainerFromIndex(settings.Categories.Count - 1)!;
+                var bottom = last.TranslatePoint(new Point(0, last.Bounds.Height), categoryList)!.Value.Y;
+                Assert.InRange(bottom, 0, categoryList.Bounds.Height + 0.5);
+                Assert.True(categoryList.TranslatePoint(new Point(0, categoryList.Bounds.Height), window)!.Value.Y <= height);
+                await Shot(window, "layout-min-settings-last");
+                settings.SelectedCategory = first;
+            }
+
             var categories = Shown(window).OfType<ListBox>().Single(l => l.Name == "CategoryList");
             var group = Shown(window).OfType<Island>().First(i => i.Classes.Contains("Group"));
             var gap = group.TranslatePoint(default, window)!.Value.X - categories.TranslatePoint(new Avalonia.Point(categories.Bounds.Width, 0), window)!.Value.X;

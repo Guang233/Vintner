@@ -81,6 +81,9 @@ public static class Moves
     /// <summary>Between the empty state's badge, its text and its actions.</summary>
     public static TimeSpan EmptyTextDelay { get; } = TimeSpan.FromMilliseconds(70);
 
+    /// <summary>Entries closing the gap one of them left: from where they were, plainly, without a fade or a bounce.</summary>
+    public static Entrance CloseUp { get; } = new(new SpringCurve(0.36, 1.0), TimeSpan.FromMilliseconds(1), Opacity: 1);
+
     /// <summary>A new task in the task panel: drops in from 8 px above, where new things appear.</summary>
     public static Entrance TaskRow { get; } = new(new SpringCurve(0.38, 0.9), TimeSpan.FromMilliseconds(180), Y: -8);
 

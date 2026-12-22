@@ -8,6 +8,7 @@ using Avalonia.Styling;
 using Vintner.Animation;
 using Vintner.Controls;
 using Vintner.Controls.Charts;
+using Vintner.ViewModels;
 
 namespace Vintner.UI.Tests;
 
@@ -78,6 +79,48 @@ public sealed class MotionTests
         await Settle(() => content.Opacity == 1);
         window.Close();
     });
+
+    [Fact]
+    public Task Entries_after_a_removed_one_glide_up() => Ui.Run(async () =>
+    {
+        var items = new System.Collections.ObjectModel.ObservableCollection<string>(["a", "b", "c", "d"]);
+        var list = new ItemsControl
+        {
+            ItemsSource = items,
+            ItemTemplate = new Avalonia.Controls.Templates.FuncDataTemplate<string>((_, _) => new Border { Height = 30 }),
+        };
+        CloseUp.SetIsEnabled(list, true);
+        var window = Show(list);
+
+        items.Load(["a", "d"], s => s);
+        window.UpdateLayout();
+
+        Assert.Equal(["a", "d"], items);
+        Assert.Null(list.ContainerFromIndex(0)!.RenderTransform); // above the gap: untouched
+        var last = list.ContainerFromIndex(1)!;
+        Assert.Equal(30, last.Bounds.Y);
+        Assert.Equal(60, last.RenderTransform!.Value.M32, 1.0); // still seen where it was
+        Assert.Equal(1, last.Opacity);
+        await Settle(() => last.RenderTransform is null);
+        window.Close();
+    });
+
+    [Fact]
+    public void A_list_is_rebuilt_unless_entries_were_only_removed()
+    {
+        var items = new System.Collections.ObjectModel.ObservableCollection<string>(["a", "b", "c"]);
+        var actions = new List<System.Collections.Specialized.NotifyCollectionChangedAction>();
+        items.CollectionChanged += (_, e) => actions.Add(e.Action);
+
+        items.Load(["a", "b", "c"], s => s);
+        Assert.Empty(actions);
+        items.Load(["b", "c"], s => s);
+        Assert.Equal([System.Collections.Specialized.NotifyCollectionChangedAction.Remove], actions);
+        items.Load(["c", "b"], s => s);
+        Assert.Equal(["c", "b"], items);
+        items.Load([], s => s);
+        Assert.Empty(items);
+    }
 
     [Fact]
     public void Fills_mix_by_how_opaque_they_are()
