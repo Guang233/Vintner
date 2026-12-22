@@ -4,6 +4,7 @@ using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
+using Avalonia.Headless;
 using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.VisualTree;
@@ -172,9 +173,11 @@ public sealed class MotionTests
     }
 
     [Theory]
-    [InlineData(true)]
-    [InlineData(false)]
-    public Task A_closed_popup_leaves_a_picture_that_fades(bool menu) => Ui.Run(async () =>
+    [InlineData(true, 1)]
+    [InlineData(false, 1)]
+    [InlineData(true, 1.25)]
+    [InlineData(false, 1.25)]
+    public Task A_closed_popup_leaves_a_picture_that_fades(bool menu, double scaling) => Ui.Run(async () =>
     {
         var button = new Button
         {
@@ -184,6 +187,7 @@ public sealed class MotionTests
         var select = new ComboBox { ItemsSource = new List<string> { "One", "Two", "Three" }, SelectedIndex = 1 };
         AutomationProperties.SetName(select, "Number");
         var window = Show(new StackPanel { Margin = new Thickness(40), Spacing = 12, Children = { menu ? button : select } });
+        window.SetRenderScaling(scaling);
         for (var round = 0; round < 2; round++)
         {
             if (menu)
@@ -200,7 +204,7 @@ public sealed class MotionTests
             await Settle(() => content.Opacity == 1 && content.RenderTransform is null);
             var place = content.TranslatePoint(default, window);
             var size = content.Bounds.Size;
-            AppFixture.SaveScreenshot(window, $"popup-open-{menu}");
+            var open = AppFixture.SaveScreenshot(window, $"popup-open-{menu}-{scaling}");
 
             button.Flyout.Hide();
             select.IsDropDownOpen = false;
@@ -217,13 +221,37 @@ public sealed class MotionTests
                 var transitions = picture.Transitions;
                 picture.Transitions = null;
                 picture.Opacity = 1;
-                AppFixture.SaveScreenshot(window, $"popup-closing-{menu}");
+                var closing = AppFixture.SaveScreenshot(window, $"popup-closing-{menu}-{scaling}");
+                AssertSameWithin(open, closing, new Rect(place!.Value, size).Deflate(16) * scaling);
                 picture.Transitions = transitions;
             }
 
             await Settle(() => !Pictures(window).Any());
         }
 
+        window.Close();
+    });
+
+    [Fact]
+    public Task A_menu_closed_while_it_grows_fades_at_the_size_it_had() => Ui.Run(async () =>
+    {
+        var button = new Button { Content = "Open", Flyout = new MenuFlyout { Items = { new MenuItem { Header = "First" } } } };
+        var window = Show(button);
+        button.Flyout.ShowAt(button);
+        AppFixture.Pump();
+        var content = window.GetVisualDescendants().OfType<OverlayPopupHost>().Single().Presenter!.Child!;
+        await Settle(() => content.Opacity > 0.2);
+        double scale = content.RenderTransform!.Value.M11, opacity = content.Opacity;
+        Assert.InRange(scale, 0.9, 0.999);
+
+        button.Flyout.Hide();
+
+        var picture = Pictures(window).Single();
+        Assert.Equal(scale, picture.RenderTransform!.Value.M11, 0.03);
+        Assert.True(picture.RenderTransform.Value.M11 < 1);
+        Assert.True(picture.Opacity <= opacity + 0.01);
+        Assert.Null(content.RenderTransform); // ready to be opened again
+        await Settle(() => !Pictures(window).Any());
         window.Close();
     });
 
@@ -237,6 +265,24 @@ public sealed class MotionTests
         window.Close();
         await Settle(() => !Pictures(window).Any());
     });
+
+    /// <summary>The two screenshots show the same thing in <paramref name="area"/> (pixels), but for antialiasing.</summary>
+    private static void AssertSameWithin(string first, string second, Rect area)
+    {
+        using var a = SkiaSharp.SKBitmap.Decode(first);
+        using var b = SkiaSharp.SKBitmap.Decode(second);
+        double sum = 0;
+        var count = 0;
+        for (var y = (int)area.Top; y < area.Bottom; y++)
+        {
+            for (var x = (int)area.Left; x < area.Right; x++, count++)
+            {
+                sum += Math.Abs(a.GetPixel(x, y).Green - b.GetPixel(x, y).Green);
+            }
+        }
+
+        Assert.True(sum / count < 3, $"The picture differs from the popup by {sum / count:F1} levels on average.");
+    }
 
     private static IEnumerable<Border> Pictures(Window window) =>
         window.GetVisualDescendants().OfType<Border>().Where(b => b.Name == "ClosingPopup");

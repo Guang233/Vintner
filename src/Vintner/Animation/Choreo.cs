@@ -127,6 +127,9 @@ public static class Choreo
         state.Timer = DispatcherTimer.RunOnce(() => Finish(visual, state), length + TimeSpan.FromMilliseconds(50));
     }
 
+    /// <summary>Whether an entrance is playing on <paramref name="visual"/>.</summary>
+    public static bool IsPlaying(Visual visual) => States.TryGetValue(visual, out _);
+
     /// <summary>Ends the entrance playing on <paramref name="visual"/>, if any: it is at rest at once.</summary>
     public static void Settle(Visual visual)
     {

@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using Avalonia;
 using Avalonia.Animation;
 using Avalonia.Controls;
@@ -35,8 +36,34 @@ public static class PopupMotion
                 Choreo.Enter(child, move);
                 child.DetachedFromVisualTree -= OnClosed; // reopened before it was ever taken down
                 child.DetachedFromVisualTree += OnClosed;
+                child.PropertyChanged -= OnMoving;
+                child.PropertyChanged += OnMoving;
             }
         });
+    }
+
+    /// <summary>Where a popup's entrance was a moment ago, in case it is closed before the end.</summary>
+    private sealed class Pose
+    {
+        public Matrix Transform { get; set; } = Matrix.Identity;
+
+        public double Opacity { get; set; } = 1;
+    }
+
+    private static readonly ConditionalWeakTable<Visual, Pose> Poses = [];
+
+    // Being taken down ends the entrance: by the time the picture is made the content is at full
+    // size. The last change came from what was on the screen, so its old value is kept.
+    private static void OnMoving(object? sender, AvaloniaPropertyChangedEventArgs e)
+    {
+        if (e.Property == Visual.RenderTransformProperty)
+        {
+            Poses.GetOrCreateValue((Visual)sender!).Transform = (e.OldValue as ITransform)?.Value ?? Matrix.Identity;
+        }
+        else if (e.Property == Visual.OpacityProperty)
+        {
+            Poses.GetOrCreateValue((Visual)sender!).Opacity = e.OldValue as double? ?? 1;
+        }
     }
 
     // Raised while the content is being taken out of its popup: what it shows is still laid out,
@@ -49,6 +76,11 @@ public static class PopupMotion
         }
 
         child.DetachedFromVisualTree -= OnClosed;
+        child.PropertyChanged -= OnMoving;
+        var pose = Choreo.IsPlaying(child) && Poses.TryGetValue(child, out var last) ? last : new Pose();
+        var origin = child.RenderTransformOrigin;
+        Poses.Remove(child);
+        Choreo.Settle(child);
         if (Choreo.IsInstant(child)
             || child.GetVisualParent() is not null // the whole window is going, not only the popup
             || (child.Parent as Popup)?.PlacementTarget is { } target && !target.IsAttachedToVisualTree() // or what it belonged to
@@ -63,6 +95,9 @@ public static class PopupMotion
 
         Canvas.SetLeft(picture, at.X);
         Canvas.SetTop(picture, at.Y);
+        picture.RenderTransformOrigin = origin;
+        picture.RenderTransform = new MatrixTransform(pose.Transform);
+        picture.Opacity = pose.Opacity;
         layer.Children.Insert(0, picture); // beneath whatever opens next
         Dispatcher.UIThread.Post(() => picture.Opacity = 0, DispatcherPriority.Render);
         DispatcherTimer.RunOnce(
@@ -83,8 +118,14 @@ public static class PopupMotion
             return null;
         }
 
-        var bitmap = new RenderTargetBitmap(PixelSize.FromSize(size, scaling), new Vector(96, 96) * scaling);
-        bitmap.Render(child);
+        // Scaled here: given the screen's DPI instead, the bitmap would apply it twice (Avalonia 12.2).
+        var bitmap = new RenderTargetBitmap(PixelSize.FromSize(size, scaling));
+        using (var context = bitmap.CreateDrawingContext())
+        using (context.PushTransform(Matrix.CreateScale(scaling, scaling)))
+        {
+            context.FillRectangle(new VisualBrush(child) { Stretch = Stretch.None, AlignmentX = AlignmentX.Left, AlignmentY = AlignmentY.Top }, new Rect(size));
+        }
+
         var picture = new Border
         {
             Name = "ClosingPopup",
