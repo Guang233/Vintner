@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="using:Vintner.Controls"
              xmlns:loc="using:Vintner.Localization"
              xmlns:mi="using:Material.Icons.Avalonia"
              xmlns:vm="using:Vintner.ViewModels"
@@ -43,8 +44,10 @@
         </Grid>
         <Panel Grid.Row="3" Margin="0,12,0,0">
             <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsSearching}" VerticalAlignment="Top" />
-            <TextBlock IsVisible="{Binding ShowEmpty}" Text="{loc:Loc Metadata.Match.Empty}" Opacity="0.6"
-                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+            <StackPanel IsVisible="{Binding ShowEmpty}" Spacing="12" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <controls:Mascot Mood="Searching" Width="96" Height="96" />
+                <TextBlock Classes="Secondary" Text="{loc:Loc Metadata.Match.Empty}" TextWrapping="Wrap" TextAlignment="Center" />
+            </StackPanel>
             <ScrollViewer>
                 <ItemsControl ItemsSource="{Binding Results}">
                     <ItemsControl.ItemTemplate>

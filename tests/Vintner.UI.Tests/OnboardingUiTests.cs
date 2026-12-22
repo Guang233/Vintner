@@ -82,6 +82,9 @@ public sealed class OnboardingUiTests
         settings.SelectedCategory = settings.Categories.FirstOrDefault(c => c.Value is "developer") ?? settings.SelectedCategory;
         AppFixture.Pump();
         AppFixture.SaveScreenshot(window, "settings-developer-dark-zh");
+        settings.ShowCategory("about");
+        AppFixture.Pump();
+        AppFixture.SaveScreenshot(window, "settings-about-dark-zh");
         settings.ShowOnboardingCommand.Execute(null);
         Assert.True(main.HasOnboarding);
         Assert.True(wizard.IsWelcome);

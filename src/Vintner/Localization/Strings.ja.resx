@@ -3231,4 +3231,34 @@
   <data name="Settings.Developer.Mascot" xml:space="preserve">
     <value>マスコット</value>
   </data>
+  <data name="Settings.About.Tagline" xml:space="preserve">
+    <value>あなたのゲームのワインセラー</value>
+  </data>
+  <data name="Settings.About.VersionText" xml:space="preserve">
+    <value>バージョン {version}</value>
+  </data>
+  <data name="Settings.About.VersionBuild" xml:space="preserve">
+    <value>バージョン {version}、ビルド {build}</value>
+  </data>
+  <data name="Settings.About.Feedback" xml:space="preserve">
+    <value>フィードバック</value>
+  </data>
+  <data name="Settings.About.Feedback.Hint" xml:space="preserve">
+    <value>報告にはバージョンとシステム情報を添えてください。フォルダーの場所やアカウント情報は含まれません。</value>
+  </data>
+  <data name="Settings.About.CopySystem" xml:space="preserve">
+    <value>システム情報をコピー</value>
+  </data>
+  <data name="Settings.About.CopySystem.Done" xml:space="preserve">
+    <value>システム情報をコピーしました。</value>
+  </data>
+  <data name="Settings.About.Report" xml:space="preserve">
+    <value>GitHub で報告</value>
+  </data>
+  <data name="Settings.About.Folders" xml:space="preserve">
+    <value>フォルダー</value>
+  </data>
+  <data name="Settings.About.Credits" xml:space="preserve">
+    <value>使用しているオープンソース</value>
+  </data>
 </root>

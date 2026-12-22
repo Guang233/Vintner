@@ -4,12 +4,14 @@ namespace Vintner.Animation;
 /// How the mascot stands at one moment. Lengths are on its 256 px grid; the body is soft, so
 /// it bends and stretches from the ground up while the face goes along.
 /// </summary>
-/// <param name="Hop">Height above the ground.</param>
+/// <param name="Hop">Height above the ground; below 0 it hides behind the ground.</param>
 /// <param name="Stretch">Height of the body, 1 at rest; it gets thinner as it gets taller.</param>
 /// <param name="Bend">How far the tip leans to the right, the ground staying in place.</param>
 /// <param name="Turn">Tilt of the whole body in degrees.</param>
-/// <param name="Eyes">1 open, 0 closed.</param>
+/// <param name="Eyes">1 open, 0 closed; above 1 wide with surprise.</param>
 /// <param name="Smile">1 when the eyes are closed with joy.</param>
+/// <param name="Sleep">1 when the eyes are closed in sleep.</param>
+/// <param name="Snore">How far the "z"s have risen, 0 (none yet) to 1 (gone).</param>
 public readonly record struct MascotPose(
     double Hop = 0,
     double Stretch = 1,
@@ -18,7 +20,9 @@ public readonly record struct MascotPose(
     double LookX = 0,
     double LookY = 0,
     double Eyes = 1,
-    double Smile = 0)
+    double Smile = 0,
+    double Sleep = 0,
+    double Snore = 0)
 {
     /// <summary>Upright, looking ahead. (<c>new()</c> would be all zeros: a struct skips the defaults above.)</summary>
     public static readonly MascotPose Upright = new(Hop: 0);
@@ -31,7 +35,9 @@ public readonly record struct MascotPose(
         double.Lerp(a.LookX, b.LookX, t),
         double.Lerp(a.LookY, b.LookY, t),
         double.Lerp(a.Eyes, b.Eyes, t),
-        double.Lerp(a.Smile, b.Smile, t));
+        double.Lerp(a.Smile, b.Smile, t),
+        double.Lerp(a.Sleep, b.Sleep, t),
+        double.Lerp(a.Snore, b.Snore, t));
 }
 
 /// <summary>A short performance: the pose at each second, for <paramref name="Seconds"/>.</summary>
@@ -98,16 +104,88 @@ public static class MascotActs
         Bend = Keys(t, (0.4, 0), (0.6, -10), (0.9, 0), (1.16, 10), (1.4, 0)),
     });
 
+    /// <summary>Bounces from foot to foot and looks up: when does it start?</summary>
+    public static readonly MascotAct Waiting = new(3.4, (t, rest) => rest with
+    {
+        Hop = Leap(t, 0.15, 0.3, 11) + Leap(t, 0.55, 0.3, 11) + Leap(t, 0.95, 0.3, 11),
+        Turn = Keys(t, (0.1, 0), (0.3, -9), (0.45, -9), (0.7, 9), (0.85, 9), (1.1, -9), (1.25, -9), (1.5, 0)),
+        Stretch = Keys(t, (0, 1), (0.12, 0.93), (0.3, 1.04), (0.5, 0.94), (0.7, 1.04), (0.9, 0.94), (1.1, 1.04), (1.3, 0.93), (1.5, 1), (2.2, 1), (2.45, 1.06), (2.9, 0.92), (3.2, 1)),
+        LookX = Keys(t, (1.5, 0), (1.75, -14), (2.05, -14), (2.3, 0)),
+        LookY = Keys(t, (0.05, rest.LookY), (0.2, 0), (1.5, 0), (1.75, 5), (2.05, 5), (2.4, rest.LookY)),
+        Eyes = Blink(t, 1.6) * Blink(t, 2.8),
+    });
+
+    /// <summary>Ducks, comes up again, looks around, and jumps out laughing before it hides again.</summary>
+    public static readonly MascotAct Peeking = new(4.6, (t, rest) => rest with
+    {
+        Hop = Keys(t, (0.1, rest.Hop), (0.5, Hidden), (0.85, Hidden), (1.4, rest.Hop), (2.7, rest.Hop), (2.85, rest.Hop - 14), (3.1, 0), (3.7, 0), (4.2, rest.Hop)) + Leap(t, 3.05, 0.42, 26),
+        LookX = Keys(t, (1.4, 0), (1.6, -18), (1.95, -18), (2.2, 18), (2.5, 18), (2.7, 0)),
+        Stretch = Keys(t, (2.75, 1), (3.0, 1.12), (3.3, 1)) + Wobble(t, 3.47, -0.12, 3.2, 7),
+        Smile = Keys(t, (2.95, 0), (3.15, 1), (3.75, 1), (3.95, 0)),
+        Eyes = Blink(t, 1.5) * Blink(t, 2.3),
+    });
+
+    /// <summary>Breathes in its sleep, letters rising from its head.</summary>
+    public static readonly MascotAct Sleepy = new(5.4, (t, rest) => rest with
+    {
+        Stretch = 1 + (0.045 * Math.Sin(Math.Clamp(t / 5.1, 0, 1) * Math.Tau * 2)),
+        Bend = -8 * Math.Sin(Math.Clamp(t / 5.1, 0, 1) * Math.Tau),
+        Snore = t is > 0.4 and < 4.9 ? (t - 0.4) / 4.5 : 0,
+    });
+
     /// <summary>Clicked: pressed flat like jelly, wobbles and laughs.</summary>
-    public static readonly MascotAct Poked = new(1.5, (t, rest) => rest with
+    public static readonly MascotAct Poked = new(1.5, (t, rest) => Awake(rest) with
     {
         Stretch = Keys(t, (0, 1), (0.1, 0.74), (0.24, 1)) + Wobble(t, 0.24, 0.14, 3.6, 4.5),
         Bend = Wobble(t, 0.1, 16, 2.8, 3.5),
         Smile = Math.Max(rest.Smile, Keys(t, (0.04, 0), (0.14, 1), (1.0, 1), (1.2, 0))),
     });
 
+    /// <summary>Clicked: turns a somersault.</summary>
+    public static readonly MascotAct Somersault = new(1.6, (t, rest) => Awake(rest) with
+    {
+        Hop = Math.Max(rest.Hop, 0) + Leap(t, 0.16, 0.6, 46),
+        // Once round is where it started.
+        Turn = t < 0.76 ? rest.Turn + Keys(t, (0.16, 0), (0.76, 360)) : rest.Turn,
+        Stretch = Keys(t, (0, 1), (0.14, 0.8), (0.3, 1.06), (0.76, 1)) + Wobble(t, 0.76, -0.15, 3.2, 5.5),
+        Smile = Math.Max(rest.Smile, Keys(t, (0.05, 0), (0.18, 1), (1.15, 1), (1.32, 0))),
+    });
+
+    /// <summary>Clicked: jumps in surprise, eyes wide, then blinks it away.</summary>
+    public static readonly MascotAct Startled = new(1.8, (t, rest) => Awake(rest) with
+    {
+        Hop = Leap(t, 0.05, 0.34, 22),
+        Stretch = Keys(t, (0, 1), (0.12, 1.14), (0.34, 1.04), (1.0, 1)) + Wobble(t, 0.39, -0.07, 4, 5),
+        Smile = 0,
+        LookX = Keys(t, (0, rest.LookX), (0.1, 0), (1.3, 0), (1.5, rest.LookX)),
+        Eyes = Keys(t, (0, 1), (0.1, 1.28), (0.8, 1.28), (0.95, 1)) * Blink(t, 1.0) * Blink(t, 1.3),
+    });
+
+    /// <summary>Clicked while peeking: ducks, and dares to look again only after a while.</summary>
+    public static readonly MascotAct Duck = new(2.4, (t, rest) => rest with
+    {
+        Hop = Keys(t, (0, rest.Hop), (0.36, Hidden), (1.2, Hidden), (2.1, rest.Hop)),
+        LookX = Keys(t, (1.4, 0), (1.7, -10), (1.9, -10), (2.1, 0)),
+    });
+
+    /// <summary>Clicked again and again: its eyes go round and it sways.</summary>
+    public static readonly MascotAct Dizzy = new(3.2, (t, rest) => Awake(rest) with
+    {
+        LookX = Envelope(t, 0, 2.9) * 15 * Math.Sin(t * Math.Tau * 1.5),
+        LookY = Envelope(t, 0, 2.9) * 10 * Math.Cos(t * Math.Tau * 1.5),
+        Turn = rest.Turn + (Envelope(t, 0, 2.9) * 13 * Math.Sin(t * Math.Tau * 0.75)),
+        Bend = Envelope(t, 0, 2.9) * 26 * Math.Sin((t * Math.Tau * 0.75) - 0.9),
+        Smile = 0,
+        Eyes = Keys(t, (0, 1), (0.3, 0.8), (2.5, 0.8), (2.6, 1)) * Blink(t, 2.75),
+    });
+
+    /// <summary>Low enough that nothing shows above the ground.</summary>
+    private const double Hidden = -200;
+
     /// <summary>Just a blink, between performances.</summary>
     public static readonly MascotAct Blinks = new(0.4, (t, rest) => rest with { Eyes = Blink(t, 0.13) });
+
+    private static MascotPose Awake(MascotPose rest) => rest with { Sleep = 0, Snore = 0 };
 
     /// <summary>The value between the two nearest keys, eased in and out.</summary>
     private static double Keys(double t, params ReadOnlySpan<(double Time, double Value)> keys)

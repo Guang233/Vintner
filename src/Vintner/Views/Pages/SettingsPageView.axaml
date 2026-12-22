@@ -9,6 +9,7 @@
              xmlns:anim="using:Vintner.Animation"
              xmlns:controls="using:Vintner.Controls"
              xmlns:loc="using:Vintner.Localization"
+             xmlns:services="using:Vintner.Services"
              xmlns:storage="using:Vintner.Core.Storage"
              xmlns:mi="using:Material.Icons.Avalonia"
              xmlns:vm="using:Vintner.ViewModels"
@@ -16,6 +17,23 @@
              xmlns:views="using:Vintner.Views.Pages"
              x:Class="Vintner.Views.Pages.SettingsPageView"
              x:DataType="pages:SettingsPageViewModel">
+
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <!-- The wine on the about page keeps the mascot's color family, whatever the accent. -->
+            <SolidColorBrush x:Key="AboutOnWine" Color="#FFF3EE" />
+            <ResourceDictionary.ThemeDictionaries>
+                <ResourceDictionary x:Key="Light">
+                    <SolidColorBrush x:Key="AboutWineBack" Color="#D9A3B8" />
+                    <SolidColorBrush x:Key="AboutWineFront" Color="#6B1F3F" />
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="Dark">
+                    <SolidColorBrush x:Key="AboutWineBack" Color="#5A2339" />
+                    <SolidColorBrush x:Key="AboutWineFront" Color="#7A2748" />
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
 
     <UserControl.Styles>
         <Style Selector="TextBlock.GroupLabel">
@@ -549,52 +567,110 @@
                     </StackPanel>
 
                     <!-- ================= About ================= -->
-                    <StackPanel Classes="Group" IsVisible="{Binding SelectedCategory, Converter={x:Static views:SettingsPageView.IsCategory}, ConverterParameter=about}">
-                        <TextBlock Classes="GroupLabel" Text="{loc:Loc Settings.About}" />
-                        <controls:Island Classes="Group">
-                            <StackPanel>
-                                <Grid Classes="SettingRow" ColumnDefinitions="*,Auto">
-                                    <TextBlock Classes="RowTitle" Text="{loc:Loc Settings.About.Version}" />
-                                    <TextBlock Grid.Column="1" Classes="Callout Secondary" Text="{Binding Version}" FontFeatures="tnum" />
-                                </Grid>
-                                <Grid Classes="SettingRow" ColumnDefinitions="*,Auto">
-                                    <StackPanel>
-                                        <TextBlock Classes="RowTitle" Text="{loc:Loc Settings.About.License}" />
-                                        <TextBlock Classes="Hint" Text="{loc:Loc Settings.About.License.Hint}" />
+                    <StackPanel IsVisible="{Binding SelectedCategory, Converter={x:Static views:SettingsPageView.IsCategory}, ConverterParameter=about}">
+                        <!-- The mascot floats between two layers of wine; the name is written on the wine. -->
+                        <controls:Island Padding="0" Margin="0,0,0,24">
+                            <Border CornerRadius="22" ClipToBounds="True">
+                                <controls:WineHero Height="312">
+                                    <controls:WineWave Fill="{DynamicResource AboutWineBack}" Level="142" Swell="7" Length="520" Speed="-0.7" Shift="1.2" />
+                                    <controls:Mascot Mood="Hello" Width="136" Height="136" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,42,0,0" />
+                                    <controls:WineWave Fill="{DynamicResource AboutWineFront}" Level="160" Swell="5" Length="430" Speed="0.9" />
+                                    <StackPanel VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="24,0,24,26" Spacing="2">
+                                        <TextBlock Text="Vintner" FontSize="34" FontWeight="Bold" LetterSpacing="-0.6" Foreground="{StaticResource AboutOnWine}" HorizontalAlignment="Center" />
+                                        <TextBlock Text="{loc:Loc Settings.About.Tagline}" FontSize="14" Foreground="{StaticResource AboutOnWine}" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" />
+                                        <TextBlock Text="{Binding VersionText}" FontSize="12" FontFeatures="tnum" Foreground="{StaticResource AboutOnWine}" Opacity="0.75" HorizontalAlignment="Center" Margin="0,8,0,0" />
                                     </StackPanel>
-                                    <StackPanel Grid.Column="1" Classes="Actions" Orientation="Horizontal" Spacing="4">
-                                        <Button Classes="Small" Content="{loc:Loc Settings.About.License.Read}"
-                                                Command="{Binding OpenUrlCommand}" CommandParameter="https://www.gnu.org/licenses/gpl-3.0.html" />
-                                        <Button Classes="Small" Content="{loc:Loc Settings.About.Source}"
-                                                Command="{Binding OpenUrlCommand}" CommandParameter="https://github.com/Guang233/Vintner" />
-                                    </StackPanel>
-                                </Grid>
-                                <Grid Classes="SettingRow" ColumnDefinitions="*,Auto">
-                                    <StackPanel>
-                                        <TextBlock Classes="RowTitle" Text="{loc:Loc Settings.About.DataDirectory}" />
-                                        <SelectableTextBlock Classes="Hint" Text="{Binding Paths.DataDirectory}" />
-                                    </StackPanel>
-                                    <Button Grid.Column="1" Classes="Small" Content="{loc:Loc Common.Open}"
-                                            Command="{Binding OpenFolderCommand}" CommandParameter="{Binding Paths.DataDirectory}" />
-                                </Grid>
-                                <Grid Classes="SettingRow" ColumnDefinitions="*,Auto">
-                                    <StackPanel>
-                                        <TextBlock Classes="RowTitle" Text="{loc:Loc Settings.About.ConfigDirectory}" />
-                                        <SelectableTextBlock Classes="Hint" Text="{Binding Paths.ConfigDirectory}" />
-                                    </StackPanel>
-                                    <Button Grid.Column="1" Classes="Small" Content="{loc:Loc Common.Open}"
-                                            Command="{Binding OpenFolderCommand}" CommandParameter="{Binding Paths.ConfigDirectory}" />
-                                </Grid>
-                                <Grid Classes="SettingRow" ColumnDefinitions="*,Auto">
-                                    <StackPanel>
-                                        <TextBlock Classes="RowTitle" Text="{loc:Loc Settings.About.LogsDirectory}" />
-                                        <SelectableTextBlock Classes="Hint" Text="{Binding Paths.LogsDirectory}" />
-                                    </StackPanel>
-                                    <Button Grid.Column="1" Classes="Small" Content="{loc:Loc Common.Open}"
-                                            Command="{Binding OpenFolderCommand}" CommandParameter="{Binding Paths.LogsDirectory}" />
-                                </Grid>
-                            </StackPanel>
+                                </controls:WineHero>
+                            </Border>
                         </controls:Island>
+
+                        <StackPanel Classes="Group">
+                            <controls:Island Classes="Group">
+                                <StackPanel>
+                                    <Grid Classes="SettingRow" ColumnDefinitions="*,Auto">
+                                        <StackPanel>
+                                            <TextBlock Classes="RowTitle" Text="{loc:Loc Settings.About.Feedback}" />
+                                            <TextBlock Classes="Hint" Text="{loc:Loc Settings.About.Feedback.Hint}" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="1" Classes="Actions" Orientation="Horizontal" Spacing="4">
+                                            <Button Classes="Small" Content="{loc:Loc Settings.About.CopySystem}" Command="{Binding CopySystemInfoCommand}"
+                                                    ToolTip.Tip="{Binding SystemSummary}" />
+                                            <Button Classes="Small" Content="{loc:Loc Settings.About.Report}"
+                                                    Command="{Binding OpenUrlCommand}" CommandParameter="https://github.com/Guang233/Vintner/issues" />
+                                        </StackPanel>
+                                    </Grid>
+                                    <Grid Classes="SettingRow" ColumnDefinitions="*,Auto">
+                                        <StackPanel>
+                                            <TextBlock Classes="RowTitle" Text="{loc:Loc Settings.About.License}" />
+                                            <TextBlock Classes="Hint" Text="{loc:Loc Settings.About.License.Hint}" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="1" Classes="Actions" Orientation="Horizontal" Spacing="4">
+                                            <Button Classes="Small" Content="{loc:Loc Settings.About.License.Read}"
+                                                    Command="{Binding OpenUrlCommand}" CommandParameter="https://www.gnu.org/licenses/gpl-3.0.html" />
+                                            <Button Classes="Small" Content="{loc:Loc Settings.About.Source}"
+                                                    Command="{Binding OpenUrlCommand}" CommandParameter="https://github.com/Guang233/Vintner" />
+                                        </StackPanel>
+                                    </Grid>
+                                </StackPanel>
+                            </controls:Island>
+                        </StackPanel>
+
+                        <StackPanel Classes="Group">
+                            <TextBlock Classes="GroupLabel" Text="{loc:Loc Settings.About.Folders}" />
+                            <controls:Island Classes="Group">
+                                <StackPanel>
+                                    <Grid Classes="SettingRow" ColumnDefinitions="*,Auto">
+                                        <StackPanel>
+                                            <TextBlock Classes="RowTitle" Text="{loc:Loc Settings.About.DataDirectory}" />
+                                            <SelectableTextBlock Classes="Hint" Text="{Binding Paths.DataDirectory}" />
+                                        </StackPanel>
+                                        <Button Grid.Column="1" Classes="Small" Content="{loc:Loc Common.Open}"
+                                                Command="{Binding OpenFolderCommand}" CommandParameter="{Binding Paths.DataDirectory}" />
+                                </Grid>
+                                        <Grid Classes="SettingRow" ColumnDefinitions="*,Auto">
+                                        <StackPanel>
+                                            <TextBlock Classes="RowTitle" Text="{loc:Loc Settings.About.ConfigDirectory}" />
+                                            <SelectableTextBlock Classes="Hint" Text="{Binding Paths.ConfigDirectory}" />
+                                        </StackPanel>
+                                        <Button Grid.Column="1" Classes="Small" Content="{loc:Loc Common.Open}"
+                                                Command="{Binding OpenFolderCommand}" CommandParameter="{Binding Paths.ConfigDirectory}" />
+                                </Grid>
+                                        <Grid Classes="SettingRow" ColumnDefinitions="*,Auto">
+                                        <StackPanel>
+                                            <TextBlock Classes="RowTitle" Text="{loc:Loc Settings.About.LogsDirectory}" />
+                                            <SelectableTextBlock Classes="Hint" Text="{Binding Paths.LogsDirectory}" />
+                                        </StackPanel>
+                                        <Button Grid.Column="1" Classes="Small" Content="{loc:Loc Common.Open}"
+                                                Command="{Binding OpenFolderCommand}" CommandParameter="{Binding Paths.LogsDirectory}" />
+                                </Grid>
+                                </StackPanel>
+                            </controls:Island>
+                        </StackPanel>
+
+                        <StackPanel Classes="Group">
+                            <TextBlock Classes="GroupLabel" Text="{loc:Loc Settings.About.Credits}" />
+                            <controls:Island Padding="8">
+                                <ItemsControl ItemsSource="{x:Static services:OpenSourceCredits.All}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <controls:AdaptiveGrid MinItemWidth="260" MaxColumns="2" Spacing="4" RowSpacing="0" />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="services:Credit">
+                                            <Button Classes="Ghost" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="12,0"
+                                                    AutomationProperties.Name="{Binding Name}" ToolTip.Tip="{Binding Url}"
+                                                    Command="{Binding $parent[ItemsControl].((pages:SettingsPageViewModel)DataContext).OpenUrlCommand}" CommandParameter="{Binding Url}">
+                                                <Grid ColumnDefinitions="*,Auto">
+                                                    <TextBlock Text="{Binding Name}" FontSize="13" FontWeight="Medium" Foreground="{DynamicResource VtTextPrimary}" TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock Grid.Column="1" Text="{Binding License}" FontSize="12" FontWeight="Normal" Foreground="{DynamicResource VtTextTertiary}" VerticalAlignment="Center" />
+                                                </Grid>
+                                            </Button>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </controls:Island>
+                        </StackPanel>
                     </StackPanel>
 
                     <!-- ================= Developer (debug builds only) ================= -->
@@ -607,12 +683,15 @@
                         </StackPanel>
                         <TextBlock Classes="GroupLabel" Text="{loc:Loc Settings.Developer.Mascot}" Margin="4,20,0,8" />
                         <controls:Island Padding="24">
-                            <StackPanel Orientation="Horizontal" Spacing="24" HorizontalAlignment="Center">
+                            <WrapPanel HorizontalAlignment="Center" ItemSpacing="24" LineSpacing="24">
                                 <controls:Mascot Mood="Hello" Width="112" Height="112" />
                                 <controls:Mascot Mood="Curious" Width="112" Height="112" />
                                 <controls:Mascot Mood="Searching" Width="112" Height="112" />
                                 <controls:Mascot Mood="Happy" Width="112" Height="112" />
-                            </StackPanel>
+                                <controls:Mascot Mood="Waiting" Width="112" Height="112" />
+                                <controls:Mascot Mood="Peeking" Width="112" Height="112" />
+                                <controls:Mascot Mood="Sleepy" Width="112" Height="112" />
+                            </WrapPanel>
                         </controls:Island>
                     </StackPanel>
                 </StackPanel>

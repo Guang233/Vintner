@@ -2,24 +2,20 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Interactivity;
-using Material.Icons;
 using Vintner.Animation;
 
 namespace Vintner.Controls;
 
 /// <summary>
-/// Centered icon + title + description, with optional actions as content.
-/// Used for empty pages and "coming soon" placeholders. Each time it appears, the badge pops
-/// up first and the text and actions follow, so the eye lands on the icon, then reads.
+/// The mascot, a title and a description, with optional actions as content, for empty pages.
+/// Each time it appears, the mascot pops up first and the text and actions follow, so the eye
+/// lands on it, then reads.
 /// </summary>
 public class EmptyState : ContentControl
 {
-    private Visual? _badge;
+    private Visual? _mascot;
     private Visual? _text;
     private Visual? _actions;
-
-    public static readonly StyledProperty<MaterialIconKind> IconProperty =
-        AvaloniaProperty.Register<EmptyState, MaterialIconKind>(nameof(Icon), MaterialIconKind.InformationOutline);
 
     public static readonly StyledProperty<string?> TitleProperty =
         AvaloniaProperty.Register<EmptyState, string?>(nameof(Title));
@@ -27,20 +23,14 @@ public class EmptyState : ContentControl
     public static readonly StyledProperty<string?> DescriptionProperty =
         AvaloniaProperty.Register<EmptyState, string?>(nameof(Description));
 
-    /// <summary>Shows the mascot instead of the icon.</summary>
-    public static readonly StyledProperty<MascotMood?> MascotProperty =
-        AvaloniaProperty.Register<EmptyState, MascotMood?>(nameof(Mascot));
+    /// <summary>What the mascot is doing.</summary>
+    public static readonly StyledProperty<MascotMood> MascotProperty =
+        AvaloniaProperty.Register<EmptyState, MascotMood>(nameof(Mascot));
 
-    public MascotMood? Mascot
+    public MascotMood Mascot
     {
         get => GetValue(MascotProperty);
         set => SetValue(MascotProperty, value);
-    }
-
-    public MaterialIconKind Icon
-    {
-        get => GetValue(IconProperty);
-        set => SetValue(IconProperty, value);
     }
 
     public string? Title
@@ -58,10 +48,10 @@ public class EmptyState : ContentControl
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
         base.OnApplyTemplate(e);
-        _badge = e.NameScope.Find<Visual>("PART_Badge");
-        if (Mascot is { } mood && e.NameScope.Find<Mascot>("PART_Mascot") is { } mascot)
+        if (e.NameScope.Find<Mascot>("PART_Mascot") is { } mascot)
         {
-            mascot.Mood = mood;
+            mascot.Mood = Mascot;
+            _mascot = mascot;
         }
 
         _text = e.NameScope.Find<Visual>("PART_Text");
@@ -85,12 +75,12 @@ public class EmptyState : ContentControl
 
     private void Play()
     {
-        if (_badge is null || _text is null || _actions is null)
+        if (_mascot is null || _text is null || _actions is null)
         {
             return;
         }
 
-        Choreo.Enter(_badge, Moves.EmptyIcon);
+        Choreo.Enter(_mascot, Moves.EmptyIcon);
         Choreo.Enter(_text, Moves.EmptyText, Moves.EmptyTextDelay);
         Choreo.Enter(_actions, Moves.EmptyText, Moves.EmptyTextDelay * 2);
     }

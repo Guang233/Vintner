@@ -154,7 +154,7 @@
 
             <Panel anim:Reveal.Key="{Binding Section}">
                 <StackPanel IsVisible="{Binding ShowNotFound}" VerticalAlignment="Center" Spacing="16" Margin="0,0,0,48">
-                    <controls:EmptyState Icon="Steam" Title="{loc:Loc Steam.NotFound.Title}" Description="{loc:Loc Steam.NotFound.Description}" />
+                    <controls:EmptyState Mascot="Searching" Title="{loc:Loc Steam.NotFound.Title}" Description="{loc:Loc Steam.NotFound.Description}" />
                     <Button Command="{Binding ChooseRootCommand}" HorizontalAlignment="Center">
                         <StackPanel Orientation="Horizontal" Spacing="6">
                             <mi:MaterialIcon Kind="FolderSearchOutline" />
@@ -162,10 +162,10 @@
                         </StackPanel>
                     </Button>
                 </StackPanel>
-                <controls:EmptyState IsVisible="{Binding ShowEmpty}" Icon="Steam"
+                <controls:EmptyState IsVisible="{Binding ShowEmpty}" Mascot="Peeking"
                                      Title="{loc:Loc Steam.Empty.Title}"
                                      Description="{loc:Loc Steam.Empty.Description}" />
-                <controls:EmptyState Icon="Steam" Title="{loc:Loc Steam.Shortcuts.Empty}"
+                <controls:EmptyState Mascot="Curious" Title="{loc:Loc Steam.Shortcuts.Empty}"
                                      Description="{loc:Loc Steam.Shortcuts.Empty.Description}">
                     <controls:EmptyState.IsVisible>
                         <MultiBinding Converter="{x:Static BoolConverters.And}">

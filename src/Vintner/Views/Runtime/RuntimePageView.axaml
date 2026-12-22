@@ -166,7 +166,7 @@
                                         <mi:MaterialIcon Kind="FolderPlusOutline" />
                                     </Button>
                                 </Grid>
-                                <controls:EmptyState IsVisible="{Binding !HasRunners}" Icon="GlassWine" MinHeight="200"
+                                <controls:EmptyState IsVisible="{Binding !HasRunners}" Mascot="Waiting" MinHeight="260"
                                                      Title="{loc:Loc Runtime.NoRunners.Title}"
                                                      Description="{loc:Loc Runtime.NoRunners.Description}" />
                                 <ItemsControl ItemsSource="{Binding Installed}">
@@ -355,7 +355,7 @@
                             </Button>
                         </Grid>
 
-                        <controls:EmptyState IsVisible="{Binding !HasPrefixes}" Icon="BottleWineOutline" MinHeight="220"
+                        <controls:EmptyState IsVisible="{Binding !HasPrefixes}" Mascot="Peeking" MinHeight="280"
                                              Title="{loc:Loc Runtime.NoPrefixes.Title}"
                                              Description="{loc:Loc Runtime.NoPrefixes.Description}" />
 
@@ -433,7 +433,7 @@
                                 </Button>
                             </Grid>
 
-                            <controls:EmptyState IsVisible="{Binding !HasUserTemplates}" Icon="FileCogOutline" MinHeight="160"
+                            <controls:EmptyState IsVisible="{Binding !HasUserTemplates}" Mascot="Curious" MinHeight="280"
                                                  Title="{loc:Loc Runtime.NoTemplates.Title}"
                                                  Description="{loc:Loc Runtime.NoTemplates.Description}" />
 

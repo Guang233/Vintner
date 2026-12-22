@@ -761,6 +761,28 @@ public sealed partial class SettingsPageViewModel : PageViewModel
         typeof(SettingsPageViewModel).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion
             .Split('+')[0] ?? "0.0.0";
 
+    /// <summary>With the commit it was built from: test builds share a version number.</summary>
+    public string VersionText
+    {
+        get
+        {
+            var hash = Core.Diagnostics.SystemInfo.VersionOf(typeof(SettingsPageViewModel).Assembly).Split('+').ElementAtOrDefault(1);
+            return hash is null
+                ? Format.Text("Settings.About.VersionText", ("version", Version))
+                : Format.Text("Settings.About.VersionBuild", ("version", Version), ("build", hash[..Math.Min(7, hash.Length)]));
+        }
+    }
+
+    /// <summary>What a bug report needs to name; no paths and no personal data.</summary>
+    public string SystemSummary { get; } = Core.Diagnostics.SystemInfo.Summary();
+
+    [RelayCommand]
+    private async Task CopySystemInfo()
+    {
+        await UiShell.CopyAsync(SystemSummary);
+        _shell.Success(Localizer.Instance["Settings.About.CopySystem.Done"]);
+    }
+
 #if DEBUG
     public static bool IsDeveloperMode => true;
 #else

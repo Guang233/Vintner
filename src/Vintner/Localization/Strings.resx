@@ -3231,4 +3231,34 @@
   <data name="Settings.Developer.Mascot" xml:space="preserve">
     <value>Mascot</value>
   </data>
+  <data name="Settings.About.Tagline" xml:space="preserve">
+    <value>A cellar for your games</value>
+  </data>
+  <data name="Settings.About.VersionText" xml:space="preserve">
+    <value>Version {version}</value>
+  </data>
+  <data name="Settings.About.VersionBuild" xml:space="preserve">
+    <value>Version {version}, build {build}</value>
+  </data>
+  <data name="Settings.About.Feedback" xml:space="preserve">
+    <value>Feedback</value>
+  </data>
+  <data name="Settings.About.Feedback.Hint" xml:space="preserve">
+    <value>Include the version and system information with a report. It contains no folder paths or account details.</value>
+  </data>
+  <data name="Settings.About.CopySystem" xml:space="preserve">
+    <value>Copy system information</value>
+  </data>
+  <data name="Settings.About.CopySystem.Done" xml:space="preserve">
+    <value>System information copied.</value>
+  </data>
+  <data name="Settings.About.Report" xml:space="preserve">
+    <value>Report on GitHub</value>
+  </data>
+  <data name="Settings.About.Folders" xml:space="preserve">
+    <value>Folders</value>
+  </data>
+  <data name="Settings.About.Credits" xml:space="preserve">
+    <value>Built with open source</value>
+  </data>
 </root>

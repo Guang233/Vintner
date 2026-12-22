@@ -10,10 +10,16 @@ public static class SystemInfo
 {
     private static readonly string[] SessionVariables = ["XDG_SESSION_TYPE", "XDG_CURRENT_DESKTOP", "LANG"];
 
-    public static string Version =>
-        Assembly.GetEntryAssembly()?.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion
-        ?? Assembly.GetEntryAssembly()?.GetName().Version?.ToString()
-        ?? "unknown";
+    public static string Version => Assembly.GetEntryAssembly() is { } entry ? VersionOf(entry) : "unknown";
+
+    /// <summary>E.g. <c>0.1.0+859e309…</c>, with the commit it was built from.</summary>
+    public static string VersionOf(Assembly assembly)
+    {
+        ArgumentNullException.ThrowIfNull(assembly);
+        return assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion
+            ?? assembly.GetName().Version?.ToString()
+            ?? "unknown";
+    }
 
     public static IReadOnlyList<(string Name, string Value)> Collect(IAppPaths paths)
     {

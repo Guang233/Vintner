@@ -37,7 +37,7 @@
         </DockPanel>
 
         <StackPanel Grid.Row="1" IsVisible="{Binding IsEmpty}" Spacing="8" Margin="0,16,0,20" HorizontalAlignment="Center">
-            <mi:MaterialIcon Kind="CheckAll" Width="24" Height="24" Foreground="{DynamicResource VtTextTertiary}" />
+            <controls:Mascot Mood="Sleepy" Width="80" Height="80" />
             <TextBlock Classes="Callout Tertiary" Text="{loc:Loc Tasks.Empty}" HorizontalAlignment="Center" />
         </StackPanel>
 

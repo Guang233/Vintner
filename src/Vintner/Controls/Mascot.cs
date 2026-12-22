@@ -24,6 +24,15 @@ public enum MascotMood
 
     /// <summary>Eyes closed with joy: done.</summary>
     Happy,
+
+    /// <summary>Looks up, impatient: something is needed before it can start.</summary>
+    Waiting,
+
+    /// <summary>Only its eyes show above the ground: nothing here but itself.</summary>
+    Peeking,
+
+    /// <summary>Asleep: nothing has happened for a while.</summary>
+    Sleepy,
 }
 
 /// <summary>
@@ -65,6 +74,9 @@ public sealed class Mascot : Control
     private TimeSpan? _lastFrame;
     private bool _frameRequested;
     private int _rests;
+    private int _pokes;
+    private int _quickPokes;
+    private long _lastPoke;
 
     public Mascot()
     {
@@ -86,6 +98,8 @@ public sealed class Mascot : Control
         set => SetPose(value);
     }
 
+    internal MascotAct? Act => _act;
+
     internal bool IsPerforming => _act is not null;
 
     private bool CanMove => IsEffectivelyVisible && TopLevel.GetTopLevel(this) is not null && !Motion.Reduced && !Choreo.IsInstant(this);
@@ -96,6 +110,9 @@ public sealed class Mascot : Control
         MascotMood.Curious => new MascotPose(Turn: -12),
         MascotMood.Searching => new MascotPose(LookX: 18),
         MascotMood.Happy => new MascotPose(Smile: 1),
+        MascotMood.Waiting => new MascotPose(LookY: -9),
+        MascotMood.Peeking => new MascotPose(Hop: -46),
+        MascotMood.Sleepy => new MascotPose(Sleep: 1),
         _ => MascotPose.Upright,
     };
 
@@ -104,6 +121,9 @@ public sealed class Mascot : Control
         MascotMood.Curious => MascotActs.Curious,
         MascotMood.Searching => MascotActs.Searching,
         MascotMood.Happy => MascotActs.Happy,
+        MascotMood.Waiting => MascotActs.Waiting,
+        MascotMood.Peeking => MascotActs.Peeking,
+        MascotMood.Sleepy => MascotActs.Sleepy,
         _ => MascotActs.Hello,
     };
 
@@ -118,8 +138,11 @@ public sealed class Mascot : Control
             * Matrix.CreateScale(scale, scale)
             * Matrix.CreateTranslation(Bounds.Width / 2, Bounds.Height / 2)))
         {
+            var brush = ActualThemeVariant == ThemeVariant.Dark ? DarkBody : LightBody;
+            using DrawingContext.PushedState? hidden = pose.Hop < 0 ? HideBelowGround(context, pose, brush) : null;
             var body = BodyOf(pose);
-            context.DrawGeometry(ActualThemeVariant == ThemeVariant.Dark ? DarkBody : LightBody, null, body);
+            context.DrawGeometry(brush, null, body);
+            DrawSnore(context, pose, brush);
             DrawEye(context, pose, 97);
             DrawEye(context, pose, 159);
 
@@ -178,10 +201,33 @@ public sealed class Mascot : Control
     protected override void OnPointerPressed(PointerPressedEventArgs e)
     {
         base.OnPointerPressed(e);
-        if (CanMove && e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+        if (CanMove && _act != MascotActs.Dizzy && e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
         {
-            Play(MascotActs.Poked);
+            Play(NextReaction());
         }
+    }
+
+    private MascotAct NextReaction()
+    {
+        var now = Environment.TickCount64;
+        _quickPokes = now - _lastPoke < 700 ? _quickPokes + 1 : 1;
+        _lastPoke = now;
+        if (_quickPokes >= 5)
+        {
+            return MascotActs.Dizzy;
+        }
+
+        return Mood switch
+        {
+            MascotMood.Peeking => MascotActs.Duck,
+            MascotMood.Sleepy => MascotActs.Startled,
+            _ => (_pokes++ % 3) switch
+            {
+                0 => MascotActs.Poked,
+                1 => MascotActs.Somersault,
+                _ => MascotActs.Startled,
+            },
+        };
     }
 
     private void Appear()
@@ -226,7 +272,7 @@ public sealed class Mascot : Control
         }
 
         _rests++;
-        Play(_rests % RestsPerAct == 0 ? ActOf(Mood) : MascotActs.Blinks);
+        Play(_rests % RestsPerAct == 0 || Mood == MascotMood.Sleepy ? ActOf(Mood) : MascotActs.Blinks);
     }
 
     private void RequestFrame()
@@ -275,12 +321,56 @@ public sealed class Mascot : Control
         }
     }
 
+    /// <summary>A line of ground, and nothing of the body under it.</summary>
+    private static DrawingContext.PushedState HideBelowGround(DrawingContext context, MascotPose pose, IBrush brush)
+    {
+        // The drawing is shifted by the hop; the ground is not.
+        var ground = Ground + pose.Hop;
+        using (context.PushOpacity(Math.Min(-pose.Hop / 30, 1) * 0.35))
+        {
+            context.DrawRectangle(brush, null, new RoundedRect(new Rect(Center - 104, ground, 208, 7), 3.5));
+        }
+
+        return context.PushClip(new Rect(-100, ground - 400, 456, 400));
+    }
+
+    private static void DrawSnore(DrawingContext context, MascotPose pose, IBrush brush)
+    {
+        // Three letters, one after the other, each larger and further away as it rises.
+        for (var i = 0; i < 3 && pose.Snore > 0; i++)
+        {
+            var rise = (pose.Snore * 2) - (i * 0.5);
+            if (rise is <= 0 or >= 1)
+            {
+                continue;
+            }
+
+            var size = 11 + (13 * rise);
+            var corner = new Point(170 + (62 * rise) + (5 * Math.Sin(rise * Math.Tau)), 66 - (84 * rise));
+            var letter = new StreamGeometry();
+            using (var path = letter.Open())
+            {
+                path.BeginFigure(corner, isFilled: false);
+                path.LineTo(corner + new Point(size, 0));
+                path.LineTo(corner + new Point(0, size));
+                path.LineTo(corner + new Point(size, size));
+                path.EndFigure(isClosed: false);
+            }
+
+            using (context.PushOpacity(Math.Sin(rise * Math.PI)))
+            {
+                context.DrawGeometry(null, new Pen(brush, 6, lineCap: PenLineCap.Round, lineJoin: PenLineJoin.Round), letter);
+            }
+        }
+    }
+
     private static void DrawEye(DrawingContext context, MascotPose pose, double x)
     {
         var center = Soft(pose, new Point(x + pose.LookX, 153 + pose.LookY));
-        if (pose.Smile > 0.5)
+        if (pose.Smile > 0.5 || pose.Sleep > 0.5)
         {
-            var rise = 24 * ((pose.Smile * 2) - 1);
+            // Arched with joy, or hanging in sleep.
+            var rise = pose.Smile > 0.5 ? 24 * ((pose.Smile * 2) - 1) : -16 * ((pose.Sleep * 2) - 1);
             var lid = new StreamGeometry();
             using (var path = lid.Open())
             {
@@ -293,8 +383,8 @@ public sealed class Mascot : Control
             return;
         }
 
-        var open = Math.Min(pose.Eyes, 1 - (pose.Smile * 2));
-        context.DrawEllipse(Eyes, null, center, 13, Math.Max(20.5 * open, 3.5));
+        var open = pose.Eyes * (1 - (Math.Max(pose.Smile, pose.Sleep) * 2));
+        context.DrawEllipse(Eyes, null, center, 13 * Math.Max(1, open), Math.Max(20.5 * open, 3.5));
     }
 
     private static StreamGeometry BodyOf(MascotPose pose)

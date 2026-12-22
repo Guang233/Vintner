@@ -3231,4 +3231,34 @@
   <data name="Settings.Developer.Mascot" xml:space="preserve">
     <value>小角色</value>
   </data>
+  <data name="Settings.About.Tagline" xml:space="preserve">
+    <value>你的游戏酒窖</value>
+  </data>
+  <data name="Settings.About.VersionText" xml:space="preserve">
+    <value>版本 {version}</value>
+  </data>
+  <data name="Settings.About.VersionBuild" xml:space="preserve">
+    <value>版本 {version}，构建 {build}</value>
+  </data>
+  <data name="Settings.About.Feedback" xml:space="preserve">
+    <value>反馈问题</value>
+  </data>
+  <data name="Settings.About.Feedback.Hint" xml:space="preserve">
+    <value>反馈时请附上版本与系统信息，其中不包含文件夹路径和账号信息。</value>
+  </data>
+  <data name="Settings.About.CopySystem" xml:space="preserve">
+    <value>复制系统信息</value>
+  </data>
+  <data name="Settings.About.CopySystem.Done" xml:space="preserve">
+    <value>已复制系统信息。</value>
+  </data>
+  <data name="Settings.About.Report" xml:space="preserve">
+    <value>在 GitHub 上反馈</value>
+  </data>
+  <data name="Settings.About.Folders" xml:space="preserve">
+    <value>文件夹</value>
+  </data>
+  <data name="Settings.About.Credits" xml:space="preserve">
+    <value>使用的开源项目</value>
+  </data>
 </root>

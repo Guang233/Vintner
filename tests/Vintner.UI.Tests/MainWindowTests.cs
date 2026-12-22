@@ -219,6 +219,10 @@ public sealed class MainWindowTests
         settings.ShowCategory("about");
         AppFixture.Pump();
         AppFixture.SaveScreenshot(window, "settings-about-light-zh");
+        await settings.CopySystemInfoCommand.ExecuteAsync(null);
+        window.GetVisualDescendants().OfType<TextBlock>().First(t => t.Text == "DiscUtils").BringIntoView();
+        AppFixture.Pump();
+        AppFixture.SaveScreenshot(window, "settings-about-credits-light-zh");
         AppFixture.Pump();
         Assert.Contains("数据目录", AppFixture.VisibleTexts(window));
         settings.ShowCategory("network");

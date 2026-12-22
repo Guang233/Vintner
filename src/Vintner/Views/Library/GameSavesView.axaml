@@ -38,7 +38,7 @@
                     <Button Grid.Column="1" Classes="Ghost Small" Command="{Binding DetectCommand}" Content="{loc:Loc Saves.Detect}" ToolTip.Tip="{loc:Loc Saves.Detect.Hint}" />
                     <Button Grid.Column="2" Classes="Ghost Small" Command="{Binding AddFolderCommand}" Content="{loc:Loc Saves.AddFolder}" />
                 </Grid>
-                <controls:EmptyState IsVisible="{Binding IsEmpty}" Icon="ContentSaveOutline" MinHeight="180"
+                <controls:EmptyState IsVisible="{Binding IsEmpty}" Mascot="Searching" MinHeight="260"
                                      Title="{loc:Loc Saves.Empty.Title}"
                                      Description="{loc:Loc Saves.Empty.Description}" />
                 <ItemsControl ItemsSource="{Binding Locations}">
