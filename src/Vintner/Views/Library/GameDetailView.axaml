@@ -690,7 +690,7 @@
                     <!-- The bar's own content: the whole cover, and in place of a logo (made for large sizes) the title as text. -->
                     <StackPanel x:Name="BarContent" Orientation="Horizontal" Spacing="14" Height="60" Margin="12,0,0,12" VerticalAlignment="Bottom" HorizontalAlignment="Left"
                                 Opacity="0" IsVisible="False" IsHitTestVisible="False">
-                        <Border Width="40" Height="60" CornerRadius="10" ClipToBounds="True" Background="{Binding Item.CoverBrush}">
+                        <Border x:Name="BarCover" Width="40" Height="60" CornerRadius="10" ClipToBounds="True" Background="{Binding Item.CoverBrush}">
                             <Panel>
                                 <TextBlock Text="{Binding Item.Initials}" FontSize="13" FontWeight="Bold" Foreground="White"
                                            HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding Item.ShowPlaceholder}" />

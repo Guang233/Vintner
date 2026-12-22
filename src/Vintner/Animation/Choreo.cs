@@ -104,11 +104,26 @@ public static class Choreo
         // The start state has to reach the screen before the transitions take it to rest.
         Dispatcher.UIThread.Post(() =>
         {
+            if (!States.TryGetValue(visual, out var current) || current != state)
+            {
+                return; // settled before it began
+            }
+
             visual.Transitions = transitions;
             visual.Opacity = 1;
             visual.RenderTransform = TransformOperations.Identity;
         }, DispatcherPriority.Render);
         state.Timer = DispatcherTimer.RunOnce(() => Finish(visual, state), length + TimeSpan.FromMilliseconds(50));
+    }
+
+    /// <summary>Ends the entrance playing on <paramref name="visual"/>, if any: it is at rest at once.</summary>
+    public static void Settle(Visual visual)
+    {
+        ArgumentNullException.ThrowIfNull(visual);
+        if (States.TryGetValue(visual, out var state))
+        {
+            Finish(visual, state);
+        }
     }
 
     /// <summary>What a visual had before its first entrance, to give back when the last one ends.</summary>

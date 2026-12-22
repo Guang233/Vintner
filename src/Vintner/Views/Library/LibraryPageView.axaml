@@ -79,7 +79,7 @@
 
     <Panel>
         <!-- ================= Library ================= -->
-        <Grid x:Name="LibraryRoot" RowDefinitions="Auto,Auto,*" Margin="32,18,20,0" IsVisible="{Binding !HasDetail}">
+        <Grid x:Name="LibraryRoot" RowDefinitions="Auto,Auto,*" Margin="32,18,20,0">
             <!-- Title and the toolbar island (Figma "Library v2"): search, sort, view and add. -->
             <controls:PageHeader LineHeight="{StaticResource VtHeaderHeight}" ControlsWidth="{StaticResource VtWindowControlsWidth}">
                 <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
@@ -232,7 +232,7 @@
                             <DataTemplate x:DataType="lib:GameItemViewModel">
                                 <Border Classes="Row" Height="64" Tapped="OnItemTapped" ContextMenu="{StaticResource GameMenu}">
                                 <Grid ColumnDefinitions="Auto,*,Auto,Auto,160,140,48">
-                                    <Border Width="36" Height="54" CornerRadius="6" Margin="8,0,16,0" ClipToBounds="True" Background="{Binding CoverBrush}">
+                                    <Border Classes="Cover" Width="36" Height="54" CornerRadius="6" Margin="8,0,16,0" ClipToBounds="True" Background="{Binding CoverBrush}">
                                         <Panel>
                                             <TextBlock Text="{Binding Initials}" FontSize="13" FontWeight="Bold" Foreground="White"
                                                        HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding ShowPlaceholder}" />
@@ -268,6 +268,9 @@
         </Grid>
 
         <!-- ================= Detail ================= -->
-        <ContentControl x:Name="DetailHost" Content="{Binding Detail}" IsVisible="{Binding HasDetail}" />
+        <ContentControl x:Name="DetailHost" Content="{Binding Detail}" />
+
+        <!-- The cover on its way between the two. -->
+        <controls:CoverFlight x:Name="Flight" />
     </Panel>
 </UserControl>

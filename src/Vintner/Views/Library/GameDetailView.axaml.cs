@@ -235,6 +235,31 @@ public partial class GameDetailView : UserControl
     private void UpdateTint() =>
         HeroTint.Background = _viewModel?.HeroImage is { } art ? ArtworkColor.Surface(ArtworkColor.Of(art)) : new SolidColorBrush(Colors.Black, 0.45);
 
+    /// <summary>What a cover flies to and from: the hero, or the small cover in it once it is a bar.</summary>
+    internal (Border Part, bool IsHero) FlightEnd => BarContent.Opacity > 0.5 ? (BarCover, false) : (Hero, true);
+
+    /// <summary>The hero comes as a flying cover (<see cref="Controls.CoverFlight"/>): it stays away until that is in its place.</summary>
+    internal void AwaitCover()
+    {
+        _awaitsCover = true;
+        Choreo.Settle(HeroArt);
+        Choreo.Settle(HeroTitle);
+        Hero.Opacity = 0;
+    }
+
+    /// <summary>The flying cover lies on the hero, which takes over; the title rises on it.</summary>
+    internal void CoverLanded()
+    {
+        if (_awaitsCover)
+        {
+            _awaitsCover = false;
+            Hero.Opacity = 1;
+            Choreo.Enter(HeroTitle, Moves.HeroTitle);
+        }
+    }
+
+    private bool _awaitsCover;
+
     // The artwork settles slowly from slightly enlarged; the title rises a beat later.
     private void PlayHero()
     {
@@ -278,7 +303,7 @@ public partial class GameDetailView : UserControl
             PlaceHero();
         }
 
-        if (e.PropertyName == nameof(GameDetailViewModel.HeroImage) && _viewModel?.HeroImage is not null)
+        if (e.PropertyName == nameof(GameDetailViewModel.HeroImage) && _viewModel?.HeroImage is not null && !_awaitsCover)
         {
             Choreo.Enter(HeroArt, Moves.HeroSettle);
         }

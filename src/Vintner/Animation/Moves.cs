@@ -41,6 +41,27 @@ public static class Moves
     public static Entrance LibraryReturn { get; } = new(new SpringCurve(0.40, 1.0), TimeSpan.FromMilliseconds(180),
         Scale: 1.012, Origin: new RelativePoint(0.5, 0, RelativeUnit.Relative));
 
+    /// <summary>
+    /// The clicked cover growing into the hero of its page, and back into its place in the library:
+    /// one object the eye can follow. Large at one end, so no bounce.
+    /// </summary>
+    public static SpringCurve CoverOpen { get; } = new(0.40, 1.0);
+
+    /// <summary>The way back is a little quicker: the user is done with the page.</summary>
+    public static SpringCurve CoverReturn { get; } = new(0.36, 1.0);
+
+    /// <summary>The flying picture giving way to the hero with its title and buttons.</summary>
+    public static TimeSpan CoverHandover { get; } = TimeSpan.FromMilliseconds(140);
+
+    /// <summary>The rest of the library leaving under a cover that has been opened.</summary>
+    public static TimeSpan LibraryLeave { get; } = TimeSpan.FromMilliseconds(130);
+
+    /// <summary>The page around a cover that flies: only fades, the cover is the movement.</summary>
+    public static Entrance AroundCover { get; } = new(new SpringCurve(0.40, 1.0), TimeSpan.FromMilliseconds(220));
+
+    /// <summary>The library is mostly gone before the page appears, so their texts do not mix.</summary>
+    public static TimeSpan AroundCoverDelay { get; } = TimeSpan.FromMilliseconds(80);
+
     /// <summary>Tab content (detail, runtime, Steam sections): slides 18 px in the direction of the tab, a quick, light spring.</summary>
     public static Entrance TabForward { get; } = new(new SpringCurve(0.34, 0.92), TimeSpan.FromMilliseconds(160), X: 18);
 

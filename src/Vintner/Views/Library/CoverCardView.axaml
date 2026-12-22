@@ -118,7 +118,7 @@
     <StackPanel Spacing="8">
         <Border Name="Lift" Width="{DynamicResource VtCoverWidth}" Height="{DynamicResource VtCoverHeight}" CornerRadius="14" RenderTransformOrigin="50%,50%"
                 Opacity="{Binding IsNotInstalled, Converter={x:Static views:CoverCardView.InstalledOpacity}}">
-            <Border CornerRadius="14" ClipToBounds="True" Background="{Binding CoverBrush}">
+            <Border Classes="Cover" CornerRadius="14" ClipToBounds="True" Background="{Binding CoverBrush}">
                 <Panel>
                     <TextBlock Text="{Binding Initials}" FontSize="56" FontWeight="Bold" Foreground="White" Opacity="0.85"
                                HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding ShowPlaceholder}" />
