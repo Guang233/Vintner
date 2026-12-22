@@ -46,7 +46,17 @@ Uninitialized ──首次启动/手动“准备”──► Initializing ──
 
 - 同类型内切换版本：允许；Proton 会在下次运行时自动升级 Prefix；
 - **降级检测**：比较 Prefix 的 `version` 文件（或 `LastRunnerId`）与目标版本，降级时警告“可能损坏 Prefix”，建议先备份；
-- 跨类型（Proton ↔ Wine）：不允许直接切换，提供“以新类型重建 Prefix 并迁移存档目录”（P2）。
+- 跨类型（Proton ↔ Wine）：两种 Prefix 不能混用。选择另一类型的运行器时询问是否切换 Prefix（`PrefixService.MoveToRunner`，后台任务）：
+  - 游戏已有该类型的独立 Prefix 时继续使用它，否则新建 `<标题> (Wine)` 或 `<标题> (Proton)`，沿用启动设置并重新应用原来的模板；
+  - 复制 Windows 用户文件夹（`users/<用户>` 与 `Public`）中的文件（`PrefixUserFiles`），跳过 `Temp` 与 `AppData/*/Microsoft`；目标已有同名文件时只有较新的才会替换，被替换的旧文件移到目标 Prefix 的 `vintner-replaced/<时间>/`；
+  - Wine 把“文档”等链接到真实的用户目录：写入时只新增、不替换；读取时只取另一个 Prefix 中已有的同名文件或文件夹；
+  - 共享 Prefix 中的文件可能属于其他游戏，不复制；winetricks 单独安装的依赖、图形组件与注册表中的游戏设置不迁移；
+  - 全部成功后游戏才改用新 Prefix，失败时删除未完成的新 Prefix；原 Prefix 始终保留，可在 Prefix 列表中直接切回；
+  - 游戏运行时不允许切换。
+
+### 3.3 Mono 与 Gecko 提示
+
+Wine 构建不含 Mono 或 Gecko 时，创建 Prefix 会弹窗询问是否下载。Vintner 创建 Wine Prefix 时对缺少的一项设置 `WINEDLLOVERRIDES=mscoree,mshtml=`（`WineAddons`），只作用于 `wineboot`；首次启动游戏前若 Prefix 尚不存在，也先这样创建。程序真正需要时 Wine 会再次询问。
 
 ## 4. 模板（FR-PFX-09）
 
@@ -184,7 +194,7 @@ galgame 在 Wine 下最常见的问题是缺少日文字体导致方块字或排
 
 ## 12. M2 实现状态
 
-已实现：默认独立 Prefix（记录在首次查看/启动时创建，目录 `<data>/prefixes/<游戏标题>`，`OwnerGameId` 记录归属，切到共享后再切回仍使用原目录）、共享 Prefix 的创建/分配/删除（有游戏使用时拒绝删除）、运行器切换（已创建的 Prefix 禁止跨 Proton/Wine 类型，降级只在启动日志中警告）、Prefix 工具（winecfg、regedit、taskmgr、control、uninstaller、运行任意 exe、打开 drive_c、`wineserver -k`）、winetricks（umu 模式使用 umu 自带，其余模式使用系统或下载的 winetricks，未初始化时先 `wineboot -u`）、`winetricks.log` 解析、区域设置（`LANG`/`LC_ALL` + `locale -a` 检查）、移除游戏时可选删除其 Prefix。
+已实现：默认独立 Prefix（记录在首次查看/启动时创建，目录 `<data>/prefixes/<游戏标题>`，`OwnerGameId` 记录归属，切到共享后再切回仍使用原目录）、共享 Prefix 的创建/分配/删除（有游戏使用时拒绝删除）、运行器切换（跨 Proton/Wine 类型时改用另一个 Prefix，见 §3.2，降级只在启动日志中警告）、Prefix 工具（winecfg、regedit、taskmgr、control、uninstaller、运行任意 exe、打开 drive_c、`wineserver -k`）、winetricks（umu 模式使用 umu 自带，其余模式使用系统或下载的 winetricks，未初始化时先 `wineboot -u`）、`winetricks.log` 解析、区域设置（`LANG`/`LC_ALL` + `locale -a` 检查）、移除游戏时可选删除其 Prefix。
 
 与设计的差异与遗留：
 

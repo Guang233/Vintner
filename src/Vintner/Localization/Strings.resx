@@ -3033,4 +3033,37 @@
   <data name="Settings.Saves.Keep.Hint" xml:space="preserve">
     <value>Per game. Manual and imported backups are never removed.</value>
   </data>
+  <data name="Prefix.Move.Title" xml:space="preserve">
+    <value>Use {runner}?</value>
+  </data>
+  <data name="Prefix.Move.Create" xml:space="preserve">
+    <value>This prefix was created for {from}, and {from} and {to} cannot share one. Vintner can create another prefix of this game for {to}. The current one is kept, and you can switch back at any time.</value>
+  </data>
+  <data name="Prefix.Move.Reuse" xml:space="preserve">
+    <value>This prefix was created for {from}, and {from} and {to} cannot share one. This game already has a prefix for {to} from earlier, which will be used again. The current one is kept.</value>
+  </data>
+  <data name="Prefix.Move.Files" xml:space="preserve">
+    <value>Saves and settings in the Windows user folders are copied along. Libraries installed with winetricks and settings a game keeps in the registry are not.</value>
+  </data>
+  <data name="Prefix.Move.SharedFiles" xml:space="preserve">
+    <value>The current prefix is shared with other games, so files in it are not copied. Saves in the game folder are not affected.</value>
+  </data>
+  <data name="Prefix.Move.Confirm" xml:space="preserve">
+    <value>Switch</value>
+  </data>
+  <data name="Prefix.Move.Queued" xml:space="preserve">
+    <value>Preparing the prefix. The game switches over when it is ready.</value>
+  </data>
+  <data name="Prefix.Error.GameRunning" xml:space="preserve">
+    <value>The game is running. Close it first.</value>
+  </data>
+  <data name="Runtime.Prefix.DedicatedOf" xml:space="preserve">
+    <value>Dedicated prefix for {type} (this game only)</value>
+  </data>
+  <data name="Task.MovePrefix" xml:space="preserve">
+    <value>Switch {game} to {runner}</value>
+  </data>
+  <data name="Prefix.Move.LinkedFiles" xml:space="preserve">
+    <value>Wine keeps Documents and similar folders in your own home folder. From there, only game folders that the other prefix already has are copied.</value>
+  </data>
 </root>

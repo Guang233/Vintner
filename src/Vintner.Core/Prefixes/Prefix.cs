@@ -70,6 +70,18 @@ public static class PrefixLayout
 
     public static string? DriveC(string path) => WinePrefix(path) is { } p ? System.IO.Path.Combine(p, "drive_c") : null;
 
+    /// <summary>The Windows user's folder: Proton's user is <c>steamuser</c>, Wine's has the name of the Linux user.</summary>
+    public static string? UserDirectory(string? driveC)
+    {
+        if (driveC is null || System.IO.Path.Combine(driveC, "users") is var users && !Directory.Exists(users))
+        {
+            return null;
+        }
+
+        return new[] { "steamuser", Environment.UserName }.Select(n => System.IO.Path.Combine(users, n)).FirstOrDefault(Directory.Exists)
+               ?? Directory.EnumerateDirectories(users).Order(StringComparer.Ordinal).FirstOrDefault(d => System.IO.Path.GetFileName(d) != "Public");
+    }
+
     /// <summary>Verbs recorded in <c>winetricks.log</c> (also written when winetricks runs outside Vintner).</summary>
     public static IReadOnlyList<string> InstalledVerbs(string path)
     {

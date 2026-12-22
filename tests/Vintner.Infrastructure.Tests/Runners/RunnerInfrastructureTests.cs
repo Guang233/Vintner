@@ -554,6 +554,173 @@ public sealed class RunnerAndPrefixServiceTests : IAsyncLifetime
         Assert.Empty((await Prefixes.GetAsync(prefix.Id, Ct))!.Components);
     }
 
+    /// <summary>A game in a Proton prefix with saves, and a fake Wine that creates prefixes.</summary>
+    private async Task<(Game Game, Prefix Proton, RunnerRef Wine)> AddProtonGameAsync(string wineScript = "mkdir -p \"$WINEPREFIX/drive_c/users/$(id -un)\"")
+    {
+        var (source, release) = await PublishGeProtonAsync();
+        await _services.GetRequiredService<RunnerInstaller>().InstallAsync(source, release, "x86_64", new FakeTaskContext());
+        AddFakeWine();
+        Runners.Refresh();
+        var wine = Runners.Runners.Single(r => r.Type == RunnerType.Wine);
+        await File.WriteAllTextAsync(wine.Executable, $"#!/bin/sh\n{wineScript}\necho \"$WINEDLLOVERRIDES $*\" >> \"$WINEPREFIX/calls.log\"\n", Ct);
+        var game = await Library.AddAsync(
+            new AddGameRequest { Title = "Eustia", Kind = GameKind.Translated, InstallDirectory = _temp.Path, MainExecutable = "game.exe" }, Ct);
+        var proton = await Prefixes.EnsureForGameAsync(game, Ct);
+        Assert.Equal(RunnerType.Proton, proton.RunnerType);
+        proton.Settings = proton.Settings with { Locale = "zh_CN.UTF-8" };
+        await Prefixes.UpdateAsync(proton, Ct);
+        Write(proton, "steamuser/AppData/Roaming/Game/save1.dat", "proton 1");
+        Write(proton, "steamuser/AppData/Local/Temp/junk.tmp", "junk");
+        return ((await Library.GetAsync(game.Id, Ct))!, proton, RunnerRef.Exact(wine.Id));
+    }
+
+    private static string Write(Prefix prefix, string file, string text, DateTime? time = null)
+    {
+        var path = Path.Combine(prefix.Path, "drive_c", "users", file);
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        File.WriteAllText(path, text);
+        if (time is { } at)
+        {
+            File.SetLastWriteTimeUtc(path, at);
+        }
+
+        return path;
+    }
+
+    [Fact]
+    public async Task Moving_to_wine_creates_a_prefix_with_the_saves_and_moving_back_uses_the_old_one()
+    {
+        Assert.SkipUnless(OperatingSystem.IsLinux(), "Runners are Linux-only.");
+        var (game, proton, wine) = await AddProtonGameAsync();
+        Assert.True(Prefixes.NeedsOtherPrefix(proton, wine));
+        Assert.False(Prefixes.NeedsOtherPrefix(proton, RunnerRef.Default));
+
+        await SucceedsAsync(Prefixes.MoveToRunner(game, proton, wine));
+
+        game = (await Library.GetAsync(game.Id, Ct))!;
+        var moved = (await Prefixes.GetAsync(game.PrefixId!.Value, Ct))!;
+        Assert.NotEqual(proton.Id, moved.Id);
+        Assert.Equal(RunnerType.Wine, moved.RunnerType);
+        Assert.Equal(wine.ToString(), moved.RunnerRef);
+        Assert.Equal("zh_CN.UTF-8", moved.Settings.Locale);
+        var user = Path.Combine(moved.Path, "drive_c", "users", Environment.UserName);
+        Assert.Equal("proton 1", await File.ReadAllTextAsync(Path.Combine(user, "AppData", "Roaming", "Game", "save1.dat"), Ct));
+        Assert.False(File.Exists(Path.Combine(user, "AppData", "Local", "Temp", "junk.tmp")));
+        Assert.Contains("wineboot -u", await File.ReadAllTextAsync(Path.Combine(moved.Path, "calls.log"), Ct), StringComparison.Ordinal);
+        Assert.True(Directory.Exists(proton.Path));
+
+        // "Default" is the default Wine there, not a wish for Proton.
+        Assert.False(Prefixes.NeedsOtherPrefix(moved, RunnerRef.Default));
+        await Prefixes.SetRunnerAsync(moved, RunnerRef.Default, Ct);
+
+        // Played on in Wine: the newer save goes back, the one it replaces is kept.
+        var newer = DateTime.UtcNow.AddHours(1);
+        Write(moved, $"{Environment.UserName}/AppData/Roaming/Game/save1.dat", "wine 1", newer);
+        Write(moved, $"{Environment.UserName}/AppData/Roaming/Game/save2.dat", "wine 2", newer);
+        var keep = Write(proton, "steamuser/AppData/Roaming/Game/config.ini", "proton config", newer.AddHours(1));
+        Write(moved, $"{Environment.UserName}/AppData/Roaming/Game/config.ini", "wine config", newer);
+        await SucceedsAsync(Prefixes.MoveToRunner(game, moved, RunnerRef.Latest("GE-Proton")));
+
+        Assert.Equal(proton.Id, (await Library.GetAsync(game.Id, Ct))!.PrefixId);
+        var saves = Path.GetDirectoryName(keep)!;
+        Assert.Equal("wine 1", await File.ReadAllTextAsync(Path.Combine(saves, "save1.dat"), Ct));
+        Assert.Equal("wine 2", await File.ReadAllTextAsync(Path.Combine(saves, "save2.dat"), Ct));
+        Assert.Equal("proton config", await File.ReadAllTextAsync(keep, Ct));
+        var replaced = Assert.Single(Directory.GetFiles(Path.Combine(proton.Path, PrefixUserFiles.ReplacedFolder), "*", SearchOption.AllDirectories));
+        Assert.Equal("proton 1", await File.ReadAllTextAsync(replaced, Ct));
+        Assert.Equal(2, (await Prefixes.GetAllAsync(Ct)).Count);
+    }
+
+    [Fact]
+    public async Task A_move_that_fails_leaves_the_game_where_it_was()
+    {
+        Assert.SkipUnless(OperatingSystem.IsLinux(), "Runners are Linux-only.");
+        var (game, proton, wine) = await AddProtonGameAsync("exit 1");
+
+        var task = Prefixes.MoveToRunner(game, proton, wine);
+
+        Assert.Equal(BackgroundTaskState.Failed, await task.Completion);
+        Assert.Equal(proton.Id, (await Library.GetAsync(game.Id, Ct))!.PrefixId);
+        Assert.Equal(proton.Id, Assert.Single(await Prefixes.GetAllAsync(Ct)).Id);
+        Assert.Equal([proton.Path], Directory.GetDirectories(Prefixes.PrefixRoot));
+    }
+
+    [Fact]
+    public async Task Files_of_a_shared_prefix_stay_there()
+    {
+        Assert.SkipUnless(OperatingSystem.IsLinux(), "Runners are Linux-only.");
+        var (game, _, wine) = await AddProtonGameAsync();
+        var shared = await Prefixes.CreateSharedAsync("Shared", RunnerRef.Latest("GE-Proton"), Ct);
+        Write(shared, "steamuser/AppData/Roaming/Other/save.dat", "another game");
+        await Prefixes.AssignAsync(game, shared.Id, Ct);
+
+        await SucceedsAsync(Prefixes.MoveToRunner(game, shared, wine));
+
+        var moved = (await Prefixes.GetAsync((await Library.GetAsync(game.Id, Ct))!.PrefixId!.Value, Ct))!;
+        Assert.Equal(RunnerType.Wine, moved.RunnerType);
+        Assert.False(Directory.Exists(Path.Combine(moved.Path, "drive_c", "users", Environment.UserName, "AppData")));
+    }
+
+    [Fact]
+    public void Documents_linked_to_the_home_directory_only_gain_files()
+    {
+        Assert.SkipUnless(OperatingSystem.IsLinux(), "Wine links folders on Linux only.");
+        var from = new Prefix { Path = Path.Combine(_temp.Path, "from") };
+        var to = new Prefix { Path = Path.Combine(_temp.Path, "to") };
+        var home = Directory.CreateDirectory(Path.Combine(_temp.Path, "home")).FullName;
+        File.WriteAllText(Path.Combine(home, "mine.txt"), "mine");
+        File.SetLastWriteTimeUtc(Path.Combine(home, "mine.txt"), DateTime.UtcNow.AddYears(-1));
+        Write(from, "steamuser/Documents/mine.txt", "the game's");
+        Write(from, "steamuser/Documents/Game/save.dat", "save");
+        var user = Directory.CreateDirectory(Path.Combine(to.Path, "drive_c", "users", Environment.UserName)).FullName;
+        Directory.CreateSymbolicLink(Path.Combine(user, "Documents"), home);
+
+        var result = PrefixUserFiles.Copy(from.Path, to.Path, DateTimeOffset.UtcNow, cancellationToken: Ct);
+
+        Assert.Equal(new UserFilesResult(1, 0, 1, null), result);
+        Assert.Equal("mine", File.ReadAllText(Path.Combine(home, "mine.txt")));
+        Assert.Equal("save", File.ReadAllText(Path.Combine(home, "Game", "save.dat")));
+
+        // Back again: the game's folder is known, the user's other documents stay out of the prefix.
+        File.WriteAllText(Path.Combine(home, "Game", "save2.dat"), "later");
+        Directory.CreateDirectory(Path.Combine(home, "Private"));
+        File.WriteAllText(Path.Combine(home, "Private", "letter.txt"), "private");
+        result = PrefixUserFiles.Copy(to.Path, from.Path, DateTimeOffset.UtcNow, cancellationToken: Ct);
+
+        var documents = Path.Combine(from.Path, "drive_c", "users", "steamuser", "Documents");
+        Assert.Equal(1, result.Copied);
+        Assert.Equal("later", File.ReadAllText(Path.Combine(documents, "Game", "save2.dat")));
+        Assert.False(Directory.Exists(Path.Combine(documents, "Private")));
+    }
+
+    [Fact]
+    public void Wine_only_asks_about_mono_and_gecko_it_does_not_have()
+    {
+        var root = Path.Combine(_temp.Path, "wine-x");
+        var runner = RunnerWith(RunnerType.Wine, root);
+        Directory.CreateDirectory(Path.Combine(root, "share", "wine", "mono", "wine-mono-11"));
+        Directory.CreateDirectory(Path.Combine(root, "share", "wine", "gecko", "wine-gecko-2"));
+
+        Assert.Null(WineAddons.Overrides(runner));
+        Assert.Null(WineAddons.Overrides(RunnerWith(RunnerType.Proton, Path.Combine(_temp.Path, "none"))));
+        Assert.SkipWhen(Directory.Exists("/usr/share/wine/mono") || Directory.Exists("/opt/wine/mono"), "Mono is installed system-wide.");
+        Directory.Delete(Path.Combine(root, "share", "wine", "mono"), recursive: true);
+        Assert.Equal("mscoree=", WineAddons.Overrides(runner));
+    }
+
+    private static Runner RunnerWith(RunnerType type, string root) => new()
+    {
+        Id = "x",
+        Type = type,
+        Family = "x",
+        DisplayName = "x",
+        Version = "1",
+        Path = root,
+        Origin = RunnerOrigin.Managed,
+        Executable = Path.Combine(root, "bin", "wine"),
+        WineBinary = Path.Combine(root, "bin", "wine"),
+    };
+
     [Fact]
     public async Task Proton_prefixes_do_not_take_components()
     {

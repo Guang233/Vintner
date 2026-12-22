@@ -7,7 +7,7 @@ namespace Vintner.ViewModels.Runtime;
 public static class RunnerChoices
 {
     /// <param name="defaultKey">Label key for the "default" entry, e.g. "follow global default" or "automatic".</param>
-    /// <param name="type">Restrict to a runner type (initialized prefixes cannot switch type).</param>
+    /// <param name="type">The type "default" stands for (the one of an initialized prefix); its runners come first.</param>
     public static List<OptionItem> Build(RunnerService runners, string defaultKey, RunnerType? type = null)
     {
         ArgumentNullException.ThrowIfNull(runners);
@@ -21,26 +21,16 @@ public static class RunnerChoices
                     : Format.Parenthetical(Localizer.Instance[defaultKey], resolved.DisplayName)),
         };
 
-        foreach (var (familyType, family) in runners.InstalledFamilies())
+        foreach (var (_, family) in runners.InstalledFamilies().OrderBy(f => type is not null && f.Type != type))
         {
-            if (type is not null && familyType != type)
-            {
-                continue;
-            }
-
             var latest = runners.Resolve(RunnerRef.Latest(family));
             list.Add(OptionItem.Fixed(
                 RunnerRef.Latest(family).ToString(),
                 Format.Text("Runner.Choice.Latest", ("family", family), ("name", latest?.DisplayName ?? "?"))));
         }
 
-        foreach (var runner in runners.Runners)
+        foreach (var runner in runners.Runners.OrderBy(r => type is not null && r.Type != type))
         {
-            if (type is not null && runner.Type != type)
-            {
-                continue;
-            }
-
             list.Add(OptionItem.Fixed(RunnerRef.Exact(runner.Id).ToString(), Format.Parenthetical(runner.DisplayName, OriginText(runner.Origin))));
         }
 

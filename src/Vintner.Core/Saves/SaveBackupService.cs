@@ -512,23 +512,11 @@ public sealed partial class SaveBackupService : IDisposable
     {
         if (game.PrefixId is { } id && await _prefixes.GetAsync(id, cancellationToken).ConfigureAwait(false) is { } prefix)
         {
-            return new SaveRoots(game.InstallDirectory, UserDirectory(PrefixLayout.DriveC(prefix.Path)), InPrefix: true);
+            return new SaveRoots(game.InstallDirectory, PrefixLayout.UserDirectory(PrefixLayout.DriveC(prefix.Path)), InPrefix: true);
         }
 
         var home = game.Kind == GameKind.Native || OperatingSystem.IsWindows() ? Environment.GetFolderPath(Environment.SpecialFolder.UserProfile) : null;
         return new SaveRoots(game.InstallDirectory, home, InPrefix: false);
-    }
-
-    /// <summary>Proton's user is <c>steamuser</c>, Wine's has the name of the Linux user.</summary>
-    private static string? UserDirectory(string? driveC)
-    {
-        if (driveC is null || Path.Combine(driveC, "users") is var users && !Directory.Exists(users))
-        {
-            return null;
-        }
-
-        return new[] { "steamuser", Environment.UserName }.Select(n => Path.Combine(users, n)).FirstOrDefault(Directory.Exists)
-               ?? Directory.EnumerateDirectories(users).Order(StringComparer.Ordinal).FirstOrDefault(d => Path.GetFileName(d) != "Public");
     }
 
     private Stored Read(Guid gameId)

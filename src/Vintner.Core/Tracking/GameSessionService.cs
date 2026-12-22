@@ -140,6 +140,18 @@ public sealed partial class GameSessionService : IAsyncDisposable
         var profile = (profileId is { } id ? game.LaunchProfiles.FirstOrDefault(p => p.Id == id) : null) ?? game.DefaultProfile
                       ?? throw new LaunchException(LaunchError.ExecutableNotFound, LocalizableText.Of("Launch.Error.NoProfile"));
 
+        if (_contexts is not null)
+        {
+            try
+            {
+                await _contexts.PrepareAsync(game, cancellationToken).ConfigureAwait(false);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.ComponentModel.Win32Exception)
+            {
+                throw new LaunchException(LaunchError.StartFailed, LocalizableText.Of("Launch.Error.StartFailed", ("detail", ex.Message)), ex.Message, ex);
+            }
+        }
+
         var built = await BuildPlanAsync(game, profile, debug, cancellationToken).ConfigureAwait(false);
         LaunchPlan plan;
         IReadOnlyList<LocalizableText> warnings;

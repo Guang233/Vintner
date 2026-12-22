@@ -5,9 +5,11 @@ using CommunityToolkit.Mvvm.Input;
 using Vintner.Core.Games;
 using Vintner.Core.Launching;
 using Vintner.Core.Library;
+using Vintner.Core.Localization;
 using Vintner.Core.Prefixes;
 using Vintner.Core.Processes;
 using Vintner.Core.Runners;
+using Vintner.Core.Tracking;
 using Vintner.Localization;
 using Vintner.Services;
 using Vintner.ViewModels.Dialogs;
@@ -75,6 +77,7 @@ public sealed partial class GameRuntimeViewModel : ViewModelBase
     private readonly PrefixTemplateService _templates;
     private readonly RunnerService _runners;
     private readonly IProcessRunner _processes;
+    private readonly GameSessionService _sessions;
     private readonly UiShell _shell;
     private Game _game;
     private bool _syncing;
@@ -86,6 +89,7 @@ public sealed partial class GameRuntimeViewModel : ViewModelBase
         PrefixTemplateService templates,
         RunnerService runners,
         IProcessRunner processes,
+        GameSessionService sessions,
         UiShell shell)
     {
         _game = game;
@@ -96,6 +100,7 @@ public sealed partial class GameRuntimeViewModel : ViewModelBase
         templates.Changed += OnTemplatesChanged;
         _runners = runners;
         _processes = processes;
+        _sessions = sessions;
         _shell = shell;
         LaunchOptions = new LaunchOptionsEditorViewModel(program => runners.FindProgram(program) is not null);
         LaunchOptions.SetTarget(new LaunchOptionTarget(IsTranslated, false));
@@ -425,7 +430,10 @@ public sealed partial class GameRuntimeViewModel : ViewModelBase
         }
 
         var id = (Guid)value.Value;
-        AssignAsync(id == Guid.Empty ? null : id).Forget();
+        if (id != Prefix?.Id)
+        {
+            AssignAsync(id == Guid.Empty ? null : id).Forget();
+        }
     }
 
     partial void OnSelectedRunnerChanged(OptionItem? value)
@@ -456,12 +464,68 @@ public sealed partial class GameRuntimeViewModel : ViewModelBase
     {
         try
         {
+            if (_prefixes.NeedsOtherPrefix(prefix, RunnerRef.Parse(reference)))
+            {
+                await OfferOtherPrefixAsync(prefix, RunnerRef.Parse(reference));
+                return;
+            }
+
             await _prefixes.SetRunnerAsync(prefix, RunnerRef.Parse(reference));
         }
         catch (RunnerException ex)
         {
             _shell.Error(ex);
             await LoadAsync();
+        }
+    }
+
+    /// <summary>Proton and Wine cannot share a prefix: asks whether the game should move to one of the other type.</summary>
+    private async Task OfferOtherPrefixAsync(Prefix prefix, RunnerRef reference)
+    {
+        // Nothing has changed yet: the page keeps showing the current runner.
+        await LoadAsync();
+        var runner = _runners.Resolve(reference)!;
+        var existing = await _prefixes.FindDedicatedAsync(_game.Id, runner.Type);
+        var message = Format.Text(
+            existing is null ? "Prefix.Move.Create" : "Prefix.Move.Reuse",
+            ("runner", runner.DisplayName),
+            ("from", prefix.RunnerType.ToString()),
+            ("to", runner.Type.ToString()));
+        var files = Localizer.Instance[prefix.IsShared ? "Prefix.Move.SharedFiles" : "Prefix.Move.Files"];
+        if (prefix is { IsShared: false, RunnerType: RunnerType.Wine })
+        {
+            files += Environment.NewLine + Environment.NewLine + Localizer.Instance["Prefix.Move.LinkedFiles"];
+        }
+
+        _shell.ShowDialog(dialog => new ConfirmDialogViewModel(
+            dialog,
+            Format.Text("Prefix.Move.Title", ("runner", runner.DisplayName)),
+            message + Environment.NewLine + Environment.NewLine + files,
+            Localizer.Instance["Prefix.Move.Confirm"],
+            _ =>
+            {
+                Move(prefix, reference);
+                return Task.CompletedTask;
+            },
+            isDanger: false));
+    }
+
+    private void Move(Prefix prefix, RunnerRef reference)
+    {
+        if (_sessions.GetActive(_game.Id) is not null)
+        {
+            _shell.Error(new RunnerException(LocalizableText.Of("Prefix.Error.GameRunning")));
+            return;
+        }
+
+        try
+        {
+            _prefixes.MoveToRunner(_game, prefix, reference, _templates.Find(prefix.TemplateId));
+            _shell.Info(Localizer.Instance["Prefix.Move.Queued"]);
+        }
+        catch (RunnerException ex)
+        {
+            _shell.Error(ex);
         }
     }
 
@@ -476,7 +540,9 @@ public sealed partial class GameRuntimeViewModel : ViewModelBase
 
         var game = await _library.GetAsync(_game.Id) ?? _game;
         var prefix = await _prefixes.EnsureForGameAsync(game);
-        var shared = (await _prefixes.GetAllAsync()).Where(p => p.IsShared).ToList();
+        var all = await _prefixes.GetAllAsync();
+        var shared = all.Where(p => p.IsShared).ToList();
+        var dedicated = all.Where(p => p.OwnerGameId == game.Id && !p.IsShared).ToList();
         var runner = _runners.Resolve(prefix.ParsedRunnerRef, PrefixLayout.IsInitialized(prefix.Path) ? prefix.RunnerType : null);
         var ignored = await Task.Run(() => ProtonOptionSupport.Ignored(runner));
 
@@ -488,10 +554,13 @@ public sealed partial class GameRuntimeViewModel : ViewModelBase
                                ?? Templates.First(t => (string)t.Value == (LooksLikeVisualNovel
                                    ? _templates.ForVisualNovel(_game).Id
                                    : PrefixTemplate.DefaultId));
-            var choices = new List<OptionItem> { OptionItem.Localized(Guid.Empty, "Runtime.Prefix.Dedicated") };
+            // After a move between Proton and Wine the game has one of each.
+            List<OptionItem> choices = dedicated.Count > 1
+                ? [.. dedicated.Select(p => OptionItem.Fixed(p.Id, Format.Text("Runtime.Prefix.DedicatedOf", ("type", p.RunnerType.ToString()))))]
+                : [OptionItem.Localized(Guid.Empty, "Runtime.Prefix.Dedicated")];
             choices.AddRange(shared.Select(p => OptionItem.Fixed(p.Id, Format.Text("Runtime.Prefix.Shared", ("name", p.Name)))));
             PrefixChoices = choices;
-            SelectedPrefixChoice = prefix.IsShared ? choices.FirstOrDefault(c => c.Value is Guid id && id == prefix.Id) : choices[0];
+            SelectedPrefixChoice = choices.FirstOrDefault(c => c.Value is Guid id && id == prefix.Id) ?? (prefix.IsShared ? null : choices[0]);
 
             var runners = RunnerChoices.Build(
                 _runners, "Runner.Choice.Default", PrefixLayout.IsInitialized(prefix.Path) ? prefix.RunnerType : null);

@@ -3033,4 +3033,37 @@
   <data name="Settings.Saves.Keep.Hint" xml:space="preserve">
     <value>按每个游戏计算。手动和导入的备份不会自动删除。</value>
   </data>
+  <data name="Prefix.Move.Title" xml:space="preserve">
+    <value>改用 {runner}？</value>
+  </data>
+  <data name="Prefix.Move.Create" xml:space="preserve">
+    <value>当前 Prefix 是为 {from} 创建的，{from} 和 {to} 不能共用。Vintner 可以为这个游戏新建一个 {to} 的 Prefix。当前的 Prefix 会保留，随时可以切换回来。</value>
+  </data>
+  <data name="Prefix.Move.Reuse" xml:space="preserve">
+    <value>当前 Prefix 是为 {from} 创建的，{from} 和 {to} 不能共用。这个游戏之前已有 {to} 的 Prefix，将继续使用它。当前的 Prefix 会保留。</value>
+  </data>
+  <data name="Prefix.Move.Files" xml:space="preserve">
+    <value>Windows 用户文件夹里的存档和设置会一起复制过去。用 winetricks 另外安装的运行库，以及游戏写在注册表里的设置不会复制。</value>
+  </data>
+  <data name="Prefix.Move.SharedFiles" xml:space="preserve">
+    <value>当前是共享 Prefix，里面的文件可能属于其他游戏，所以不会复制。游戏目录里的存档不受影响。</value>
+  </data>
+  <data name="Prefix.Move.Confirm" xml:space="preserve">
+    <value>切换</value>
+  </data>
+  <data name="Prefix.Move.Queued" xml:space="preserve">
+    <value>正在准备 Prefix，完成后游戏会自动切换过去。</value>
+  </data>
+  <data name="Prefix.Error.GameRunning" xml:space="preserve">
+    <value>游戏正在运行，请先退出游戏。</value>
+  </data>
+  <data name="Runtime.Prefix.DedicatedOf" xml:space="preserve">
+    <value>独立 Prefix：{type}（仅此游戏）</value>
+  </data>
+  <data name="Task.MovePrefix" xml:space="preserve">
+    <value>将 {game} 切换到 {runner}</value>
+  </data>
+  <data name="Prefix.Move.LinkedFiles" xml:space="preserve">
+    <value>Wine 的“文档”等文件夹就是你个人的文件夹，那里只会复制另一个 Prefix 中已有的游戏文件夹。</value>
+  </data>
 </root>

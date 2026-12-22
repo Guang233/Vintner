@@ -3033,4 +3033,37 @@
   <data name="Settings.Saves.Keep.Hint" xml:space="preserve">
     <value>ゲームごとの数です。手動とインポートのバックアップは自動では削除されません。</value>
   </data>
+  <data name="Prefix.Move.Title" xml:space="preserve">
+    <value>{runner} に切り替えますか？</value>
+  </data>
+  <data name="Prefix.Move.Create" xml:space="preserve">
+    <value>現在の Prefix は {from} 用に作成されており、{from} と {to} では共用できません。このゲーム用に {to} の Prefix を新しく作成できます。現在の Prefix は残るので、いつでも元に戻せます。</value>
+  </data>
+  <data name="Prefix.Move.Reuse" xml:space="preserve">
+    <value>現在の Prefix は {from} 用に作成されており、{from} と {to} では共用できません。このゲームには以前の {to} 用 Prefix があるため、それを使用します。現在の Prefix は残ります。</value>
+  </data>
+  <data name="Prefix.Move.Files" xml:space="preserve">
+    <value>Windows のユーザーフォルダーにあるセーブデータと設定は一緒にコピーされます。winetricks で個別に入れたライブラリと、ゲームがレジストリに保存した設定はコピーされません。</value>
+  </data>
+  <data name="Prefix.Move.SharedFiles" xml:space="preserve">
+    <value>現在の Prefix は共有されており、ほかのゲームのファイルが含まれる可能性があるためコピーしません。ゲームフォルダー内のセーブデータには影響しません。</value>
+  </data>
+  <data name="Prefix.Move.Confirm" xml:space="preserve">
+    <value>切り替える</value>
+  </data>
+  <data name="Prefix.Move.Queued" xml:space="preserve">
+    <value>Prefix を準備しています。完了するとゲームが切り替わります。</value>
+  </data>
+  <data name="Prefix.Error.GameRunning" xml:space="preserve">
+    <value>ゲームが実行中です。先に終了してください。</value>
+  </data>
+  <data name="Runtime.Prefix.DedicatedOf" xml:space="preserve">
+    <value>専用 Prefix：{type}（このゲームのみ）</value>
+  </data>
+  <data name="Task.MovePrefix" xml:space="preserve">
+    <value>{game} を {runner} に切り替え</value>
+  </data>
+  <data name="Prefix.Move.LinkedFiles" xml:space="preserve">
+    <value>Wine の「ドキュメント」などはご自身のホームフォルダーを指しています。そこからは、もう一方の Prefix にすでにあるゲームのフォルダーだけをコピーします。</value>
+  </data>
 </root>

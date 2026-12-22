@@ -279,6 +279,55 @@ public sealed class RuntimeTests
     });
 
     [Fact]
+    public Task Picking_wine_for_a_proton_prefix_offers_another_prefix() => Ui.Run(async () =>
+    {
+        Assert.SkipUnless(OperatingSystem.IsLinux(), "Runners are Linux-only.");
+        var (app, window, _) = await StartAsync();
+        using var _ = app;
+        var wine = Directory.GetFiles(Path.Combine(app.Root, "data", "runners", "wine"), "wine", SearchOption.AllDirectories).Single();
+        await File.WriteAllTextAsync(wine, "#!/bin/sh\nmkdir -p \"$WINEPREFIX/drive_c/users\"\n");
+        if (OperatingSystem.IsLinux())
+        {
+            File.SetUnixFileMode(wine, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+        }
+
+        var game = await app.AddScriptGameAsync("Windows Game", translated: true);
+        var prefixes = app.Services.GetRequiredService<PrefixService>();
+        var proton = await prefixes.EnsureForGameAsync(game);
+        Directory.CreateDirectory(Path.Combine(proton.Path, "drive_c"));
+        var library = app.Services.GetRequiredService<LibraryPageViewModel>();
+        await AppFixture.WaitUntil(() => library.Visible.Count == 1);
+        library.Visible[0].ShowDetailsCommand.Execute(null);
+        await AppFixture.WaitUntil(() => library.Detail?.Runtime?.Prefix is not null);
+        var runtime = library.Detail!.Runtime!;
+        window.GetVisualDescendantsOfType<TabControl>().First().SelectedIndex = 3;
+        AppFixture.Pump();
+
+        const string Wine = "exact:wine:managed:wine-11.23-staging-amd64";
+        var before = runtime.SelectedRunner!.Value;
+        runtime.SelectedRunner = runtime.RunnerOptions.Single(o => (string)o.Value == Wine);
+        var dialogs = app.Services.GetRequiredService<DialogManager>();
+        await AppFixture.WaitUntil(() => dialogs.Open.Count == 1);
+        AppFixture.Pump();
+        AppFixture.SaveDialogScreenshot(window, "prefix-move-dark-zh");
+
+        // Nothing changes before the answer.
+        Assert.Equal(before, runtime.SelectedRunner!.Value);
+        Assert.Equal(proton.Id, runtime.Prefix!.Id);
+
+        await Assert.IsType<ConfirmDialogViewModel>(dialogs.Open[0].Content).ConfirmCommand.ExecuteAsync(null);
+        await AppFixture.WaitUntil(() => runtime.Prefix!.Id != proton.Id && runtime.PrefixChoices.Count == 2);
+        AppFixture.Pump();
+        AppFixture.SaveScreenshot(window, "prefix-moved-dark-zh");
+        Assert.Equal(Wine, runtime.SelectedRunner!.Value);
+        Assert.Equal("独立 Prefix：Wine（仅此游戏）", runtime.SelectedPrefixChoice!.Label);
+
+        // Back by picking the kept prefix.
+        runtime.SelectedPrefixChoice = runtime.PrefixChoices.Single(c => (Guid)c.Value == proton.Id);
+        await AppFixture.WaitUntil(() => runtime.Prefix!.Id == proton.Id);
+    });
+
+    [Fact]
     public Task Launch_options_editor_fills_in_the_launch_options() => Ui.Run(async () =>
     {
         Assert.SkipUnless(OperatingSystem.IsLinux(), "Launch options are Linux-only.");

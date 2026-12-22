@@ -363,11 +363,109 @@ public sealed partial class PrefixService : ILaunchContextProvider
         Changed?.Invoke(this, EventArgs.Empty);
     }
 
+    /// <summary>Whether using this runner needs another prefix: Proton and Wine prefixes are not interchangeable.</summary>
+    public bool NeedsOtherPrefix(Prefix prefix, RunnerRef reference)
+    {
+        ArgumentNullException.ThrowIfNull(prefix);
+        return PrefixLayout.IsInitialized(prefix.Path)
+               && _runners.Resolve(reference, prefix.RunnerType) is { } runner && runner.Type != prefix.RunnerType;
+    }
+
+    /// <summary>The game's own prefix of this type, kept from before it was moved to another one.</summary>
+    public async Task<Prefix?> FindDedicatedAsync(Guid gameId, RunnerType type, CancellationToken cancellationToken = default) =>
+        (await _prefixes.GetAllAsync(cancellationToken).ConfigureAwait(false))
+        .FirstOrDefault(p => p.OwnerGameId == gameId && !p.IsShared && p.RunnerType == type && PrefixLayout.IsInitialized(p.Path));
+
+    /// <summary>
+    /// Moves a game to a prefix of the runner's type (docs/modules/03-prefix.md §3.2): its own from
+    /// earlier, or a new one with the same settings and <paramref name="template"/>. Files in the
+    /// Windows user folders come along, except from a shared prefix. The previous prefix is kept, and
+    /// the game only changes over once everything worked.
+    /// </summary>
+    public BackgroundTask MoveToRunner(Game game, Prefix from, RunnerRef reference, PrefixTemplate? template = null)
+    {
+        ArgumentNullException.ThrowIfNull(game);
+        ArgumentNullException.ThrowIfNull(from);
+        var runner = _runners.Resolve(reference)
+                     ?? throw new RunnerException(LocalizableText.Of("Launch.Error.RunnerNotFound", ("runner", reference.ToString())));
+        return _tasks.Enqueue(new BackgroundTaskRequest
+        {
+            Title = LocalizableText.Of("Task.MovePrefix", ("game", game.Title), ("runner", runner.DisplayName)),
+            Locks = ["prefix:" + from.Id],
+            Work = ctx => MoveToRunnerCoreAsync(game, from, reference, runner.Type, template, ctx),
+        });
+    }
+
+    private async Task MoveToRunnerCoreAsync(
+        Game game, Prefix from, RunnerRef reference, RunnerType type, PrefixTemplate? template, ITaskContext ctx)
+    {
+        var existing = await FindDedicatedAsync(game.Id, type, ctx.CancellationToken).ConfigureAwait(false);
+        var name = $"{game.Title} ({type})";
+        var target = existing ?? new Prefix
+        {
+            Name = name,
+            OwnerGameId = game.Id,
+            Path = UniquePath(name),
+            RunnerType = type,
+            CreatedAt = _time.GetUtcNow(),
+        };
+        target.RunnerRef = reference.ToString();
+        if (existing is null)
+        {
+            await _prefixes.AddAsync(target, ctx.CancellationToken).ConfigureAwait(false);
+        }
+
+        try
+        {
+            if (existing is null)
+            {
+                await InitializeAsync(BuildToolContext(target), ctx).ConfigureAwait(false);
+                if (!PrefixLayout.IsInitialized(target.Path))
+                {
+                    throw new RunnerException(LocalizableText.Of("Prefix.Error.NotInitialized"));
+                }
+
+                if (template is not null)
+                {
+                    await ApplyTemplateCoreAsync(target.Id, template, ctx).ConfigureAwait(false);
+                    target = await _prefixes.GetAsync(target.Id, ctx.CancellationToken).ConfigureAwait(false) ?? target;
+                }
+
+                // The user may have changed the settings since the template was applied.
+                target.Settings = from.Settings;
+            }
+
+            if (from.IsShared)
+            {
+                ctx.Log("Files of the shared prefix are not copied: they may belong to other games.");
+            }
+            else
+            {
+                ctx.ReportProgress(null, LocalizableText.Of("Task.Step.CopyingFiles"));
+                var result = PrefixUserFiles.Copy(from.Path, target.Path, _time.GetUtcNow(), ctx.Log, ctx.CancellationToken);
+                ctx.Log($"User files: {result.Copied} copied, {result.Replaced} replaced by newer ones, {result.Kept} left as they were.");
+            }
+
+            await _prefixes.UpdateAsync(target, ctx.CancellationToken).ConfigureAwait(false);
+            await SetGamePrefixAsync(game.Id, target.Id, ctx.CancellationToken).ConfigureAwait(false);
+        }
+        catch when (existing is null)
+        {
+            // The game still uses the previous prefix; the unfinished one is of no use.
+            await DeleteAsync(target, deleteFiles: true, CancellationToken.None).ConfigureAwait(false);
+            throw;
+        }
+
+        LogMoved(game.Title, from.Path, target.Path);
+        Changed?.Invoke(this, EventArgs.Empty);
+    }
+
     /// <summary>Changes the runner; switching between Proton and Wine is refused once the prefix exists.</summary>
     public async Task SetRunnerAsync(Prefix prefix, RunnerRef reference, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(prefix);
-        var resolved = _runners.Resolve(reference);
+        // "Default" means the default of the prefix's type once the prefix exists.
+        var resolved = _runners.Resolve(reference, PrefixLayout.IsInitialized(prefix.Path) ? prefix.RunnerType : null);
         if (resolved is not null && resolved.Type != prefix.RunnerType)
         {
             if (PrefixLayout.IsInitialized(prefix.Path))
@@ -444,6 +542,33 @@ public sealed partial class PrefixService : ILaunchContextProvider
         }
 
         return context;
+    }
+
+    /// <inheritdoc />
+    public async Task PrepareAsync(Game game, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(game);
+        if (game.Kind != GameKind.Translated)
+        {
+            return;
+        }
+
+        var context = BuildContext(await EnsureForGameAsync(game, cancellationToken).ConfigureAwait(false));
+        if (PrefixLayout.IsInitialized(context.Prefix.Path) || WineAddons.Overrides(context.Runner) is null)
+        {
+            return;
+        }
+
+        Directory.CreateDirectory(context.Prefix.Path);
+        var (command, env) = CreateCommand(context);
+        var result = await _processes.RunAsync(new ProcessSpec { Command = command, EnvironmentSet = env }, null, cancellationToken).ConfigureAwait(false);
+        if (result.ExitCode != 0)
+        {
+            // Wine creates it again when the game starts.
+            LogCreateFailed(game.Title, context.Prefix.Path, result.ExitCode, result.Output);
+        }
+
+        await WaitForWineServerAsync(context, cancellationToken).ConfigureAwait(false);
     }
 
     /// <exception cref="LaunchException">No runner matches the prefix.</exception>
@@ -851,9 +976,21 @@ public sealed partial class PrefixService : ILaunchContextProvider
     {
         ctx.ReportProgress(null, LocalizableText.Of("Task.Step.CreatingPrefix"));
         Directory.CreateDirectory(context.Prefix.Path);
-        var (command, env) = RunnerCommand.Run(context, "wineboot", ["-u"]);
+        var (command, env) = CreateCommand(context);
         await RunCheckedAsync(command, env, ctx).ConfigureAwait(false);
         await WaitForWineServerAsync(context, ctx.CancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary><c>wineboot -u</c>, without Wine's question whether to download Mono or Gecko.</summary>
+    private static (List<string> Command, Dictionary<string, string> Environment) CreateCommand(RunnerLaunchContext context)
+    {
+        var (command, env) = RunnerCommand.Run(context, "wineboot", ["-u"]);
+        if (WineAddons.Overrides(context.Runner) is { } overrides)
+        {
+            env[GameDlls.Variable] = overrides;
+        }
+
+        return (command, env);
     }
 
     /// <summary><c>wineserver -w</c>: waits until the prefix is idle and its registry is written.</summary>
@@ -935,6 +1072,12 @@ public sealed partial class PrefixService : ILaunchContextProvider
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Created prefix for game {GameId} at {Path}")]
     private partial void LogCreated(Guid gameId, string path);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Moved {Game} from prefix {From} to {To}")]
+    private partial void LogMoved(string game, string from, string to);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Creating the prefix of {Game} at {Path} failed with code {ExitCode}: {Output}")]
+    private partial void LogCreateFailed(string game, string path, int exitCode, string output);
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Deleted prefix {Path} (files: {DeleteFiles})")]
     private partial void LogDeleted(string path, bool deleteFiles);
