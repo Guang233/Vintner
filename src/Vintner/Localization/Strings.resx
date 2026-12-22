@@ -2278,13 +2278,13 @@
     <value>{dll} is missing ({by} needs it).</value>
   </data>
   <data name="Launch.Finding.MissingDll.Verb" xml:space="preserve">
-    <value>{dll} is missing ({by} needs it). Install "{verb}" with winetricks: Runtime tab → Prefix tools → Winetricks.</value>
+    <value>{dll} is missing (needed by {by}). The winetricks component “{verb}” provides it.</value>
   </data>
   <data name="Launch.Finding.WineCrash" xml:space="preserve">
-    <value>The game crashed in Wine: {what}.</value>
+    <value>The game crashed in Wine: {what}. Try another Proton or Wine version first: many crashes happen only with one of them.</value>
   </data>
   <data name="Launch.Finding.WineCrash.Backtrace" xml:space="preserve">
-    <value>The game crashed in Wine: {what}. The call stack (backtrace) is below.</value>
+    <value>The game crashed in Wine: {what}. Try another Proton or Wine version first: many crashes happen only with one of them. The call stack (backtrace) is below.</value>
   </data>
   <data name="Launch.Finding.Python" xml:space="preserve">
     <value>Python error: {error}</value>
@@ -3287,5 +3287,38 @@
   </data>
   <data name="Detail.RecentSessions.All" xml:space="preserve">
     <value>Show all</value>
+  </data>
+  <data name="Launch.Finding.Message" xml:space="preserve">
+    <value>The game showed a message: “{text}”</value>
+  </data>
+  <data name="Launch.Finding.QuickExit" xml:space="preserve">
+    <value>The game closed after {seconds} seconds without reporting an error. If you did not close it yourself, try another Proton or Wine version, or check that the right program is started.</value>
+  </data>
+  <data name="Launch.EndedQuickly" xml:space="preserve">
+    <value>“{title}” closed soon after the start</value>
+  </data>
+  <data name="Launch.Fix.Download" xml:space="preserve">
+    <value>Download a runner</value>
+  </data>
+  <data name="Launch.Fix.Runner" xml:space="preserve">
+    <value>Change runner</value>
+  </data>
+  <data name="Launch.Fix.Runtime" xml:space="preserve">
+    <value>Open runtime settings</value>
+  </data>
+  <data name="Launch.Fix.Settings" xml:space="preserve">
+    <value>Check launch settings</value>
+  </data>
+  <data name="Launch.Fix.Locale" xml:space="preserve">
+    <value>Change locale</value>
+  </data>
+  <data name="Launch.Fix.OpenFolder" xml:space="preserve">
+    <value>Open folder</value>
+  </data>
+  <data name="Launch.Fix.Verb" xml:space="preserve">
+    <value>Install {verb}</value>
+  </data>
+  <data name="Launch.Fix.Verb.Queued" xml:space="preserve">
+    <value>Installing {verb}. Start the game again when it is done.</value>
   </data>
 </root>

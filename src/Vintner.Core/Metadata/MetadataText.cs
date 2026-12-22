@@ -93,6 +93,11 @@ public static partial class VisualNovelHints
         "cs2.exe",
         "*.dat.malie",
         "AdvHD.exe",      // Will Plus
+        "BHVC.exe",       // BGI, when a translation renamed the main program
+        "*.hcb",          // FVP (Favorite)
+        "RealLive.exe",   // RealLive (Key, before SiglusEngine)
+        "*.npa",          // Nitroplus
+        "*.warc",         // Shiina Rio
         "nscript.dat",    // NScripter
         "*.nsa",
     ];

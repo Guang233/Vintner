@@ -119,6 +119,15 @@ public sealed partial class GameActions
 
     public void ShowLogs(Guid gameId) => LogsRequested?.Invoke(this, gameId);
 
+    /// <summary>Opens the game's detail page on its runtime (runner, prefix, winetricks).</summary>
+    public event EventHandler<Guid>? RuntimeRequested;
+
+    /// <summary>Opens the game's detail page on its launch settings.</summary>
+    public event EventHandler<Guid>? LaunchSettingsRequested;
+
+    /// <summary>Opens the runner downloads: nothing that could run the game is installed.</summary>
+    public event EventHandler? RunnerDownloadsRequested;
+
     /// <param name="debug">Debug launch: detailed Wine/DXVK/VKD3D logging in the launch log.</param>
     public async Task LaunchAsync(Guid gameId, Guid? profileId, bool debug = false)
     {
@@ -142,7 +151,31 @@ public sealed partial class GameActions
         }
         catch (LaunchException ex)
         {
-            _shell.Error(LocalizableText.Of("Launch.Error.Title"), ex.UserMessage ?? LocalizableText.Of("Launch.Error.StartFailed", ("detail", ex.Message)));
+            ReportLaunchError(gameId, ex);
+        }
+    }
+
+    /// <summary>Says why the game did not start, with a button to the place where that can be fixed.</summary>
+    private void ReportLaunchError(Guid gameId, LaunchException ex)
+    {
+        var title = LocalizableText.Of("Launch.Error.Title");
+        var detail = ex.UserMessage ?? LocalizableText.Of("Launch.Error.StartFailed", ("detail", ex.Message));
+        (string Label, Action Open)? fix = ex.Error switch
+        {
+            LaunchError.NoRunnerInstalled => ("Launch.Fix.Download", () => RunnerDownloadsRequested?.Invoke(this, EventArgs.Empty)),
+            LaunchError.RunnerNotFound or LaunchError.RunnerTypeMismatch => ("Launch.Fix.Runner", () => RuntimeRequested?.Invoke(this, gameId)),
+            LaunchError.WrapperNotFound when OperatingSystem.IsLinux() => ("Launch.Fix.Runtime", () => RuntimeRequested?.Invoke(this, gameId)),
+            LaunchError.ExecutableNotFound or LaunchError.WorkingDirectoryNotFound or LaunchError.InvalidArguments
+                => ("Launch.Fix.Settings", () => LaunchSettingsRequested?.Invoke(this, gameId)),
+            _ => null,
+        };
+        if (fix is { } found)
+        {
+            _shell.Error(Localizer.Instance.Format(title), Localizer.Instance.Format(detail), Localizer.Instance[found.Label], found.Open);
+        }
+        else
+        {
+            _shell.Error(title, detail);
         }
     }
 
@@ -262,8 +295,7 @@ public sealed partial class GameActions
     {
         var game = await _library.GetAsync(e.GameId);
         var title = game?.Title ?? string.Empty;
-        var problem = e.Findings.FirstOrDefault(f => f.IsCrash)
-                      ?? e.Findings.FirstOrDefault(f => f.Kind is LaunchFindingKind.MissingDll or LaunchFindingKind.VulkanUnavailable or LaunchFindingKind.LocaleMissing);
+        var problem = e.Findings.FirstOrDefault(f => f.IsCrash) ?? e.Findings.LastOrDefault(f => f.ExplainsExit) ?? e.Findings.FirstOrDefault(f => f.IsProblem);
         if (problem is not null && e.Reason != MonitorEndReason.NeverStarted)
         {
             // The launch log explains it; the toast leads there (docs/modules/05-launch-and-tracking.md §7).
@@ -274,13 +306,24 @@ public sealed partial class GameActions
                 Localizer.Instance["Launch.ViewLog"],
                 () => ShowLogs(gameId));
         }
+        else if (e.Reason != MonitorEndReason.NeverStarted && e.Findings.FirstOrDefault(f => f.Kind == LaunchFindingKind.QuickExit) is { } quick)
+        {
+            // Maybe the user closed it, maybe it could not start: no alarm, but the way to the log.
+            var gameId = e.GameId;
+            _shell.Info(
+                Format.Text("Launch.EndedQuickly", ("title", title)),
+                Localizer.Instance.Format(quick.Message),
+                Localizer.Instance["Launch.ViewLog"],
+                () => ShowLogs(gameId));
+        }
         else if (e.Session is { State: SessionState.Completed } session)
         {
             _shell.Info(Format.Text("Launch.Ended", ("title", title), ("duration", Format.Duration(session.DurationSeconds))));
         }
         else if (e.Reason == MonitorEndReason.NeverStarted && e.LogPath.Length > 0)
         {
-            _shell.Error(Format.Text("Launch.NeverStarted", ("title", title)));
+            var gameId = e.GameId;
+            _shell.Error(Format.Text("Launch.NeverStarted", ("title", title)), null, Localizer.Instance["Launch.ViewLog"], () => ShowLogs(gameId));
         }
 
         // Play time and last-played changed in the database.

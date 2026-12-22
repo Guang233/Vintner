@@ -225,7 +225,7 @@ public sealed partial class GameSessionService : IAsyncDisposable
 
         if (tracked?.Process is { } process)
         {
-            LaunchLogStore.Append(tracked.LogPath, "[vintner] stop requested by user");
+            LaunchLogStore.Append(tracked.LogPath, LaunchLogAnalyzer.StopRequested);
             await process.StopAsync(_options.StopGracePeriod).ConfigureAwait(false);
         }
     }
@@ -444,7 +444,7 @@ public sealed partial class GameSessionService : IAsyncDisposable
         var findings = await Task.Run(() => Diagnose(tracked, exitCode, now - tracked.LaunchedAt)).ConfigureAwait(false);
         var title = tracked.Title ?? tracked.GameId.ToString("N");
         var played = TimeSpan.FromSeconds(tracked.Session?.DurationSeconds ?? 0).ToString(@"hh\:mm\:ss", System.Globalization.CultureInfo.InvariantCulture);
-        if (findings.Any(f => f.IsCrash) || findings.Any(f => f.Kind is LaunchFindingKind.MissingDll or LaunchFindingKind.VulkanUnavailable))
+        if (findings.Any(f => f.IsProblem))
         {
             var summary = string.Join("; ", findings.Select(f => f.Summary));
             LogEndedWithProblems(title, tracked.Monitor.EndReason, summary, tracked.LogPath);

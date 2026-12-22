@@ -117,10 +117,10 @@ public static class LaunchPlanBuilder
         if (!isWindows)
         {
             command = ApplyWrappers(command, effective, findProgram);
-            var guessed = effective.Locale is null && game.Kind == GameKind.Translated ? LocaleGuess.For(game.Title, game.InstallDirectory) : null;
+            var guessed = effective.Locale is null && game.Kind == GameKind.Translated ? LocaleGuess.For(game.Title, game.InstallDirectory, executable) : null;
             if (guessed is not null)
             {
-                notes.Add($"Locale:    {guessed} guessed from the name of the game or its folder; set a locale in the game's settings to change it");
+                notes.Add($"Locale:    {guessed} guessed from the name of the game, its folder or its program; set a locale in the game's settings to change it");
             }
 
             if ((effective.Locale ?? guessed) is { } locale)

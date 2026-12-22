@@ -199,6 +199,14 @@ public sealed partial class UiShell(ToastManager toasts, DialogManager dialogs, 
         Toast(title, detail, ToastKind.Error, 10, withLogButton: true);
     }
 
+    /// <summary>An error with a button to where it can be fixed.</summary>
+    public void Error(string title, string? detail, string actionLabel, Action action)
+    {
+        LogShown(title, detail);
+        toasts.Show(ToastKind.Error, title, detail, [new ToastAction(actionLabel, action)], TimeSpan.FromSeconds(20));
+        Revealed(ToastKind.Error);
+    }
+
     public void Error(LocalizableText title, LocalizableText? detail = null) =>
         Error(Localizer.Instance.Format(title), detail is null ? null : Localizer.Instance.Format(detail));
 

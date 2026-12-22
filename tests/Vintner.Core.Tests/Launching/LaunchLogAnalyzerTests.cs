@@ -122,7 +122,50 @@ public class LaunchLogAnalyzerTests
         Assert.Equal("SIGABRT, aborted", Assert.Single(LaunchLogAnalyzer.Analyze(string.Empty, 134)).Message.Arguments!["name"]);
         Assert.Equal(LaunchFindingKind.EarlyExit, Assert.Single(LaunchLogAnalyzer.Analyze("nothing useful", 3, TimeSpan.FromSeconds(4))).Kind);
         Assert.Empty(LaunchLogAnalyzer.Analyze("nothing useful", 3, TimeSpan.FromMinutes(40)));
-        Assert.Empty(LaunchLogAnalyzer.Analyze("nothing useful", 0, TimeSpan.FromSeconds(4)));
+        Assert.Empty(LaunchLogAnalyzer.Analyze("nothing useful", 0, TimeSpan.FromMinutes(1)));
+        var quick = Assert.Single(LaunchLogAnalyzer.Analyze("nothing useful", 0, TimeSpan.FromSeconds(4)));
+        Assert.Equal(LaunchFindingKind.QuickExit, quick.Kind);
+        Assert.False(quick.IsProblem);
+    }
+
+    [Theory]
+    [InlineData("exit code=241, ran for 00:00:06", LaunchFindingKind.EarlyExit)]
+    [InlineData("exit code=0, ran for 00:00:14", LaunchFindingKind.QuickExit)]
+    [InlineData("exit code=139 (killed by SIGSEGV, segmentation fault), ran for 01:20:14", LaunchFindingKind.Signal)]
+    [InlineData("exit code=0, ran for 01:20:14", null)]
+    [InlineData("exit code=unknown, ran for 00:00:03", null)]
+    public void The_exit_is_read_from_the_log_when_it_is_opened_later(string ended, LaunchFindingKind? expected)
+    {
+        var line = $"=== Ended: reason=Exited, {ended}, played=00:00:01 ===";
+
+        Assert.Equal(expected, LaunchLogAnalyzer.Analyze(line).Select(f => (LaunchFindingKind?)f.Kind).SingleOrDefault());
+
+        // Stopped from Vintner: whatever follows is no failure of the game.
+        Assert.Empty(LaunchLogAnalyzer.Analyze($"{LaunchLogAnalyzer.StopRequested}\nwine: Unhandled page fault on read access to 00000000 at address 0040123A\n{line}"));
+    }
+
+    [Fact]
+    public void Message_boxes_are_decoded_and_explain_an_early_end()
+    {
+        // As Wine prints it with WINEDEBUG=+msgbox (and with a debug launch's time stamps).
+        const string log = """
+            013c:trace:msgbox:MSGBOX_OnInit L"Member \"KAGWindow_config\" does not exist"
+            013c:trace:msgbox:MSGBOX_OnInit L"Member \"KAGWindow_config\" does not exist"
+            101.250:013c:0140:trace:msgbox:MSGBOX_OnInit L"\8bf7\63d2\5165\5149\76d8\nD:\\"...
+            013c:trace:msgbox:MSGBOX_OnInit L"\5a4d\0090\0003"
+            013c:trace:msgbox:MSGBOX_OnInit L"\786e\5b9a\8981\9000\51fa\5417\ff1f"
+            """;
+
+        var findings = LaunchLogAnalyzer.Analyze(log, 0, TimeSpan.FromSeconds(14));
+
+        Assert.All(findings, f => Assert.Equal(LaunchFindingKind.GameMessage, f.Kind));
+        Assert.Equal(
+            ["Member \"KAGWindow_config\" does not exist", "请插入光盘\nD:\\", "确定要退出吗？"],
+            findings.Select(f => f.Message.Arguments!["text"]));
+        Assert.Equal([true, true, false], findings.Select(f => f.ExplainsExit));
+
+        // While playing, a message is nothing to report at the end.
+        Assert.All(LaunchLogAnalyzer.Analyze(log, 0, TimeSpan.FromHours(1)), f => Assert.False(f.IsProblem));
     }
 
     [Fact]

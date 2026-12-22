@@ -2278,13 +2278,13 @@
     <value>{dll} が見つかりません（{by} が必要としています）。</value>
   </data>
   <data name="Launch.Finding.MissingDll.Verb" xml:space="preserve">
-    <value>{dll} が見つかりません（{by} が必要としています）。winetricks で「{verb}」をインストールしてください：「実行環境」タブ → Prefix ツール → Winetricks。</value>
+    <value>{dll} がありません（{by} が必要としています）。winetricks のコンポーネント「{verb}」で補えます。</value>
   </data>
   <data name="Launch.Finding.WineCrash" xml:space="preserve">
-    <value>ゲームが Wine 内でクラッシュしました：{what}。</value>
+    <value>ゲームが Wine の中でクラッシュしました：{what}。まず別のバージョンの Proton か Wine を試してください。特定のバージョンだけで起きるクラッシュが多くあります。</value>
   </data>
   <data name="Launch.Finding.WineCrash.Backtrace" xml:space="preserve">
-    <value>ゲームが Wine 内でクラッシュしました：{what}。呼び出し履歴（backtrace）は下にあります。</value>
+    <value>ゲームが Wine の中でクラッシュしました：{what}。まず別のバージョンの Proton か Wine を試してください。特定のバージョンだけで起きるクラッシュが多くあります。コールスタック（backtrace）は下にあります。</value>
   </data>
   <data name="Launch.Finding.Python" xml:space="preserve">
     <value>Python のエラー：{error}</value>
@@ -3287,5 +3287,38 @@
   </data>
   <data name="Detail.RecentSessions.All" xml:space="preserve">
     <value>すべて表示</value>
+  </data>
+  <data name="Launch.Finding.Message" xml:space="preserve">
+    <value>ゲームがメッセージを表示しました：「{text}」</value>
+  </data>
+  <data name="Launch.Finding.QuickExit" xml:space="preserve">
+    <value>ゲームは {seconds} 秒後にエラーを報告せずに終了しました。自分で閉じたのでなければ、別のバージョンの Proton か Wine を試すか、起動するプログラムが正しいか確認してください。</value>
+  </data>
+  <data name="Launch.EndedQuickly" xml:space="preserve">
+    <value>「{title}」は起動後すぐに終了しました</value>
+  </data>
+  <data name="Launch.Fix.Download" xml:space="preserve">
+    <value>ランナーをダウンロード</value>
+  </data>
+  <data name="Launch.Fix.Runner" xml:space="preserve">
+    <value>ランナーを変更</value>
+  </data>
+  <data name="Launch.Fix.Runtime" xml:space="preserve">
+    <value>実行環境の設定を開く</value>
+  </data>
+  <data name="Launch.Fix.Settings" xml:space="preserve">
+    <value>起動設定を確認</value>
+  </data>
+  <data name="Launch.Fix.Locale" xml:space="preserve">
+    <value>ロケールを変更</value>
+  </data>
+  <data name="Launch.Fix.OpenFolder" xml:space="preserve">
+    <value>フォルダーを開く</value>
+  </data>
+  <data name="Launch.Fix.Verb" xml:space="preserve">
+    <value>{verb} をインストール</value>
+  </data>
+  <data name="Launch.Fix.Verb.Queued" xml:space="preserve">
+    <value>{verb} をインストールしています。完了したらゲームを起動し直してください。</value>
   </data>
 </root>

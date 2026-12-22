@@ -35,6 +35,12 @@ public enum LaunchFindingKind
 
     /// <summary>The locale the game runs in is not installed: text turns into mojibake.</summary>
     LocaleMissing,
+
+    /// <summary>A message box the game showed: many games explain there why they cannot start.</summary>
+    GameMessage,
+
+    /// <summary>The game closed by itself right after the start and reported success.</summary>
+    QuickExit,
 }
 
 /// <param name="Evidence">The log lines the finding is based on (a backtrace or traceback for crashes).</param>
@@ -43,6 +49,19 @@ public sealed record LaunchFinding(LaunchFindingKind Kind, LocalizableText Messa
     /// <summary>The game ended because of this (as opposed to a hint).</summary>
     public bool IsCrash => Kind is LaunchFindingKind.WineCrash or LaunchFindingKind.PythonError or LaunchFindingKind.DotNetException
         or LaunchFindingKind.Signal or LaunchFindingKind.EarlyExit;
+
+    /// <summary>The winetricks verb that provides the missing DLL.</summary>
+    public string? Verb { get; init; }
+
+    /// <summary>The file the finding points to (<see cref="LaunchFindingKind.GameLogFile"/>).</summary>
+    public string? File { get; init; }
+
+    /// <summary>The game ended shortly after this: it is likely the reason, not something shown while playing.</summary>
+    public bool ExplainsExit { get; init; }
+
+    /// <summary>Worth telling the user about when the game ends.</summary>
+    public bool IsProblem => IsCrash || ExplainsExit
+        || Kind is LaunchFindingKind.MissingDll or LaunchFindingKind.VulkanUnavailable or LaunchFindingKind.LocaleMissing;
 }
 
 /// <summary>
@@ -56,7 +75,14 @@ public static partial class LaunchLogAnalyzer
     public const string GameFilesHeader = "=== Files the game wrote during this session ===";
     public const string GameFileTail = "--- end of ";
 
+    /// <summary>Written to the log when the user stops the game from Vintner.</summary>
+    public const string StopRequested = "[vintner] stop requested by user";
+
     private const int MaxEvidenceLines = 60;
+    private const int MaxMessages = 5;
+
+    /// <summary>A game that ends sooner than this has most likely failed to start.</summary>
+    private static readonly TimeSpan EarlyEnd = TimeSpan.FromSeconds(30);
 
     /// <summary>Winetricks verbs for DLLs games commonly need (lower-case file name prefix → verb).</summary>
     private static readonly (string Prefix, string Verb)[] Verbs =
@@ -121,6 +147,7 @@ public static partial class LaunchLogAnalyzer
         ["e0434352"] = "unhandled .NET exception",
     };
 
+    /// <param name="exitCode">Read from the log's "Ended" line when not given.</param>
     public static IReadOnlyList<LaunchFinding> Analyze(string log, int? exitCode = null, TimeSpan? ranFor = null)
     {
         ArgumentNullException.ThrowIfNull(log);
@@ -128,7 +155,9 @@ public static partial class LaunchLogAnalyzer
         var findings = new List<LaunchFinding>();
         var missing = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var video = new List<string>();
+        var messages = new List<(string Text, string Line)>();
         var seenCrash = false;
+        var stopped = false;
 
         for (var i = 0; i < lines.Length; i++)
         {
@@ -137,6 +166,29 @@ public static partial class LaunchLogAnalyzer
             {
                 // Written by an earlier analysis of the same file.
                 break;
+            }
+
+            if (line == StopRequested)
+            {
+                stopped = true;
+                continue;
+            }
+
+            if (Ended().Match(line) is { Success: true } ended)
+            {
+                exitCode ??= int.TryParse(ended.Groups["code"].Value, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var parsed) ? parsed : null;
+                ranFor ??= TimeSpan.TryParse(ended.Groups["ran"].Value, CultureInfo.InvariantCulture, out var ran) ? ran : null;
+                continue;
+            }
+
+            if (MessageBox().Match(line) is { Success: true } box)
+            {
+                if (DecodeWineString(box.Groups["text"].Value) is { } text && messages.All(m => m.Text != text))
+                {
+                    messages.Add((text, line.Trim()));
+                }
+
+                continue;
             }
 
             if (LocaleMissing().Match(line) is { Success: true } locale)
@@ -168,13 +220,17 @@ public static partial class LaunchLogAnalyzer
                             ? LocalizableText.Of("Launch.Finding.MissingDll", ("dll", name), ("by", by))
                             : LocalizableText.Of("Launch.Finding.MissingDll.Verb", ("dll", name), ("by", by), ("verb", verb)),
                         $"{name} is missing (needed by {by}){(verb is null ? string.Empty : $"; winetricks verb: {verb}")}",
-                        line.Trim()));
+                        line.Trim())
+                    {
+                        Verb = verb,
+                    });
                 }
 
                 continue;
             }
 
-            if (!seenCrash && WineCrash(line) is { } what)
+            // A game the user stops is killed; what it prints then is no crash.
+            if (!seenCrash && !stopped && WineCrash(line) is { } what)
             {
                 seenCrash = true;
                 var evidence = CollectWineCrash(lines, i);
@@ -241,7 +297,30 @@ public static partial class LaunchLogAnalyzer
             findings.Add(new LaunchFinding(
                 LaunchFindingKind.GameLogFile,
                 LocalizableText.Of("Launch.Finding.GameFile", ("path", file)),
-                $"the game wrote {file}"));
+                $"the game wrote {file}")
+            {
+                File = file,
+            });
+        }
+
+        // The latest messages count: the last one is what the game ended with.
+        var endedEarly = !stopped && ranFor < TimeSpan.FromSeconds(60);
+        foreach (var (text, line) in messages.TakeLast(MaxMessages))
+        {
+            findings.Add(new LaunchFinding(
+                LaunchFindingKind.GameMessage,
+                LocalizableText.Of("Launch.Finding.Message", ("text", text)),
+                $"the game showed a message: {text.ReplaceLineEndings(" ")}",
+                line)
+            {
+                // "Do you want to quit?" is a question, not a reason.
+                ExplainsExit = endedEarly && !IsQuestion(text),
+            });
+        }
+
+        if (stopped)
+        {
+            return findings;
         }
 
         if (exitCode is > 128 and <= 128 + 31)
@@ -252,11 +331,16 @@ public static partial class LaunchLogAnalyzer
                 LocalizableText.Of("Launch.Finding.Signal", ("signal", signal), ("name", SignalName(signal))),
                 $"killed by signal {signal} ({SignalName(signal)})"));
         }
-        else if (exitCode is { } code && code != 0 && ranFor is { } duration && duration < TimeSpan.FromSeconds(30)
-                 && !findings.Any(f => f.IsCrash))
+        else if (exitCode is { } code && ranFor is { } duration && duration < EarlyEnd
+                 && !findings.Any(f => f.IsCrash || f.ExplainsExit))
         {
             var seconds = Math.Max(1, (int)Math.Round(duration.TotalSeconds));
-            findings.Add(new LaunchFinding(
+            findings.Add(code == 0
+                ? new LaunchFinding(
+                    LaunchFindingKind.QuickExit,
+                    LocalizableText.Of("Launch.Finding.QuickExit", ("seconds", seconds)),
+                    string.Create(CultureInfo.InvariantCulture, $"closed after {seconds}s without reporting an error"))
+                : new LaunchFinding(
                 LaunchFindingKind.EarlyExit,
                 LocalizableText.Of("Launch.Finding.EarlyExit", ("code", code), ("seconds", seconds)),
                 string.Create(CultureInfo.InvariantCulture, $"exited with code {code} after {seconds}s without a recognised cause")));
@@ -304,6 +388,49 @@ public static partial class LaunchLogAnalyzer
         15 => "SIGTERM, terminated",
         _ => "signal " + signal.ToString(CultureInfo.InvariantCulture),
     };
+
+    /// <summary>
+    /// The text of Wine's <c>L"…"</c> notation, where everything outside ASCII is <c>\</c> and four hex
+    /// digits; null when it is not text (some programs pass garbage) or empty.
+    /// </summary>
+    internal static string? DecodeWineString(string escaped)
+    {
+        var text = new System.Text.StringBuilder(escaped.Length);
+        for (var i = 0; i < escaped.Length; i++)
+        {
+            if (escaped[i] != '\\' || i + 1 >= escaped.Length)
+            {
+                text.Append(escaped[i]);
+                continue;
+            }
+
+            if (i + 4 < escaped.Length && ushort.TryParse(escaped.AsSpan(i + 1, 4), NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out var unit))
+            {
+                if (unit < 0x20 && unit is not (0x09 or 0x0A or 0x0D))
+                {
+                    return null;
+                }
+
+                text.Append((char)unit);
+                i += 4;
+                continue;
+            }
+
+            i++;
+            text.Append(escaped[i] switch
+            {
+                'n' => "\n",
+                'r' => string.Empty,
+                't' => "\t",
+                var other => other.ToString(),
+            });
+        }
+
+        var result = text.ToString().Trim();
+        return result.Length == 0 ? null : result;
+    }
+
+    private static bool IsQuestion(string text) => text.TrimEnd(' ', '\n', '。', '.', ')', '）') is { Length: > 0 } t && (t[^1] is '?' or '？' or '吗' or '嗎' || t.EndsWith("ますか", StringComparison.Ordinal));
 
     private static string? WineCrash(string line)
     {
@@ -395,6 +522,13 @@ public static partial class LaunchLogAnalyzer
             }
         }
     }
+
+    [GeneratedRegex(@"^=== Ended: reason=\w+, exit code=(?<code>-?\d+|unknown).*?, ran for (?<ran>[\d.:]+)")]
+    private static partial Regex Ended();
+
+    // Wine marks a string it cut off with "..." after the closing quote.
+    [GeneratedRegex(@"trace:msgbox:MSGBOX_OnInit L""(?<text>.*)""(?:\.\.\.)?\s*$")]
+    private static partial Regex MessageBox();
 
     [GeneratedRegex(@"^Warning:\s+locale (\S+) is not installed on this system")]
     private static partial Regex LocaleMissing();

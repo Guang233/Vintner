@@ -75,12 +75,12 @@ public sealed partial class PrefixTemplateService : IDisposable
     public PrefixTemplate ForVisualNovel(Game game)
     {
         ArgumentNullException.ThrowIfNull(game);
-        return ForVisualNovel(game.Title, game.InstallDirectory);
+        return ForVisualNovel(game.Title, game.InstallDirectory, game.DefaultProfile?.Executable);
     }
 
     /// <inheritdoc cref="ForVisualNovel(Game)"/>
-    public PrefixTemplate ForVisualNovel(string title, string installDirectory) =>
-        Find(_settings.Current.Fonts.GalgameTemplateId) ?? PrefixTemplate.SuggestGalgame(title, installDirectory);
+    public PrefixTemplate ForVisualNovel(string title, string installDirectory, string? executable = null) =>
+        Find(_settings.Current.Fonts.GalgameTemplateId) ?? PrefixTemplate.SuggestGalgame(title, installDirectory, executable);
 
     /// <summary>A new template of the user's with <paramref name="source"/>'s settings (a built-in one, or one of their own).</summary>
     public static PrefixTemplate CopyOf(PrefixTemplate source, string name)

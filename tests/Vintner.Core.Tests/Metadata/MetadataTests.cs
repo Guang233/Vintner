@@ -127,6 +127,17 @@ public sealed class VisualNovelHintsTests : IDisposable
         File.WriteAllText(Path.Combine(_dir, "data.xp3"), string.Empty);
         Assert.True(VisualNovelHints.Detect(_dir, "Some Game"));
     }
+
+    [Theory]
+    [InlineData("Sakura.hcb")]
+    [InlineData("BHVC.exe")]
+    [InlineData("RealLive.exe")]
+    public void Detects_more_engines(string file)
+    {
+        Directory.CreateDirectory(_dir);
+        File.WriteAllText(Path.Combine(_dir, file), string.Empty);
+        Assert.True(VisualNovelHints.Detect(_dir, "Some Game"));
+    }
 }
 
 public class MergeTests

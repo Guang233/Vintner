@@ -261,14 +261,14 @@ Environment (non-inherited): KEY=VALUE ...（凭据类变量脱敏）
 **M6 实现**
 
 - **默认就记录 Wine 的报错**：
-  - 游戏启动时设置 `WINEDEBUG=fixme-all`，保留 `err`（缺少 DLL、崩溃），去掉刷屏的 `fixme`；
+  - 游戏启动时设置 `WINEDEBUG=fixme-all,+msgbox`，保留 `err`（缺少 DLL、崩溃），去掉刷屏的 `fixme`，并记录消息框的文字：很多游戏只在弹窗里说明为什么无法启动，关掉弹窗后以代码 0 退出；
   - `DXVK_LOG_LEVEL=info`：启动时记录显卡、驱动、功能级别；`DXVK_LOG_PATH=none`：只写到 stderr，不在游戏目录生成 `d3d11.log`；
   - `VKD3D_DEBUG=err`。
   - Proton 在这些变量未设置时会全部关掉（`WINEDEBUG=-all`），所以要由 Vintner 设置。游戏、Prefix 等层级里用户自己设置的同名变量优先。
   - winetricks 和 Prefix 工具仍然使用 `-all`。
 - **调试启动**（游戏右键菜单、详情页“日志”页）：
   - 只对这一次启动生效；
-  - 设置与 `PROTON_LOG=1` 相同的一组变量：`WINEDEBUG=+timestamp,+pid,+tid,+seh,+unwind,+threadname,+debugstr,+loaddll,+mscoree`、`DXVK_LOG_LEVEL=info`、`VKD3D_DEBUG=warn`、`VKD3D_SHADER_DEBUG=fixme` 等；
+  - 设置与 `PROTON_LOG=1` 相同的一组变量：`WINEDEBUG=+timestamp,+pid,+tid,+seh,+unwind,+threadname,+debugstr,+loaddll,+mscoree,+msgbox`、`DXVK_LOG_LEVEL=info`、`VKD3D_DEBUG=warn`、`VKD3D_SHADER_DEBUG=fixme` 等；
   - 输出仍写进本次启动日志，而不是 `PROTON_LOG` 的 `~/steam-<appid>.log`。
 - **游戏自己的日志**：
   - 很多引擎把调用堆栈写在自己的文件里，而不是打印出来，例如 Ren'Py 的 `traceback.txt`、`errors.txt`，Unity 的 `Player.log`（在 Prefix 的 `AppData/LocalLow` 下），以及崩溃转储；
@@ -287,14 +287,20 @@ Environment (non-inherited): KEY=VALUE ...（凭据类变量脱敏）
 | 没有 Vulkan | `vkCreateInstance failed`、`err:vulkan:… Failed to load` 等 | 提示检查驱动和 Vulkan 包 |
 | 视频播放出错 | `err:quartz:` / `err:mfplat:` / `err:winegstreamer:` 等 | galgame 的 OP/ED 常见问题，提示换 GE-Proton 或装媒体组件 |
 | 游戏自己的日志 | 上面列出的文件 | 指出文件位置 |
+| 游戏弹出的消息 | `trace:msgbox:MSGBOX_OnInit L"…"`（非 ASCII 字符为 `\` 加 4 位十六进制） | 显示消息原文，最多 5 条；60 秒内结束且不是问句（“确定要退出吗？”）时视为退出原因，游戏结束时提示 |
 | 启动后很快退出 | 30 秒内非 0 退出且没有其他发现 | 建议调试启动 |
+| 启动后很快关闭 | 30 秒内以 0 退出且没有其他发现 | 可能是用户自己关的，所以只用普通通知，附“查看启动日志” |
+
+  用户从 Vintner 停止游戏（日志中的 `[vintner] stop requested by user`）之后的信号、退出码和崩溃不算问题。以后再打开旧日志时，退出码和运行时长从 `=== Ended` 行读取，所以结论与游戏结束时相同。
 
   调试日志可能很大，分析只读取开头 4 MB 和结尾 16 MB。
 - **提示用户**：
   - 有崩溃、缺少 DLL 或没有 Vulkan 时，不再显示“游戏结束”，而是提示“「游戏」异常退出”或“运行时出现问题”，内容为第一条发现，按钮“查看启动日志”直接打开游戏详情的“日志”页；
   - 应用日志同时记一条 Warning，包括游戏名、全部发现和启动日志路径。
+  - 游戏没能启动时，错误提示带有前往处理位置的按钮：没有任何运行器 → “运行环境”页的下载；运行器不存在或类型不符、包装程序未安装 → 游戏的“运行环境”标签；找不到可执行文件或工作目录、参数有误 → 游戏的“启动设置”标签。
 - **日志页**：
   - 每条发现一张卡片，可展开“相关日志（调用堆栈）”，文字可选中复制；
+  - 卡片上有对应的处理按钮，都不改动游戏文件：缺少 DLL → 安装对应的 winetricks 组件；崩溃、异常退出、很快关闭、弹出的消息、视频出错 → 更换运行器（打开“运行环境”标签）；崩溃和异常退出 → 调试启动（该日志本身就是调试启动时不显示）；很快退出 → 检查启动设置；语言区域未安装 → 更改语言区域；游戏自己的日志 → 打开所在文件夹；
   - 游戏运行时自动选中本次日志，每秒追加新输出并滚动到末尾（“实时”标记），游戏结束后重新载入，显示诊断；
   - 提供复制整份日志（最多 8 MB）、打开目录、调试启动。
 - **Steam 游戏**：由 Steam 启动，输出不经过 Vintner。日志里会写明这一点，以及如何在 Steam 启动选项中用 `PROTON_LOG=1` 取得 Proton 日志。

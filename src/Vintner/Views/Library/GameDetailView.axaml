@@ -650,6 +650,18 @@
                                                         <SelectableTextBlock Text="{Binding Evidence}" FontFamily="monospace" FontSize="12" />
                                                     </ScrollViewer>
                                                 </Expander>
+                                                <ItemsControl ItemsSource="{Binding Actions}" IsVisible="{Binding HasActions}" Margin="0,4,0,0">
+                                                    <ItemsControl.ItemsPanel>
+                                                        <ItemsPanelTemplate>
+                                                            <WrapPanel ItemSpacing="8" LineSpacing="8" />
+                                                        </ItemsPanelTemplate>
+                                                    </ItemsControl.ItemsPanel>
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate x:DataType="lib:FindingAction">
+                                                            <Button Classes="Small" Content="{Binding Label}" Command="{Binding Command}" />
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
                                             </StackPanel>
                                         </controls:Island>
                                     </DataTemplate>

@@ -9,11 +9,14 @@ namespace Vintner.Core.Launching;
 /// </summary>
 public static class LaunchDiagnostics
 {
-    /// <summary>Wine's <c>err</c> messages (missing DLLs, crashes); the noisy <c>fixme</c> ones are off.</summary>
-    public const string DefaultWineDebug = "fixme-all";
+    /// <summary>
+    /// Wine's <c>err</c> messages (missing DLLs, crashes) and the text of message boxes, where games say
+    /// why they cannot start; the noisy <c>fixme</c> ones are off.
+    /// </summary>
+    public const string DefaultWineDebug = "fixme-all,+msgbox";
 
     /// <summary>What Proton uses for <c>PROTON_LOG=1</c>: exceptions with unwinding, loaded DLLs, debug strings.</summary>
-    public const string DebugWineDebug = "+timestamp,+pid,+tid,+seh,+unwind,+threadname,+debugstr,+loaddll,+mscoree";
+    public const string DebugWineDebug = "+timestamp,+pid,+tid,+seh,+unwind,+threadname,+debugstr,+loaddll,+mscoree,+msgbox";
 
     public static IReadOnlyDictionary<string, string> Environment(bool debug) => debug
         ? new Dictionary<string, string>(StringComparer.Ordinal)

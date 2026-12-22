@@ -59,11 +59,42 @@ public static partial class MainExecutableFinder
             candidates.Add(candidate);
         }
 
+        PreferTranslations(candidates);
         return candidates
             .OrderBy(c => c.Role)
             .ThenByDescending(c => c.Score)
             .ThenBy(c => c.Path, StringComparer.OrdinalIgnoreCase)
             .ToList();
+    }
+
+    /// <summary>
+    /// A translation patch often adds its own program next to the original (<c>BGI_CHS.exe</c> beside
+    /// <c>BGI.exe</c>). Whoever installed it wants to play that one.
+    /// </summary>
+    private static void PreferTranslations(List<ExecutableCandidate> candidates)
+    {
+        for (var i = 0; i < candidates.Count; i++)
+        {
+            var candidate = candidates[i];
+            if (candidate.Role != CandidateRole.Main || TranslationSuffix().Match(System.IO.Path.GetFileNameWithoutExtension(candidate.Path)) is not { Success: true } match)
+            {
+                continue;
+            }
+
+            var directory = System.IO.Path.GetDirectoryName(candidate.Path);
+            var original = candidates.FirstOrDefault(c =>
+                c.Role == CandidateRole.Main
+                && string.Equals(System.IO.Path.GetDirectoryName(c.Path), directory, StringComparison.Ordinal)
+                && string.Equals(System.IO.Path.GetFileNameWithoutExtension(c.Path), match.Groups["base"].Value, StringComparison.OrdinalIgnoreCase));
+            if (original is not null)
+            {
+                candidates[i] = candidate with
+                {
+                    Score = Math.Max(candidate.Score, original.Score) + TranslationLead,
+                    Reason = candidate.Reason ?? "translation",
+                };
+            }
+        }
     }
 
     /// <summary>The best main executable, or null when the directory has none.</summary>
@@ -180,6 +211,12 @@ public static partial class MainExecutableFinder
             score += 30;
         }
 
+        if (relative.Split('/', '\\').SkipLast(1).Any(d => AsideDirectory().IsMatch(d)))
+        {
+            // Copies kept for reference: the installed one is further up.
+            score -= 40;
+        }
+
         if (name.Contains("launcher", StringComparison.OrdinalIgnoreCase))
         {
             score -= 5;
@@ -283,6 +320,9 @@ public static partial class MainExecutableFinder
         return null;
     }
 
+    /// <summary>Lead of a translated program over the original beside it.</summary>
+    internal const double TranslationLead = 40;
+
     /// <summary>Lead given to an executable a note in the folder names to start.</summary>
     internal const double NamedToStartBonus = 60;
 
@@ -329,9 +369,18 @@ public static partial class MainExecutableFinder
         .*updater.*|update|patch(er)?|notification_helper|cefsharp.*|qtwebengineprocess|.*helper|
         python\w*|pythonw|java|javaw|ue4prereqsetup.*|ueprereqsetup.*|easyanticheat.*|be(service|launcher)?_?.*setup.*|
         zsync.*|7z.*|unrar|rar|winrar|
-        .*\.vintner
+        .*\.vintner|
+        # patch installers, and the support tools BGI games come with
+        patch_?(setup|install).*|.*(补丁|補丁|パッチ).*|bhvc|(is)?esu(for\w+)?|pcinformationviewer
     )$")]
     private static partial Regex ExcludedName();
+
+    /// <summary>Folders with patches and backups of the original files.</summary>
+    [GeneratedRegex(@"(?i)(备份|備份|补丁|補丁|パッチ|バックアップ|backup|^patch(es)?$|^bak$)")]
+    private static partial Regex AsideDirectory();
+
+    [GeneratedRegex(@"^(?<base>.+?)(?:[-_ .]?(?:CHS|Chs|chs|CHT|Cht|cht|汉化版?|漢化版?|中文版?)|[-_ .](?i:cn|sc|tc|zh|en|eng|english))$")]
+    private static partial Regex TranslationSuffix();
 
     // A word for starting (启动, 运行, 開始, 起動, start, run, launch, play) and "<name>.exe", either order.
     [GeneratedRegex(@"(?i)^(?=.*(?:启动|啟動|运行|運行|开始|開始|起動|start|run|launch|play))(?:.*?[\s【\[（(「])?(?<exe>[^\s\\/:*?""<>|【\[（(「]+\.exe)(?![a-z0-9])")]

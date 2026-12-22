@@ -415,6 +415,18 @@ public sealed partial class GameRuntimeViewModel : ViewModelBase
         VerbsText = string.Empty;
     }
 
+    /// <summary>Installs one component into the game's prefix (from a finding in the launch log).</summary>
+    public bool InstallVerb(string verb)
+    {
+        if (Prefix is null)
+        {
+            return false;
+        }
+
+        _prefixes.InstallVerbs(Prefix, [verb]);
+        return true;
+    }
+
     /// <summary>Space-separated verbs, or null when any of them is invalid.</summary>
     internal static List<string>? ParseVerbs(string? text)
     {

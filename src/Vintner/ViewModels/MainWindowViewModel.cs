@@ -33,11 +33,22 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         {
             Pages.Add(runtime);
             runtime.ShowRequested += (_, _) => ActivePage = runtime;
+            actions.RunnerDownloadsRequested += (_, _) =>
+            {
+                runtime.SelectedTab = RuntimePageViewModel.DownloadsTab;
+                ActivePage = runtime;
+            };
         }
 
         Pages.Add(settingsPage);
         ActivePage = library;
+
+        // Notifications lead to a game from every page.
         actions.DetailsRequested += (_, _) => ActivePage = library;
+        actions.LogsRequested += (_, _) => ActivePage = library;
+        actions.SavesRequested += (_, _) => ActivePage = library;
+        actions.RuntimeRequested += (_, _) => ActivePage = library;
+        actions.LaunchSettingsRequested += (_, _) => ActivePage = library;
         onboarding.Finished += (_, result) =>
         {
             Onboarding = null;

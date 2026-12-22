@@ -63,11 +63,12 @@ public sealed record PrefixTemplate(
     /// The Galgame template suggested for a visual novel: Chinese for translated releases
     /// (汉化/漢化 or simplified-only titles), Japanese otherwise.
     /// </summary>
-    public static PrefixTemplate SuggestGalgame(string title, string installDirectory)
+    public static PrefixTemplate SuggestGalgame(string title, string installDirectory, string? executable = null)
     {
         ArgumentNullException.ThrowIfNull(title);
         var text = title + " " + System.IO.Path.GetFileName(installDirectory.TrimEnd('/', '\\'));
-        var chinese = text.Contains("汉化", StringComparison.Ordinal) || text.Contains("漢化", StringComparison.Ordinal)
+        var chinese = Launching.LocaleGuess.For(title, installDirectory, executable)?.StartsWith("zh", StringComparison.Ordinal) == true
+                      || text.Contains("汉化", StringComparison.Ordinal) || text.Contains("漢化", StringComparison.Ordinal)
                       || text.Contains("中文", StringComparison.Ordinal) || text.Contains("简体", StringComparison.Ordinal)
                       || (!text.Any(c => c is >= '぀' and <= 'ヿ') && text.Any(c => c is >= '一' and <= '鿿'));
         return Find(chinese ? GalgameChineseId : GalgameJapaneseId)!;

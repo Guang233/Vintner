@@ -28,10 +28,15 @@ public sealed record StatFact(string Label, string Value);
 public sealed record LogRow(LaunchLogInfo Info, string Name);
 
 /// <summary>A problem found in a launch log, with the lines (call stack) it is based on.</summary>
-public sealed record FindingRow(string Message, string? Evidence, bool IsCrash)
+public sealed record FindingRow(string Message, string? Evidence, bool IsCrash, IReadOnlyList<FindingAction> Actions)
 {
+    public bool HasActions => Actions.Count > 0;
+
     public bool HasEvidence => !string.IsNullOrEmpty(Evidence);
 }
+
+/// <summary>What the user can do about a finding, as a button on its card.</summary>
+public sealed record FindingAction(string Label, System.Windows.Input.ICommand Command);
 
 /// <summary>A linked metadata entry, e.g. "VNDB v562".</summary>
 public sealed record MetadataLinkRow(MetadataLink Link)
@@ -487,6 +492,26 @@ public sealed partial class GameDetailViewModel : ViewModelBase
 
     public const int SavesTabIndex = 4;
 
+    public const int RuntimeTabIndex = 3;
+
+    public const int LaunchSettingsTabIndex = 2;
+
+    public void ShowRuntime()
+    {
+        if (HasRuntime)
+        {
+            SelectedTabIndex = RuntimeTabIndex;
+        }
+    }
+
+    public void ShowLaunchSettings()
+    {
+        if (HasLaunchSettings)
+        {
+            SelectedTabIndex = LaunchSettingsTabIndex;
+        }
+    }
+
     public void ShowSaves() => SelectedTabIndex = SavesTabIndex;
 
     /// <summary>Switches to the launch logs (e.g. from a "game crashed" notification).</summary>
@@ -539,19 +564,72 @@ public sealed partial class GameDetailViewModel : ViewModelBase
         {
             _liveLength = length;
             LogContent = ReadTail(newest.Path);
-            ShowFindings(LaunchLogAnalyzer.Analyze(LogContent));
+            ShowFindings(LaunchLogAnalyzer.Analyze(LogContent), IsDebugLog(LogContent));
         }
     }
 
-    private void ShowFindings(IReadOnlyList<LaunchFinding> findings)
+    /// <summary>The log of a debug launch already has the details another one would add.</summary>
+    private static bool IsDebugLog(string log) => log.Contains("\nDebug:     debug launch", StringComparison.Ordinal);
+
+    private void ShowFindings(IReadOnlyList<LaunchFinding> findings, bool isDebug)
     {
         Findings.Clear();
         foreach (var finding in findings)
         {
-            Findings.Add(new FindingRow(Localizer.Instance.Format(finding.Message), finding.Evidence, finding.IsCrash));
+            Findings.Add(new FindingRow(Localizer.Instance.Format(finding.Message), finding.Evidence, finding.IsCrash, [.. ActionsFor(finding, isDebug)]));
         }
 
         OnPropertyChanged(nameof(HasFindings));
+    }
+
+    /// <summary>
+    /// The usual remedies for a finding (docs/modules/05-launch-and-tracking.md §7). They lead to the
+    /// setting or install a component into the prefix; nothing touches the game's files.
+    /// </summary>
+    private IEnumerable<FindingAction> ActionsFor(LaunchFinding finding, bool isDebug)
+    {
+        if (finding.File is { } file)
+        {
+            yield return Action("Launch.Fix.OpenFolder", () => UiShell.OpenFolder(Path.GetDirectoryName(file)!));
+            yield break;
+        }
+
+        if (Item.IsTranslated && Runtime is { } runtime)
+        {
+            if (finding.Verb is { } verb)
+            {
+                yield return new FindingAction(Format.Text("Launch.Fix.Verb", ("verb", verb)), new RelayCommand(() =>
+                {
+                    if (runtime.InstallVerb(verb))
+                    {
+                        _shell.Info(Format.Text("Launch.Fix.Verb.Queued", ("verb", verb)));
+                    }
+                }));
+            }
+
+            if (finding.Kind == LaunchFindingKind.LocaleMissing)
+            {
+                yield return Action("Launch.Fix.Locale", ShowRuntime);
+                yield break;
+            }
+
+            if (finding.IsCrash || finding.ExplainsExit || finding.Kind is LaunchFindingKind.QuickExit or LaunchFindingKind.VideoPlayback)
+            {
+                yield return Action("Launch.Fix.Runner", ShowRuntime);
+            }
+
+            if (!isDebug && (finding.Kind is LaunchFindingKind.Signal or LaunchFindingKind.EarlyExit or LaunchFindingKind.QuickExit or LaunchFindingKind.WineCrash))
+            {
+                yield return new FindingAction(Localizer.Instance["Launch.Debug"], DebugLaunchCommand);
+            }
+        }
+
+        if (HasLaunchSettings && (finding.Kind is LaunchFindingKind.EarlyExit or LaunchFindingKind.QuickExit))
+        {
+            yield return Action("Launch.Fix.Settings", ShowLaunchSettings);
+        }
+
+        static FindingAction Action(string label, Action run) => new(Localizer.Instance[label], new RelayCommand(run));
     }
 
     /// <summary>The underlying game was saved (here or elsewhere): refresh read-only facts.</summary>
@@ -619,11 +697,14 @@ public sealed partial class GameDetailViewModel : ViewModelBase
         _liveLength = -1;
         LogContent = value is null ? string.Empty : ReadTail(value.Info.Path);
         IReadOnlyList<LaunchFinding> findings = [];
+        var isDebug = false;
         if (value is not null)
         {
             try
             {
-                findings = LaunchLogAnalyzer.Analyze(LaunchLogStore.ReadForAnalysis(value.Info.Path));
+                var log = LaunchLogStore.ReadForAnalysis(value.Info.Path);
+                findings = LaunchLogAnalyzer.Analyze(log);
+                isDebug = IsDebugLog(log);
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
@@ -631,7 +712,7 @@ public sealed partial class GameDetailViewModel : ViewModelBase
             }
         }
 
-        ShowFindings(findings);
+        ShowFindings(findings, isDebug);
     }
 
     [RelayCommand]

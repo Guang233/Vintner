@@ -148,6 +148,35 @@ public class MainExecutableFinderTests
         Assert.Equal("named-to-start", main.Reason);
     }
 
+    [Theory]
+    [InlineData("BGI.exe", "BGI_CHS.exe")]
+    [InlineData("Sakura.exe", "SakuraChs.exe")]
+    [InlineData("Game.exe", "Game_cn.exe")]
+    [InlineData("Game.exe", "Game汉化版.exe")]
+    public void A_translated_program_beside_the_original_is_the_one_to_play(string original, string translated)
+    {
+        using var dir = new FakeGameDirectory("秽翼的尤斯蒂娅");
+        dir.File(original, FakeGameDirectory.Pe(padding: 900_000));
+        dir.File(translated, FakeGameDirectory.Pe(padding: 4_000));
+        dir.File("ISESUforEustia.exe", FakeGameDirectory.Pe(padding: 900_000));
+        dir.File("补丁/" + translated, FakeGameDirectory.Pe(padding: 900_000));
+
+        var result = GameDetector.Detect(dir.Root, isWindowsHost: false);
+
+        Assert.Equal(Path.Combine(dir.Root, translated), result.MainExecutable);
+        Assert.False(result.NeedsConfirmation);
+    }
+
+    [Fact]
+    public void A_suffix_without_an_original_means_nothing()
+    {
+        using var dir = new FakeGameDirectory("Other");
+        dir.File("Tool_cn.exe", FakeGameDirectory.Pe());
+        dir.File("Other.exe", FakeGameDirectory.Pe());
+
+        Assert.EndsWith("Other.exe", MainExecutableFinder.FindMain(dir.Root, true)!.Path, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void A_note_without_a_word_for_starting_does_not_count()
     {

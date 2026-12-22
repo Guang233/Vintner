@@ -2278,13 +2278,13 @@
     <value>缺少 {dll}（{by} 需要它）。</value>
   </data>
   <data name="Launch.Finding.MissingDll.Verb" xml:space="preserve">
-    <value>缺少 {dll}（{by} 需要它）。可以用 winetricks 安装“{verb}”：“运行环境”页 → Prefix 工具 → Winetricks。</value>
+    <value>缺少 {dll}（{by} 需要它）。winetricks 组件“{verb}”可以补上。</value>
   </data>
   <data name="Launch.Finding.WineCrash" xml:space="preserve">
-    <value>游戏在 Wine 中崩溃：{what}。</value>
+    <value>游戏在 Wine 中崩溃：{what}。建议先换一个 Proton 或 Wine 版本试试，很多崩溃只在某个版本上出现。</value>
   </data>
   <data name="Launch.Finding.WineCrash.Backtrace" xml:space="preserve">
-    <value>游戏在 Wine 中崩溃：{what}。调用堆栈（backtrace）见下方。</value>
+    <value>游戏在 Wine 中崩溃：{what}。建议先换一个 Proton 或 Wine 版本试试，很多崩溃只在某个版本上出现。调用堆栈（backtrace）见下方。</value>
   </data>
   <data name="Launch.Finding.Python" xml:space="preserve">
     <value>Python 报错：{error}</value>
@@ -3287,5 +3287,38 @@
   </data>
   <data name="Detail.RecentSessions.All" xml:space="preserve">
     <value>查看全部</value>
+  </data>
+  <data name="Launch.Finding.Message" xml:space="preserve">
+    <value>游戏弹出了一条消息：“{text}”</value>
+  </data>
+  <data name="Launch.Finding.QuickExit" xml:space="preserve">
+    <value>游戏在 {seconds} 秒后自行关闭，没有报告错误。如果不是你关掉的，可以换一个 Proton 或 Wine 版本，或检查启动的程序是否正确。</value>
+  </data>
+  <data name="Launch.EndedQuickly" xml:space="preserve">
+    <value>「{title}」启动后很快就关闭了</value>
+  </data>
+  <data name="Launch.Fix.Download" xml:space="preserve">
+    <value>下载运行器</value>
+  </data>
+  <data name="Launch.Fix.Runner" xml:space="preserve">
+    <value>更换运行器</value>
+  </data>
+  <data name="Launch.Fix.Runtime" xml:space="preserve">
+    <value>打开运行环境设置</value>
+  </data>
+  <data name="Launch.Fix.Settings" xml:space="preserve">
+    <value>检查启动设置</value>
+  </data>
+  <data name="Launch.Fix.Locale" xml:space="preserve">
+    <value>更改语言区域</value>
+  </data>
+  <data name="Launch.Fix.OpenFolder" xml:space="preserve">
+    <value>打开所在文件夹</value>
+  </data>
+  <data name="Launch.Fix.Verb" xml:space="preserve">
+    <value>安装 {verb}</value>
+  </data>
+  <data name="Launch.Fix.Verb.Queued" xml:space="preserve">
+    <value>正在安装 {verb}，完成后重新启动游戏即可。</value>
   </data>
 </root>

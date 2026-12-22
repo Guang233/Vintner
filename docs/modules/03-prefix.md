@@ -139,7 +139,7 @@ galgame 在 Wine 下最常见的问题是缺少日文字体导致方块字或排
 - **Proton 还要设置 `HOST_LC_ALL`**：Steam 会把 `LC_ALL` 设为 `C`，Proton 脚本因此丢弃 `LC_ALL`，只在 `HOST_LC_ALL` 存在时用它恢复。只设 `LC_ALL` 等于没设（实测：路径中的中文变成 `?`，游戏找不到数据文件）；
 - 可选时区 `TZ`（个别游戏校验时区）；
 - **前置检查**：执行 `locale -a` 检查目标 locale 是否已生成；未生成时给出按发行版区分的修复说明（如 Arch 系编辑 `/etc/locale.gen` 后执行 `locale-gen`；Debian 系 `dpkg-reconfigure locales`；Fedora 安装对应 `glibc-langpack-*`）。Vintner 不自动执行需 root 的操作；
-- **没有设置区域时按名称推测**（M6）：Windows 游戏的游戏、Prefix、全局都没有设置区域时，如果标题或目录名里有明确标记，就使用推测的区域，并在启动日志中写明：
+- **没有设置区域时按名称推测**（M6）：Windows 游戏的游戏、Prefix、全局都没有设置区域时，如果标题、目录名或启动的程序名（如 `BGI_CHS.exe`、`SakuraChs.exe`）里有明确标记，就使用推测的区域，并在启动日志中写明：
   - `汉化`/`简体`/`简中`/`中文版`/`CHS` → `zh_CN.UTF-8`；
   - `漢化`/`繁體`/`繁中`/`CHT` → `zh_TW.UTF-8`；
   - 含假名 → `ja_JP.UTF-8`；

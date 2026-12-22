@@ -127,4 +127,15 @@ public class LocaleGuessTests
     [InlineData("Celeste", "/games/Celeste", null)]
     public void Guesses_only_from_clear_markers(string title, string directory, string? locale) =>
         Assert.Equal(locale, LocaleGuess.For(title, directory));
+
+    [Theory]
+    [InlineData("BGI_CHS.exe", "zh_CN.UTF-8")]
+    [InlineData("SakuraChs.exe", "zh_CN.UTF-8")]
+    [InlineData("SenrenBankaCHS.exe", "zh_CN.UTF-8")]
+    [InlineData("game-cht.exe", "zh_TW.UTF-8")]
+    [InlineData("Fuchs.exe", null)]
+    [InlineData("TechSupport.exe", null)]
+    [InlineData(null, null)]
+    public void A_translated_program_tells_the_language(string? executable, string? locale) =>
+        Assert.Equal(locale, LocaleGuess.For("Some Game", "/games/some", executable));
 }

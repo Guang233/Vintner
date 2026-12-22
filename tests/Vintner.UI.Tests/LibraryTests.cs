@@ -187,6 +187,86 @@ public sealed class LibraryTests
     });
 
     [Fact]
+    public Task Findings_offer_the_remedies_as_buttons() => Ui.Run(async () =>
+    {
+        Assert.SkipUnless(OperatingSystem.IsLinux(), "Runners are Linux-only.");
+        var (app, window, library) = await StartAsync();
+        using var _ = app;
+        app.AddFakeRunners();
+        var game = await app.AddScriptGameAsync("千恋万花", translated: true);
+        await AppFixture.WaitUntil(() => library.Visible.Count == 1);
+        var logs = app.Services.GetRequiredService<Vintner.Core.Launching.LaunchLogStore>().DirectoryFor(game.Id);
+        Directory.CreateDirectory(logs);
+        await File.WriteAllTextAsync(Path.Combine(logs, "20261220-195236.log"), """
+            === Output ===
+            0024:err:module:import_dll Library d3dx9_43.dll (which is needed by L"Z:\\games\\vn\\game.exe") not found
+            013c:trace:msgbox:MSGBOX_OnInit L"Member \"KAGWindow_config\" does not exist"
+            === Ended: reason=Exited, exit code=0, ran for 00:00:14, played=00:00:10 ===
+            """, TestContext.Current.CancellationToken);
+        await File.WriteAllTextAsync(Path.Combine(logs, "20261221-142958.log"), """
+            === Output ===
+            wine: Unhandled page fault on read access to 007AD930 at address 7BCFD44C (thread 0140), starting debugger...
+            === Ended: reason=Exited, exit code=0, ran for 00:00:09, played=00:00:05 ===
+            """, TestContext.Current.CancellationToken);
+
+        app.Services.GetRequiredService<GameActions>().ShowLogs(game.Id);
+        await AppFixture.WaitUntil(() => library.Detail is { HasFindings: true, Logs.Count: 2 });
+        var detail = library.Detail!;
+        detail.SelectedLog = detail.Logs.Single(l => l.Info.Path.EndsWith("142958.log", StringComparison.Ordinal));
+        Assert.Equal(["更换运行器", "调试启动"], Assert.Single(detail.Findings).Actions.Select(a => a.Label));
+        AppFixture.Pump();
+        AppFixture.SaveScreenshot(window, "detail-logs-remedies-crash-dark-zh");
+
+        detail.SelectedLog = detail.Logs.Single(l => l.Info.Path.EndsWith("195236.log", StringComparison.Ordinal));
+        Assert.Equal(["安装 d3dx9"], detail.Findings[0].Actions.Select(a => a.Label));
+        Assert.Contains("KAGWindow_config", detail.Findings[1].Message, StringComparison.Ordinal);
+        AppFixture.Pump();
+        AppFixture.SaveScreenshot(window, "detail-logs-remedies-dark-zh");
+
+        detail.Findings[1].Actions.Single().Command.Execute(null);
+        Assert.Equal(GameDetailViewModel.RuntimeTabIndex, detail.SelectedTabIndex);
+
+        await AppFixture.WaitUntil(() => detail.Runtime!.Prefix is not null);
+        detail.Findings[0].Actions.Single().Command.Execute(null);
+        var tasks = app.Services.GetRequiredService<Vintner.Core.Tasks.TaskQueue>();
+        await AppFixture.WaitUntil(() => tasks.Tasks.Count > 0);
+    });
+
+    [Fact]
+    public Task Launch_errors_lead_to_where_they_are_fixed() => Ui.Run(async () =>
+    {
+        Assert.SkipUnless(OperatingSystem.IsLinux(), "Runners are Linux-only.");
+        var (app, window, library) = await StartAsync();
+        using var _ = app;
+        var main = (MainWindowViewModel)window.DataContext!;
+        var toasts = app.Services.GetRequiredService<Vintner.Services.Shell.ToastManager>();
+        await app.AddScriptGameAsync("Windows Game", translated: true);
+        await AppFixture.WaitUntil(() => library.Visible.Count == 1);
+
+        // Nothing installed that could run it.
+        await library.Visible[0].LaunchCommand.ExecuteAsync(null);
+        AppFixture.Pump();
+        AppFixture.SaveScreenshot(window, "launch-error-no-runner-dark-zh");
+        toasts.Toasts.Last(t => t.PrimaryAction?.Label == "下载运行器").PrimaryAction!.Run();
+        Assert.True(Assert.IsType<Vintner.ViewModels.Runtime.RuntimePageViewModel>(main.ActivePage).IsDownloadsTab);
+
+        // The program is gone.
+        var native = await app.AddScriptGameAsync("Moved Game");
+        await AppFixture.WaitUntil(() => library.Visible.Count == 2);
+        Directory.Delete(native.InstallDirectory, recursive: true);
+        await app.Services.GetRequiredService<GameActions>().LaunchAsync(native.Id, null);
+        toasts.Toasts.Last(t => t.PrimaryAction?.Label == "检查启动设置").PrimaryAction!.Run();
+        await AppFixture.WaitUntil(() => library.Detail?.Item.Id == native.Id);
+        Assert.Same(library, main.ActivePage);
+        Assert.Equal(GameDetailViewModel.LaunchSettingsTabIndex, library.Detail!.SelectedTabIndex);
+
+        // The same from the other notifications.
+        main.ActivePage = main.Pages[1];
+        app.Services.GetRequiredService<GameActions>().ShowLogs(native.Id);
+        Assert.Same(library, main.ActivePage);
+    });
+
+    [Fact]
     public Task Saves_found_after_playing_are_confirmed_backed_up_and_restored() => Ui.Run(async () =>
     {
         Assert.SkipUnless(OperatingSystem.IsLinux(), "End-to-end launch uses a shell script.");

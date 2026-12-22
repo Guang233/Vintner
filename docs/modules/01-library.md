@@ -61,6 +61,9 @@ Linux 上为原生程序确保执行权限：缺少 `x` 位时提示并可一键
 | 文件大小（游戏主程序通常较大，Unity/UE 启动器除外） | 小幅加分 |
 | GUI 子系统 | 加分；控制台程序降分 |
 | 根目录里有文件名指明启动哪个 exe 的说明文件，例如《素晴日》汉化版的空文件“BGI_patch.exe 启动游戏 汉化移植v1.01版本.txt”（文件名里同时有 `<名称>.exe` 和“启动/运行/開始/起動/start/run/launch/play”之一） | 大幅加分（60） |
+| 汉化/翻译版程序与原版在同一目录，如 `BGI_CHS.exe` 与 `BGI.exe`、`SakuraChs.exe` 与 `Sakura.exe`（后缀 CHS、CHT、汉化、中文、`_cn`、`_en` 等） | 比原版高 40 分 |
+| 位于补丁或备份目录（目录名含“补丁”“备份”“backup”或为 `patch`） | 降 40 分 |
+| 补丁安装程序（`patch_setup*`、名称含“补丁”）和 BGI 引擎附带的支持工具（`BHVC`、`ESUfor*`、`PCInformationViewer`） | 排除 |
 | 引擎特征：Unity（同级 `*_Data` 目录）、Unreal（`Engine/` + `<Name>/Binaries`）、RPG Maker（`Game.exe` + `www/` 或 `Data/`）、KiriKiri（`*.xp3`）、Ren'Py（`renpy/` + 同名 `.exe`/`.sh`） | 直接确定主程序 |
 
 识别出的“设置程序”（如 `config.exe`、`環境設定.exe`）自动添加为非默认启动项。

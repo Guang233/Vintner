@@ -133,6 +133,16 @@ public sealed partial class LibraryPageViewModel : PageViewModel
             OpenDetails(id);
             Detail?.ShowLogs();
         };
+        _actions.RuntimeRequested += (_, id) =>
+        {
+            OpenDetails(id);
+            Detail?.ShowRuntime();
+        };
+        _actions.LaunchSettingsRequested += (_, id) =>
+        {
+            OpenDetails(id);
+            Detail?.ShowLaunchSettings();
+        };
         _actions.SavesRequested += (_, id) =>
         {
             OpenDetails(id);
