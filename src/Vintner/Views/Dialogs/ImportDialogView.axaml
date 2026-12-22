@@ -20,7 +20,7 @@
         <TextBlock Text="{Binding ContentsText}" FontWeight="SemiBold" TextWrapping="Wrap" />
 
         <StackPanel Spacing="6" IsVisible="{Binding HasConflicts}">
-            <TextBlock Text="{Binding ConflictText}" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding ConflictText}" TextWrapping="Wrap" Margin="0,0,0,4" />
             <ComboBox ItemsSource="{Binding Conflicts}" SelectedItem="{Binding SelectedConflict}" MinWidth="320" />
         </StackPanel>
 
@@ -31,11 +31,11 @@
             <ItemsControl ItemsSource="{Binding Mappings}">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="d:MappingRow">
-                        <Grid ColumnDefinitions="*,Auto,*,Auto,Auto" Margin="0,3">
+                        <Grid ColumnDefinitions="*,Auto,*,Auto,Auto" Margin="0,6">
                             <TextBox Text="{Binding From}" PlaceholderText="{loc:Loc Backup.Import.From}" />
-                            <mi:MaterialIcon Grid.Column="1" Kind="ArrowRight" Margin="8,0" Opacity="0.6" />
+                            <mi:MaterialIcon Grid.Column="1" Kind="ArrowRight" Margin="12,0" Opacity="0.6" />
                             <TextBox Grid.Column="2" Text="{Binding To}" PlaceholderText="{loc:Loc Backup.Import.To}" />
-                            <Button Grid.Column="3" Margin="6,0,0,0" Classes="Icon Small" Command="{Binding BrowseCommand}" ToolTip.Tip="{loc:Loc Common.Browse}">
+                            <Button Grid.Column="3" Margin="12,0,0,0" Classes="Icon Small" Command="{Binding BrowseCommand}" ToolTip.Tip="{loc:Loc Common.Browse}">
                                 <mi:MaterialIcon Kind="FolderOpenOutline" />
                             </Button>
                             <Button Grid.Column="4" Classes="Icon Small" Command="{Binding RemoveCommand}" ToolTip.Tip="{loc:Loc Common.Delete}">

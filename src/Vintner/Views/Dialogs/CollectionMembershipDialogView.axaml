@@ -24,7 +24,7 @@
         </ScrollViewer>
         <Grid ColumnDefinitions="*,Auto">
             <TextBox Text="{Binding NewName}" PlaceholderText="{loc:Loc Collection.NamePlaceholder}" />
-            <Button Grid.Column="1" Margin="8,0,0,0" Content="{loc:Loc Collection.Create}" Command="{Binding CreateCommand}" IsDefault="True" />
+            <Button Grid.Column="1" Margin="12,0,0,0" Content="{loc:Loc Collection.Create}" Command="{Binding CreateCommand}" IsDefault="True" />
         </Grid>
         <Button IsCancel="True" HorizontalAlignment="Right" Classes="Primary" Content="{loc:Loc Common.Close}" Command="{Binding CloseCommand}" />
     </StackPanel>

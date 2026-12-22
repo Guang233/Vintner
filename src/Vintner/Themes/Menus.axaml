@@ -5,6 +5,7 @@
 -->
 <ResourceDictionary xmlns="https://github.com/avaloniaui"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:anim="using:Vintner.Animation"
                     xmlns:mi="using:Material.Icons.Avalonia"
                     xmlns:controls="using:Vintner.Controls"
                     xmlns:conv="using:Avalonia.Controls.Converters">
@@ -88,7 +89,7 @@
                             Padding="{TemplateBinding Padding}">
                         <Border.Transitions>
                             <Transitions>
-                                <BrushTransition Property="Background" Duration="{StaticResource VtDurationInstant}" />
+                                <anim:FillTransition Property="Background" Duration="{StaticResource VtDurationInstant}" />
                             </Transitions>
                         </Border.Transitions>
                         <Grid VerticalAlignment="Center">

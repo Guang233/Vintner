@@ -41,7 +41,7 @@ public sealed partial class AddGameDialogViewModel : ViewModelBase
     public IReadOnlyList<CandidateItem> Candidates { get; }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(KindText), nameof(IsTranslated), nameof(ExtraProfilesText), nameof(HasExtraProfiles))]
+    [NotifyPropertyChangedFor(nameof(KindText), nameof(ExtraProfilesText), nameof(HasExtraProfiles))]
     [NotifyCanExecuteChangedFor(nameof(ConfirmCommand))]
     public partial CandidateItem? SelectedCandidate { get; set; }
 
@@ -50,8 +50,6 @@ public sealed partial class AddGameDialogViewModel : ViewModelBase
     public partial string Title { get; set; }
 
     public string InstallDirectory => _detection.InstallDirectory;
-
-    public bool IsTranslated => Kind == GameKind.Translated;
 
     public string KindText => Localizer.Instance[$"Game.Kind.{Kind}"];
 

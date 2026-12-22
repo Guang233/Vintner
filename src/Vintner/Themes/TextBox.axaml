@@ -1,6 +1,6 @@
 <!--
     Text field (Figma "Text Field"): one translucent fill (fill/field), so a field reads as a
-    field on the window and inside islands alike; a step stronger on hover. Focused, a 3 px
+    field on the window and inside islands alike; a step stronger on hover. Focused, a 2.5 px
     accent ring appears 2 px outside the field, closing in from further out, with no glow; the
     leading icon turns accent. Danger tint (and a danger ring) on validation errors. Pill for
     single-line, rounded rectangle for multi-line. Use InnerLeftContent for a leading icon.
@@ -30,16 +30,18 @@
     </MenuFlyout>
 
     <!--
-        The focus ring of fields (text fields, selects): 3 px of accent, 2 px outside the field.
+        The focus ring of fields (text fields, selects): 2.5 px of accent, 2 px outside the field.
         At rest it waits 4 px further out, invisible, and closes in when the field takes focus.
+        No layout rounding: it would turn the half pixel into a whole one.
     -->
     <ControlTheme x:Key="VtFocusRing" TargetType="Border">
         <Setter Property="IsHitTestVisible" Value="False" />
-        <Setter Property="BorderThickness" Value="3" />
+        <Setter Property="BorderThickness" Value="2.5" />
+        <Setter Property="UseLayoutRounding" Value="False" />
         <Setter Property="BorderBrush" Value="{DynamicResource VtAccentDefault}" />
         <Setter Property="CornerRadius" Value="{StaticResource VtRadiusFull}" />
         <Setter Property="Opacity" Value="0" />
-        <Setter Property="Margin" Value="-9" />
+        <Setter Property="Margin" Value="-8.5" />
         <Setter Property="Transitions">
             <Transitions>
                 <DoubleTransition Property="Opacity" Duration="{StaticResource VtDurationFast}" Easing="CubicEaseOut" />
@@ -74,7 +76,7 @@
                             MinHeight="{TemplateBinding MinHeight}">
                         <Border.Transitions>
                             <Transitions>
-                                <BrushTransition Property="Background" Duration="{StaticResource VtDurationFast}" />
+                                <anim:FillTransition Property="Background" Duration="{StaticResource VtDurationFast}" />
                             </Transitions>
                         </Border.Transitions>
                         <Grid ColumnDefinitions="Auto,*,Auto" Margin="{TemplateBinding Padding}">
@@ -137,7 +139,7 @@
         </Setter>
 
         <Style Selector="^[AcceptsReturn=True] /template/ Border#PART_FocusRing">
-            <Setter Property="CornerRadius" Value="21" />
+            <Setter Property="CornerRadius" Value="20.5" />
         </Style>
         <Style Selector="^[AcceptsReturn=True]">
             <Setter Property="CornerRadius" Value="{StaticResource VtRadiusLg}" />
@@ -152,7 +154,7 @@
         </Style>
         <Style Selector="^:focus-within /template/ Border#PART_FocusRing">
             <Setter Property="Opacity" Value="1" />
-            <Setter Property="Margin" Value="-5" />
+            <Setter Property="Margin" Value="-4.5" />
         </Style>
         <Style Selector="^:error /template/ Border#PART_FocusRing">
             <Setter Property="BorderBrush" Value="{DynamicResource VtStatusDangerFg}" />

@@ -19,7 +19,7 @@
             <Setter Property="Cursor" Value="Hand" />
             <Setter Property="Transitions">
                 <Transitions>
-                    <BrushTransition Property="Background" Duration="{StaticResource VtDurationFast}" />
+                    <anim:FillTransition Property="Background" Duration="{StaticResource VtDurationFast}" />
                 </Transitions>
             </Setter>
         </Style>
@@ -83,7 +83,7 @@
                 </StackPanel>
                 <Border Classes="Toolbar">
                     <StackPanel Orientation="Horizontal" Spacing="2">
-                        <TextBox x:Name="SearchBox" Width="220" Text="{Binding SearchText}" PlaceholderText="{loc:Loc Library.Search.Placeholder}">
+                        <TextBox x:Name="SearchBox" Width="220" Margin="0,0,8,0" Text="{Binding SearchText}" PlaceholderText="{loc:Loc Library.Search.Placeholder}">
                             <TextBox.InnerLeftContent>
                                 <mi:MaterialIcon Kind="Magnify" Width="16" Height="16" />
                             </TextBox.InnerLeftContent>

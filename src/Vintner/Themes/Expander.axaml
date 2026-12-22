@@ -42,7 +42,7 @@
                                 <Border Name="PART_Root" Background="Transparent" CornerRadius="{StaticResource VtRadiusSm}" Padding="4,4,8,4">
                                     <Border.Transitions>
                                         <Transitions>
-                                            <BrushTransition Property="Background" Duration="{StaticResource VtDurationFast}" />
+                                            <anim:FillTransition Property="Background" Duration="{StaticResource VtDurationFast}" />
                                         </Transitions>
                                     </Border.Transitions>
                                     <ContentPresenter Content="{TemplateBinding Content}" FontSize="{TemplateBinding FontSize}"

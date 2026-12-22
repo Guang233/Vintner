@@ -66,9 +66,9 @@
         <TextBlock Text="{loc:Loc Log.Empty}" Opacity="0.65" IsVisible="{Binding !HasFiles}" />
         <Grid ColumnDefinitions="Auto,Auto,Auto,*" IsVisible="{Binding HasFiles}">
             <ComboBox ItemsSource="{Binding Files}" SelectedItem="{Binding SelectedFile}" MinWidth="220" />
-            <ComboBox Grid.Column="1" Margin="8,0,0,0" ItemsSource="{Binding Levels}" SelectedItem="{Binding SelectedLevel}" MinWidth="150" />
-            <ComboBox Grid.Column="2" Margin="8,0,0,0" ItemsSource="{Binding Tags}" SelectedItem="{Binding SelectedTag}" MinWidth="140" />
-            <TextBox Grid.Column="3" Margin="8,0,0,0" Text="{Binding SearchText}" PlaceholderText="{loc:Loc Log.Search}" />
+            <ComboBox Grid.Column="1" Margin="12,0,0,0" ItemsSource="{Binding Levels}" SelectedItem="{Binding SelectedLevel}" MinWidth="150" />
+            <ComboBox Grid.Column="2" Margin="12,0,0,0" ItemsSource="{Binding Tags}" SelectedItem="{Binding SelectedTag}" MinWidth="140" />
+            <TextBox Grid.Column="3" Margin="12,0,0,0" Text="{Binding SearchText}" PlaceholderText="{loc:Loc Log.Search}" />
         </Grid>
         <Border IsVisible="{Binding HasFiles}" Height="460" CornerRadius="6" BorderThickness="1"
                 BorderBrush="{DynamicResource VtBorderDefault}">

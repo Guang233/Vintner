@@ -36,7 +36,7 @@
     <!--
         A page's toolbar island (library, Steam): as tall as the page header (VtHeaderHeight, 58),
         so 9 px around its 40 px fields and buttons, which leaves a field's focus ring (2 px out,
-        3 px thick) 4 px clear of the island's edge; the radii are concentric (field 20, ring 25,
+        2.5 px thick) 4.5 px clear of the island's edge; the radii are concentric (field 20, ring 24.5,
         island 29).
     -->
     <Style Selector="Border.Toolbar">

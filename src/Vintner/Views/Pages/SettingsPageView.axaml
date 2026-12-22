@@ -52,6 +52,9 @@
             <Setter Property="TextWrapping" Value="Wrap" />
         </Style>
         <!-- Row text stays clear of the control on its right. -->
+        <Style Selector="Grid.SettingRow > TextBlock.RowTitle">
+            <Setter Property="Margin" Value="0,0,24,0" />
+        </Style>
         <Style Selector="Grid.SettingRow > StackPanel:not(.Actions)">
             <Setter Property="Margin" Value="0,8,24,8" />
             <Setter Property="Spacing" Value="2" />
@@ -182,12 +185,12 @@
                         <controls:Island Classes="Group" Padding="20,16">
                             <StackPanel Spacing="6">
                                 <TextBlock Classes="Hint" Text="{loc:Loc Settings.Launch.Hint}" Margin="0,0,0,8" />
-                                <TextBlock Classes="RowTitle" Text="{loc:Loc Settings.Launch.CommandTemplate}" />
+                                <TextBlock Classes="RowTitle" Text="{loc:Loc Settings.Launch.CommandTemplate}" Margin="0,0,0,4" />
                                 <TextBox Classes="Field" Text="{Binding GlobalCommandTemplate}" PlaceholderText="gamemoderun %command%" />
-                                <TextBlock Classes="Hint" Text="{loc:Loc Profile.CommandTemplate.Hint}" Margin="0,0,0,10" />
-                                <TextBlock Classes="RowTitle" Text="{loc:Loc Settings.Launch.ExtraArguments}" />
+                                <TextBlock Classes="Hint" Text="{loc:Loc Profile.CommandTemplate.Hint}" Margin="0,4,0,10" />
+                                <TextBlock Classes="RowTitle" Text="{loc:Loc Settings.Launch.ExtraArguments}" Margin="0,0,0,4" />
                                 <TextBox Classes="Field" Text="{Binding GlobalExtraArguments}" PlaceholderText="{loc:Loc Placeholder.Arguments}" />
-                                <TextBlock Classes="Error" Text="{Binding LaunchError}"
+                                <TextBlock Classes="Error" Margin="0,4,0,0" Text="{Binding LaunchError}"
                                            IsVisible="{Binding LaunchError, Converter={x:Static ObjectConverters.IsNotNull}}" />
                                 <Button HorizontalAlignment="Right" Margin="0,8,0,0" Classes="Primary"
                                         Content="{loc:Loc Common.Save}" Command="{Binding SaveLaunchDefaultsCommand}" />
@@ -387,29 +390,29 @@
                                 <TextBlock Classes="Hint" Text="{loc:Loc Settings.Credentials.Hint}" />
                                 <TextBlock Classes="Hint" Text="{Binding CredentialBackend}" Margin="0,0,0,8" />
 
-                                <DockPanel>
+                                <DockPanel Margin="0,0,0,4">
                                     <Button DockPanel.Dock="Right" Classes="Ghost Small" Content="{loc:Loc Settings.Credentials.GetKey}" Margin="0,0,-10,0"
                                             Command="{Binding OpenUrlCommand}" CommandParameter="https://www.steamgriddb.com/profile/preferences/api" />
                                     <TextBlock Classes="RowTitle" Text="SteamGridDB API key" VerticalAlignment="Center" />
                                 </DockPanel>
                                 <TextBox Classes="Field" Text="{Binding SteamGridDbKey}" PlaceholderText="{loc:Loc Placeholder.NotSet}" PasswordChar="•" />
-                                <TextBlock Classes="Hint" Text="{loc:Loc Settings.SteamGridDb.Hint}" Margin="0,0,0,10" />
+                                <TextBlock Classes="Hint" Text="{loc:Loc Settings.SteamGridDb.Hint}" Margin="0,4,0,10" />
 
-                                <DockPanel>
+                                <DockPanel Margin="0,0,0,4">
                                     <Button DockPanel.Dock="Right" Classes="Ghost Small" Content="{loc:Loc Settings.Credentials.GetKey}" Margin="0,0,-10,0"
                                             Command="{Binding OpenUrlCommand}" CommandParameter="https://next.bgm.tv/demo/access-token" />
                                     <TextBlock Classes="RowTitle" Text="Bangumi Access Token" VerticalAlignment="Center" />
                                 </DockPanel>
                                 <TextBox Classes="Field" Text="{Binding BangumiToken}" PlaceholderText="{loc:Loc Placeholder.NotSet}" PasswordChar="•" />
-                                <TextBlock Classes="Hint" Text="{loc:Loc Settings.Bangumi.Hint}" Margin="0,0,0,10" />
+                                <TextBlock Classes="Hint" Text="{loc:Loc Settings.Bangumi.Hint}" Margin="0,4,0,10" />
 
-                                <DockPanel>
+                                <DockPanel Margin="0,0,0,4">
                                     <Button DockPanel.Dock="Right" Classes="Ghost Small" Content="{loc:Loc Settings.Credentials.GetKey}" Margin="0,0,-10,0"
                                             Command="{Binding OpenUrlCommand}" CommandParameter="https://github.com/settings/personal-access-tokens" />
                                     <TextBlock Classes="RowTitle" Text="{loc:Loc Settings.GitHubToken}" VerticalAlignment="Center" />
                                 </DockPanel>
                                 <TextBox Classes="Field" Text="{Binding GitHubToken}" PlaceholderText="{loc:Loc Placeholder.NotSet}" PasswordChar="•" />
-                                <TextBlock Classes="Hint" Text="{loc:Loc Settings.GitHubToken.Hint}" />
+                                <TextBlock Classes="Hint" Text="{loc:Loc Settings.GitHubToken.Hint}" Margin="0,4,0,0" />
 
                                 <Button HorizontalAlignment="Right" Margin="0,8,0,0" Classes="Primary"
                                         Content="{loc:Loc Common.Save}" Command="{Binding SaveCredentialsCommand}" />

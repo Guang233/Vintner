@@ -118,14 +118,6 @@ public static class Moves
 
     public static TimeSpan BarMorphDuration => BarMorph.Duration;
 
-    /// <summary>
-    /// Text and buttons switching in place (a count, a label): the new one rolls in from 10 px
-    /// below when a number grows (from above when it shrinks), like a counter wheel.
-    /// </summary>
-    public static Entrance RollUp { get; } = new(new SpringCurve(0.30, 0.86), TimeSpan.FromMilliseconds(130), Y: 10);
-
-    public static Entrance RollDown { get; } = RollUp.Mirrored;
-
     // ---- Controls ----
 
     /// <summary>The toggle's knob: flicked across quickly, overshooting only just (about 1.5 %).</summary>

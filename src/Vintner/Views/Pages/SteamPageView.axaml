@@ -24,7 +24,7 @@
             <Setter Property="Padding" Value="10,6,14,6" />
             <Setter Property="Transitions">
                 <Transitions>
-                    <BrushTransition Property="Background" Duration="{StaticResource VtDurationFast}" />
+                    <anim:FillTransition Property="Background" Duration="{StaticResource VtDurationFast}" />
                 </Transitions>
             </Setter>
         </Style>
@@ -90,12 +90,12 @@
                 </StackPanel>
                 <Border Classes="Toolbar" IsVisible="{Binding IsFound}">
                     <StackPanel Orientation="Horizontal" Spacing="2">
-                        <TextBox Width="240" Text="{Binding SearchText}" PlaceholderText="{loc:Loc Steam.Search}" IsVisible="{Binding IsGamesSection}">
+                        <TextBox Width="240" Margin="0,0,8,0" Text="{Binding SearchText}" PlaceholderText="{loc:Loc Steam.Search}" IsVisible="{Binding IsGamesSection}">
                             <TextBox.InnerLeftContent>
                                 <mi:MaterialIcon Kind="Magnify" Width="16" Height="16" />
                             </TextBox.InnerLeftContent>
                         </TextBox>
-                        <ComboBox MinWidth="180" MaxWidth="260" ItemsSource="{Binding Libraries}" SelectedItem="{Binding SelectedLibrary}">
+                        <ComboBox Margin="0,0,8,0" MinWidth="180" MaxWidth="260" ItemsSource="{Binding Libraries}" SelectedItem="{Binding SelectedLibrary}">
                             <ComboBox.IsVisible>
                                 <MultiBinding Converter="{x:Static BoolConverters.And}">
                                     <Binding Path="IsGamesSection" />
@@ -280,18 +280,17 @@
 
         <!--
             Import bar: what is ticked (or what is left), select all or none, and the import. When
-            its content switches the pill stretches to its new width and the changed parts roll
-            in, upwards as the count grows and downwards as it shrinks.
+            its content switches the pill glides to its new width; the text changes in place, without
+            fading, so ticking one row after another does not make the bar blink.
         -->
         <Border Classes="ActionBar" IsVisible="{Binding ShowsActionBar}" anim:Reveal.Appear="ActionBar">
             <controls:MorphBox>
                 <StackPanel Orientation="Horizontal" Spacing="4">
-                    <TextBlock Classes="BodyStrong" Text="{Binding BarText}" VerticalAlignment="Center" Margin="0,0,16,0"
-                               anim:Reveal.Kind="Roll" anim:Reveal.Key="{Binding SelectedCount}" />
+                    <TextBlock Classes="BodyStrong" Text="{Binding BarText}" VerticalAlignment="Center" Margin="0,0,16,0" />
                     <Button Classes="Ghost" Command="{Binding SelectAllCommand}">
-                        <TextBlock Text="{Binding SelectAllText}" anim:Reveal.Kind="Roll" anim:Reveal.Key="{Binding IsAllSelected}" />
+                        <TextBlock Text="{Binding SelectAllText}" />
                     </Button>
-                    <Panel anim:Reveal.Kind="Roll" anim:Reveal.Key="{Binding HasSelection}">
+                    <Panel>
                         <Button Classes="Primary" Content="{loc:Loc Steam.ImportSelected}" Command="{Binding ImportSelectedCommand}" IsVisible="{Binding HasSelection}" />
                         <Button Classes="Primary" Content="{loc:Loc Steam.ImportAll}" Command="{Binding ImportAllCommand}" IsVisible="{Binding !HasSelection}" IsEnabled="{Binding HasNotImported}" />
                     </Panel>
@@ -301,10 +300,9 @@
         <Border Classes="ActionBar" IsVisible="{Binding ShowsShortcutBar}" anim:Reveal.Appear="ActionBar">
             <controls:MorphBox>
                 <StackPanel Orientation="Horizontal" Spacing="4">
-                    <TextBlock Classes="BodyStrong" Text="{Binding ShortcutSelectionText}" VerticalAlignment="Center" Margin="0,0,16,0"
-                               anim:Reveal.Kind="Roll" anim:Reveal.Key="{Binding ShortcutSelectedCount}" />
+                    <TextBlock Classes="BodyStrong" Text="{Binding ShortcutSelectionText}" VerticalAlignment="Center" Margin="0,0,16,0" />
                     <Button Classes="Ghost" Command="{Binding SelectAllShortcutsCommand}">
-                        <TextBlock Text="{Binding ShortcutSelectAllText}" anim:Reveal.Kind="Roll" anim:Reveal.Key="{Binding IsAllShortcutsSelected}" />
+                        <TextBlock Text="{Binding ShortcutSelectAllText}" />
                     </Button>
                     <Button Classes="Primary" Content="{loc:Loc Steam.ImportSelected}" Command="{Binding ImportShortcutsCommand}" />
                 </StackPanel>

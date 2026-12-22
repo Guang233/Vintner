@@ -15,29 +15,29 @@
         <TextBlock Text="{Binding Heading}" FontSize="20" FontWeight="SemiBold" />
         <TextBlock Text="{loc:Loc Template.Editor.Description}" TextWrapping="Wrap" Opacity="0.8" />
 
-        <TextBlock Text="{loc:Loc Template.Editor.Name}" Margin="0,8,0,0" />
+        <TextBlock Text="{loc:Loc Template.Editor.Name}" Margin="0,8,0,2" />
         <TextBox Text="{Binding Name}" PlaceholderText="{loc:Loc Template.Editor.NamePlaceholder}" />
 
-        <Grid ColumnDefinitions="*,12,*">
+        <Grid ColumnDefinitions="*,16,*" Margin="0,8,0,0">
             <StackPanel Spacing="8">
-                <TextBlock Text="{loc:Loc Template.Editor.Locale}" />
+                <TextBlock Text="{loc:Loc Template.Editor.Locale}" Margin="0,0,0,2" />
                 <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding LocaleOptions}" SelectedItem="{Binding SelectedLocale}" />
-                <TextBox Text="{Binding CustomLocale}" IsVisible="{Binding IsCustomLocale}" PlaceholderText="ko_KR.UTF-8" />
+                <TextBox Margin="0,4,0,0" Text="{Binding CustomLocale}" IsVisible="{Binding IsCustomLocale}" PlaceholderText="ko_KR.UTF-8" />
             </StackPanel>
             <StackPanel Grid.Column="2" Spacing="8">
-                <TextBlock Text="{loc:Loc Template.Editor.Fonts}" />
+                <TextBlock Text="{loc:Loc Template.Editor.Fonts}" Margin="0,0,0,2" />
                 <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding FontOptions}" SelectedItem="{Binding SelectedFonts}" />
             </StackPanel>
         </Grid>
 
-        <TextBlock Text="{loc:Loc Template.Editor.Verbs}" />
+        <TextBlock Text="{loc:Loc Template.Editor.Verbs}" Margin="0,8,0,2" />
         <TextBox Text="{Binding VerbsText}" PlaceholderText="quartz vcrun2008" />
-        <TextBlock Text="{loc:Loc Template.Editor.Verbs.Hint}" TextWrapping="Wrap" Opacity="0.7" FontSize="12" />
+        <TextBlock Text="{loc:Loc Template.Editor.Verbs.Hint}" Margin="0,2,0,0" TextWrapping="Wrap" Opacity="0.7" FontSize="12" />
 
-        <TextBlock Text="{loc:Loc Template.Editor.Environment}" />
+        <TextBlock Text="{loc:Loc Template.Editor.Environment}" Margin="0,8,0,2" />
         <TextBox Text="{Binding EnvironmentText}" AcceptsReturn="True" TextWrapping="NoWrap" MinHeight="88" MaxHeight="180"
                  FontFamily="monospace" PlaceholderText="WINEDLLOVERRIDES=d3dx9_43=n,b" />
-        <TextBlock Text="{loc:Loc Template.Editor.Environment.Hint}" TextWrapping="Wrap" Opacity="0.7" FontSize="12" />
+        <TextBlock Text="{loc:Loc Template.Editor.Environment.Hint}" Margin="0,2,0,0" TextWrapping="Wrap" Opacity="0.7" FontSize="12" />
 
         <TextBlock Text="{Binding Problem}" IsVisible="{Binding HasProblem}" Foreground="{DynamicResource VtStatusDangerFg}" TextWrapping="Wrap" />
 

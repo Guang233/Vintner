@@ -44,7 +44,7 @@
     <StackPanel>
         <TextBlock Classes="Hint" Margin="0,0,0,10" Text="{loc:Loc Runtime.LaunchOptions.Hint}" />
         <TextBox Text="{Binding Text}" FontFamily="monospace" TextWrapping="Wrap" PlaceholderText="%command%" />
-        <TextBlock Classes="Warning" Margin="0,4,0,0" Text="{Binding Error}"
+        <TextBlock Classes="Warning" Margin="0,10,0,0" Text="{Binding Error}"
                    IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
 
         <!-- Groups side by side where there is room for it (a native game's options span the page). -->
@@ -84,7 +84,7 @@
                                             <ComboBox IsVisible="{Binding IsChoice}" MinWidth="150"
                                                       ItemsSource="{Binding ChoiceOptions}" SelectedItem="{Binding SelectedChoice}" />
                                             <TextBox IsVisible="{Binding IsNumber}" Width="90" Text="{Binding NumberText}" PlaceholderText="60" />
-                                            <StackPanel IsVisible="{Binding IsSize}" Orientation="Horizontal" Spacing="6">
+                                            <StackPanel IsVisible="{Binding IsSize}" Orientation="Horizontal" Spacing="10">
                                                 <TextBox Width="84" Text="{Binding WidthText}" PlaceholderText="{loc:Loc LaunchOption.Width}" />
                                                 <TextBlock Text="×" VerticalAlignment="Center" />
                                                 <TextBox Width="84" Text="{Binding HeightText}" PlaceholderText="{loc:Loc LaunchOption.Height}" />

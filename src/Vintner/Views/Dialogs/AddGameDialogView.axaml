@@ -9,10 +9,10 @@
     <StackPanel Spacing="6">
         <TextBlock Text="{loc:Loc Add.Title}" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,8" />
 
-        <TextBlock Text="{loc:Loc Add.Name}" Opacity="0.7" FontSize="12" />
+        <TextBlock Text="{loc:Loc Add.Name}" Opacity="0.7" FontSize="12" Margin="0,0,0,4" />
         <TextBox Text="{Binding Title}" PlaceholderText="{loc:Loc Placeholder.GameTitle}" />
 
-        <TextBlock Text="{loc:Loc Add.Executable}" Opacity="0.7" FontSize="12" Margin="0,8,0,0" />
+        <TextBlock Text="{loc:Loc Add.Executable}" Opacity="0.7" FontSize="12" Margin="0,8,0,4" />
         <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding Candidates}" SelectedItem="{Binding SelectedCandidate}">
             <ComboBox.ItemTemplate>
                 <DataTemplate x:DataType="d:AddGameDialogViewModel+CandidateItem">
@@ -20,7 +20,7 @@
                 </DataTemplate>
             </ComboBox.ItemTemplate>
         </ComboBox>
-        <TextBlock Text="{Binding InstallDirectory}" Opacity="0.55" FontSize="11" TextTrimming="CharacterEllipsis" />
+        <TextBlock Text="{Binding InstallDirectory}" Opacity="0.55" FontSize="11" TextTrimming="CharacterEllipsis" Margin="0,4,0,0" />
 
         <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,8,0,0">
             <TextBlock Text="{loc:Loc Add.Kind}" Opacity="0.7" />
@@ -28,14 +28,6 @@
         </StackPanel>
         <TextBlock IsVisible="{Binding HasExtraProfiles}" Text="{Binding ExtraProfilesText}" Opacity="0.7" FontSize="12" TextWrapping="Wrap" />
 
-        <Border IsVisible="{Binding IsTranslated}" CornerRadius="8" Padding="10,8" Margin="0,8,0,0"
-                Background="{DynamicResource VtAccentSubtle}">
-            <DockPanel>
-                <mi:MaterialIcon DockPanel.Dock="Left" Kind="InformationOutline" Margin="0,0,8,0" VerticalAlignment="Top"
-                                 Foreground="{DynamicResource VtTextAccent}" />
-                <TextBlock Text="{loc:Loc Add.TranslatedNote}" TextWrapping="Wrap" />
-            </DockPanel>
-        </Border>
         <Border IsVisible="{Binding ShowInstallerWarning}" CornerRadius="8" Padding="10,8" Margin="0,8,0,0"
                 Background="#22FFA000">
             <StackPanel Spacing="6">

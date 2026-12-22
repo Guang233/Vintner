@@ -67,7 +67,7 @@
             <Setter Property="Transitions">
                 <Transitions>
                     <DoubleTransition Property="Width" Duration="{StaticResource VtDurationBase}" />
-                    <BrushTransition Property="Background" Duration="{StaticResource VtDurationBase}" />
+                    <anim:FillTransition Property="Background" Duration="{StaticResource VtDurationBase}" />
                 </Transitions>
             </Setter>
         </Style>

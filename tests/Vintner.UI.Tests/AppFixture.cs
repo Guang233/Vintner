@@ -201,6 +201,7 @@ internal sealed class AppFixture : IDisposable
     public static string SaveScreenshot(TopLevel topLevel, string name)
     {
         SettleDrops(topLevel);
+        AssertFieldsHaveRoom(topLevel, name);
         Directory.CreateDirectory(ScreenshotDirectory);
         var path = Path.Combine(ScreenshotDirectory, name + ".png");
         using var frame = topLevel.CaptureRenderedFrame() ?? throw new InvalidOperationException("No frame rendered.");
@@ -210,6 +211,34 @@ internal sealed class AppFixture : IDisposable
 
     /// <summary>Screenshot while a dialog is open (kept as its own name for the tests that use it).</summary>
     public static string SaveDialogScreenshot(TopLevel topLevel, string name) => SaveScreenshot(topLevel, name);
+
+    /// <summary>
+    /// A field's focus ring reaches 4.5 px out of it; whatever is next to the field stays 8 px away,
+    /// so the ring touches neither text nor other controls. Checked on everything screenshot.
+    /// </summary>
+    internal static void AssertFieldsHaveRoom(TopLevel topLevel, string name)
+    {
+        static bool IsField(Visual v) => v is TextBox or ComboBox;
+        static object? Scope(Visual v) => (
+            v.GetVisualAncestors().OfType<Avalonia.Controls.Presenters.ScrollContentPresenter>().FirstOrDefault(),
+            v.GetVisualAncestors().OfType<UserControl>().LastOrDefault());
+        Rect Area(Visual v) => new(v.TranslatePoint(default, topLevel)!.Value, v.Bounds.Size);
+        var shown = topLevel.GetVisualDescendants().Where(v => v.IsEffectivelyVisible && v.Bounds.Width > 0 && v.Bounds.Height > 0).ToList();
+        var neighbours = shown
+            .Where(v => IsField(v) || v is Button or ToggleSwitch or CheckBox || (v is TextBlock { Text.Length: > 0 }))
+            .Where(v => !v.GetVisualAncestors().Any(IsField))
+            .ToList();
+        var tight = new List<string>();
+        foreach (var field in shown.Where(v => IsField(v) && !v.GetVisualAncestors().Any(IsField)))
+        {
+            var room = Area(field).Inflate(7.5);
+            tight.AddRange(neighbours
+                .Where(v => v != field && Equals(Scope(v), Scope(field)) && Area(v).Intersects(room))
+                .Select(v => $"{v.GetType().Name} \"{(v as TextBlock)?.Text}\" {Area(v)} by {field.GetType().Name} {Area(field)}"));
+        }
+
+        Assert.True(tight.Count == 0, $"{name}: too close to a field: {string.Join("; ", tight)}");
+    }
 
     /// <summary>Selection drops move frame by frame; settles them so screenshots show where they end.</summary>
     private static void SettleDrops(TopLevel topLevel)

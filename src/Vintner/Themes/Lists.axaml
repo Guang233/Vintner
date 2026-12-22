@@ -28,7 +28,7 @@
                         CornerRadius="{TemplateBinding CornerRadius}">
                     <Border.Transitions>
                         <Transitions>
-                            <BrushTransition Property="Background" Duration="{StaticResource VtDurationFast}" />
+                            <anim:FillTransition Property="Background" Duration="{StaticResource VtDurationFast}" />
                             <BoxShadowsTransition Property="BoxShadow" Duration="{StaticResource VtDurationFast}" />
                         </Transitions>
                     </Border.Transitions>
@@ -174,7 +174,7 @@
                         CornerRadius="{TemplateBinding CornerRadius}">
                     <Border.Transitions>
                         <Transitions>
-                            <BrushTransition Property="BorderBrush" Duration="{StaticResource VtDurationFast}" />
+                            <anim:FillTransition Property="BorderBrush" Duration="{StaticResource VtDurationFast}" />
                         </Transitions>
                     </Border.Transitions>
                     <ContentPresenter Name="PART_ContentPresenter"

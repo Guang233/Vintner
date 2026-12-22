@@ -13,7 +13,8 @@
         <Style Selector="TextBlock.Label">
             <Setter Property="Opacity" Value="0.65" />
             <Setter Property="FontSize" Value="12" />
-            <Setter Property="Margin" Value="0,8,0,2" />
+            <!-- 10 px to the field below: its focus ring reaches 4.5 px out. -->
+            <Setter Property="Margin" Value="0,14,0,10" />
         </Style>
         <Style Selector="TextBlock.Hint">
             <Setter Property="Opacity" Value="0.65" />
@@ -47,9 +48,9 @@
             <controls:Island>
                 <StackPanel>
                     <TextBlock Classes="Section" Text="{loc:Loc Runtime.Prefix}" />
-                    <ComboBox Margin="0,8,0,0" HorizontalAlignment="Stretch"
+                    <ComboBox Margin="0,10,0,0" HorizontalAlignment="Stretch"
                               ItemsSource="{Binding PrefixChoices}" SelectedItem="{Binding SelectedPrefixChoice}" />
-                    <Grid ColumnDefinitions="*,Auto" Margin="0,6,0,0">
+                    <Grid ColumnDefinitions="*,Auto" Margin="0,10,0,0">
                         <StackPanel>
                             <SelectableTextBlock Classes="Hint" Text="{Binding PrefixPath}" FontSize="12" Opacity="0.65" TextWrapping="Wrap" />
                             <TextBlock Classes="Hint" Text="{Binding PrefixStateText}" />
@@ -61,7 +62,7 @@
 
                     <TextBlock Classes="Label" Text="{loc:Loc Runtime.Runner}" />
                     <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding RunnerOptions}" SelectedItem="{Binding SelectedRunner}" />
-                    <TextBlock Classes="Hint" Margin="0,4,0,0" IsVisible="{Binding IsSharedPrefix}" Text="{loc:Loc Runtime.SharedRunner.Hint}" />
+                    <TextBlock Classes="Hint" Margin="0,10,0,0" IsVisible="{Binding IsSharedPrefix}" Text="{loc:Loc Runtime.SharedRunner.Hint}" />
                 </StackPanel>
             </controls:Island>
 
@@ -79,12 +80,12 @@
                     </Border>
                     <TextBlock Classes="Hint" Margin="0,8,0,0" Text="{Binding TemplateText}" />
                     <TextBlock Classes="Hint" Text="{Binding FontReplacementsText}" IsVisible="{Binding FontReplacementsText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-                    <Grid ColumnDefinitions="*,Auto" Margin="0,8,0,0">
+                    <Grid ColumnDefinitions="*,Auto" Margin="0,10,0,0">
                         <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding Templates}" SelectedItem="{Binding SelectedTemplate}" />
-                        <Button Grid.Column="1" Margin="8,0,0,0" Content="{loc:Loc Runtime.Template.Apply}" Command="{Binding ApplyTemplateCommand}"
+                        <Button Grid.Column="1" Margin="12,0,0,0" Content="{loc:Loc Runtime.Template.Apply}" Command="{Binding ApplyTemplateCommand}"
                                 IsEnabled="{Binding CanApplyTemplate}" />
                     </Grid>
-                    <TextBlock Classes="Hint" Margin="0,4,0,0" Text="{Binding SelectedTemplateSummary}" TextWrapping="Wrap" />
+                    <TextBlock Classes="Hint" Margin="0,10,0,0" Text="{Binding SelectedTemplateSummary}" TextWrapping="Wrap" />
                     <Grid ColumnDefinitions="*,Auto" Margin="0,4,0,0">
                         <TextBlock Classes="Hint" Text="{loc:Loc Runtime.Template.Hint}" TextWrapping="Wrap" VerticalAlignment="Center" />
                         <Button Grid.Column="1" Classes="Ghost Small" Margin="8,0,0,0" Command="{Binding SaveAsTemplateCommand}" IsEnabled="{Binding CanApplyTemplate}">
@@ -106,7 +107,7 @@
                     <ItemsControl ItemsSource="{Binding Components}" Margin="0,4,0,0">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="rt:ComponentRowViewModel">
-                                <Grid ColumnDefinitions="*,Auto" Margin="0,6,0,0">
+                                <Grid ColumnDefinitions="*,Auto" Margin="0,12,0,0">
                                     <StackPanel VerticalAlignment="Center">
                                         <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
                                         <TextBlock Classes="Hint" Text="{Binding Description}" TextWrapping="Wrap" />
@@ -143,13 +144,13 @@
             <controls:Island>
                 <StackPanel>
                     <TextBlock Classes="Section" Text="{loc:Loc Runtime.Winetricks}" />
-                    <TextBlock Classes="Hint" Text="{loc:Loc Runtime.Winetricks.Hint}" Margin="0,4,0,8" />
+                    <TextBlock Classes="Hint" Text="{loc:Loc Runtime.Winetricks.Hint}" Margin="0,4,0,10" />
                     <Grid ColumnDefinitions="*,Auto">
                         <TextBox Text="{Binding VerbsText}" FontFamily="monospace" PlaceholderText="vcrun2022 d3dx9" />
-                        <Button Grid.Column="1" Classes="Primary" Margin="8,0,0,0" Content="{loc:Loc Runtime.Install}"
+                        <Button Grid.Column="1" Classes="Primary" Margin="12,0,0,0" Content="{loc:Loc Runtime.Install}"
                                 Command="{Binding InstallVerbsCommand}" />
                     </Grid>
-                    <ItemsControl ItemsSource="{x:Static rt:GameRuntimeViewModel.SuggestedVerbs}" Margin="0,8,0,0">
+                    <ItemsControl ItemsSource="{x:Static rt:GameRuntimeViewModel.SuggestedVerbs}" Margin="0,12,0,0">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate>
                                 <WrapPanel />
@@ -180,11 +181,11 @@
 
                 <TextBlock Classes="Label" Text="{loc:Loc Runtime.Locale}" />
                 <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding LocaleOptions}" SelectedItem="{Binding SelectedLocale}" />
-                <TextBlock Classes="Hint" Margin="0,4,0,0" Text="{loc:Loc Runtime.Locale.Hint}" />
+                <TextBlock Classes="Hint" Margin="0,10,0,0" Text="{loc:Loc Runtime.Locale.Hint}" />
                 <TextBlock Classes="Warning" Margin="0,4,0,0" Text="{Binding LocaleWarning}"
                            IsVisible="{Binding LocaleWarning, Converter={x:Static ObjectConverters.IsNotNull}}" />
 
-                <TextBlock Classes="Label" Margin="0,16,0,2" Text="{loc:Loc Runtime.LaunchOptions}" />
+                <TextBlock Classes="Label" Margin="0,18,0,4" Text="{loc:Loc Runtime.LaunchOptions}" />
                 <ContentControl Content="{Binding LaunchOptions}" />
             </StackPanel>
         </controls:Island>

@@ -17,17 +17,17 @@
 
         <!-- Password -->
         <StackPanel Spacing="6" IsVisible="{Binding NeedsPassword}">
-            <TextBlock Text="{loc:Loc Archive.Password}" Opacity="0.7" FontSize="12" />
+            <TextBlock Text="{loc:Loc Archive.Password}" Opacity="0.7" FontSize="12" Margin="0,0,0,4" />
             <Grid ColumnDefinitions="*,Auto">
                 <TextBox Text="{Binding Password}" PasswordChar="•" PlaceholderText="{loc:Loc Placeholder.Password}" />
-                <Button Grid.Column="1" Margin="8,0,0,0" Content="{loc:Loc Archive.Unlock}" Command="{Binding UnlockCommand}" IsDefault="True" />
+                <Button Grid.Column="1" Margin="12,0,0,0" Content="{loc:Loc Archive.Unlock}" Command="{Binding UnlockCommand}" IsDefault="True" />
             </Grid>
         </StackPanel>
 
         <StackPanel Spacing="6" IsVisible="{Binding IsReady}">
             <!-- File name encoding (zip only) -->
             <StackPanel Spacing="6" IsVisible="{Binding ShowEncodings}">
-                <TextBlock Text="{loc:Loc Archive.Encoding}" Opacity="0.7" FontSize="12" />
+                <TextBlock Text="{loc:Loc Archive.Encoding}" Opacity="0.7" FontSize="12" Margin="0,8,0,4" />
                 <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding Encodings}" SelectedItem="{Binding SelectedEncoding}">
                     <ComboBox.ItemTemplate>
                         <DataTemplate x:DataType="d:EncodingOption">
@@ -35,7 +35,7 @@
                         </DataTemplate>
                     </ComboBox.ItemTemplate>
                 </ComboBox>
-                <Border CornerRadius="8" Padding="10,6" Background="{DynamicResource VtAccentSubtle}">
+                <Border CornerRadius="8" Padding="10,6" Margin="0,4,0,0" Background="{DynamicResource VtAccentSubtle}">
                     <ItemsControl ItemsSource="{Binding Sample}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="x:String">

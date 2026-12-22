@@ -83,7 +83,7 @@
                                 Padding="{TemplateBinding Padding}">
                             <Border.Transitions>
                                 <Transitions>
-                                    <BrushTransition Property="Background" Duration="{StaticResource VtDurationFast}" />
+                                    <anim:FillTransition Property="Background" Duration="{StaticResource VtDurationFast}" />
                                     <BoxShadowsTransition Property="BoxShadow" Duration="{StaticResource VtDurationFast}" />
                                 </Transitions>
                             </Border.Transitions>
@@ -172,7 +172,7 @@
         </Style>
         <Style Selector="^:dropdownopen /template/ Border#PART_FocusRing">
             <Setter Property="Opacity" Value="1" />
-            <Setter Property="Margin" Value="-4" />
+            <Setter Property="Margin" Value="-4.5" />
         </Style>
         <Style Selector="^:dropdownopen /template/ mi|MaterialIcon#Chevron">
             <Setter Property="RenderTransform" Value="rotate(180deg)" />

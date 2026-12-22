@@ -444,9 +444,6 @@
   <data name="Add.InstallerWarning" xml:space="preserve">
     <value>This looks like an installer. Installation support comes later; add it only if it is the game itself.</value>
   </data>
-  <data name="Add.TranslatedNote" xml:space="preserve">
-    <value>Windows games need Proton/Wine, which arrives in the next update. You can add it now and play it later.</value>
-  </data>
   <data name="Add.Confirm" xml:space="preserve">
     <value>Add</value>
   </data>

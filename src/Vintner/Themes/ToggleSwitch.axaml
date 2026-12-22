@@ -39,7 +39,7 @@
                             Background="{DynamicResource VtFillControlOff}">
                         <Border.Transitions>
                             <Transitions>
-                                <BrushTransition Property="Background" Duration="{StaticResource VtDurationFast}" />
+                                <anim:FillTransition Property="Background" Duration="{StaticResource VtDurationFast}" />
                                 <BoxShadowsTransition Property="BoxShadow" Duration="{StaticResource VtDurationFast}" />
                             </Transitions>
                         </Border.Transitions>

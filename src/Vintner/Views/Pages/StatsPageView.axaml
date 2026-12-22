@@ -58,7 +58,7 @@
             <Setter Property="Cursor" Value="Hand" />
             <Setter Property="Transitions">
                 <Transitions>
-                    <BrushTransition Property="Background" Duration="{StaticResource VtDurationFast}" />
+                    <anim:FillTransition Property="Background" Duration="{StaticResource VtDurationFast}" />
                 </Transitions>
             </Setter>
         </Style>

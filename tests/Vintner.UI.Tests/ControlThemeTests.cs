@@ -267,4 +267,22 @@ public sealed class ControlThemeTests
         window.Close();
         return Task.CompletedTask;
     });
+
+    [Fact]
+    public Task Fields_in_dialogs_leave_room_for_their_focus_ring() => Ui.Run(() =>
+    {
+        // Without a view model every part of a dialog shows at once, also those rarely seen.
+        var dialogs = typeof(Vintner.Views.MainWindow).Assembly.GetTypes()
+            .Where(t => t.Namespace == "Vintner.Views.Dialogs" && t.IsSubclassOf(typeof(UserControl)));
+        foreach (var type in dialogs)
+        {
+            var window = new Window { Width = 900, Height = 1400, Content = Activator.CreateInstance(type) };
+            window.Show();
+            AppFixture.Pump();
+            AppFixture.AssertFieldsHaveRoom(window, type.Name);
+            window.Close();
+        }
+
+        return Task.CompletedTask;
+    });
 }

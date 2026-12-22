@@ -80,20 +80,16 @@ public sealed class MotionTests
     });
 
     [Fact]
-    public Task Counts_roll_up_as_they_grow_and_down_as_they_shrink() => Ui.Run(async () =>
+    public void Fills_mix_by_how_opaque_they_are()
     {
-        var text = new TextBlock { Text = "1" };
-        Reveal.SetKind(text, RevealKind.Roll);
-        Reveal.SetKey(text, 1);
-        var window = Show(text);
-
-        Reveal.SetKey(text, 2);
-        Assert.Equal(Moves.RollUp.Y, text.RenderTransform!.Value.M32, 3);
-        Reveal.SetKey(text, 1);
-        Assert.Equal(-Moves.RollUp.Y, text.RenderTransform!.Value.M32, 3);
-        await Settle(() => text.Opacity == 1);
-        window.Close();
-    });
+        // Hover wash (black at 4 %) to the selected tint: never darker than the tint itself.
+        var tint = Avalonia.Media.Color.Parse("#F6DFE6");
+        var half = FillTransition.Mix(0.5, Avalonia.Media.Color.Parse("#0A000000"), tint);
+        Assert.InRange(half.R, 230, tint.R);
+        Assert.InRange(half.A, 130, 134);
+        Assert.Equal(tint, FillTransition.Mix(1, Avalonia.Media.Colors.Transparent, tint));
+        Assert.Equal(tint.R, FillTransition.Mix(0.3, Avalonia.Media.Colors.Transparent, tint).R);
+    }
 
     [Fact]
     public Task Shown_elements_play_their_appearance() => Ui.Run(async () =>

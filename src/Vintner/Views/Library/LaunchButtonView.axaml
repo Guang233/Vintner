@@ -25,7 +25,7 @@
             <Setter Property="ClipToBounds" Value="True" />
             <Setter Property="Transitions">
                 <Transitions>
-                    <BrushTransition Property="Background" Duration="{StaticResource VtDurationBase}" />
+                    <anim:FillTransition Property="Background" Duration="{StaticResource VtDurationBase}" />
                 </Transitions>
             </Setter>
         </Style>

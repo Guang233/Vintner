@@ -444,9 +444,6 @@
   <data name="Add.InstallerWarning" xml:space="preserve">
     <value>インストーラーのようです。インストール機能は今後対応予定です。ゲーム本体である場合のみ追加してください。</value>
   </data>
-  <data name="Add.TranslatedNote" xml:space="preserve">
-    <value>Windows ゲームには Proton/Wine が必要で、次のアップデートで対応予定です。先に追加しておけます。</value>
-  </data>
   <data name="Add.Confirm" xml:space="preserve">
     <value>追加</value>
   </data>

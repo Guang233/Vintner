@@ -127,7 +127,7 @@ public sealed class LibraryTests
     });
 
     [Fact]
-    public Task Add_dialog_for_windows_game_explains_runner_requirement() => Ui.Run(async () =>
+    public Task Add_dialog_names_the_kind_of_a_windows_game() => Ui.Run(async () =>
     {
         Assert.SkipWhen(OperatingSystem.IsWindows(), "On Windows a PE executable is a native game.");
         var (app, window, _) = await StartAsync();
@@ -141,7 +141,9 @@ public sealed class LibraryTests
         app.Services.GetRequiredService<UiShell>().ShowDialog(d => new AddGameDialogViewModel(d, detection, _ => Task.CompletedTask));
         AppFixture.Pump();
 
-        // No screenshot: the dialog backdrop blur renders as solid black in headless mode.
+        window.GetVisualDescendants().OfType<TextBox>().First(t => t.PlaceholderText == Vintner.Localization.Localizer.Instance["Placeholder.GameTitle"]).Focus();
+        await Task.Delay(500, TestContext.Current.CancellationToken);
+        AppFixture.SaveDialogScreenshot(window, "add-dialog-dark-zh");
 
         Assert.Equal(GameKind.Translated, detection.Kind);
         Assert.Contains("Windows（Proton/Wine）", AppFixture.VisibleTexts(window));
