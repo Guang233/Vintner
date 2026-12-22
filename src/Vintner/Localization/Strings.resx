@@ -3168,4 +3168,46 @@
   <data name="Settings.Storage.Move.Message" xml:space="preserve">
     <value>New ones will be kept in {path}. Those left where they are keep working. Windows games cannot be started while things are being moved.</value>
   </data>
+  <data name="Settings.Proxy" xml:space="preserve">
+    <value>Proxy</value>
+  </data>
+  <data name="Settings.Proxy.Hint" xml:space="preserve">
+    <value>For Vintner's own downloads and lookups, and for winetricks and umu. Games are not affected.</value>
+  </data>
+  <data name="Settings.Proxy.System" xml:space="preserve">
+    <value>Use the system’s</value>
+  </data>
+  <data name="Settings.Proxy.None" xml:space="preserve">
+    <value>No proxy</value>
+  </data>
+  <data name="Settings.Proxy.Custom" xml:space="preserve">
+    <value>Custom</value>
+  </data>
+  <data name="Settings.Proxy.Address" xml:space="preserve">
+    <value>Proxy address</value>
+  </data>
+  <data name="Settings.Proxy.Address.Hint" xml:space="preserve">
+    <value>HTTP unless it starts with socks5://</value>
+  </data>
+  <data name="Settings.Proxy.Address.Invalid" xml:space="preserve">
+    <value>Enter an address and a port, such as 127.0.0.1:7890. User names and passwords are not supported.</value>
+  </data>
+  <data name="Settings.Network.Test" xml:space="preserve">
+    <value>Test the connection</value>
+  </data>
+  <data name="Settings.Network.Test.Done" xml:space="preserve">
+    <value>GitHub can be reached ({ms} ms).</value>
+  </data>
+  <data name="Settings.Network.Test.Failed" xml:space="preserve">
+    <value>GitHub cannot be reached</value>
+  </data>
+  <data name="Settings.Network.Test.Timeout" xml:space="preserve">
+    <value>No answer within 15 seconds.</value>
+  </data>
+  <data name="Settings.Proxy.System.Hint" xml:space="preserve">
+    <value>The system’s proxy is read from environment variables such as https_proxy, not from the desktop’s settings.</value>
+  </data>
+  <data name="Common.Search" xml:space="preserve">
+    <value>Search</value>
+  </data>
 </root>

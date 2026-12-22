@@ -168,7 +168,7 @@
 
                     <Button Classes="CardAction Primary" IsVisible="{Binding IsIdle}" IsEnabled="{Binding CanLaunch}"
                             ToolTip.Tip="{Binding LaunchBlockedReason}" ToolTip.ShowOnDisabled="True"
-                            Command="{Binding LaunchCommand}">
+                            AutomationProperties.Name="{loc:Loc Launch.Play}" Command="{Binding LaunchCommand}">
                         <mi:MaterialIcon Kind="Play" />
                     </Button>
                     <Button Classes="CardAction Danger" IsVisible="{Binding IsRunning}"

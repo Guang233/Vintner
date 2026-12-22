@@ -88,16 +88,18 @@ public sealed partial class UmuSetup(
         ctx.ReportProgress(null, LocalizableText.Of("Task.Step.DownloadingRuntime"));
         ctx.Log($"Preparing the Steam Linux Runtime for {runner.DisplayName} with {umu}");
         var result = await processes.RunAsync(
-            new ProcessSpec
-            {
-                Command = [umu, "true"],
-                EnvironmentSet = new Dictionary<string, string>
+            Net.NetworkProxy.Apply(
+                new ProcessSpec
                 {
-                    ["UMU_NO_PROTON"] = "1",
-                    ["PROTONPATH"] = runner.Path,
-                    ["GAMEID"] = "umu-default",
+                    Command = [umu, "true"],
+                    EnvironmentSet = new Dictionary<string, string>
+                    {
+                        ["UMU_NO_PROTON"] = "1",
+                        ["PROTONPATH"] = runner.Path,
+                        ["GAMEID"] = "umu-default",
+                    },
                 },
-            },
+                settings.Current.Network),
             ctx.Log,
             ctx.CancellationToken).ConfigureAwait(false);
         if (result.ExitCode != 0)

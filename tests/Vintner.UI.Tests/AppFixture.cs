@@ -202,6 +202,7 @@ internal sealed class AppFixture : IDisposable
     {
         SettleDrops(topLevel);
         AssertFieldsHaveRoom(topLevel, name);
+        AssertControlsHaveNames(topLevel, name);
         Directory.CreateDirectory(ScreenshotDirectory);
         var path = Path.Combine(ScreenshotDirectory, name + ".png");
         using var frame = topLevel.CaptureRenderedFrame() ?? throw new InvalidOperationException("No frame rendered.");
@@ -238,6 +239,19 @@ internal sealed class AppFixture : IDisposable
         }
 
         Assert.True(tight.Count == 0, $"{name}: too close to a field: {string.Join("; ", tight)}");
+    }
+
+    /// <summary>Everything the keyboard can reach says what it is to a screen reader. Checked on everything screenshot.</summary>
+    private static void AssertControlsHaveNames(TopLevel topLevel, string name)
+    {
+        var nameless = topLevel.GetVisualDescendants().OfType<Control>()
+            .Where(c => c.IsEffectivelyVisible && c.TemplatedParent is null && c.Bounds.Width > 0)
+            .Where(c => c is Button or TextBox or ComboBox or Slider or ListBoxItem or TabItem)
+            .Where(c => string.IsNullOrWhiteSpace(Avalonia.Automation.Peers.ControlAutomationPeer.CreatePeerForElement(c).GetName()))
+            .Select(c => $"{c.GetType().Name} {c.Name} [{string.Join(' ', c.Classes)}] {c.DataContext?.GetType().Name} in {c.GetVisualAncestors().OfType<UserControl>().FirstOrDefault()?.GetType().Name}")
+            .Distinct()
+            .ToList();
+        Assert.True(nameless.Count == 0, $"{name}: no name for screen readers: {string.Join("; ", nameless)}");
     }
 
     /// <summary>Selection drops move frame by frame; settles them so screenshots show where they end.</summary>

@@ -37,7 +37,7 @@
                 </TextBox.KeyBindings>
             </TextBox>
             <ComboBox Grid.Column="2" HorizontalAlignment="Stretch" ItemsSource="{Binding Providers}" SelectedItem="{Binding SelectedProvider}" />
-            <Button Grid.Column="4" Classes="Primary" Command="{Binding SearchCommand}">
+            <Button Grid.Column="4" Classes="Primary" Command="{Binding SearchCommand}" ToolTip.Tip="{loc:Loc Common.Search}">
                 <mi:MaterialIcon Kind="Magnify" />
             </Button>
         </Grid>

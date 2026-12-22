@@ -240,7 +240,7 @@
                                     <TextBlock Grid.Column="4" Text="{Binding LastPlayedText}" FontSize="13" Foreground="{DynamicResource VtTextSecondary}" VerticalAlignment="Center" />
                                     <TextBlock Grid.Column="5" Text="{Binding Subtitle}" FontSize="13" Foreground="{DynamicResource VtTextSecondary}" VerticalAlignment="Center" />
                                     <Button Grid.Column="6" Classes="Icon Small" Margin="8,0" IsEnabled="{Binding CanLaunch}"
-                                            ToolTip.Tip="{Binding LaunchBlockedReason}" ToolTip.ShowOnDisabled="True"
+                                            AutomationProperties.Name="{loc:Loc Launch.Play}" ToolTip.Tip="{Binding LaunchBlockedReason}" ToolTip.ShowOnDisabled="True"
                                             Command="{Binding LaunchCommand}" IsVisible="{Binding IsIdle}">
                                         <mi:MaterialIcon Kind="Play" />
                                     </Button>

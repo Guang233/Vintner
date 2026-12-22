@@ -60,13 +60,12 @@
             <Setter Property="Margin" Value="0,8,24,8" />
             <Setter Property="Spacing" Value="2" />
         </Style>
-        <!-- Pickers in an island: accent text, no fill (Islands.axaml drops the fill). -->
+        <!-- Pickers in an island: accent text. -->
         <Style Selector="controls|Island ComboBox">
             <Setter Property="Foreground" Value="{DynamicResource VtTextAccent}" />
             <Setter Property="FontWeight" Value="SemiBold" />
             <Setter Property="MinWidth" Value="160" />
             <Setter Property="MaxWidth" Value="360" />
-            <Setter Property="Margin" Value="0,0,-10,0" />
         </Style>
         <Style Selector="controls|Island TextBox.Field">
             <Setter Property="FontFamily" Value="monospace" />
@@ -315,7 +314,7 @@
                                     </StackPanel>
                                 </Grid>
                                 <Grid Classes="SettingRow" ColumnDefinitions="*,Auto" IsVisible="{Binding HasStorage}">
-                                    <StackPanel Margin="0,8,24,8">
+                                    <StackPanel>
                                         <TextBlock Classes="RowTitle" Text="{loc:Loc Settings.Storage.Prefixes}" />
                                         <TextBlock Classes="Hint" Text="{Binding PrefixDirectoryText}" />
                                         <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding PrefixesElsewhere}">
@@ -332,7 +331,7 @@
                                     </StackPanel>
                                 </Grid>
                                 <Grid Classes="SettingRow" ColumnDefinitions="*,Auto" IsVisible="{Binding HasStorage}">
-                                    <StackPanel Margin="0,8,24,8">
+                                    <StackPanel>
                                         <TextBlock Classes="RowTitle" Text="{loc:Loc Settings.Storage.Runners}" />
                                         <TextBlock Classes="Hint" Text="{Binding RunnerDirectoryText}" />
                                         <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding RunnersElsewhere}">
@@ -417,7 +416,33 @@
                         </controls:Island>
                     </StackPanel>
 
-                    <!-- ================= Accounts and API keys ================= -->
+                    <!-- ================= Network (FR-GEN-04) ================= -->
+                    <StackPanel Classes="Group" IsVisible="{Binding SelectedCategory, Converter={x:Static views:SettingsPageView.IsCategory}, ConverterParameter=network}">
+                        <TextBlock Classes="GroupLabel" Text="{loc:Loc Settings.Network}" />
+                        <controls:Island Classes="Group">
+                            <StackPanel>
+                                <Grid Classes="SettingRow" ColumnDefinitions="*,Auto">
+                                    <StackPanel>
+                                        <TextBlock Classes="RowTitle" Text="{loc:Loc Settings.Proxy}" />
+                                        <TextBlock Classes="Hint" Text="{loc:Loc Settings.Proxy.Hint}" />
+                                        <TextBlock Classes="Hint" Text="{loc:Loc Settings.Proxy.System.Hint}" IsVisible="{Binding IsProxyFromEnvironment}" />
+                                    </StackPanel>
+                                    <ComboBox Grid.Column="1" ItemsSource="{Binding ProxyModes}" SelectedItem="{Binding SelectedProxyMode}" />
+                                </Grid>
+                                <Grid Classes="SettingRow" ColumnDefinitions="*,Auto" IsVisible="{Binding IsCustomProxy}">
+                                    <StackPanel>
+                                        <TextBlock Classes="RowTitle" Text="{loc:Loc Settings.Proxy.Address}" />
+                                        <TextBlock Classes="Hint" Text="{loc:Loc Settings.Proxy.Address.Hint}" />
+                                        <TextBlock Classes="Error" Text="{loc:Loc Settings.Proxy.Address.Invalid}" IsVisible="{Binding ProxyAddressProblem}" />
+                                    </StackPanel>
+                                    <TextBox Grid.Column="1" Classes="Field" Width="240" Text="{Binding ProxyAddress}" PlaceholderText="127.0.0.1:7890" />
+                                </Grid>
+                            </StackPanel>
+                        </controls:Island>
+                        <Button HorizontalAlignment="Left" Margin="0,12,0,0" Content="{loc:Loc Settings.Network.Test}" Command="{Binding TestConnectionCommand}" />
+                    </StackPanel>
+
+                    <!-- ================= Credentials ================= -->
                     <StackPanel Classes="Group" IsVisible="{Binding SelectedCategory, Converter={x:Static views:SettingsPageView.IsCategory}, ConverterParameter=credentials}">
                         <TextBlock Classes="GroupLabel" Text="{loc:Loc Settings.Credentials}" />
                         <controls:Island Classes="Group" Padding="20,16">

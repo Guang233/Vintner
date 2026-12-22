@@ -194,7 +194,7 @@
                                 <DataTemplate x:DataType="pages:SteamAppRow">
                                     <Border Classes="AppRow" Classes.Selectable="{Binding CanSelect}" Classes.Selected="{Binding IsSelected}" Tapped="OnAppRowTapped">
                                         <Grid ColumnDefinitions="32,Auto,*,Auto,Auto">
-                                            <CheckBox IsChecked="{Binding IsSelected}" IsVisible="{Binding CanSelect}" VerticalAlignment="Center" />
+                                            <CheckBox AutomationProperties.Name="{Binding Title}" IsChecked="{Binding IsSelected}" IsVisible="{Binding CanSelect}" VerticalAlignment="Center" />
                                             <Border Grid.Column="1" Classes="Cover">
                                                 <Panel>
                                                     <mi:MaterialIcon Kind="Steam" Width="14" Height="14" Foreground="{DynamicResource VtTextTertiary}" />
@@ -249,7 +249,7 @@
                                 <DataTemplate x:DataType="pages:ShortcutRow">
                                     <Border Classes="AppRow" Classes.Selectable="{Binding CanSelect}" Classes.Selected="{Binding IsSelected}" Tapped="OnShortcutRowTapped">
                                         <Grid ColumnDefinitions="32,*,Auto">
-                                            <CheckBox IsChecked="{Binding IsSelected}" IsVisible="{Binding CanSelect}" VerticalAlignment="Center" />
+                                            <CheckBox AutomationProperties.Name="{Binding Name}" IsChecked="{Binding IsSelected}" IsVisible="{Binding CanSelect}" VerticalAlignment="Center" />
                                             <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2" Margin="0,4">
                                                 <TextBlock Classes="RowTitle" Text="{Binding Name}" ToolTip.Tip="{Binding Name}" />
                                                 <TextBlock Classes="RowDetail Mono" Text="{Binding Executable}" ToolTip.Tip="{Binding Executable}" />

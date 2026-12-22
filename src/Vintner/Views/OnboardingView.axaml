@@ -192,7 +192,8 @@
                                         <TextBlock Classes="RowDetail" Text="{loc:Loc Onboarding.Runtime.Recommend}" />
                                         <TextBlock Classes="RowDetail" Text="{Binding RuntimeError}" Foreground="{DynamicResource VtStatusWarningFg}"
                                                    IsVisible="{Binding RuntimeError, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                                        <Button Classes="Primary Small" HorizontalAlignment="Left" Command="{Binding DownloadCommand}">
+                                        <Button Classes="Primary Small" HorizontalAlignment="Left" Command="{Binding DownloadCommand}"
+                                                AutomationProperties.Name="{loc:Loc Onboarding.Runtime.Download}">
                                             <StackPanel Orientation="Horizontal" Spacing="6">
                                                 <mi:MaterialIcon Kind="TrayArrowDown" />
                                                 <TextBlock>

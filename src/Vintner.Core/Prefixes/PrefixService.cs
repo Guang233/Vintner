@@ -853,7 +853,7 @@ public sealed partial class PrefixService : ILaunchContextProvider
         }
 
         var (command, env) = RunnerCommand.Winetricks(context, winetricks, verbs);
-        await RunCheckedAsync(command, env, ctx).ConfigureAwait(false);
+        await RunCheckedAsync(command, env, ctx, downloads: true).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -1045,7 +1045,7 @@ public sealed partial class PrefixService : ILaunchContextProvider
         }
     }
 
-    private async Task RunCheckedAsync(IReadOnlyList<string> command, IReadOnlyDictionary<string, string> env, ITaskContext ctx, string? workingDirectory = null)
+    private async Task RunCheckedAsync(IReadOnlyList<string> command, IReadOnlyDictionary<string, string> env, ITaskContext ctx, string? workingDirectory = null, bool downloads = false)
     {
         ctx.Log("$ " + ShellWords.Join(command));
         foreach (var (name, value) in env.OrderBy(kv => kv.Key, StringComparer.Ordinal))
@@ -1053,8 +1053,9 @@ public sealed partial class PrefixService : ILaunchContextProvider
             ctx.Log($"  {name}={value}");
         }
 
+        var spec = new ProcessSpec { Command = command, EnvironmentSet = env, WorkingDirectory = workingDirectory };
         var result = await _processes.RunAsync(
-            new ProcessSpec { Command = command, EnvironmentSet = env, WorkingDirectory = workingDirectory },
+            downloads ? Net.NetworkProxy.Apply(spec, _settings.Current.Network) : spec,
             ctx.Log,
             ctx.CancellationToken).ConfigureAwait(false);
         if (result.ExitCode != 0)

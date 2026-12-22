@@ -218,6 +218,18 @@ public sealed class MainWindowTests
         settings.ShowCategory("about");
         AppFixture.Pump();
         Assert.Contains("数据目录", AppFixture.VisibleTexts(window));
+        settings.ShowCategory("network");
+        settings.SelectedProxyMode = settings.ProxyModes[^1];
+        settings.ProxyAddress = "127.0.0.1";
+        AppFixture.Pump();
+        AppFixture.SaveScreenshot(window, "settings-network");
+        Assert.False(settings.TestConnectionCommand.CanExecute(null));
+        settings.ProxyAddress = "127.0.0.1:7890";
+        await AppFixture.WaitUntil(() => app.Settings.Current.Network.ProxyAddress == "127.0.0.1:7890");
+        Assert.True(settings.TestConnectionCommand.CanExecute(null));
+        settings.SelectedProxyMode = settings.ProxyModes[0];
+        AppFixture.Pump();
+        AppFixture.SaveScreenshot(window, "settings-network-system");
         settings.ShowCategory("credentials");
         AppFixture.Pump();
         AppFixture.SaveScreenshot(window, "settings-credentials-light-zh");

@@ -156,26 +156,3 @@ internal sealed class GitHubReleaseClient : IReleaseClient
         [property: JsonPropertyName("browser_download_url")] Uri? BrowserDownloadUrl,
         string? Digest = null);
 }
-
-/// <summary>The application's shared <see cref="HttpClient"/>.</summary>
-public sealed class VintnerHttp : IDisposable
-{
-    public VintnerHttp()
-    {
-        Client = new HttpClient(new SocketsHttpHandler
-        {
-            AutomaticDecompression = DecompressionMethods.All,
-            PooledConnectionLifetime = TimeSpan.FromMinutes(10),
-        })
-        {
-            Timeout = Timeout.InfiniteTimeSpan,
-        };
-
-        // A generic client name; never include personal data here.
-        Client.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("Vintner", "0.1"));
-    }
-
-    public HttpClient Client { get; }
-
-    public void Dispose() => Client.Dispose();
-}

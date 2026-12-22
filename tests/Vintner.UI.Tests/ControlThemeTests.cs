@@ -32,6 +32,7 @@ public sealed class ControlThemeTests
             var button = new Button { Content = new MaterialIcon { Kind = kind } };
             button.Classes.Add("Icon");
             button.Classes.AddRange(classes);
+            Avalonia.Automation.AutomationProperties.SetName(button, kind.ToString());
             return button;
         }
 
@@ -81,7 +82,7 @@ public sealed class ControlThemeTests
                     new ComboBox { Width = 200, PlaceholderText = "Choose a runner" },
                     new CheckBox { Content = "Checked", IsChecked = true },
                     new CheckBox { Content = "Off", IsChecked = false },
-                    new CheckBox { IsThreeState = true, IsChecked = null }),
+                    new CheckBox { IsThreeState = true, IsChecked = null, [Avalonia.Automation.AutomationProperties.NameProperty] = "Mixed" }),
                 Row(
                     new RadioButton { Content = "Manual", GroupName = "g", IsChecked = true },
                     new RadioButton { Content = "Smart", GroupName = "g" },

@@ -209,6 +209,11 @@ public sealed record NetworkSettings
     /// Vintner ships no credentials.
     /// </summary>
     public string? GitHubToken { get; init; }
+
+    public Net.ProxyMode Proxy { get; init; } = Net.ProxyMode.System;
+
+    /// <summary><c>host:port</c> or <c>scheme://host:port</c>, used in <see cref="Net.ProxyMode.Custom"/>.</summary>
+    public string? ProxyAddress { get; init; }
 }
 
 public sealed record LibrarySettings

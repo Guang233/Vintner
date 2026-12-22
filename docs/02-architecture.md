@@ -221,7 +221,7 @@ Vintner.slnx
 
 - 统一 User-Agent：`Vintner/<version> (+<项目主页>)`（Bangumi 等服务要求可识别的 UA）；
 - 每个提供者有独立的限流策略（令牌桶）与重试策略；
-- 支持系统代理与手动代理；
+- 支持系统代理与手动代理（`NetworkProxy`、`VintnerHttp`）：每次请求时读取设置，修改后立即生效；手动代理支持 HTTP 与 SOCKS，地址不含用户名和密码（设置文件是明文）；同一代理通过环境变量传给 winetricks 与 umu，不传给游戏；Linux 上“跟随系统”读取 `https_proxy` 等环境变量；当前使用的代理写入日志；
 - GitHub API 支持可选的用户 Token，并使用 ETag 条件请求减少限额消耗。
 
 ### 6.6 错误处理

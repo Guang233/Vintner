@@ -3168,4 +3168,46 @@
   <data name="Settings.Storage.Move.Message" xml:space="preserve">
     <value>以后新建的会放在 {path}。留在原处的也能照常使用。移动期间无法启动 Windows 游戏。</value>
   </data>
+  <data name="Settings.Proxy" xml:space="preserve">
+    <value>代理</value>
+  </data>
+  <data name="Settings.Proxy.Hint" xml:space="preserve">
+    <value>用于 Vintner 自己的下载和查询，以及 winetricks 和 umu，不影响游戏。</value>
+  </data>
+  <data name="Settings.Proxy.System" xml:space="preserve">
+    <value>跟随系统</value>
+  </data>
+  <data name="Settings.Proxy.None" xml:space="preserve">
+    <value>不使用代理</value>
+  </data>
+  <data name="Settings.Proxy.Custom" xml:space="preserve">
+    <value>手动设置</value>
+  </data>
+  <data name="Settings.Proxy.Address" xml:space="preserve">
+    <value>代理地址</value>
+  </data>
+  <data name="Settings.Proxy.Address.Hint" xml:space="preserve">
+    <value>默认按 HTTP 代理处理，SOCKS 代理请以 socks5:// 开头</value>
+  </data>
+  <data name="Settings.Proxy.Address.Invalid" xml:space="preserve">
+    <value>请填写地址和端口，例如 127.0.0.1:7890，不支持用户名和密码。</value>
+  </data>
+  <data name="Settings.Network.Test" xml:space="preserve">
+    <value>测试连接</value>
+  </data>
+  <data name="Settings.Network.Test.Done" xml:space="preserve">
+    <value>可以连接到 GitHub，用时 {ms} 毫秒。</value>
+  </data>
+  <data name="Settings.Network.Test.Failed" xml:space="preserve">
+    <value>无法连接到 GitHub</value>
+  </data>
+  <data name="Settings.Network.Test.Timeout" xml:space="preserve">
+    <value>15 秒内没有响应。</value>
+  </data>
+  <data name="Settings.Proxy.System.Hint" xml:space="preserve">
+    <value>系统代理取自 https_proxy 等环境变量，不读取桌面环境里的代理设置。</value>
+  </data>
+  <data name="Common.Search" xml:space="preserve">
+    <value>搜索</value>
+  </data>
 </root>

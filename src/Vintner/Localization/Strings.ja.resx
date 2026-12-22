@@ -3168,4 +3168,46 @@
   <data name="Settings.Storage.Move.Message" xml:space="preserve">
     <value>今後は {path} に保存されます。そのままにしたものも引き続き使えます。移動中は Windows ゲームを起動できません。</value>
   </data>
+  <data name="Settings.Proxy" xml:space="preserve">
+    <value>プロキシ</value>
+  </data>
+  <data name="Settings.Proxy.Hint" xml:space="preserve">
+    <value>Vintner のダウンロードと検索、winetricks、umu に使われます。ゲームには影響しません。</value>
+  </data>
+  <data name="Settings.Proxy.System" xml:space="preserve">
+    <value>システムに従う</value>
+  </data>
+  <data name="Settings.Proxy.None" xml:space="preserve">
+    <value>使用しない</value>
+  </data>
+  <data name="Settings.Proxy.Custom" xml:space="preserve">
+    <value>手動で設定</value>
+  </data>
+  <data name="Settings.Proxy.Address" xml:space="preserve">
+    <value>プロキシのアドレス</value>
+  </data>
+  <data name="Settings.Proxy.Address.Hint" xml:space="preserve">
+    <value>socks5:// で始めない場合は HTTP プロキシとして扱います</value>
+  </data>
+  <data name="Settings.Proxy.Address.Invalid" xml:space="preserve">
+    <value>127.0.0.1:7890 のようにアドレスとポートを入力してください。ユーザー名とパスワードには対応していません。</value>
+  </data>
+  <data name="Settings.Network.Test" xml:space="preserve">
+    <value>接続をテスト</value>
+  </data>
+  <data name="Settings.Network.Test.Done" xml:space="preserve">
+    <value>GitHub に接続できました（{ms} ミリ秒）。</value>
+  </data>
+  <data name="Settings.Network.Test.Failed" xml:space="preserve">
+    <value>GitHub に接続できません</value>
+  </data>
+  <data name="Settings.Network.Test.Timeout" xml:space="preserve">
+    <value>15 秒以内に応答がありませんでした。</value>
+  </data>
+  <data name="Settings.Proxy.System.Hint" xml:space="preserve">
+    <value>システムのプロキシは https_proxy などの環境変数から読み取ります。デスクトップの設定は読み取りません。</value>
+  </data>
+  <data name="Common.Search" xml:space="preserve">
+    <value>検索</value>
+  </data>
 </root>

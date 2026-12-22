@@ -9,10 +9,12 @@ using Vintner.Core.Launching;
 using Vintner.Core.Library;
 using Vintner.Core.Localization;
 using Vintner.Core.Metadata;
+using Vintner.Core.Net;
 using Vintner.Core.Platform;
 using Vintner.Core.Settings;
 using Vintner.Core.Storage;
 using Vintner.Core.Tasks;
+using Vintner.Infrastructure.Net;
 using Vintner.Localization;
 using Vintner.Services;
 using Vintner.ViewModels.Dialogs;
@@ -34,6 +36,7 @@ public sealed partial class SettingsPageViewModel : PageViewModel
     private readonly IAutostart _autostart;
     private readonly ITrayHost _tray;
     private readonly StorageService? _storage;
+    private readonly VintnerHttp _http;
     private bool _syncing;
 
     public SettingsPageViewModel(
@@ -48,6 +51,7 @@ public sealed partial class SettingsPageViewModel : PageViewModel
         CollectionService collections,
         IAutostart autostart,
         ITrayHost tray,
+        VintnerHttp http,
         Core.Fonts.FontService? fonts = null,
         Core.Prefixes.PrefixTemplateService? templates = null,
         StorageService? storage = null)
@@ -60,6 +64,7 @@ public sealed partial class SettingsPageViewModel : PageViewModel
         }
 
         _storage = storage;
+        _http = http;
         _archives = archives;
         _collections = collections;
         _autostart = autostart;
@@ -83,6 +88,7 @@ public sealed partial class SettingsPageViewModel : PageViewModel
             OptionItem.Localized("install", "Settings.Install"),
             .. OperatingSystem.IsWindows() ? [OptionItem.Fixed("localeEmulator", "Locale Emulator")] : Array.Empty<OptionItem>(),
             OptionItem.Fixed("steam", "Steam"),
+            OptionItem.Localized("network", "Settings.Network"),
             OptionItem.Localized("credentials", "Settings.Credentials"),
             OptionItem.Localized("backup", "Settings.Backup"),
             OptionItem.Localized("diagnostics", "Settings.Diagnostics"),
@@ -94,6 +100,7 @@ public sealed partial class SettingsPageViewModel : PageViewModel
         NsfwModes = Enum.GetValues<NsfwMode>().Select(v => OptionItem.Localized(v, $"Settings.Nsfw.{v}")).ToList();
         PlaytimeModes = Enum.GetValues<PlaytimeMode>().Where(m => m != PlaytimeMode.Inherit)
             .Select(v => OptionItem.Localized(v, $"Playtime.Mode.{v}")).ToList();
+        ProxyModes = Enum.GetValues<ProxyMode>().Select(v => OptionItem.Localized(v, $"Settings.Proxy.{v}")).ToList();
         LoadCredentials();
 
         Languages =
@@ -112,7 +119,7 @@ public sealed partial class SettingsPageViewModel : PageViewModel
         settings.Changed += (_, s) => Dispatcher.UIThread.Post(() => SyncFrom(s));
         Localizer.Instance.CultureChanged += (_, _) =>
         {
-            foreach (var option in Languages.Concat(Themes).Concat(Accents).Concat(TitleLanguages).Concat(NsfwModes).Concat(PlaytimeModes).Concat(Categories))
+            foreach (var option in Languages.Concat(Themes).Concat(Accents).Concat(TitleLanguages).Concat(NsfwModes).Concat(PlaytimeModes).Concat(ProxyModes).Concat(Categories))
             {
                 option.RefreshLabel();
             }
@@ -624,6 +631,66 @@ public sealed partial class SettingsPageViewModel : PageViewModel
     [ObservableProperty]
     public partial OptionItem? SelectedNsfwMode { get; set; }
 
+    // ---- Network (FR-GEN-04) ----
+    public IReadOnlyList<OptionItem> ProxyModes { get; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsCustomProxy), nameof(IsProxyFromEnvironment), nameof(ProxyAddressProblem))]
+    [NotifyCanExecuteChangedFor(nameof(TestConnectionCommand))]
+    public partial OptionItem? SelectedProxyMode { get; set; }
+
+    /// <summary>Saved only when valid; until then the requests go the system's way.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ProxyAddressProblem))]
+    [NotifyCanExecuteChangedFor(nameof(TestConnectionCommand))]
+    public partial string ProxyAddress { get; set; } = string.Empty;
+
+    public bool IsCustomProxy => SelectedProxyMode?.Value is ProxyMode.Custom;
+
+    /// <summary>On Linux .NET knows only the environment variables, not the desktop's proxy settings.</summary>
+    public bool IsProxyFromEnvironment => SelectedProxyMode?.Value is ProxyMode.System && OperatingSystem.IsLinux();
+
+    public bool ProxyAddressProblem => IsCustomProxy && !NetworkProxy.TryParse(ProxyAddress, out _);
+
+    private bool _proxyLoaded;
+
+    partial void OnSelectedProxyModeChanged(OptionItem? value) =>
+        Save(s => value?.Value is ProxyMode mode ? s with { Network = s.Network with { Proxy = mode } } : s);
+
+    partial void OnProxyAddressChanged(string value)
+    {
+        var address = value.Trim();
+        if (address.Length == 0 || NetworkProxy.TryParse(address, out _))
+        {
+            Save(s => s with { Network = s.Network with { ProxyAddress = address.Length == 0 ? null : address } });
+        }
+    }
+
+    private bool CanTestConnection() => !ProxyAddressProblem;
+
+    /// <summary>GitHub, where Proton, Wine and umu are downloaded from.</summary>
+    [RelayCommand(CanExecute = nameof(CanTestConnection))]
+    private async Task TestConnection()
+    {
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(15));
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+        try
+        {
+            // Any answer will do: GitHub was reached.
+            using var request = new HttpRequestMessage(HttpMethod.Head, new Uri("https://github.com/"));
+            using var response = await _http.Client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, timeout.Token);
+            _shell.Success(Format.Text("Settings.Network.Test.Done", ("ms", watch.ElapsedMilliseconds)));
+        }
+        catch (OperationCanceledException)
+        {
+            _shell.Error(Localizer.Instance["Settings.Network.Test.Failed"], Localizer.Instance["Settings.Network.Test.Timeout"]);
+        }
+        catch (HttpRequestException ex)
+        {
+            _shell.Error(Localizer.Instance["Settings.Network.Test.Failed"], ex.InnerException?.Message ?? ex.Message);
+        }
+    }
+
     // ---- Credentials (entered by the user; Vintner ships none) ----
     [ObservableProperty]
     public partial string? GitHubToken { get; set; }
@@ -855,6 +922,13 @@ public sealed partial class SettingsPageViewModel : PageViewModel
                 _logTagsLoaded = true;
                 LogTags = settings.Diagnostics.LogTags ?? string.Empty;
             }
+            SelectedProxyMode = ProxyModes.First(o => (ProxyMode)o.Value == settings.Network.Proxy);
+            if (!_proxyLoaded)
+            {
+                _proxyLoaded = true;
+                ProxyAddress = settings.Network.ProxyAddress ?? string.Empty;
+            }
+
             GamesDirectory = settings.Install.GamesDirectory;
             SyncStorage();
             DeleteArchiveAfterExtract = settings.Install.DeleteArchiveAfterExtract;
