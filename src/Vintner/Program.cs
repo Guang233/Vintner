@@ -164,6 +164,10 @@ internal static class Program
             // task panel or expanding a task's log cut its content off at the bottom. In-window
             // popups follow their content, draw their shadows and rounded corners without relying
             // on the compositor, and are what the headless UI tests render.
+            // Avalonia keeps 28 MB of textures on the GPU. One layer of a maximized 2560x1440 window
+            // takes 14 MB, so covers were thrown out and uploaded again every frame, which took
+            // the render thread 19 ms a frame while a game's page opened.
+            .With(new SkiaOptions { MaxGpuResourceSizeBytes = 256 * 1024 * 1024 })
             .With(new X11PlatformOptions { OverlayPopups = true })
             .With(new Win32PlatformOptions { OverlayPopups = true })
             .LogToTrace();

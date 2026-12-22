@@ -139,7 +139,10 @@ public sealed class CoverFlightTests
         var root = Root(view);
         Assert.True(root.IsVisible && root.IsHitTestVisible);
         Assert.Equal(1, root.Opacity);
-        Assert.Null(root.RenderTransform);
+        Assert.Null(root.CacheMode); // a cached library would be redrawn whole for every hover
+        var stage = (Panel)root.Parent!;
+        Assert.Equal(1, stage.Opacity);
+        Assert.Null(stage.RenderTransform);
     }
 
     private static async Task<(MainWindow Window, LibraryPageViewModel Page, LibraryPageView View)> ShowAsync(AppFixture app)

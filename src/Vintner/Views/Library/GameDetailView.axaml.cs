@@ -251,6 +251,7 @@ public partial class GameDetailView : UserControl
     internal void AwaitCover()
     {
         _coverFlies = true;
+        Freeze(true);
         Choreo.Settle(HeroArt);
         Choreo.Settle(HeroTitle);
         Hero.ClipToBounds = false; // its title and buttons are where the cover is
@@ -278,6 +279,7 @@ public partial class GameDetailView : UserControl
     {
         var parts = Parts().Select(p => (Part: p, p.Opacity, Y: (p.RenderTransform as TranslateTransform)?.Y ?? 0)).ToList();
         _coverFlies = true;
+        Freeze(true);
         IsHitTestVisible = false;
         HeroPlate.Classes.Set("Solid", false);
         HeroPicture.Opacity = 0;
@@ -309,6 +311,7 @@ public partial class GameDetailView : UserControl
     internal void CoverLanded()
     {
         _coverFlies = false;
+        Freeze(false);
         _ride = 0;
         Hero.ClipToBounds = true;
         _initials = 1;
@@ -340,6 +343,18 @@ public partial class GameDetailView : UserControl
     {
         var drop = (24 - ((BarHeight - 48) / 2)) * _shrunk;
         HeroActions.RenderTransform = _shrunk == 0 && _ride == 0 ? null : new TranslateTransform(_ride, drop);
+    }
+
+    /// <summary>
+    /// The tabs and their content are drawn once and then moved and faded as one picture. It is
+    /// what is inside the tab control that is kept: moving a cached element itself redraws it.
+    /// </summary>
+    private void Freeze(bool frozen)
+    {
+        foreach (var inside in Tabs.GetVisualChildren())
+        {
+            inside.CacheMode = frozen ? new BitmapCache() : null;
+        }
     }
 
     private double _ride;

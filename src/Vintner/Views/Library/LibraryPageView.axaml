@@ -79,6 +79,8 @@
 
     <Panel>
         <!-- ================= Library ================= -->
+        <!-- The stage moves and fades with a flying cover; the library in it is kept as one picture meanwhile. -->
+        <Panel x:Name="Stage">
         <Grid x:Name="LibraryRoot" RowDefinitions="Auto,Auto,*" Margin="32,18,20,0">
             <!-- Title and the toolbar island (Figma "Library v2"): search, sort, view and add. -->
             <controls:PageHeader LineHeight="{StaticResource VtHeaderHeight}" ControlsWidth="{StaticResource VtWindowControlsWidth}">
@@ -266,6 +268,8 @@
                 </Grid>
             </Panel>
         </Grid>
+
+        </Panel>
 
         <!-- ================= Detail ================= -->
         <!-- Filled by the code: the view is prepared before it is needed and stays for its way out. -->

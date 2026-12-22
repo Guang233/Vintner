@@ -200,7 +200,7 @@ public partial class LibraryPageView : UserControl
     private void Open(GameDetailViewModel detail, GameDetailView view, Border cover, FlightPose from)
     {
         LibraryRoot.IsVisible = true;
-        LibraryRoot.IsHitTestVisible = false;
+        FreezeLibrary();
         Choreo.Settle(LibraryRoot);
         DetailHost.UpdateLayout();
         view.AwaitCover();
@@ -233,7 +233,7 @@ public partial class LibraryPageView : UserControl
         // Closed while still opening, it turns round where it is.
         var (part, isHero) = view.FlightEnd;
         var pose = view.CoverFlight.IsFlying ? view.CoverFlight.Pose : PoseOf(part, isHero ? 1 : 0);
-        var shown = LibraryRoot.IsVisible ? LibraryRoot.Opacity : 0;
+        var shown = LibraryRoot.IsVisible ? Stage.Opacity : 0;
         var depart = view.Depart();
         view.CoverFlight.Stop(keep: true);
 
@@ -248,6 +248,7 @@ public partial class LibraryPageView : UserControl
 
         _away = cover;
         cover.Opacity = 0;
+        FreezeLibrary();
         view.CoverFlight.Fly(
             LookOf(detail), from,
             () => home,
@@ -272,22 +273,34 @@ public partial class LibraryPageView : UserControl
     /// <summary>The library around a flying cover: <paramref name="closer"/> 0 is in place, 1 is as near as it comes.</summary>
     private void PutLibrary(FlightPose around, double opacity, double closer)
     {
-        LibraryRoot.Opacity = Math.Clamp(opacity, 0, 1);
+        Stage.Opacity = Math.Clamp(opacity, 0, 1);
         var scale = 1 + ((Moves.LibraryCloser - 1) * closer);
-        var center = around.Frame.Center - LibraryRoot.Bounds.Position;
-        LibraryRoot.RenderTransformOrigin = new RelativePoint(center, RelativeUnit.Absolute);
-        LibraryRoot.RenderTransform = new ScaleTransform(scale, scale);
+        Stage.RenderTransformOrigin = new RelativePoint(around.Frame.Center, RelativeUnit.Absolute);
+        Stage.RenderTransform = new ScaleTransform(scale, scale);
     }
 
     private Border? _away; // the cover that flies; there is only one of it
 
+    /// <summary>
+    /// While it is scaled and faded the library is one picture on the GPU instead of a hundred
+    /// covers, shadows and texts drawn again every frame. The picture is redrawn when the cached
+    /// element itself moves or fades, so its parent (the stage) does that. A card under the pointer would play its
+    /// hover in it and have the picture redrawn, so the pointer waits as well.
+    /// </summary>
+    private void FreezeLibrary()
+    {
+        LibraryRoot.IsHitTestVisible = false;
+        LibraryRoot.CacheMode = new BitmapCache();
+    }
+
     private void RestLibrary()
     {
+        LibraryRoot.ClearValue(CacheModeProperty);
         _away?.ClearValue(OpacityProperty);
         _away = null;
-        LibraryRoot.ClearValue(OpacityProperty);
-        LibraryRoot.ClearValue(RenderTransformProperty);
-        LibraryRoot.ClearValue(RenderTransformOriginProperty);
+        Stage.ClearValue(OpacityProperty);
+        Stage.ClearValue(RenderTransformProperty);
+        Stage.ClearValue(RenderTransformOriginProperty);
         LibraryRoot.ClearValue(IsHitTestVisibleProperty);
     }
 
