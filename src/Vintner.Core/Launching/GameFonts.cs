@@ -67,8 +67,7 @@ public static class GameFonts
             var target = new FileInfo(Path.Combine(fontsDirectory, source.Name));
             if (target.Exists && !Same(source, target))
             {
-                var hash = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(source.FullName)))[..8];
-                target = new FileInfo(Path.Combine(fontsDirectory, Path.GetFileNameWithoutExtension(source.Name) + "-" + hash + source.Extension));
+                target = new FileInfo(Path.Combine(fontsDirectory, OwnName(source)));
             }
 
             if (target.Exists && Same(source, target))
@@ -82,6 +81,29 @@ public static class GameFonts
         }
 
         return copied;
+    }
+
+    /// <summary>Takes back what <see cref="Install"/> copied; other files of the same name stay.</summary>
+    public static void Remove(IEnumerable<string> fonts, string fontsDirectory)
+    {
+        ArgumentNullException.ThrowIfNull(fonts);
+        foreach (var source in fonts.Select(f => new FileInfo(f)))
+        {
+            foreach (var target in new[] { source.Name, OwnName(source) }.Select(n => new FileInfo(Path.Combine(fontsDirectory, n))))
+            {
+                if (target.Exists && Same(source, target))
+                {
+                    target.Delete();
+                }
+            }
+        }
+    }
+
+    /// <summary>The name for a font whose own is taken by another game's.</summary>
+    private static string OwnName(FileInfo source)
+    {
+        var hash = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(source.FullName)))[..8];
+        return Path.GetFileNameWithoutExtension(source.Name) + "-" + hash + source.Extension;
     }
 
     private static bool Same(FileInfo a, FileInfo b) => a.Length == b.Length && a.LastWriteTimeUtc == b.LastWriteTimeUtc;

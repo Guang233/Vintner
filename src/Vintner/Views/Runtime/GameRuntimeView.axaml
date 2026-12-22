@@ -181,9 +181,17 @@
 
                 <TextBlock Classes="Label" Text="{loc:Loc Runtime.Locale}" />
                 <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding LocaleOptions}" SelectedItem="{Binding SelectedLocale}" />
-                <TextBlock Classes="Hint" Margin="0,10,0,0" Text="{loc:Loc Runtime.Locale.Hint}" />
+                <TextBlock Margin="2,8,0,0" FontSize="12" TextWrapping="Wrap" Text="{Binding AutomaticLocaleText}"
+                           IsVisible="{Binding AutomaticLocaleText, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                <TextBlock Classes="Hint" Margin="0,8,0,0" Text="{loc:Loc Runtime.Locale.Hint}" />
                 <TextBlock Classes="Warning" Margin="0,4,0,0" Text="{Binding LocaleWarning}"
                            IsVisible="{Binding LocaleWarning, Converter={x:Static ObjectConverters.IsNotNull}}" />
+
+                <StackPanel Margin="0,18,0,0" Spacing="4" IsVisible="{Binding HasGameFonts}">
+                    <CheckBox Content="{loc:Loc Runtime.GameFonts}" IsChecked="{Binding InstallGameFonts}" />
+                    <TextBlock Classes="Hint" Text="{loc:Loc Runtime.GameFonts.Hint}" TextWrapping="Wrap" />
+                    <TextBlock Classes="Hint" Text="{Binding GameFontNames}" TextWrapping="Wrap" />
+                </StackPanel>
 
                 <StackPanel Margin="0,18,0,0" Spacing="4" IsVisible="{Binding OffersAsciiPath}">
                     <CheckBox Content="{loc:Loc Runtime.AsciiPath}" IsChecked="{Binding AsciiPath}" />

@@ -479,6 +479,21 @@ public class RunnerCommandTests
         Assert.Equal("none", plan.EnvironmentSet["DXVK_LOG_PATH"]);
         Assert.False(plan.Debug);
 
+        // "Not set" is final: no locale from the prefix, none guessed from the program's name.
+        context.Prefix.Settings = context.Prefix.Settings with { Locale = "zh_CN.UTF-8" };
+        var translated = new LaunchProfile { GameId = game.Id, Executable = "vn_CHS.exe" };
+        LaunchPlan WithLocale(string? locale)
+        {
+            game.Settings = game.Settings with { Locale = locale };
+            return LaunchPlanBuilder.Build(game, translated, null, isWindows: false, _ => true, _ => true, context, name => "/usr/bin/" + name);
+        }
+
+        Assert.Equal("zh_CN.UTF-8", WithLocale(null).EnvironmentSet["LANG"]);
+        Assert.DoesNotContain("LANG", WithLocale(LaunchSettings.NoLocale).EnvironmentSet.Keys);
+        context.Prefix.Settings = context.Prefix.Settings with { Locale = null };
+        Assert.Equal("zh_CN.UTF-8", WithLocale(null).EnvironmentSet["LANG"]);
+        Assert.DoesNotContain("LC_ALL", WithLocale(LaunchSettings.NoLocale).EnvironmentSet.Keys);
+
         // A debug launch logs what PROTON_LOG=1 would; the game's own WINEDEBUG still wins.
         game.Settings = game.Settings with { Environment = new() { ["WINEDEBUG"] = "+relay" } };
         var debug = LaunchPlanBuilder.Build(game, profile, null, isWindows: false, _ => true, _ => true, context, name => "/usr/bin/" + name, debug: true);

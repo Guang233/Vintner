@@ -68,14 +68,17 @@ public sealed class SelectionDropTests
         var empty = PixelAt(window, between);
         Assert.NotEqual(empty, selected);
 
+        drop.ManualFrames = true;
         Select(list, Settings);
         drop.Advance(0.04);
+        drop.InvalidateVisual();
         var fading = PixelAt(window, left);
         Assert.NotEqual(selected, fading);
         Assert.NotEqual(empty, fading);
         Assert.Equal(empty, PixelAt(window, between));
 
         drop.Advance(1);
+        drop.InvalidateVisual();
         Assert.Equal(empty, PixelAt(window, left));
         window.Close();
         return Task.CompletedTask;

@@ -25,6 +25,9 @@ public sealed record LaunchSettings
     /// <summary>Locale for the game (<c>LANG</c>/<c>LC_ALL</c>), e.g. <c>ja_JP.UTF-8</c>. Linux only.</summary>
     public string? Locale { get; init; }
 
+    /// <summary><see cref="Locale"/>: keep the desktop's, neither inherited from an outer layer nor guessed from names.</summary>
+    public const string NoLocale = "none";
+
     /// <summary>Run through <c>gamemoderun</c>. Linux only.</summary>
     public bool? GameMode { get; init; }
 
@@ -40,11 +43,14 @@ public sealed record LaunchSettings
     /// <summary>Start the game through a path of ASCII characters only (<see cref="PathAlias"/>). Read from the game's own settings; Linux only.</summary>
     public bool? AsciiPath { get; init; }
 
+    /// <summary>False: fonts that come with the game are not installed in its prefix (<see cref="GameFonts"/>). Read from the game's own settings.</summary>
+    public bool? GameFonts { get; init; }
+
     public bool IsEmpty =>
         WorkingDirectory is null && (Environment is null || Environment.Count == 0)
                                  && string.IsNullOrWhiteSpace(ExtraArguments) && string.IsNullOrWhiteSpace(CommandTemplate)
                                  && Locale is null && GameMode is null && MangoHud is null && Gamescope is null
-                                 && GamescopeArguments is null && AsciiPath is null;
+                                 && GamescopeArguments is null && AsciiPath is null && GameFonts is null;
 
     public bool Equals(LaunchSettings? other) =>
         other is not null
@@ -57,6 +63,7 @@ public sealed record LaunchSettings
         && Gamescope == other.Gamescope
         && GamescopeArguments == other.GamescopeArguments
         && AsciiPath == other.AsciiPath
+        && GameFonts == other.GameFonts
         && EnvironmentEquals(Environment, other.Environment);
 
     public override int GetHashCode() =>

@@ -52,6 +52,12 @@ public static class LaunchPlanBuilder
             (LaunchLayer.Profile, profile.Settings),
         ]);
 
+        var keepsLocale = effective.Locale == LaunchSettings.NoLocale;
+        if (keepsLocale)
+        {
+            effective = effective with { Locale = null };
+        }
+
         IReadOnlyList<string> profileArguments;
         CommandTemplate template;
         var extraArguments = new List<string>();
@@ -117,7 +123,7 @@ public static class LaunchPlanBuilder
         if (!isWindows)
         {
             command = ApplyWrappers(command, effective, findProgram);
-            var guessed = effective.Locale is null && game.Kind == GameKind.Translated ? LocaleGuess.For(game.Title, game.InstallDirectory, executable) : null;
+            var guessed = effective.Locale is null && !keepsLocale && game.Kind == GameKind.Translated ? LocaleGuess.For(game.Title, game.InstallDirectory, executable) : null;
             if (guessed is not null)
             {
                 notes.Add($"Locale:    {guessed} guessed from the name of the game, its folder or its program; set a locale in the game's settings to change it");
@@ -188,6 +194,7 @@ public static class LaunchPlanBuilder
             UsesRunner = runner is not null && game.Kind == GameKind.Translated,
             PrefixId = game.Kind == GameKind.Translated ? runner?.Prefix.Id : null,
             RunnerId = game.Kind == GameKind.Translated ? runner?.Runner.Id : null,
+            InstallGameFonts = game.Settings.GameFonts != false,
             AsciiPath = game.Settings.AsciiPath == true && runner is not null && game.Kind == GameKind.Translated,
             Debug = debug && runner is not null && game.Kind == GameKind.Translated,
         };

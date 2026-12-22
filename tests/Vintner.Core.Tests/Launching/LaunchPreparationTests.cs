@@ -91,6 +91,13 @@ public sealed class LaunchPreparationTests : IDisposable
         Assert.Matches("^font-[0-9a-f]{8}\\.ttf$", Assert.Single(installed));
         Assert.Equal([1, 2, 3], File.ReadAllBytes(Path.Combine(fonts, "font.ttf")));
         Assert.Empty(GameFonts.Install([Path.Combine(other, "font.ttf")], fonts));
+
+        // Switched off: the game's own copies go, the other game's stays, and none come back.
+        GameFonts.Remove(GameFonts.Find(_root), fonts);
+        Assert.Equal(installed, Directory.GetFiles(fonts).Select(Path.GetFileName));
+        var (off, _) = LaunchPreparation.Prepare(Plan(exe, environment) with { InstallGameFonts = false }, null);
+        Assert.Single(Directory.GetFiles(fonts));
+        Assert.Contains(off.Notes, n => n.Contains("switched off in its settings", StringComparison.Ordinal));
     }
 
     [Fact]

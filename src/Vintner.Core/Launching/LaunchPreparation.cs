@@ -81,6 +81,12 @@ public static class LaunchPreparation
     private static void InstallFonts(LaunchPlan plan, string executable, List<string> notes)
     {
         var fonts = GameFonts.Find(Path.GetDirectoryName(executable) ?? plan.WorkingDirectory);
+        if (fonts.Count > 0 && !plan.InstallGameFonts)
+        {
+            notes.Add($"Fonts:     the game comes with {string.Join(", ", fonts.Select(Path.GetFileName))}; not installed, switched off in its settings");
+            return;
+        }
+
         if (fonts.Count == 0 || GameLogFiles.WinePrefix(plan) is not { } prefix)
         {
             return;

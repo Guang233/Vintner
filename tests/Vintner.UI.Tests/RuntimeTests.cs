@@ -1,6 +1,7 @@
 using Avalonia.Controls;
 using Microsoft.Extensions.DependencyInjection;
 using Vintner.Core.Games;
+using Vintner.Core.Launching;
 using Vintner.Core.Library;
 using Vintner.Core.Net;
 using Vintner.Core.Prefixes;
@@ -261,6 +262,22 @@ public sealed class RuntimeTests
         Assert.Equal("gamemoderun %command%", game.Settings.CommandTemplate);
         var prefix = await app.Services.GetRequiredService<PrefixService>().GetAsync(game.PrefixId!.Value);
         Assert.Equal(RunnerType.Wine, prefix!.RunnerType);
+
+        // Automatic handling can be switched off: the locale and the game's own fonts.
+        Assert.Null(runtime.AutomaticLocaleText);
+        Assert.False(runtime.HasGameFonts);
+        await File.WriteAllBytesAsync(Path.Combine(game.InstallDirectory, "font.ttf"), [1, 2, 3], TestContext.Current.CancellationToken);
+        runtime.SelectedLocale = runtime.LocaleOptions[0];
+        Assert.NotNull(runtime.AutomaticLocaleText);
+        runtime.SelectedLocale = runtime.LocaleOptions.Single(o => (string)o.Value == LaunchSettings.NoLocale);
+        Assert.Null(runtime.AutomaticLocaleText);
+        runtime.InstallGameFonts = false;
+        Assert.True(runtime.CanSave);
+        await runtime.SaveWrappersCommand.ExecuteAsync(null);
+        Assert.False(runtime.IsDirty);
+        game = await app.Services.GetRequiredService<LibraryService>().GetAsync(game.Id);
+        Assert.Equal(LaunchSettings.NoLocale, game!.Settings.Locale);
+        Assert.False(game.Settings.GameFonts);
 
         // A Wine prefix offers the downloaded components.
         await AppFixture.WaitUntil(() => runtime.IsWinePrefix && runtime.Components.Count == 3);

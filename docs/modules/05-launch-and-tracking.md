@@ -109,6 +109,7 @@ gamemoderun  gamescope -W 2560 -H 1440 -f --  mangohud  umu-run Game.exe
   - 汉化补丁常自带一个“映射字体”：把汉字放在日文编码的位置上，再用常见字体名命名。《素晴日》汉化版的 `font.ttf` 名为 SimHei（黑体），说明里要求“运行游戏前请安装 font.ttf，否则会乱码”。没装时 Wine 用 galgame-zh 模板替换成的普通黑体来画，对话就成了乱码，菜单不受影响。
   - 处理方式：把 exe 所在目录和其中 `font`、`fonts`、`字体` 等子目录里的 `.ttf`、`.ttc`、`.otf` 复制进游戏 Prefix 的 `C:\windows\Fonts`。Wine 会直接加载这个目录里的字体，不需要登记注册表；同名字体已经存在时，Wine 会跳过 `Fonts\Replacements` 里对它的替换（日志里是 `"SimHei" is available. Skip this replacement.`）。
   - 已复制过的（大小和修改时间相同）不再复制。共享 Prefix 里已有另一个同名文件时，新文件改名为 `<名称>-<8 位哈希>.ttf`，不覆盖别的游戏的字体。Prefix 还没初始化时只在日志里说明，下次启动再装。
+  - 可在游戏的“运行环境”页关闭（仅在游戏自带字体时显示）。关闭时同时删除 Vintner 已复制到独立 Prefix 的副本；共享 Prefix 中的保留，其他游戏可能需要。
 - **区域设置**：Proton 需要 `HOST_LC_ALL`（modules/03 §7）；系统缺少所需 locale 时在启动时提示。
 - 这些处理都写在启动日志开头（`Executable:`、`Removed:`、`DLLs:`、`Fonts:`、`Warning:` 行）。
 - 游戏自己写的日志附在启动日志末尾。UTF-16 的日志（如 Kirikiri 的 `savedata/krkr.console.log`）按 UTF-16 解码，不再每个字之间夹一个空字符。

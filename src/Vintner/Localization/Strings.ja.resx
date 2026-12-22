@@ -3333,4 +3333,22 @@
   <data name="Runtime.AsciiPath.Hint" xml:space="preserve">
     <value>一部の翻訳パッチなど、フォルダーのパスに含まれる文字を扱えないゲーム向けです。Vintner のデータフォルダー内のリンクから起動し、ゲームのフォルダーは変更しません。</value>
   </data>
+  <data name="Runtime.Locale.Auto" xml:space="preserve">
+    <value>自動</value>
+  </data>
+  <data name="Runtime.Locale.Auto.Prefix" xml:space="preserve">
+    <value>現在は Prefix の設定の {locale} を使います。</value>
+  </data>
+  <data name="Runtime.Locale.Auto.Guess" xml:space="preserve">
+    <value>現在はゲーム、フォルダー、プログラムの名前から推測した {locale} を使います。</value>
+  </data>
+  <data name="Runtime.Locale.Auto.Desktop" xml:space="preserve">
+    <value>言語の手がかりがないため、デスクトップのロケールを使います。</value>
+  </data>
+  <data name="Runtime.GameFonts" xml:space="preserve">
+    <value>ゲーム付属のフォントをインストールする</value>
+  </data>
+  <data name="Runtime.GameFonts.Hint" xml:space="preserve">
+    <value>起動前にゲームの Prefix へコピーします。多くの翻訳パッチに必要ですが、文字の表示がおかしくなる場合はオフにしてください。</value>
+  </data>
 </root>

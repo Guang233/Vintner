@@ -186,8 +186,16 @@ public sealed class SelectionDrop : Control
         _shape = Shape.Enter(rect, entrance);
     }
 
+    /// <summary>Only <see cref="Advance"/> moves the drop, not the clock: tests on a busy machine need that.</summary>
+    internal bool ManualFrames { get; set; }
+
     private void RequestFrame()
     {
+        if (ManualFrames)
+        {
+            return;
+        }
+
         if (_frameRequested)
         {
             return;

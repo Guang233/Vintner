@@ -114,7 +114,9 @@ public sealed partial class GameRuntimeViewModel : ViewModelBase
         };
         LocaleOptions =
         [
-            OptionItem.Localized(string.Empty, "Runtime.Locale.None"),
+            .. IsTranslated
+                ? [OptionItem.Localized(string.Empty, "Runtime.Locale.Auto"), OptionItem.Localized(LaunchSettings.NoLocale, "Runtime.Locale.None")]
+                : new[] { OptionItem.Localized(string.Empty, "Runtime.Locale.None") },
             .. Locales.Select(l => OptionItem.Fixed(l, l)),
         ];
         _prefixes.Changed += OnPrefixesChanged;
@@ -294,6 +296,30 @@ public sealed partial class GameRuntimeViewModel : ViewModelBase
     /// <summary>Only a folder with other characters has a use for it.</summary>
     public bool OffersAsciiPath => IsTranslated && (AsciiPath || PathAlias.IsNeeded(_game.InstallDirectory));
 
+    /// <summary>What "automatic" stands for in this game: its prefix's locale, or a guess from names.</summary>
+    public string? AutomaticLocaleText =>
+        !IsTranslated || SelectedLocale?.Value is not "" ? null
+        : Prefix?.Settings.Locale is { } locale ? Format.Text("Runtime.Locale.Auto.Prefix", ("locale", locale))
+        : LocaleGuess.For(_game.Title, _game.InstallDirectory, _game.DefaultProfile?.Executable) is { } guess ? Format.Text("Runtime.Locale.Auto.Guess", ("locale", guess))
+        : Localizer.Instance["Runtime.Locale.Auto.Desktop"];
+
+    /// <summary>Install the fonts that come with the game in its prefix (<see cref="GameFonts"/>).</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsDirty), nameof(CanSave))]
+    public partial bool InstallGameFonts { get; set; } = true;
+
+    /// <summary>Names of the fonts that come with the game; null when it has none.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasGameFonts))]
+    public partial string? GameFontNames { get; set; }
+
+    public bool HasGameFonts => GameFontNames is not null;
+
+    private IReadOnlyList<string> FindGameFonts() =>
+        _game.DefaultProfile?.ResolveExecutablePath(_game.InstallDirectory) is { } executable && Path.GetDirectoryName(executable) is { } directory
+            ? GameFonts.Find(directory)
+            : [];
+
     [ObservableProperty]
     public partial string? LocaleWarning { get; set; }
 
@@ -305,6 +331,7 @@ public sealed partial class GameRuntimeViewModel : ViewModelBase
 
     public bool IsDirty =>
         Normalize((string?)SelectedLocale?.Value) != _game.Settings.Locale
+        || InstallGameFonts != (_game.Settings.GameFonts != false)
         || AsciiPath != (_game.Settings.AsciiPath == true)
         || Normalize(LaunchOptions.Text) != _loadedLaunchOptions;
 
@@ -346,12 +373,26 @@ public sealed partial class GameRuntimeViewModel : ViewModelBase
             Locale = Normalize((string?)SelectedLocale?.Value),
             CommandTemplate = line,
             AsciiPath = AsciiPath ? true : null,
+            GameFonts = InstallGameFonts ? null : false,
             GameMode = null,
             MangoHud = null,
             Gamescope = null,
             GamescopeArguments = null,
         };
         await _library.UpdateAsync(copy);
+        if (!InstallGameFonts && Prefix is { IsShared: false } prefix && PrefixLayout.DriveC(prefix.Path) is { } drive)
+        {
+            // Switched off: the copies made so far go too (a shared prefix may need them for another game).
+            try
+            {
+                GameFonts.Remove(FindGameFonts(), Path.Combine(drive, "windows", "Fonts"));
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                _shell.Error(ex);
+            }
+        }
+
         _game = copy;
         _loadedLaunchOptions = line;
         OnPropertyChanged(nameof(IsDirty));
@@ -474,7 +515,11 @@ public sealed partial class GameRuntimeViewModel : ViewModelBase
         SetRunnerAsync(Prefix, reference).Forget();
     }
 
-    partial void OnSelectedLocaleChanged(OptionItem? value) => CheckLocaleAsync((string?)value?.Value).Forget();
+    partial void OnSelectedLocaleChanged(OptionItem? value)
+    {
+        OnPropertyChanged(nameof(AutomaticLocaleText));
+        CheckLocaleAsync((string?)value?.Value).Forget();
+    }
 
     private async Task AssignAsync(Guid? sharedId)
     {
@@ -616,6 +661,9 @@ public sealed partial class GameRuntimeViewModel : ViewModelBase
             _syncing = false;
         }
 
+        var fonts = await Task.Run(FindGameFonts);
+        GameFontNames = fonts.Count > 0 ? Format.List(fonts.Select(f => Path.GetFileName(f))) : null;
+        OnPropertyChanged(nameof(AutomaticLocaleText));
         OnPropertyChanged(nameof(InstalledVerbsText));
         OnPropertyChanged(nameof(PrefixStateText));
     }
@@ -623,6 +671,7 @@ public sealed partial class GameRuntimeViewModel : ViewModelBase
     private void LoadWrappers(Game game)
     {
         AsciiPath = game.Settings.AsciiPath == true;
+        InstallGameFonts = game.Settings.GameFonts != false;
         var locale = game.Settings.Locale ?? string.Empty;
         SelectedLocale = LocaleOptions.FirstOrDefault(o => (string)o.Value == locale) ?? OptionItem.Fixed(locale, locale);
         LoadLaunchOptions(game.Settings);
@@ -667,7 +716,7 @@ public sealed partial class GameRuntimeViewModel : ViewModelBase
 
     private async Task CheckLocaleAsync(string? locale)
     {
-        if (string.IsNullOrEmpty(locale))
+        if (string.IsNullOrEmpty(locale) || locale == LaunchSettings.NoLocale)
         {
             LocaleWarning = null;
             return;

@@ -309,7 +309,7 @@ public sealed partial class GameDetailViewModel : ViewModelBase
 
     public bool UseLocaleEmulator
     {
-        get => Item.Game.Settings.Locale is not null;
+        get => Item.Game.Settings.Locale is not (null or LaunchSettings.NoLocale);
         set
         {
             if (value != UseLocaleEmulator)

@@ -3333,4 +3333,22 @@
   <data name="Runtime.AsciiPath.Hint" xml:space="preserve">
     <value>适用于路径里有中文等字符就无法运行的游戏，例如装了某些汉化补丁的游戏。Vintner 会通过自己数据目录中的链接启动游戏，游戏文件夹不会改变。</value>
   </data>
+  <data name="Runtime.Locale.Auto" xml:space="preserve">
+    <value>自动</value>
+  </data>
+  <data name="Runtime.Locale.Auto.Prefix" xml:space="preserve">
+    <value>目前使用 {locale}，来自 Prefix 的设置。</value>
+  </data>
+  <data name="Runtime.Locale.Auto.Guess" xml:space="preserve">
+    <value>目前使用 {locale}，根据游戏、文件夹或程序的名称推测。</value>
+  </data>
+  <data name="Runtime.Locale.Auto.Desktop" xml:space="preserve">
+    <value>没有找到语言线索，目前使用桌面的区域设置。</value>
+  </data>
+  <data name="Runtime.GameFonts" xml:space="preserve">
+    <value>安装游戏自带的字体</value>
+  </data>
+  <data name="Runtime.GameFonts.Hint" xml:space="preserve">
+    <value>启动前复制到游戏的 Prefix。很多汉化补丁需要这些字体；如果它们反而让文字显示不正常，可以关闭。</value>
+  </data>
 </root>

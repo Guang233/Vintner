@@ -194,6 +194,7 @@ public sealed class LibraryTests
         using var _ = app;
         app.AddFakeRunners();
         var game = await app.AddScriptGameAsync("千恋万花", translated: true);
+        await File.WriteAllBytesAsync(Path.Combine(game.InstallDirectory, "font.ttf"), [1, 2, 3], TestContext.Current.CancellationToken);
         await AppFixture.WaitUntil(() => library.Visible.Count == 1);
         var logs = app.Services.GetRequiredService<Vintner.Core.Launching.LaunchLogStore>().DirectoryFor(game.Id);
         Directory.CreateDirectory(logs);
@@ -223,7 +224,8 @@ public sealed class LibraryTests
         AppFixture.Pump();
         AppFixture.SaveScreenshot(window, "detail-logs-remedies-dark-zh");
 
-        // The folder's name is not ASCII: the runtime tab offers the English path.
+        // The folder's name is not ASCII: the runtime tab offers the English path; the game has a font.
+        await AppFixture.WaitUntil(() => detail.Runtime!.HasGameFonts);
         Assert.True(detail.Runtime!.OffersAsciiPath);
         await File.WriteAllTextAsync(Path.Combine(logs, "20261222-215847.log"), """
             === Output ===
