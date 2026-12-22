@@ -169,7 +169,7 @@
             <ControlTemplate>
                 <DockPanel Background="{TemplateBinding Background}">
                     <Panel Name="PART_Strip" DockPanel.Dock="Top" Margin="0,0,0,12" ZIndex="1">
-                        <DockPanel Name="PART_Plate" Margin="-32,-16,-8,-20" Opacity="0" IsHitTestVisible="False">
+                        <DockPanel Name="PART_Plate" Margin="-16,-16,-8,-20" Opacity="0" IsHitTestVisible="False">
                             <Border DockPanel.Dock="Bottom" Height="14" Background="{DynamicResource VtBgApp}">
                                 <Border.OpacityMask>
                                     <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">

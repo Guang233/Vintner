@@ -645,12 +645,13 @@
         </StackPanel>
         </ScrollViewer>
 
-        <!-- Page content passes beneath this plate; it leaves the scroll bar on the right free. -->
-        <Border x:Name="HeroPlate" Grid.Row="1" Background="{DynamicResource VtBgApp}" Padding="32,0,8,0" Margin="0,0,12,0" VerticalAlignment="Top">
+        <!-- Page content passes beneath this plate; it leaves the scroll bar on the right and the sidebar's shadow on the left free. -->
+        <Border x:Name="HeroPlate" Grid.Row="1" Background="{DynamicResource VtBgApp}" Padding="16,0,8,0" Margin="16,0,12,0" VerticalAlignment="Top">
             <!-- Hero (Figma "Detail v2"): artwork, logo or title, the launch button and the action island. -->
             <!-- Its height follows the window (GameDetailView.HeroHeight), shrinks to a bar as the page scrolls and is that bar on every tab but the overview. -->
-            <Border x:Name="Hero" Height="330" CornerRadius="22" ClipToBounds="True" Background="{Binding Item.HeroBrush}">
+            <Border x:Name="Hero" Height="330" CornerRadius="22" ClipToBounds="True">
                 <Grid>
+                    <Panel x:Name="HeroPicture" Background="{Binding Item.HeroBrush}">
                     <Image x:Name="HeroArt" Source="{Binding HeroImage}" Stretch="UniformToFill" IsVisible="{Binding HasHeroImage}"
                            VerticalAlignment="Top" RenderOptions.BitmapInterpolationMode="MediumQuality"
                            Classes.Blurred="{Binding IsHeroBlurred}" />
@@ -662,11 +663,9 @@
                             </LinearGradientBrush>
                         </Border.Background>
                     </Border>
-                    <!-- No strip of a picture is worth looking at, so the bar only keeps its colors: the artwork melted down to a few pixels, darkened for the title. -->
-                    <Panel x:Name="HeroTint" Opacity="0" IsHitTestVisible="False">
-                        <Image x:Name="HeroTintArt" Stretch="Fill" RenderOptions.BitmapInterpolationMode="HighQuality" />
-                        <Border Background="#8C000000" />
                     </Panel>
+                    <!-- No strip of a picture is worth looking at, sharp or blurred, so the bar is plain: a gradient in the artwork's leading color. -->
+                    <Border x:Name="HeroTint" Opacity="0" IsHitTestVisible="False" />
                     <TextBlock x:Name="HeroInitials" Text="{Binding Item.Initials}" FontSize="160" FontWeight="Black" Foreground="White" Opacity="0.12"
                                HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-16,40,0" />
                     <!-- The bar's own content: the whole cover, and in place of a logo (made for large sizes) the title as text. -->

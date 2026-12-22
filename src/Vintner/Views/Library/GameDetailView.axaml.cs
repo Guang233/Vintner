@@ -4,10 +4,10 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Media;
-using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Vintner.Animation;
+using Vintner.Services;
 using Vintner.ViewModels.Library;
 
 namespace Vintner.Views.Library;
@@ -103,10 +103,11 @@ public partial class GameDetailView : UserControl
         var shrunk = 1 - Math.Clamp((height - BarHeight) / (_fullHeight - BarHeight), 0, 1);
         double Fade(double start, double end) => Math.Clamp((shrunk - start) / (end - start), 0, 1);
 
-        // The artwork keeps its size and slides up a little (faces are in its upper half) while it melts into its colors.
+        // The artwork keeps its size and slides up a little (faces are in its upper half) while it gives way to its color.
         HeroArt.Height = _fullHeight;
         HeroArt.Margin = new Thickness(0, (height - _fullHeight) * 0.3, 0, 0);
         HeroTint.Opacity = Fade(0.3, 0.85);
+        HeroPicture.IsVisible = HeroTint.Opacity < 1 || _viewModel?.HasHeroImage != true; // else it shines through at the round corners
         HeroInitials.IsVisible = _viewModel?.HasHeroImage != true && shrunk < 1;
         HeroInitials.Opacity = 0.12 * (1 - shrunk);
         BarContent.Opacity = Fade(0.55, 1);
@@ -230,18 +231,9 @@ public partial class GameDetailView : UserControl
         }
     }
 
-    /// <summary>The artwork scaled down to a few pixels: stretched over the bar, a smooth wash of its colors that costs nothing to draw.</summary>
-    private void UpdateTint()
-    {
-        var old = _tint;
-        _tint = _viewModel?.HeroImage is { } art
-            ? art.CreateScaledBitmap(new PixelSize(16, Math.Max(2, (int)Math.Round(16.0 * art.PixelSize.Height / art.PixelSize.Width))), BitmapInterpolationMode.HighQuality)
-            : null;
-        HeroTintArt.Source = _tint;
-        old?.Dispose();
-    }
-
-    private Bitmap? _tint;
+    // Without artwork the hero is a gradient of the game's own, and so is the bar.
+    private void UpdateTint() =>
+        HeroTint.Background = _viewModel?.HeroImage is { } art ? ArtworkColor.Surface(ArtworkColor.Of(art)) : new SolidColorBrush(Colors.Black, 0.45);
 
     // The artwork settles slowly from slightly enlarged; the title rises a beat later.
     private void PlayHero()
@@ -279,6 +271,11 @@ public partial class GameDetailView : UserControl
         if (e.PropertyName == nameof(GameDetailViewModel.HeroImage))
         {
             UpdateTint();
+        }
+
+        if (e.PropertyName is nameof(GameDetailViewModel.HeroImage) or nameof(GameDetailViewModel.LogoImage))
+        {
+            PlaceHero();
         }
 
         if (e.PropertyName == nameof(GameDetailViewModel.HeroImage) && _viewModel?.HeroImage is not null)
