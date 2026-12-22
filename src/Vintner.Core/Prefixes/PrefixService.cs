@@ -29,6 +29,8 @@ public sealed partial class PrefixService : ILaunchContextProvider
 {
     private const int MaxRestarts = 3;
 
+    private const string DrivesKey = @"HKLM\Software\Wine\Drives";
+
     private readonly IPrefixRepository _prefixes;
     private readonly LibraryService _library;
     private readonly RunnerService _runners;
@@ -254,6 +256,72 @@ public sealed partial class PrefixService : ILaunchContextProvider
                 ctx.Log($"wineboot -r failed with code {result.ExitCode}; the work is done at the next start instead.");
                 return;
             }
+        }
+    }
+
+    /// <summary>
+    /// Shows a folder as a CD drive: a drive link, the volume label Wine reads from
+    /// <c>.windows-label</c>, and the drive type (docs/modules/04-installation.md §5).
+    /// </summary>
+    /// <returns>The drive, such as <c>d:</c>.</returns>
+    public async Task<string?> InsertDiscAsync(Prefix prefix, string folder, string label, ITaskContext ctx)
+    {
+        ArgumentNullException.ThrowIfNull(prefix);
+        ArgumentNullException.ThrowIfNull(ctx);
+        if (PrefixLayout.WinePrefix(prefix.Path) is not { } winePrefix)
+        {
+            return null;
+        }
+
+        var devices = Path.Combine(winePrefix, "dosdevices");
+        var taken = Directory.EnumerateFileSystemEntries(devices).Select(e => char.ToLowerInvariant(Path.GetFileName(e)[0]) + (Path.GetFileName(e).Contains(':', StringComparison.Ordinal) ? ":" : string.Empty)).ToHashSet();
+        var drive = Enumerable.Range('d', 'y' - 'd' + 1).Select(c => (char)c + ":").FirstOrDefault(d => !taken.Contains(d));
+        if (drive is null)
+        {
+            return null;
+        }
+
+        await File.WriteAllTextAsync(Path.Combine(folder, ".windows-label"), label + "\n", ctx.CancellationToken).ConfigureAwait(false);
+        await SetDriveTypeAsync(prefix, ["add", DrivesKey, "/v", drive, "/d", "cdrom", "/f"], ctx).ConfigureAwait(false);
+        Directory.CreateSymbolicLink(Path.Combine(devices, drive), folder);
+        ctx.Log($"Drive {drive} is the disc ({folder}).");
+        return drive;
+    }
+
+    /// <summary>Removes the drive again.</summary>
+    public async Task EjectDiscAsync(Prefix prefix, string drive, ITaskContext ctx)
+    {
+        ArgumentNullException.ThrowIfNull(prefix);
+        ArgumentNullException.ThrowIfNull(ctx);
+        if (PrefixLayout.WinePrefix(prefix.Path) is not { } winePrefix)
+        {
+            return;
+        }
+
+        var link = new FileInfo(Path.Combine(winePrefix, "dosdevices", drive));
+        if (link.LinkTarget is not null)
+        {
+            link.Delete();
+        }
+
+        // After "installation finished" the installer may still run, and Proton would wait for it.
+        // The leftover type has no effect without the link.
+        if (!ctx.CancellationToken.IsCancellationRequested)
+        {
+            await SetDriveTypeAsync(prefix, ["delete", DrivesKey, "/v", drive, "/f"], ctx).ConfigureAwait(false);
+        }
+    }
+
+    private async Task SetDriveTypeAsync(Prefix prefix, IReadOnlyList<string> arguments, ITaskContext ctx)
+    {
+        var stored = await _prefixes.GetAsync(prefix.Id, ctx.CancellationToken).ConfigureAwait(false) ?? prefix;
+        var context = BuildToolContext(stored);
+        var (command, env) = RunnerCommand.Run(context, "reg", arguments);
+        var result = await _processes.RunAsync(new ProcessSpec { Command = command, EnvironmentSet = env }, ctx.Log, ctx.CancellationToken).ConfigureAwait(false);
+        await WaitForWineServerAsync(context, ctx.CancellationToken).ConfigureAwait(false);
+        if (result.ExitCode != 0)
+        {
+            ctx.Log($"The drive type could not be changed (code {result.ExitCode}).");
         }
     }
 

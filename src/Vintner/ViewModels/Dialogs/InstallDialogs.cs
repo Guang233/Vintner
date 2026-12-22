@@ -45,15 +45,21 @@ public sealed partial class InstallDialogViewModel : ViewModelBase
     private Prefix? _createdPrefix;
     private bool _aborted;
 
-    public InstallDialogViewModel(IDialog dialog, InstallFlow flow, string installer)
+    public InstallDialogViewModel(IDialog dialog, InstallFlow flow, string installer, DiscInspection? disc = null)
     {
         _dialog = dialog;
         _flow = flow;
         _installer = installer;
-        Title = Core.Detection.GameTitleGuesser.Guess(installer, System.IO.Path.GetDirectoryName(installer) ?? installer);
+        Programs = disc?.Installers ?? [];
+        SelectedProgram = Programs.Count > 0 ? Programs[0] : null;
+
+        // An image is named after the game; the folder it is in (Downloads) is not.
+        Title = disc is null
+            ? Core.Detection.GameTitleGuesser.Guess(installer, System.IO.Path.GetDirectoryName(installer) ?? installer)
+            : Core.Detection.GameTitleGuesser.Clean(System.IO.Path.GetFileNameWithoutExtension(installer)) is { Length: > 0 } name ? name : disc.Label;
         HasPrefixes = flow.Prefixes is not null;
         Templates = [.. (flow.Templates?.All ?? PrefixTemplate.BuiltIn).Select(Runtime.TemplateText.Option)];
-        var suggested = Title.Any(c => c > 0x2E80) || Core.Metadata.VisualNovelHints.Detect(System.IO.Path.GetDirectoryName(installer) ?? string.Empty, Title)
+        var suggested = Title.Any(c => c > 0x2E80) || Core.Metadata.VisualNovelHints.Detect(disc is null ? System.IO.Path.GetDirectoryName(installer) ?? string.Empty : string.Empty, Title)
             ? (flow.Templates?.ForVisualNovel(Title, installer) ?? PrefixTemplate.SuggestGalgame(Title, installer)).Id
             : PrefixTemplate.DefaultId;
         SelectedTemplate = Templates.First(t => (string)t.Value == suggested);
@@ -63,6 +69,14 @@ public sealed partial class InstallDialogViewModel : ViewModelBase
     }
 
     public string InstallerName => System.IO.Path.GetFileName(_installer);
+
+    /// <summary>The programs of a disc that may be its installer.</summary>
+    public IReadOnlyList<string> Programs { get; }
+
+    [ObservableProperty]
+    public partial string? SelectedProgram { get; set; }
+
+    public bool IsDisc => Programs.Count > 0;
 
     public bool HasPrefixes { get; }
 
@@ -143,7 +157,7 @@ public sealed partial class InstallDialogViewModel : ViewModelBase
                 return;
             }
 
-            _session = _flow.Installer.Start(_installer, prefix);
+            _session = _flow.Installer.Start(_installer, prefix, SelectedProgram);
             var state = await Track(_session.Task);
             if (state == BackgroundTaskState.Failed)
             {

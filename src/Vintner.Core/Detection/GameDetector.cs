@@ -149,7 +149,7 @@ public static class GameDetector
             .ToList();
     }
 
-    private static bool LooksLikeInstaller(string name) =>
+    internal static bool LooksLikeInstaller(string name) =>
         name.StartsWith("setup", StringComparison.OrdinalIgnoreCase)
         || name.StartsWith("install", StringComparison.OrdinalIgnoreCase)
         || name.Contains("installer", StringComparison.OrdinalIgnoreCase);

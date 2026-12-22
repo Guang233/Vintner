@@ -77,6 +77,39 @@ public sealed class InstallerServiceTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task A_disc_is_copied_shown_as_a_drive_and_removed_after_the_installation()
+    {
+        var image = Path.Combine(_temp.Path, "Great Game.iso");
+        DiscImageTests.Build(image, "GREAT_1", ("setup.exe", "MZ"), ("data/背景.xp3", "disc data"), ("readme.txt", "x"));
+        var discs = Path.Combine(_temp.Paths.CacheDirectory, "discs");
+        Directory.CreateDirectory(Path.Combine(discs, "left-behind"));
+
+        var session = _services.GetRequiredService<InstallerService>().Start(image, null);
+        Assert.Equal(BackgroundTaskState.Succeeded, await session.Task.Completion);
+
+        Assert.Equal("setup.exe", Path.GetFileName(_host.Ran));
+        Assert.Equal("disc data", _host.DiscData);
+        Assert.Equal(["insert GREAT_1", "run", "eject d:"], _host.Calls);
+        Assert.Empty(Directory.EnumerateFileSystemEntries(discs));
+        Assert.NotEmpty(await _services.GetRequiredService<InstallerService>().AnalyzeAsync(session, Ct));
+    }
+
+    [Fact]
+    public async Task Stopping_the_wait_ejects_the_disc_too()
+    {
+        _host.Hang = true;
+        var image = Path.Combine(_temp.Path, "game.iso");
+        DiscImageTests.Build(image, "G", ("setup.exe", "MZ"), ("data/背景.xp3", "d"));
+        var session = _services.GetRequiredService<InstallerService>().Start(image, null);
+        await AsyncWait(() => _host.Started);
+
+        session.Task.Cancel();
+        Assert.Equal(BackgroundTaskState.Canceled, await session.Task.Completion);
+        Assert.Equal("eject d:", _host.Calls[^1]);
+        Assert.Empty(Directory.EnumerateFileSystemEntries(Path.Combine(_temp.Paths.CacheDirectory, "discs")));
+    }
+
+    [Fact]
     public async Task Stopping_the_wait_still_analyzes()
     {
         _host.Hang = true;
@@ -107,6 +140,23 @@ public sealed class InstallerServiceTests : IAsyncLifetime
 
         public volatile bool Started;
 
+        public List<string> Calls { get; } = [];
+
+        public string? DiscData { get; private set; }
+
+        public Task<string?> InsertDiscAsync(Prefix? p, string folder, string label, ITaskContext context)
+        {
+            Calls.Add("insert " + label);
+            DiscData = File.ReadAllText(Path.Combine(folder, "data", "背景.xp3"));
+            return Task.FromResult<string?>("d:");
+        }
+
+        public Task EjectDiscAsync(Prefix? p, string drive, ITaskContext context)
+        {
+            Calls.Add("eject " + drive);
+            return Task.CompletedTask;
+        }
+
         public IInstallEnvironment CreateEnvironment(Prefix? p)
         {
             Directory.CreateDirectory(Path.Combine(prefix, "drive_c", "Program Files"));
@@ -118,6 +168,7 @@ public sealed class InstallerServiceTests : IAsyncLifetime
         public async Task<int?> RunAsync(Prefix? p, string installer, ITaskContext context)
         {
             Ran = installer;
+            Calls.Add("run");
             var dir = Path.Combine(prefix, "drive_c", "Program Files", "Great Game");
             Directory.CreateDirectory(dir);
             await File.WriteAllBytesAsync(Path.Combine(dir, "game.exe"), Pe(), context.CancellationToken);

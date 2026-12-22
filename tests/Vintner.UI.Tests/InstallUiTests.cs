@@ -171,6 +171,51 @@ public sealed class InstallUiTests
         Assert.Equal("GreatGame.exe", Path.GetFileName(stored.DefaultProfile!.Executable));
     });
 
+    [Fact]
+    public Task Disc_images_offer_their_installers_or_the_game_itself() => Ui.Run(async () =>
+    {
+        var host = new FakeInstallerHost();
+        var (app, window, _) = await StartAsync(services => services.AddSingleton<IInstallerHost>(host));
+        using var __ = app;
+        host.Root = Path.Combine(app.Root, "install-root");
+        var dialogs = app.Services.GetRequiredService<Vintner.Services.Shell.DialogManager>();
+        var library = app.Services.GetRequiredService<Vintner.ViewModels.Library.LibraryPageViewModel>();
+        var image = Path.Combine(app.Root, "サクラノ詩.iso");
+        BuildDisc(image, "SAKURA", ("autorun.inf", "[autorun]\r\nopen=menu.exe\r\n"u8.ToArray()), ("menu.exe", LibraryTests.MinimalPe()), ("setup.exe", LibraryTests.MinimalPe()));
+
+        await library.AddFromPathAsync(image);
+        AppFixture.Pump();
+        var dialog = Assert.IsType<InstallDialogViewModel>(Assert.Single(dialogs.Open).Content);
+        Assert.Equal("サクラノ詩", dialog.Title);
+        Assert.Equal(["setup.exe", "menu.exe"], dialog.Programs);
+        Assert.Contains("光盘里的安装程序", AppFixture.VisibleTexts(window));
+        dialog.SelectedProgram = "menu.exe";
+        await dialog.StartCommand.ExecuteAsync(null);
+        await AppFixture.WaitUntil(() => dialog.IsResults);
+        Assert.Equal("menu.exe", Path.GetFileName(host.Ran));
+        dialog.CancelCommand.Execute(null);
+        await AppFixture.WaitUntil(() => dialogs.Open.Count == 0);
+
+        // No installer: the disc holds the game.
+        var plain = Path.Combine(app.Root, "Plain Game.iso");
+        BuildDisc(plain, "PLAIN", ("game.exe", LibraryTests.MinimalPe()));
+        await library.AddFromPathAsync(plain);
+        var copy = Assert.IsType<ArchiveDialogViewModel>(Assert.Single(dialogs.Open).Content);
+        await AppFixture.WaitUntil(() => copy.IsReady);
+        Assert.Equal(Path.Combine(app.Root, "Games", "Plain Game"), copy.GameDirectory);
+    });
+
+    private static void BuildDisc(string path, string label, params (string Path, byte[] Content)[] files)
+    {
+        var builder = new DiscUtils.Iso9660.CDBuilder { UseJoliet = true, VolumeIdentifier = label };
+        foreach (var (name, content) in files)
+        {
+            builder.AddFile(name, content);
+        }
+
+        builder.Build(path);
+    }
+
     private static async Task WriteShortcutsAsync(AppFixture app)
     {
         var steam = new FakeSteam(Path.Combine(app.Root, "steam"));

@@ -8,7 +8,7 @@ namespace Vintner.Infrastructure.Tests.Installation;
 public sealed class GameArchiveTests : IDisposable
 {
     private readonly TempDirectory _temp = new();
-    private readonly GameArchiveService _archives = new();
+    private readonly GameArchiveService _archives = new(new DiscImageService());
 
     static GameArchiveTests() => Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
 

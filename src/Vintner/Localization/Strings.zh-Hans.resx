@@ -1392,6 +1392,21 @@
   <data name="Detail.LocaleEmulator.NotConfigured" xml:space="preserve">
     <value>请先在设置中指定 LEProc.exe 的路径。</value>
   </data>
+  <data name="Install.DiscProgram" xml:space="preserve">
+    <value>光盘里的安装程序</value>
+  </data>
+  <data name="Install.Disc.Hint" xml:space="preserve">
+    <value>光盘内容会先复制到临时文件夹，并在安装期间显示为光驱。装完后自动删除。</value>
+  </data>
+  <data name="Install.Error.NoInstaller" xml:space="preserve">
+    <value>光盘里没有找到安装程序。</value>
+  </data>
+  <data name="Install.Error.DiscSpace" xml:space="preserve">
+    <value>读取光盘的空间不足：{path} 需要 {size}。</value>
+  </data>
+  <data name="Task.Step.ReadingDisc" xml:space="preserve">
+    <value>读取光盘</value>
+  </data>
   <data name="Install.Title" xml:space="preserve">
     <value>安装游戏</value>
   </data>
@@ -1447,10 +1462,10 @@
     <value>从压缩包导入…</value>
   </data>
   <data name="Library.Picker.Installer" xml:space="preserve">
-    <value>选择安装程序（setup.exe、.msi）</value>
+    <value>选择安装程序（setup.exe、.msi）或光盘镜像（iso、mdf）</value>
   </data>
   <data name="Library.Picker.Archive" xml:space="preserve">
-    <value>选择压缩包（zip、7z、rar）</value>
+    <value>选择压缩包（zip、7z、rar）或光盘镜像（iso、mdf）</value>
   </data>
   <data name="Prefix.Error.NotFound" xml:space="preserve">
     <value>该 Prefix 已不存在。</value>

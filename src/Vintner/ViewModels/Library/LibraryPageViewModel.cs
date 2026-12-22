@@ -393,6 +393,12 @@ public sealed partial class LibraryPageViewModel : PageViewModel
     {
         if (await UiShell.PickFileAsync("Library.Picker.Installer") is { } path)
         {
+            if (Flow.IsArchive(path))
+            {
+                await Flow.OpenArchiveAsync(path, AddExtractedAsync);
+                return;
+            }
+
             Flow.ShowInstaller(path);
         }
     }
@@ -402,7 +408,7 @@ public sealed partial class LibraryPageViewModel : PageViewModel
     {
         if (await UiShell.PickFileAsync("Library.Picker.Archive") is { } path)
         {
-            Flow.ShowArchive(path, AddExtractedAsync);
+            await Flow.OpenArchiveAsync(path, AddExtractedAsync);
         }
     }
 
@@ -420,8 +426,20 @@ public sealed partial class LibraryPageViewModel : PageViewModel
             return;
         }
 
+        // An archive around a disc image.
+        if (!detection.IsSuccess && await Task.Run(() => FindDiscImage(directory)) is { } image)
+        {
+            await Flow.OpenArchiveAsync(image, AddExtractedAsync);
+            return;
+        }
+
         await AddFromPathAsync(directory);
     }
+
+    private string? FindDiscImage(string directory) =>
+        Directory.EnumerateFiles(directory, "*", new EnumerationOptions { RecurseSubdirectories = true, MaxRecursionDepth = 2, IgnoreInaccessible = true })
+            .Order(StringComparer.Ordinal)
+            .FirstOrDefault(Flow.IsDiscImage);
 
     [RelayCommand]
     private void CloseDetail() => Detail = null;
@@ -449,7 +467,7 @@ public sealed partial class LibraryPageViewModel : PageViewModel
         var isWindows = OperatingSystem.IsWindows();
         if (Flow.IsArchive(path))
         {
-            Flow.ShowArchive(path, AddExtractedAsync);
+            await Flow.OpenArchiveAsync(path, AddExtractedAsync);
             return;
         }
 
@@ -481,7 +499,7 @@ public sealed partial class LibraryPageViewModel : PageViewModel
         var needsDialog = detection.NeedsConfirmation || detection.LooksLikeInstaller || detection.Kind == GameKind.Translated;
         if (needsDialog)
         {
-            _shell.ShowDialog(dialog => new AddGameDialogViewModel(dialog, detection, AddAsync, Flow.ShowInstaller));
+            _shell.ShowDialog(dialog => new AddGameDialogViewModel(dialog, detection, AddAsync, installer => Flow.ShowInstaller(installer)));
             return;
         }
 

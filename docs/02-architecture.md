@@ -23,6 +23,7 @@
 | HTTP | `IHttpClientFactory` + Microsoft.Extensions.Http.Resilience | 重试、限流、超时策略统一 |
 | VDF 解析 | ValveKeyValue（SteamDatabase） | 支持文本与二进制 KeyValues（`shortcuts.vdf` 等） |
 | 压缩包 | SharpCompress（zip/7z/rar/tar/xz/zstd）+ `System.Formats.Tar` | 运行器包与游戏压缩包 |
+| 光盘镜像 | LTRData.DiscUtils（ISO 9660、UDF） | 读取 iso、mdf 等镜像，不需要挂载 |
 | PE 解析 | PeNet | 跨平台读取 exe 版本信息、图标、子系统、位数 |
 | 模糊匹配 | FuzzySharp（或自实现） | 元数据候选打分 |
 | 编码 | System.Text.Encoding.CodePages | Shift-JIS/GBK 文件名与文本 |

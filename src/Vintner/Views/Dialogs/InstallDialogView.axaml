@@ -20,6 +20,11 @@
         <StackPanel Spacing="6" IsVisible="{Binding IsSetup}">
             <TextBlock Text="{loc:Loc Add.Name}" Opacity="0.7" FontSize="12" />
             <TextBox Text="{Binding Title}" PlaceholderText="{loc:Loc Placeholder.GameTitle}" />
+            <StackPanel Spacing="6" IsVisible="{Binding IsDisc}">
+                <TextBlock Text="{loc:Loc Install.DiscProgram}" Opacity="0.7" FontSize="12" Margin="0,8,0,0" />
+                <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding Programs}" SelectedItem="{Binding SelectedProgram}" />
+                <TextBlock Text="{loc:Loc Install.Disc.Hint}" Opacity="0.6" FontSize="12" TextWrapping="Wrap" />
+            </StackPanel>
             <StackPanel Spacing="6" IsVisible="{Binding HasPrefixes}">
                 <TextBlock Text="{loc:Loc Install.Prefix}" Opacity="0.7" FontSize="12" Margin="0,8,0,0" />
                 <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding PrefixChoices}" SelectedItem="{Binding SelectedPrefix}" />

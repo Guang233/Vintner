@@ -602,6 +602,32 @@ public sealed class RunnerAndPrefixServiceTests : IAsyncLifetime
         Assert.Equal(expected, context.Lines.Count(l => l.StartsWith("Waiting for a restart: RunOnce \"Setup\"", StringComparison.Ordinal)));
     }
 
+    [Fact]
+    public async Task A_disc_appears_as_a_free_drive_until_it_is_ejected()
+    {
+        Assert.SkipUnless(OperatingSystem.IsLinux(), "Prefixes are Linux-only.");
+        AddFakeWine();
+        var wine = Path.Combine(_temp.Path, "data", "runners", "wine", "wine-test", "bin", "wine");
+        await File.WriteAllTextAsync(wine, "#!/bin/sh\necho \"$*\" >> \"$WINEPREFIX/calls.log\"\n", Ct);
+        var prefix = await Prefixes.CreateSharedAsync("Installer", RunnerRef.Default, Ct);
+        Directory.CreateDirectory(Path.Combine(prefix.Path, "drive_c", "windows"));
+        await File.WriteAllTextAsync(Path.Combine(prefix.Path, "system.reg"), string.Empty, Ct);
+        var devices = Directory.CreateDirectory(Path.Combine(prefix.Path, "dosdevices")).FullName;
+        Directory.CreateSymbolicLink(Path.Combine(devices, "d:"), _temp.Path); // the user's own drive
+        var disc = Directory.CreateDirectory(Path.Combine(_temp.Path, "disc")).FullName;
+
+        Assert.Equal("e:", await Prefixes.InsertDiscAsync(prefix, disc, "SAKURA", new FakeTaskContext()));
+        Assert.Equal(disc, new DirectoryInfo(Path.Combine(devices, "e:")).LinkTarget);
+        Assert.Equal("SAKURA\n", await File.ReadAllTextAsync(Path.Combine(disc, ".windows-label"), Ct));
+
+        await Prefixes.EjectDiscAsync(prefix, "e:", new FakeTaskContext());
+        Assert.Equal(["d:"], Directory.EnumerateFileSystemEntries(devices).Select(Path.GetFileName));
+        Assert.True(Directory.Exists(disc));
+        var calls = await File.ReadAllLinesAsync(Path.Combine(prefix.Path, "calls.log"), Ct);
+        Assert.Contains(@"reg add HKLM\Software\Wine\Drives /v e: /d cdrom /f", calls);
+        Assert.Contains(@"reg delete HKLM\Software\Wine\Drives /v e: /f", calls);
+    }
+
     private void AddRunner(string name, string? source = null, string? tag = null, string variant = "x86_64", string? version = null)
     {
         var dir = Path.Combine(_temp.Path, "data", "runners", "proton", name);

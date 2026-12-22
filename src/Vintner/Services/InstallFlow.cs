@@ -16,6 +16,7 @@ public sealed class InstallFlow(
     UiShell shell,
     InstallerService installer,
     IGameArchiveService archives,
+    IDiscImageService discs,
     ISettingsService settings,
     ITaskQueue tasks,
     IServiceProvider services)
@@ -44,7 +45,35 @@ public sealed class InstallFlow(
         ? configured
         : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Games");
 
-    public void ShowInstaller(string path) => shell.ShowDialog(dialog => new InstallDialogViewModel(dialog, this, path));
+    public void ShowInstaller(string path, DiscInspection? disc = null) =>
+        shell.ShowDialog(dialog => new InstallDialogViewModel(dialog, this, path, disc));
+
+    public bool IsDiscImage(string path) => discs.IsDiscImage(path);
+
+    /// <summary>Runs the installer of a disc, or copies the game when the disc has none.</summary>
+    /// <param name="path">An archive or a disc image.</param>
+    /// <param name="extracted">See <see cref="ShowArchive"/>.</param>
+    public async Task OpenArchiveAsync(string path, Func<string, Task> extracted)
+    {
+        if (discs.IsDiscImage(path))
+        {
+            try
+            {
+                if (await discs.InspectAsync(path) is { Installers.Count: > 0 } disc)
+                {
+                    ShowInstaller(path, disc);
+                    return;
+                }
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException)
+            {
+                shell.Error(Format.Text("Archive.Invalid", ("detail", ex.Message)));
+                return;
+            }
+        }
+
+        ShowArchive(path, extracted);
+    }
 
     /// <param name="path">The archive.</param>
     /// <param name="extracted">Called on the UI thread with the extracted game folder.</param>

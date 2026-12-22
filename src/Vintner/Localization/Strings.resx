@@ -1392,6 +1392,21 @@
   <data name="Detail.LocaleEmulator.NotConfigured" xml:space="preserve">
     <value>Set the path to LEProc.exe in Settings first.</value>
   </data>
+  <data name="Install.DiscProgram" xml:space="preserve">
+    <value>Installer on the disc</value>
+  </data>
+  <data name="Install.Disc.Hint" xml:space="preserve">
+    <value>The disc is copied to a temporary folder and appears as a CD drive while the installer runs. The copy is deleted afterwards.</value>
+  </data>
+  <data name="Install.Error.NoInstaller" xml:space="preserve">
+    <value>No installer was found on the disc.</value>
+  </data>
+  <data name="Install.Error.DiscSpace" xml:space="preserve">
+    <value>Not enough free space to read the disc: {size} are needed in {path}.</value>
+  </data>
+  <data name="Task.Step.ReadingDisc" xml:space="preserve">
+    <value>Reading the disc</value>
+  </data>
   <data name="Install.Title" xml:space="preserve">
     <value>Install a game</value>
   </data>
@@ -1447,10 +1462,10 @@
     <value>Import from archive…</value>
   </data>
   <data name="Library.Picker.Installer" xml:space="preserve">
-    <value>Choose an installer (setup.exe, .msi)</value>
+    <value>Choose an installer (setup.exe, .msi) or a disc image (iso, mdf)</value>
   </data>
   <data name="Library.Picker.Archive" xml:space="preserve">
-    <value>Choose an archive (zip, 7z, rar)</value>
+    <value>Choose an archive (zip, 7z, rar) or a disc image (iso, mdf)</value>
   </data>
   <data name="Prefix.Error.NotFound" xml:space="preserve">
     <value>The prefix no longer exists.</value>

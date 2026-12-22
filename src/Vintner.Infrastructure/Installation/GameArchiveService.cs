@@ -6,8 +6,8 @@ using Vintner.Core.Installation;
 
 namespace Vintner.Infrastructure.Installation;
 
-/// <summary>zip / 7z / rar via SharpCompress (docs/modules/04-installation.md §4).</summary>
-internal sealed class GameArchiveService : IGameArchiveService
+/// <summary>zip / 7z / rar via SharpCompress (docs/modules/04-installation.md §4), and discs that hold the game itself (§5).</summary>
+internal sealed class GameArchiveService(IDiscImageService discs) : IGameArchiveService
 {
     private static readonly string[] Extensions = [".zip", ".7z", ".rar", ".001"];
 
@@ -17,6 +17,11 @@ internal sealed class GameArchiveService : IGameArchiveService
         if (Extensions.Any(e => path.EndsWith(e, StringComparison.OrdinalIgnoreCase)))
         {
             return File.Exists(path);
+        }
+
+        if (discs.IsDiscImage(path))
+        {
+            return true;
         }
 
         try
@@ -35,7 +40,20 @@ internal sealed class GameArchiveService : IGameArchiveService
     }
 
     public Task<ArchiveInspection> InspectAsync(string path, string? password = null, CancellationToken cancellationToken = default) =>
-        Task.Run(() => Inspect(path, password), cancellationToken);
+        discs.IsDiscImage(path) ? InspectDiscAsync(path, cancellationToken) : Task.Run(() => Inspect(path, password), cancellationToken);
+
+    private async Task<ArchiveInspection> InspectDiscAsync(string path, CancellationToken cancellationToken)
+    {
+        var disc = await discs.InspectAsync(path, cancellationToken).ConfigureAwait(false);
+        return new ArchiveInspection
+        {
+            Path = path,
+            Encodings = [new EncodingCandidate(FileNameEncoding.Utf8, 1, disc.Files.Take(8).ToList())],
+            FileCount = disc.Files.Count,
+            TotalSize = disc.TotalSize,
+            RootDirectory = CommonRoot(disc.Files),
+        };
+    }
 
     private static ArchiveInspection Inspect(string path, string? password)
     {
@@ -77,7 +95,9 @@ internal sealed class GameArchiveService : IGameArchiveService
 
     public Task ExtractAsync(
         string path, string destination, string encoding, string? password, IProgress<double>? progress, CancellationToken cancellationToken = default) =>
-        Task.Run(() => Extract(path, destination, encoding, password, progress, cancellationToken), cancellationToken);
+        discs.IsDiscImage(path)
+            ? discs.ExtractAsync(path, destination, progress, cancellationToken)
+            : Task.Run(() => Extract(path, destination, encoding, password, progress, cancellationToken), cancellationToken);
 
     private static void Extract(string path, string destination, string encoding, string? password, IProgress<double>? progress, CancellationToken cancellationToken)
     {

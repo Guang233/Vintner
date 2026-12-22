@@ -47,7 +47,7 @@ Linux 无法直接运行 Windows 安装程序，因此“安装”必须由 Vint
 
 - **msi**：使用 `msiexec /i <file>` 运行；
 - **安装程序要求重启**：安装程序结束后检查它是否留下了下次启动才做的事（注册表的 `PendingFileRenameOperations`、`RunOnce`、`RunServicesOnce`，以及 `wininit.ini`）。有就执行 `wineboot -r` 模拟重启并等它做完，再进入差异分析，这样分两段的安装程序也能找全文件。第二段又要求重启时再来一次，最多 3 次。失败只记录日志，因为 Wine 下次启动时也会做这些事。不看退出码：3010 在 Linux 上会变成 194，多数安装程序也不返回它；
-- **多张光盘**：安装程序提示换盘时，用户在界面中“更换光盘”，Vintner 更新挂载映射；
+- **多张光盘**：尚未支持（§5）；
 - **安装程序无法正常退出**（残留后台进程）：提供“安装已完成”按钮，手动进入差异分析；
 - 安装过程中的输出写入任务日志。
 
@@ -73,14 +73,26 @@ Linux 无法直接运行 Windows 安装程序，因此“安装”必须由 Vint
 - 解压同样执行路径穿越检查；
 - 可选：解压成功后删除压缩包。
 
-## 5. 光盘镜像（P2）
+## 5. 光盘镜像
 
-| 平台 | 方式 |
+不挂载镜像：`udisksctl loop-setup` 需要管理员密码（polkit `auth_admin_keep`）。Vintner 自己读取镜像（`LTRData.DiscUtils`），Linux 和 Windows 相同。
+
+| 项 | 说明 |
 |---|---|
-| Linux | 优先通过 `udisksctl loop-setup` + `udisksctl mount` 免 root 挂载 iso；不可用时用 7z 解压到临时目录；在 Prefix 的 `dosdevices` 中映射为光驱盘符（如 `d:`），保证安装程序和需要光盘的游戏能找到 |
-| Windows | PowerShell `Mount-DiskImage` 挂载 |
+| 格式 | iso，以及 mdf、img、bin 中的数据光盘（`DiscSectorStream` 按 16 号扇区的卷描述符识别 2048、2352、2448 字节扇区）。选中 cue 或 mds 时读取旁边的镜像 |
+| 文件系统 | UDF 优先，其次是 ISO 9660（含 Joliet） |
+| 安装程序 | `DiscInstallers`：根目录的 setup.exe、其他安装程序、msi，然后是 `autorun.inf` 的程序和一级子目录中的安装程序。安装对话框中可以换一个 |
+| 光盘里没有安装程序 | 光盘就是游戏本身，按压缩包处理（§4），复制到游戏文件夹 |
+| 压缩包里是光盘镜像 | 解压后继续打开镜像 |
 
-mdf/mds、cue/bin 等格式优先尝试解压；需要光盘校验（DRM）的游戏不在支持范围内。
+安装过程：
+
+1. 检查剩余空间，把光盘内容复制到 `<cache>/discs/<id>`；
+2. Linux：在 Prefix 的 `dosdevices` 中占用第一个空闲盘符（从 `d:` 起）指向这个文件夹，`.windows-label` 写入卷标，`HKLM\Software\Wine\Drives` 设为 `cdrom`。安装程序看到的是带卷标的光驱。Windows 上直接从文件夹运行；
+3. 快照、运行安装程序、差异分析（§3）；
+4. 移除盘符和类型，删除复制的文件。点“安装已完成”时安装程序可能还在运行，此时只移除盘符。Vintner 被强制结束时留下的文件在下次读取光盘前删除。
+
+不支持：安装中途换盘的多张光盘、运行时需要光盘的游戏、光盘防拷贝验证、音轨、压缩或加密的镜像格式。
 
 ## 6. 测试要点
 

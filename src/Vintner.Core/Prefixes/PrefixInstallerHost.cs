@@ -24,6 +24,18 @@ public sealed class PrefixInstallerHost(PrefixService prefixes) : IInstallerHost
         return prefixes.RunInstallerAsync(prefix, installer, context);
     }
 
+    public Task<string?> InsertDiscAsync(Prefix? prefix, string folder, string label, ITaskContext context)
+    {
+        ArgumentNullException.ThrowIfNull(prefix);
+        return prefixes.InsertDiscAsync(prefix, folder, label, context);
+    }
+
+    public Task EjectDiscAsync(Prefix? prefix, string drive, ITaskContext context)
+    {
+        ArgumentNullException.ThrowIfNull(prefix);
+        return prefixes.EjectDiscAsync(prefix, drive, context);
+    }
+
     /// <summary>Resolves the real prefix directory (<c>pfx/</c> for direct Proton) on each use.</summary>
     private sealed class LazyPrefixEnvironment(string path) : IInstallEnvironment
     {

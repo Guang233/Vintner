@@ -41,6 +41,7 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddSingleton<IReleaseClient, GitHubReleaseClient>();
         services.AddSingleton<IFileDownloader, HttpFileDownloader>();
         services.AddSingleton<IArchiveExtractor, ArchiveExtractor>();
+        services.AddSingleton<Core.Installation.IDiscImageService, Installation.DiscImageService>();
         services.AddSingleton<Core.Installation.IGameArchiveService, Installation.GameArchiveService>();
         services.AddSingleton<IProcessRunner, ProcessRunner>();
 
