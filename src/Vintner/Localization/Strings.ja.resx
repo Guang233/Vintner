@@ -3210,4 +3210,16 @@
   <data name="Common.Search" xml:space="preserve">
     <value>検索</value>
   </data>
+  <data name="Settings.About.License" xml:space="preserve">
+    <value>ライセンス</value>
+  </data>
+  <data name="Settings.About.License.Hint" xml:space="preserve">
+    <value>GNU GPL バージョン 3 以降の自由ソフトウェアです。自由に使用、改変、再配布できます。無保証です。</value>
+  </data>
+  <data name="Settings.About.License.Read" xml:space="preserve">
+    <value>ライセンスを読む</value>
+  </data>
+  <data name="Settings.About.Source" xml:space="preserve">
+    <value>ソースコード</value>
+  </data>
 </root>

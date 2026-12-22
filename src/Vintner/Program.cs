@@ -23,6 +23,11 @@ internal static class Program
     [STAThread]
     public static int Main(string[] args)
     {
+        LauncherCommand.DetectAppImage();
+
+        // Tells the Windows installer that Vintner is running (packaging/windows/vintner.iss).
+        using var running = OperatingSystem.IsWindows() ? new Mutex(false, "Vintner.Running") : null;
+
         // Capture OS language preferences before anything changes the process culture.
         _ = SystemLanguages.Preferences;
 

@@ -559,6 +559,18 @@
                                 </Grid>
                                 <Grid Classes="SettingRow" ColumnDefinitions="*,Auto">
                                     <StackPanel>
+                                        <TextBlock Classes="RowTitle" Text="{loc:Loc Settings.About.License}" />
+                                        <TextBlock Classes="Hint" Text="{loc:Loc Settings.About.License.Hint}" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Classes="Actions" Orientation="Horizontal" Spacing="4">
+                                        <Button Classes="Small" Content="{loc:Loc Settings.About.License.Read}"
+                                                Command="{Binding OpenUrlCommand}" CommandParameter="https://www.gnu.org/licenses/gpl-3.0.html" />
+                                        <Button Classes="Small" Content="{loc:Loc Settings.About.Source}"
+                                                Command="{Binding OpenUrlCommand}" CommandParameter="https://github.com/Guang233/Vintner" />
+                                    </StackPanel>
+                                </Grid>
+                                <Grid Classes="SettingRow" ColumnDefinitions="*,Auto">
+                                    <StackPanel>
                                         <TextBlock Classes="RowTitle" Text="{loc:Loc Settings.About.DataDirectory}" />
                                         <SelectableTextBlock Classes="Hint" Text="{Binding Paths.DataDirectory}" />
                                     </StackPanel>

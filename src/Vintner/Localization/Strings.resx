@@ -3210,4 +3210,16 @@
   <data name="Common.Search" xml:space="preserve">
     <value>Search</value>
   </data>
+  <data name="Settings.About.License" xml:space="preserve">
+    <value>License</value>
+  </data>
+  <data name="Settings.About.License.Hint" xml:space="preserve">
+    <value>Free software under the GNU GPL, version 3 or later. You may use, change and share it; there is no warranty.</value>
+  </data>
+  <data name="Settings.About.License.Read" xml:space="preserve">
+    <value>Read the license</value>
+  </data>
+  <data name="Settings.About.Source" xml:space="preserve">
+    <value>Source code</value>
+  </data>
 </root>

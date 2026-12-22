@@ -10,6 +10,9 @@
     <Version>0.1.0</Version>
     <Authors>Vintner contributors</Authors>
     <Product>Vintner</Product>
+    <Copyright>Copyright © Vintner contributors, GPL-3.0-or-later</Copyright>
+    <PackageLicenseExpression>GPL-3.0-or-later</PackageLicenseExpression>
+    <RepositoryUrl>https://github.com/Guang233/Vintner</RepositoryUrl>
     <!-- Stack traces in logs and crash reports carry file names and line numbers (docs/02-architecture.md §6.2). -->
     <DebugType>embedded</DebugType>
   </PropertyGroup>

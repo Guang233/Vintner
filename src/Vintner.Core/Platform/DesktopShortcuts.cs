@@ -17,9 +17,48 @@ public enum ShortcutLocation
 /// <summary>How to start Vintner from a shortcut: the executable and the arguments before the command.</summary>
 public sealed record LauncherCommand(string Executable, IReadOnlyList<string> Arguments)
 {
+    private static readonly string[] AppImageVariables = ["APPIMAGE", "APPDIR", "ARGV0", "OWD"];
+
+    /// <summary>The AppImage file Vintner was started from, if any.</summary>
+    public static string? AppImage { get; private set; }
+
+    /// <summary>
+    /// Called first thing: remembers the AppImage and takes its variables out of the environment.
+    /// The program itself runs from a mount that is gone when it exits, so shortcuts need the
+    /// file; and games, some of them AppImages too, must not take Vintner's variables for theirs.
+    /// </summary>
+    public static void DetectAppImage()
+    {
+        if (!OperatingSystem.IsLinux())
+        {
+            return;
+        }
+
+        AppImage = FindAppImage(Environment.GetEnvironmentVariable, Environment.ProcessPath);
+        if (AppImage is not null)
+        {
+            foreach (var variable in AppImageVariables)
+            {
+                Environment.SetEnvironmentVariable(variable, null);
+            }
+        }
+    }
+
+    /// <summary>The variables may also come from a terminal or launcher that is an AppImage itself.</summary>
+    internal static string? FindAppImage(Func<string, string?> variable, string? process) =>
+        variable("APPIMAGE") is { Length: > 0 } file && variable("APPDIR") is { Length: > 0 } mount
+        && process?.StartsWith(mount.TrimEnd('/') + "/", StringComparison.Ordinal) == true
+            ? file
+            : null;
+
     /// <summary>The running Vintner (<c>dotnet Vintner.dll</c> during development).</summary>
     public static LauncherCommand Current()
     {
+        if (AppImage is not null)
+        {
+            return new LauncherCommand(AppImage, []);
+        }
+
         var process = Environment.ProcessPath ?? "vintner";
         var name = Path.GetFileNameWithoutExtension(process);
         return name.Equals("dotnet", StringComparison.OrdinalIgnoreCase) && Environment.GetCommandLineArgs() is [var dll, ..] && dll.EndsWith(".dll", StringComparison.OrdinalIgnoreCase)

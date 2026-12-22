@@ -1,0 +1,31 @@
+# The release workflow fills in the version and the checksum (packaging/README.md).
+pkgname=vintner-bin
+pkgver=@VERSION@
+pkgrel=1
+pkgdesc='Game manager with Proton and Wine for Windows games'
+arch=('x86_64')
+url='https://github.com/Guang233/Vintner'
+license=('GPL-3.0-or-later')
+depends=('fontconfig' 'glibc' 'gcc-libs' 'hicolor-icon-theme' 'icu' 'libice' 'libsm' 'libx11' 'openssl' 'tar' 'xz' 'zstd')
+optdepends=(
+    'steam: Steam games and its Proton versions'
+    'umu-launcher: run Proton outside Steam (downloaded by Vintner when missing)'
+    'winetricks: dependencies of games run with Wine (downloaded by Vintner when missing)'
+    'gamescope: run games in their own compositor'
+    'gamemode: performance settings while a game runs'
+    'mangohud: performance overlay'
+    'noto-fonts-cjk: Chinese and Japanese text in games'
+    'libsecret: keep API keys in the keyring'
+)
+provides=("vintner=$pkgver")
+conflicts=('vintner')
+options=('!strip' '!debug')
+source=("$url/releases/download/v$pkgver/vintner-$pkgver-linux-x64.tar.gz")
+sha256sums=('@SHA256@')
+
+package() {
+    install -d "$pkgdir/usr"
+    cp -a --no-preserve=ownership "vintner-$pkgver-linux-x64/." "$pkgdir/usr/"
+    # Its place in licenses/ is named after the package.
+    mv "$pkgdir/usr/share/licenses/vintner" "$pkgdir/usr/share/licenses/$pkgname"
+}

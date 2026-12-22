@@ -75,11 +75,11 @@ GitHub Actions：
 ## 7. 版本与发布
 
 - 版本号遵循 SemVer；`0.x` 阶段不保证配置与数据兼容，但必须提供数据库迁移；
-- 发布产物（自包含，按 RID）：
-  - Linux：`vintner-<ver>-linux-x64.tar.gz`（含应用 `.desktop` 与图标）；可选 AppImage；AUR 包（`vintner-bin`）；
-  - Windows：便携 zip + 安装程序；
-- 自动更新：建议评估 Velopack（支持 Windows 与 Linux AppImage）；通过发行版包安装时禁用内置更新；
-- 发布说明从 Conventional Commits 自动生成。
+- 发布产物（自包含，x64）：Linux 为 AppImage、`tar.gz` 和 AUR 包（`vintner-bin`），Windows 为安装程序和便携 zip；构建与发布步骤见 [packaging/README.md](../packaging/README.md)；
+- 推送标签 `v<版本>` 后由 `Release` 工作流构建、试启动并创建草稿发布，检查后手动发布；
+- 从 AppImage 启动时，快捷方式和开机自启指向 AppImage 文件本身，它的环境变量不会传给游戏（`LauncherCommand.DetectAppImage`）；
+- 自动更新尚未实现，可评估 Velopack；通过发行版包安装时应禁用内置更新；
+- 发布说明由 GitHub 自动生成，发布前人工整理。
 
 ## 8. 文档维护
 
@@ -89,4 +89,4 @@ GitHub Actions：
 
 ## 9. 许可证
 
-发布前需确定开源许可证（建议 GPL-3.0-or-later 或 MIT，需与依赖许可证兼容）；不得在仓库中包含任何第三方凭据、专有字体或未授权的游戏资源。
+Vintner 采用 **GPL-3.0-or-later**（`LICENSE`）。新增依赖的许可证必须与它兼容，打包时 `packaging/notices.py` 会列出全部依赖及其许可证。不得在仓库中包含任何第三方凭据、专有字体或未授权的游戏资源。

@@ -1,0 +1,16 @@
+[Desktop Entry]
+Type=Application
+Name=Vintner
+GenericName=Game Manager
+GenericName[zh_CN]=游戏管理器
+GenericName[ja]=ゲームマネージャー
+Comment=Manage and play your games, with Proton and Wine for Windows games
+Comment[zh_CN]=管理和游玩你的游戏，用 Proton 和 Wine 运行 Windows 游戏
+Comment[ja]=ゲームを管理して遊ぶ。Windows ゲームは Proton と Wine で動かします
+Exec=vintner
+Icon=vintner
+Terminal=false
+Categories=Game;
+Keywords=game;launcher;library;proton;wine;steam;galgame;
+StartupWMClass=Vintner
+StartupNotify=true

@@ -72,6 +72,7 @@ public partial class App : Application
                 e.Handled = true;
             };
 
+            window.Opened += (_, _) => Serilog.Log.Information("Main window opened");
             if (PreviousRunCrashed)
             {
                 var shell = Services.GetRequiredService<UiShell>();

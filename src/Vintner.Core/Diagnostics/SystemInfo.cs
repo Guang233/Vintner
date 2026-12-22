@@ -41,6 +41,7 @@ public static class SystemInfo
             facts.Add(("Session", string.Join(", ", SessionVariables.Select(v => $"{v}={Environment.GetEnvironmentVariable(v) ?? "-"}"))));
             facts.Add(("x86-64-v3", Runners.RunnerSources.SupportsX86V3 ? "yes" : "no"));
             facts.Add(("Flatpak", File.Exists("/.flatpak-info") ? "yes" : "no"));
+            facts.Add(("AppImage", Platform.LauncherCommand.AppImage ?? "no"));
         }
 
         return facts;
@@ -80,6 +81,11 @@ public static class SystemInfo
             if (File.Exists("/.flatpak-info"))
             {
                 parts.Add("Flatpak");
+            }
+
+            if (Platform.LauncherCommand.AppImage is not null)
+            {
+                parts.Add("AppImage");
             }
         }
 

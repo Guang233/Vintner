@@ -1,0 +1,121 @@
+name: Release
+
+# A tag v<version> builds the downloads and puts them into a draft release, which a maintainer
+# checks and publishes. Started by hand it only builds and tests them.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - name: The tag matches the version
+        if: github.ref_type == 'tag'
+        run: grep -qF "<Version>${GITHUB_REF_NAME#v}</Version>" Directory.Build.props
+      - name: Install packaging tools
+        run: sudo apt-get update && sudo apt-get install --yes librsvg2-bin xvfb desktop-file-utils appstream
+      - name: Check menu entry and metadata
+        run: |
+          desktop-file-validate packaging/linux/*.desktop
+          sed 's/@VERSION@/0.0.1/; s/@DATE@/2026-01-01/' packaging/linux/*.metainfo.xml > /tmp/io.github.guang233.vintner.metainfo.xml
+          appstreamcli validate --no-net /tmp/io.github.guang233.vintner.metainfo.xml
+      - name: Build
+        run: packaging/linux/build.sh
+      - name: Start the AppImage
+        run: packaging/linux/smoke-test.sh xvfb-run -a -- "$PWD/artifacts/Vintner-x86_64.AppImage" --appimage-extract-and-run
+      - uses: actions/upload-artifact@v5
+        with:
+          name: linux
+          path: |
+            artifacts/*.tar.gz
+            artifacts/*.AppImage
+          if-no-files-found: error
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - name: Install Inno Setup
+        shell: pwsh
+        run: |
+          $setup = "$env:RUNNER_TEMP\innosetup.exe"
+          Invoke-WebRequest https://github.com/jrsoftware/issrc/releases/download/is-7_1_1/innosetup-7.1.1-x64.exe -OutFile $setup
+          if ((Get-FileHash $setup).Hash -ne '8A5A6711C3766A6E5FB74F280BA0E3551E719CE94538D901FDBD1F8F9920B3F0') { throw 'Unexpected Inno Setup download' }
+          Start-Process $setup "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /CURRENTUSER /DIR=$env:RUNNER_TEMP\InnoSetup" -Wait
+      - name: Build
+        shell: pwsh
+        run: packaging/windows/build.ps1 -Iscc "$env:RUNNER_TEMP\InnoSetup\ISCC.exe"
+      - name: Install, start and uninstall
+        shell: pwsh
+        run: packaging/windows/smoke-test.ps1
+      - uses: actions/upload-artifact@v5
+        with:
+          name: windows
+          path: |
+            artifacts/*.zip
+            artifacts/*.exe
+          if-no-files-found: error
+
+  aur:
+    needs: linux
+    runs-on: ubuntu-latest
+    container: archlinux:base-devel
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
+        with:
+          name: linux
+          path: artifacts
+      - name: Build the AUR package from the archive
+        run: |
+          mkdir -p artifacts/aur
+          packaging/aur/fill.sh artifacts/vintner-*-linux-x64.tar.gz > artifacts/aur/PKGBUILD
+          useradd builder
+          cp artifacts/vintner-*-linux-x64.tar.gz artifacts/aur/
+          chown -R builder artifacts/aur
+          cd artifacts/aur
+          runuser -u builder -- makepkg --nodeps
+          runuser -u builder -- makepkg --printsrcinfo | tee .SRCINFO > /dev/null
+          mv .SRCINFO SRCINFO
+      - uses: actions/upload-artifact@v5
+        with:
+          name: aur
+          path: |
+            artifacts/aur/PKGBUILD
+            artifacts/aur/SRCINFO
+          if-no-files-found: error
+
+  draft:
+    if: github.ref_type == 'tag'
+    needs: [linux, windows, aur]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          pattern: "{linux,windows}"
+          merge-multiple: true
+          path: files
+      - name: Create the draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          (cd files && sha256sum -- * > SHA256SUMS)
+          gh release create "$GITHUB_REF_NAME" files/* --repo "$GITHUB_REPOSITORY" --draft --verify-tag --generate-notes --title "Vintner ${GITHUB_REF_NAME#v}"

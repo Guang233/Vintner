@@ -33,4 +33,11 @@ public class DesktopShortcutTests
         Assert.Equal("/home/u/桌面", ShortcutDirectories.XdgDesktop("/home/u", "XDG_DOWNLOAD_DIR=\"$HOME/下载\"\nXDG_DESKTOP_DIR=\"$HOME/桌面\"\n"));
         Assert.Equal(Path.Combine("/home/u", "Desktop"), ShortcutDirectories.XdgDesktop("/home/u", "# nothing\n"));
     }
+
+    [Theory]
+    [InlineData("/home/u/Vintner.AppImage", "/tmp/.mount_VintneAb", "/tmp/.mount_VintneAb/usr/lib/vintner/Vintner", "/home/u/Vintner.AppImage")]
+    [InlineData("/home/u/Terminal.AppImage", "/tmp/.mount_TerminXy", "/usr/lib/vintner/Vintner", null)]
+    [InlineData(null, null, "/usr/lib/vintner/Vintner", null)]
+    public void Shortcuts_start_the_appimage_not_its_mount(string? file, string? mount, string process, string? expected) =>
+        Assert.Equal(expected, LauncherCommand.FindAppImage(name => name switch { "APPIMAGE" => file, "APPDIR" => mount, _ => null }, process));
 }

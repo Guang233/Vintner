@@ -3210,4 +3210,16 @@
   <data name="Common.Search" xml:space="preserve">
     <value>搜索</value>
   </data>
+  <data name="Settings.About.License" xml:space="preserve">
+    <value>许可证</value>
+  </data>
+  <data name="Settings.About.License.Hint" xml:space="preserve">
+    <value>自由软件，采用 GNU GPL 第 3 版或更高版本。可以自由使用、修改和分享，不提供任何担保。</value>
+  </data>
+  <data name="Settings.About.License.Read" xml:space="preserve">
+    <value>查看许可证</value>
+  </data>
+  <data name="Settings.About.Source" xml:space="preserve">
+    <value>源代码</value>
+  </data>
 </root>
