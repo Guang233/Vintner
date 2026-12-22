@@ -3,6 +3,10 @@ using Avalonia.Headless;
 using Avalonia.Media;
 using Vintner.Localization;
 
+// The bodies share one UI thread anyway. Tests outside of it create brushes and the like, and while the
+// headless platform starts that could make their thread the UI thread (a rare failure on CI).
+[assembly: Xunit.v3.Parallelization(Mode = Xunit.Sdk.ParallelMode.None)]
+
 namespace Vintner.UI.Tests;
 
 public static class TestAppBuilder
