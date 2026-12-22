@@ -852,6 +852,9 @@
   <data name="Runtime.Winetricks.None" xml:space="preserve">
     <value>None</value>
   </data>
+  <data name="Runtime.LaunchOptions.Unsupported" xml:space="preserve">
+    <value>{runner} does not know this option, so it has no effect</value>
+  </data>
   <data name="Runtime.Wrapper.Missing" xml:space="preserve">
     <value>{program} is not installed</value>
   </data>

@@ -29,6 +29,40 @@ public sealed class LaunchOptionsTests
     }
 
     [Fact]
+    public void Options_a_proton_build_ignores_are_found_in_its_script_and_wineserver()
+    {
+        var root = Directory.CreateTempSubdirectory("vintner-proton-").FullName;
+        try
+        {
+            var proton = Path.Combine(root, "proton");
+            var runner = new Vintner.Core.Runners.Runner
+            {
+                Id = "proton:custom:x",
+                Type = Vintner.Core.Runners.RunnerType.Proton,
+                Origin = Vintner.Core.Runners.RunnerOrigin.Custom,
+                Family = "x",
+                WineServer = Path.Combine(root, "files", "bin", "wineserver"),
+                DisplayName = "x",
+                Version = "1",
+                Path = root,
+                Executable = proton,
+            };
+            Assert.Empty(ProtonOptionSupport.Ignored(runner)); // unreadable: nothing is claimed
+
+            File.WriteAllText(proton, "\"PROTON_ENABLE_WAYLAND\" \"PROTON_USE_WINED3D\" \"PROTON_NO_FSYNC\" \"PROTON_NO_ESYNC\"");
+            Assert.Equal(["proton-hdr", "proton-no-ntsync"], ProtonOptionSupport.Ignored(runner).Order());
+
+            Directory.CreateDirectory(Path.Combine(root, "files", "bin"));
+            File.WriteAllText(Path.Combine(root, "files", "bin", "wineserver"), "\0PROTON_NO_NTSYNC\0");
+            Assert.Equal(["proton-hdr"], ProtonOptionSupport.Ignored(runner));
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
     public void A_line_without_the_placeholder_is_game_arguments_as_in_steam()
     {
         var line = LaunchOptionsLine.Parse("-windowed -lang ja");

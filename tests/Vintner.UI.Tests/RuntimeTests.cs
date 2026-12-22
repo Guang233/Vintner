@@ -287,6 +287,11 @@ public sealed class RuntimeTests
         var library = app.Services.GetRequiredService<LibraryPageViewModel>();
         var games = app.Services.GetRequiredService<LibraryService>();
 
+        // This build has no HDR option.
+        await File.WriteAllTextAsync(
+            Path.Combine(app.Root, "data", "runners", "proton", "GE-Proton11-16", "proton"),
+            "PROTON_ENABLE_WAYLAND PROTON_USE_WINED3D PROTON_NO_NTSYNC PROTON_NO_FSYNC PROTON_NO_ESYNC");
+
         // Saved before the editor existed: gamescope and MangoHud as separate settings.
         var game = await app.AddScriptGameAsync("素晴らしき日々", translated: true);
         game.Settings = game.Settings with { Gamescope = true, GamescopeArguments = "-W 1920 -H 1080", MangoHud = true };
@@ -319,6 +324,11 @@ public sealed class RuntimeTests
         AppFixture.Pump();
         AppFixture.SaveScreenshot(window, "detail-launch-options-dark-zh");
         Assert.Contains("在 gamescope 中运行", AppFixture.VisibleTexts(window));
+        Assert.Null(options.Item("proton-wayland").Unsupported);
+        Assert.Equal("GE-Proton11-16 不支持这个选项，开启后没有效果", options.Item("proton-hdr").Unsupported);
+        window.GetVisualDescendantsOfType<TextBlock>().Single(t => t.Text == options.Item("proton-hdr").Unsupported).BringIntoView();
+        AppFixture.Pump();
+        AppFixture.SaveScreenshot(window, "detail-launch-options-unsupported-dark-zh");
 
         await runtime.SaveWrappersCommand.ExecuteAsync(null);
         var saved = (await games.GetAsync(game.Id))!.Settings;

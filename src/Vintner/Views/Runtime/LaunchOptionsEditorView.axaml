@@ -62,6 +62,8 @@
                                                 <TextBlock Classes="Syntax" Text="{Binding Syntax}" />
                                             </WrapPanel>
                                             <TextBlock Classes="Hint" Text="{Binding Hint}" />
+                                            <TextBlock Classes="Warning" Text="{Binding Unsupported}"
+                                                       IsVisible="{Binding Unsupported, Converter={x:Static ObjectConverters.IsNotNull}}" />
                                             <TextBlock Classes="Warning" Text="{Binding MissingProgram}"
                                                        IsVisible="{Binding MissingProgram, Converter={x:Static ObjectConverters.IsNotNull}}" />
                                         </StackPanel>

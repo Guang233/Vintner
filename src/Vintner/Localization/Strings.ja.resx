@@ -852,6 +852,9 @@
   <data name="Runtime.Winetricks.None" xml:space="preserve">
     <value>なし</value>
   </data>
+  <data name="Runtime.LaunchOptions.Unsupported" xml:space="preserve">
+    <value>{runner} はこの設定に対応していないため、効果がありません</value>
+  </data>
   <data name="Runtime.Wrapper.Missing" xml:space="preserve">
     <value>{program} はインストールされていません</value>
   </data>

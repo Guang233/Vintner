@@ -84,6 +84,7 @@ gamemoderun  gamescope -W 2560 -H 1440 -f --  mangohud  umu-run Game.exe
 - 同一选项的其他写法也能识别（`--output-width=1920`、`/usr/bin/gamescope`），改动时就地替换为短写法；
 - 不适用的选项（如 Wine 运行器下的 Proton 选项）隐藏，但已经写在行里的仍显示，便于关闭；
 - 旧版单独保存的 GameMode/MangoHud/gamescope 设置载入时并入这一行，保存后清除旧字段；
+- 各 Proton 构建认识的变量不同，不认识的会被忽略。选中的构建在 `proton` 脚本和 `wineserver` 中都没有某个变量时，在选项下注明“不支持，开启后没有效果”（`ProtonOptionSupport`）；选项仍可设置，换构建后生效。例：Proton-CachyOS 11 没有 `PROTON_ENABLE_HDR`；
 - 启动时检查行中的 gamescope/gamemoderun/mangohud 是否已安装，缺失时报 `WrapperNotFound`，而不是进程启动失败；
 - 启动配置（profile）里单独填写的命令模板按层级覆盖游戏层的这一行。
 

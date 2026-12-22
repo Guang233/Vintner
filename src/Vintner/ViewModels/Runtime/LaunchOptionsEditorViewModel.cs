@@ -9,6 +9,11 @@ namespace Vintner.ViewModels.Runtime;
 /// <summary>Where the edited options are used: which options apply (docs/modules/05-launch-and-tracking.md §2.3.1).</summary>
 public sealed record LaunchOptionTarget(bool WindowsGame, bool Proton)
 {
+    /// <summary>The Proton build's name, for the options it ignores.</summary>
+    public string? Runner { get; init; }
+
+    public IReadOnlySet<string> Ignored { get; init; } = new HashSet<string>();
+
     public static LaunchOptionTarget Native { get; } = new(false, false);
 
     public bool Applies(LaunchOption option)
@@ -155,6 +160,9 @@ public sealed partial class LaunchOptionsEditorViewModel : ViewModelBase
                     LaunchOptionHardware.HybridMesa => hybrid && !nvidia,
                     _ => true,
                 };
+                item.Unsupported = _target.Proton && _target.Ignored.Contains(option.Id)
+                    ? Format.Text("Runtime.LaunchOptions.Unsupported", ("runner", _target.Runner))
+                    : null;
                 item.IsVisible = ((_target.Applies(option) && hardware) || value is not null) && (!option.NeedsGamescope || _line.Gamescope);
             }
 
@@ -199,6 +207,10 @@ public sealed partial class LaunchOptionItemViewModel : ViewModelBase
     public string Syntax => Option.Syntax;
 
     public string? MissingProgram { get; }
+
+    /// <summary>Why the option does nothing with the selected Proton build.</summary>
+    [ObservableProperty]
+    public partial string? Unsupported { get; set; }
 
     /// <summary>A gamescope setting, shown under the gamescope switch.</summary>
     public bool IsNested => Option.NeedsGamescope;

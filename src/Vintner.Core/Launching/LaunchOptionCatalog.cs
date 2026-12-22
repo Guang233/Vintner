@@ -69,6 +69,9 @@ public sealed record LaunchOption(string Id, LaunchOptionGroup Group, LaunchOpti
     /// <summary>A program the option runs, checked on the system (<c>gamescope</c>, <c>gamemoderun</c>, …).</summary>
     public string? Program { get; init; }
 
+    /// <summary>The variable a plain environment switch sets.</summary>
+    public string? Variable { get; init; }
+
     public LaunchOptionHardware Hardware { get; init; }
 
     /// <summary>What the option writes, shown next to it (<c>PROTON_ENABLE_WAYLAND=1</c>, <c>-S</c>).</summary>
@@ -169,6 +172,7 @@ public static class LaunchOptionCatalog
     private static LaunchOption EnvironmentSwitch(string id, LaunchOptionGroup group, LaunchOptionScope scope, string name) =>
         new(id, group, scope, LaunchOptionKind.Switch)
         {
+            Variable = name,
             Syntax = name + "=1",
             Read = line => line.GetEnvironment(name) is { Length: > 0 } value && value != "0" ? LaunchOption.On : null,
             Write = (line, value) => line.SetEnvironment(name, value is null ? null : "1"),

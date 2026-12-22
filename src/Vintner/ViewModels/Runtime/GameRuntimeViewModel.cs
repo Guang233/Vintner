@@ -477,6 +477,8 @@ public sealed partial class GameRuntimeViewModel : ViewModelBase
         var game = await _library.GetAsync(_game.Id) ?? _game;
         var prefix = await _prefixes.EnsureForGameAsync(game);
         var shared = (await _prefixes.GetAllAsync()).Where(p => p.IsShared).ToList();
+        var runner = _runners.Resolve(prefix.ParsedRunnerRef, PrefixLayout.IsInitialized(prefix.Path) ? prefix.RunnerType : null);
+        var ignored = await Task.Run(() => ProtonOptionSupport.Ignored(runner));
 
         _syncing = true;
         try
@@ -497,9 +499,12 @@ public sealed partial class GameRuntimeViewModel : ViewModelBase
             RunnerOptions = runners;
             SelectedRunner = selected;
 
-            var runner = _runners.Resolve(prefix.ParsedRunnerRef, PrefixLayout.IsInitialized(prefix.Path) ? prefix.RunnerType : null);
             IsWinePrefix = !prefix.IsExternal && (runner?.Type ?? prefix.RunnerType) == RunnerType.Wine;
-            LaunchOptions.SetTarget(new LaunchOptionTarget(true, (runner?.Type ?? prefix.RunnerType) == RunnerType.Proton));
+            LaunchOptions.SetTarget(new LaunchOptionTarget(true, (runner?.Type ?? prefix.RunnerType) == RunnerType.Proton)
+            {
+                Runner = runner?.DisplayName,
+                Ignored = ignored,
+            });
             Components.Clear();
             if (IsWinePrefix)
             {
