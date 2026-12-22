@@ -111,7 +111,7 @@ public sealed partial class RunnerInstaller
             }
         }, ctx).ConfigureAwait(false);
 
-        var marker = new InstalledMarker(source.Id, release.Tag, variantId, asset.Name, _time.GetUtcNow());
+        var marker = new RunnerMarker(source.Id, release.Tag, variantId, asset.Name, _time.GetUtcNow());
         await File.WriteAllTextAsync(Path.Combine(target, RunnerDiscovery.InstalledMarker), JsonSerializer.Serialize(marker), ctx.CancellationToken)
             .ConfigureAwait(false);
         File.Delete(archive);
@@ -246,8 +246,6 @@ public sealed partial class RunnerInstaller
             File.SetUnixFileMode(file, File.GetUnixFileMode(file) | UnixFileMode.UserExecute | UnixFileMode.GroupExecute | UnixFileMode.OtherExecute);
         }
     }
-
-    private sealed record InstalledMarker(string Source, string Tag, string Variant, string Asset, DateTimeOffset InstalledAt);
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Installed runner {Tag} to {Path}")]
     private partial void LogInstalled(string tag, string path);

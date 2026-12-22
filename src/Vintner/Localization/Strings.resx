@@ -739,13 +739,13 @@
     <value>Default runner</value>
   </data>
   <data name="Runtime.DefaultRunner.Hint" xml:space="preserve">
-    <value>Used by every game that does not pick its own. Automatic prefers GE-Proton, then Proton-CachyOS.</value>
+    <value>Used by every game that does not pick its own. Automatic prefers Proton-CachyOS on CachyOS and GE-Proton on other systems.</value>
   </data>
   <data name="Runtime.DeleteRunner.CustomMessage" xml:space="preserve">
     <value>Vintner forgets this folder; the files in {path} are kept.</value>
   </data>
   <data name="Runtime.DeleteRunner.Message" xml:space="preserve">
-    <value>The folder {path} will be deleted. Prefixes that use it switch to the default runner.</value>
+    <value>The folder {path} will be deleted.</value>
   </data>
   <data name="Runtime.DeleteRunner.Title" xml:space="preserve">
     <value>Remove {name}?</value>
@@ -2801,5 +2801,56 @@
   </data>
   <data name="Settings.Fonts.GalgameTemplate.Automatic" xml:space="preserve">
     <value>Automatic (Japanese or Chinese by title)</value>
+  </data>
+  <data name="Runner.Error.InUse" xml:space="preserve">
+    <value>{name} cannot be removed while {game} is running with it.</value>
+  </data>
+  <data name="Runtime.CleanUp" xml:space="preserve">
+    <value>Clean up old versions</value>
+  </data>
+  <data name="Runtime.CleanUp.Description" xml:space="preserve">
+    <value>These downloads have a newer version installed. Versions chosen for a game or as the default are not listed.</value>
+  </data>
+  <data name="Runtime.CleanUp.None" xml:space="preserve">
+    <value>There are no old versions to clean up.</value>
+  </data>
+  <data name="Runtime.CleanUp.Total" xml:space="preserve">
+    <value>Frees {size}</value>
+  </data>
+  <data name="Runtime.DeleteRunner.LatestOf" xml:space="preserve">
+    <value>the latest {family}</value>
+  </data>
+  <data name="Runtime.DeleteRunner.Users" xml:space="preserve">
+    <value>It is chosen for: {users}. They will use this instead: {replacement}.</value>
+  </data>
+  <data name="Runtime.Update.Detail" xml:space="preserve">
+    <value>{family}, installed: {installed}</value>
+  </data>
+  <data name="Runtime.Updates" xml:space="preserve">
+    <value>Updates available</value>
+  </data>
+  <data name="Runtime.Updates.Hint" xml:space="preserve">
+    <value>A new version is installed next to the old one. Games set to automatic or to the latest version use it from the next start.</value>
+  </data>
+  <data name="Runtime.Updates.Check" xml:space="preserve">
+    <value>Check for updates</value>
+  </data>
+  <data name="Runtime.Updates.Found" xml:space="preserve">
+    <value>New runner versions</value>
+  </data>
+  <data name="Runtime.Updates.Show" xml:space="preserve">
+    <value>View</value>
+  </data>
+  <data name="Runtime.Updates.None" xml:space="preserve">
+    <value>Everything is up to date.</value>
+  </data>
+  <data name="Runtime.Updates.Failed" xml:space="preserve">
+    <value>Some projects could not be checked</value>
+  </data>
+  <data name="Runtime.Updates.Automatic" xml:space="preserve">
+    <value>Check for updates daily</value>
+  </data>
+  <data name="Runtime.Updates.Automatic.Hint" xml:space="preserve">
+    <value>Looks for new versions of installed runners and graphics components and tells you. Nothing is installed by itself.</value>
   </data>
 </root>

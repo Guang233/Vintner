@@ -739,13 +739,13 @@
     <value>默认运行器</value>
   </data>
   <data name="Runtime.DefaultRunner.Hint" xml:space="preserve">
-    <value>未单独指定运行器的游戏都会使用它。“自动”优先选择 GE-Proton，其次是 Proton-CachyOS。</value>
+    <value>未单独指定运行器的游戏都会使用它。“自动”在 CachyOS 上优先选择 Proton-CachyOS，在其他系统上优先选择 GE-Proton。</value>
   </data>
   <data name="Runtime.DeleteRunner.CustomMessage" xml:space="preserve">
     <value>Vintner 将不再使用此目录，{path} 中的文件会保留。</value>
   </data>
   <data name="Runtime.DeleteRunner.Message" xml:space="preserve">
-    <value>将删除文件夹 {path}。使用它的 Prefix 会改用默认运行器。</value>
+    <value>将删除文件夹 {path}。</value>
   </data>
   <data name="Runtime.DeleteRunner.Title" xml:space="preserve">
     <value>移除 {name}？</value>
@@ -2801,5 +2801,56 @@
   </data>
   <data name="Settings.Fonts.GalgameTemplate.Automatic" xml:space="preserve">
     <value>自动（按标题选日文或中文）</value>
+  </data>
+  <data name="Runner.Error.InUse" xml:space="preserve">
+    <value>{game} 正在用 {name} 运行，现在不能移除。</value>
+  </data>
+  <data name="Runtime.CleanUp" xml:space="preserve">
+    <value>清理旧版本</value>
+  </data>
+  <data name="Runtime.CleanUp.Description" xml:space="preserve">
+    <value>这些下载内容都已安装了更新的版本。被游戏或默认运行器指定使用的版本不会列出。</value>
+  </data>
+  <data name="Runtime.CleanUp.None" xml:space="preserve">
+    <value>没有可以清理的旧版本。</value>
+  </data>
+  <data name="Runtime.CleanUp.Total" xml:space="preserve">
+    <value>可释放 {size}</value>
+  </data>
+  <data name="Runtime.DeleteRunner.LatestOf" xml:space="preserve">
+    <value>最新的 {family}</value>
+  </data>
+  <data name="Runtime.DeleteRunner.Users" xml:space="preserve">
+    <value>以下项目指定使用它：{users}。移除后会改用{replacement}。</value>
+  </data>
+  <data name="Runtime.Update.Detail" xml:space="preserve">
+    <value>{family}，已安装 {installed}</value>
+  </data>
+  <data name="Runtime.Updates" xml:space="preserve">
+    <value>可更新</value>
+  </data>
+  <data name="Runtime.Updates.Hint" xml:space="preserve">
+    <value>新版本会安装在旧版本旁边。设为自动或“最新”的游戏下次启动时会使用新版本。</value>
+  </data>
+  <data name="Runtime.Updates.Check" xml:space="preserve">
+    <value>检查更新</value>
+  </data>
+  <data name="Runtime.Updates.Found" xml:space="preserve">
+    <value>运行器有新版本</value>
+  </data>
+  <data name="Runtime.Updates.Show" xml:space="preserve">
+    <value>查看</value>
+  </data>
+  <data name="Runtime.Updates.None" xml:space="preserve">
+    <value>都是最新版本。</value>
+  </data>
+  <data name="Runtime.Updates.Failed" xml:space="preserve">
+    <value>部分项目检查更新失败</value>
+  </data>
+  <data name="Runtime.Updates.Automatic" xml:space="preserve">
+    <value>每天检查更新</value>
+  </data>
+  <data name="Runtime.Updates.Automatic.Hint" xml:space="preserve">
+    <value>检查已安装的运行器和图形组件有没有新版本，有就提示你，不会自动安装。</value>
   </data>
 </root>

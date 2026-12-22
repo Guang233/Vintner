@@ -82,6 +82,7 @@ internal static class Program
             Localizer.Instance.SetCulture(language);
             AppHost.StartMetadataAsync(host.Services).GetAwaiter().GetResult();
             AppHost.StartSteam(host.Services);
+            host.Services.GetService<Vintner.Core.Runners.RunnerUpdateService>()?.Start();
             StartTray(host.Services.GetRequiredService<ITrayHost>());
 
             App.Services = host.Services;

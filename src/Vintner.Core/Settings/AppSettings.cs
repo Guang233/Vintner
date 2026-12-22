@@ -153,11 +153,18 @@ public sealed record RunnerSettings
     /// <summary>Runner directories added by the user.</summary>
     public IReadOnlyList<string> CustomPaths { get; init; } = [];
 
+    /// <summary>Look for newer builds of installed runners daily. Nothing is installed automatically.</summary>
+    public bool CheckUpdates { get; init; } = true;
+
+    /// <summary>Newer builds the user was already told about.</summary>
+    public IReadOnlyList<string> AnnouncedUpdates { get; init; } = [];
+
     public bool Equals(RunnerSettings? other) =>
-        other is not null && DefaultRunner == other.DefaultRunner && UseUmu == other.UseUmu
+        other is not null && DefaultRunner == other.DefaultRunner && UseUmu == other.UseUmu && CheckUpdates == other.CheckUpdates
+        && AnnouncedUpdates.SequenceEqual(other.AnnouncedUpdates, StringComparer.Ordinal)
         && CustomPaths.SequenceEqual(other.CustomPaths, StringComparer.Ordinal);
 
-    public override int GetHashCode() => HashCode.Combine(DefaultRunner, UseUmu, CustomPaths.Count);
+    public override int GetHashCode() => HashCode.Combine(DefaultRunner, UseUmu, CheckUpdates, CustomPaths.Count, AnnouncedUpdates.Count);
 }
 
 public sealed record NetworkSettings

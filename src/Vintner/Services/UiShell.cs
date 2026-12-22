@@ -177,6 +177,10 @@ public sealed partial class UiShell(ToastManager toasts, DialogManager dialogs, 
 
     public void Info(string message) => Toast(message, null, ToastKind.Info, 5);
 
+    /// <summary>News with an action, shown long enough to use it.</summary>
+    public void Info(string title, string? detail, string actionLabel, Action action) =>
+        toasts.Show(ToastKind.Info, title, detail, [new ToastAction(actionLabel, action)], TimeSpan.FromSeconds(15));
+
     /// <summary>A warning with a "view log" button.</summary>
     public void Warning(string title, string? detail = null) => Toast(title, detail, ToastKind.Warning, 15, withLogButton: true);
 

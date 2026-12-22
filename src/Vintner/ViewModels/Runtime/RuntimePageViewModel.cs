@@ -7,6 +7,7 @@ using Vintner.Core.Net;
 using Vintner.Core.Prefixes;
 using Vintner.Core.Runners;
 using Vintner.Core.Settings;
+using Vintner.Core.Tasks;
 using Vintner.Localization;
 using Vintner.Services;
 using Vintner.ViewModels.Dialogs;
@@ -34,7 +35,7 @@ public sealed partial class RunnerItemViewModel(Runner runner, RuntimePageViewMo
     private void OpenFolder() => UiShell.OpenFolder(Runner.Path.Length > 0 ? Runner.Path : Path.GetDirectoryName(Runner.Executable)!);
 
     [RelayCommand]
-    private void Delete() => page.ConfirmDeleteRunner(this);
+    private Task Delete() => page.ConfirmDeleteRunnerAsync(this);
 }
 
 /// <summary>A downloaded DXVK / VKD3D-Proton / DXVK-NVAPI release.</summary>
@@ -51,6 +52,28 @@ public sealed partial class ComponentItemViewModel(InstalledComponent component,
 
     [RelayCommand]
     private void Delete() => page.ConfirmDeleteComponent(this);
+}
+
+/// <summary>A newer build of an installed runner or component.</summary>
+public sealed partial class UpdateItemViewModel(RunnerUpdate update, RuntimePageViewModel page) : ViewModelBase
+{
+    public RunnerUpdate Update { get; } = update;
+
+    public string Name => Update.Release.Tag;
+
+    /// <summary>Which project it is from and what is installed now.</summary>
+    public string Detail => Format.Text("Runtime.Update.Detail", ("family", Update.Source.Family), ("installed", Update.Installed));
+
+    public string Size => Update.Source.FindAsset(Update.Release, Update.Variant) is { Size: > 0 } asset ? Format.Size(asset.Size) : string.Empty;
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(InstallCommand))]
+    public partial bool IsQueued { get; set; }
+
+    private bool CanInstall() => !IsQueued;
+
+    [RelayCommand(CanExecute = nameof(CanInstall))]
+    private void Install() => page.InstallUpdate(this);
 }
 
 /// <summary>A downloadable release row.</summary>
@@ -161,6 +184,8 @@ public sealed partial class RuntimePageViewModel : PageViewModel
     private readonly RunnerInstaller _installer;
     private readonly PrefixService _prefixes;
     private readonly PrefixTemplateService _templates;
+    private readonly RunnerUpdateService _updates;
+    private readonly RunnerRemovalService _removal;
     private readonly ISettingsService _settings;
     private readonly UiShell _shell;
     private bool _syncing;
@@ -171,6 +196,8 @@ public sealed partial class RuntimePageViewModel : PageViewModel
         RunnerInstaller installer,
         PrefixService prefixes,
         PrefixTemplateService templates,
+        RunnerUpdateService updates,
+        RunnerRemovalService removal,
         ISettingsService settings,
         UiShell shell)
         : base("Nav.Runtime", MaterialIconKind.Wrench)
@@ -179,6 +206,8 @@ public sealed partial class RuntimePageViewModel : PageViewModel
         _installer = installer;
         _prefixes = prefixes;
         _templates = templates;
+        _updates = updates;
+        _removal = removal;
         _settings = settings;
         _shell = shell;
 
@@ -195,16 +224,23 @@ public sealed partial class RuntimePageViewModel : PageViewModel
             RefreshInstalledFlags();
         });
         _prefixes.Changed += (_, _) => Dispatcher.UIThread.Post(() => LoadPrefixesAsync().Forget());
+        _updates.Changed += (_, _) => Dispatcher.UIThread.Post(() =>
+        {
+            RebuildUpdates();
+            AnnounceUpdatesAsync().Forget();
+        });
         _templates.Changed += (_, _) => Dispatcher.UIThread.Post(RebuildTemplates);
         _settings.Changed += (_, _) => Dispatcher.UIThread.Post(RebuildRunners);
         Localizer.Instance.CultureChanged += (_, _) =>
         {
             RebuildRunners();
             RebuildTools();
+            RebuildUpdates();
             LoadPrefixesAsync().Forget();
         };
 
         UseUmu = settings.Current.Runners.UseUmu;
+        CheckUpdates = settings.Current.Runners.CheckUpdates;
         _runners.CleanupStaleFiles(DateTimeOffset.UtcNow);
         _runners.Refresh();
         RebuildRunners();
@@ -246,6 +282,144 @@ public sealed partial class RuntimePageViewModel : PageViewModel
         {
             _ = LoadReleases();
         }
+    }
+
+    // ---- Updates (docs/modules/02-runners.md §5.1) ----
+    private readonly HashSet<string> _queuedUpdates = [];
+    private bool _announcing;
+
+    /// <summary>The user wants to see this page (from a toast).</summary>
+    public event EventHandler? ShowRequested;
+
+    public ObservableCollection<UpdateItemViewModel> Updates { get; } = [];
+
+    public bool HasUpdates => Updates.Count > 0;
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(CheckForUpdatesCommand))]
+    public partial bool IsCheckingUpdates { get; set; }
+
+    [ObservableProperty]
+    public partial bool CheckUpdates { get; set; }
+
+    partial void OnCheckUpdatesChanged(bool value)
+    {
+        if (value != _settings.Current.Runners.CheckUpdates)
+        {
+            _settings.UpdateAsync(s => s with { Runners = s.Runners with { CheckUpdates = value } }).Forget();
+        }
+    }
+
+    private void RebuildUpdates()
+    {
+        Updates.Clear();
+        foreach (var update in _updates.Updates)
+        {
+            Updates.Add(new UpdateItemViewModel(update, this) { IsQueued = _queuedUpdates.Contains(update.Key) });
+        }
+
+        OnPropertyChanged(nameof(HasUpdates));
+    }
+
+    /// <summary>Each new build is announced once, not on every start.</summary>
+    private async Task AnnounceUpdatesAsync()
+    {
+        if (_announcing || IsCheckingUpdates)
+        {
+            return;
+        }
+
+        _announcing = true;
+        try
+        {
+            if (await _updates.TakeUnannouncedAsync() is { Count: > 0 } fresh)
+            {
+                _shell.Info(
+                    Localizer.Instance["Runtime.Updates.Found"],
+                    Format.List(fresh.Select(u => u.Release.Tag)),
+                    Localizer.Instance["Runtime.Updates.Show"],
+                    () =>
+                    {
+                        SelectedTab = 0;
+                        ShowRequested?.Invoke(this, EventArgs.Empty);
+                    });
+            }
+        }
+        finally
+        {
+            _announcing = false;
+        }
+    }
+
+    private bool CanCheckForUpdates() => !IsCheckingUpdates;
+
+    [RelayCommand(CanExecute = nameof(CanCheckForUpdates))]
+    private async Task CheckForUpdates()
+    {
+        IsCheckingUpdates = true;
+        try
+        {
+            var failure = await _updates.CheckAsync();
+            RebuildUpdates();
+
+            // The list on this page already shows them.
+            await _updates.TakeUnannouncedAsync();
+            if (failure is not null)
+            {
+                _shell.Error(Localizer.Instance["Runtime.Updates.Failed"], UiShell.Describe(failure));
+            }
+            else if (!HasUpdates)
+            {
+                _shell.Info(Localizer.Instance["Runtime.Updates.None"]);
+            }
+        }
+        finally
+        {
+            IsCheckingUpdates = false;
+        }
+    }
+
+    internal void InstallUpdate(UpdateItemViewModel item)
+    {
+        var update = item.Update;
+        item.IsQueued = true;
+        _queuedUpdates.Add(update.Key);
+        TrackUpdateAsync(_installer.EnqueueInstall(update.Source, update.Release, update.Variant), update.Key).Forget();
+    }
+
+    // A failed or cancelled download can be tried again.
+    private async Task TrackUpdateAsync(BackgroundTask task, string key)
+    {
+        await task.Completion;
+        _queuedUpdates.Remove(key);
+        RebuildUpdates();
+    }
+
+    [RelayCommand]
+    private async Task CleanUp()
+    {
+        var old = await _removal.FindOldAsync();
+        if (old.Count == 0)
+        {
+            _shell.Info(Localizer.Instance["Runtime.CleanUp.None"]);
+            return;
+        }
+
+        var sizes = await Task.Run(() => old.Select(o => RunnerRemovalService.SizeOf(o.Path)).ToList());
+        _shell.ShowDialog(dialog => new CleanUpDialogViewModel(dialog, old.Zip(sizes), async selected =>
+        {
+            foreach (var build in selected)
+            {
+                try
+                {
+                    await _removal.DeleteAsync(build);
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException or RunnerException)
+                {
+                    _shell.Error(ex);
+                }
+            }
+        }));
     }
 
     // ---- Runners ----
@@ -412,12 +586,30 @@ public sealed partial class RuntimePageViewModel : PageViewModel
 
     internal void RunTool(Prefix prefix, PrefixTool tool) => _prefixes.RunTool(prefix, tool);
 
-    internal void ConfirmDeleteRunner(RunnerItemViewModel item)
+    internal async Task ConfirmDeleteRunnerAsync(RunnerItemViewModel item)
     {
         var runner = item.Runner;
-        var message = runner.Origin == RunnerOrigin.Custom
-            ? Format.Text("Runtime.DeleteRunner.CustomMessage", ("path", runner.Path))
-            : Format.Text("Runtime.DeleteRunner.Message", ("path", runner.Path));
+        var message = Format.Text(
+            runner.Origin == RunnerOrigin.Custom ? "Runtime.DeleteRunner.CustomMessage" : "Runtime.DeleteRunner.Message",
+            ("path", runner.Path));
+        var usage = await _removal.UsageAsync(runner);
+        if (usage.IsUsed)
+        {
+            var users = usage.Prefixes.Select(p => p.Name);
+            if (usage.IsDefault)
+            {
+                users = users.Prepend(Localizer.Instance["Runtime.DefaultRunner"]);
+            }
+
+            var replacement = _removal.ReplacementFor(runner);
+            message += "\n\n" + Format.Text(
+                "Runtime.DeleteRunner.Users",
+                ("users", Format.List(users)),
+                ("replacement", replacement.Kind == RunnerRefKind.Latest
+                    ? Format.Text("Runtime.DeleteRunner.LatestOf", ("family", replacement.Value))
+                    : Localizer.Instance["Runtime.DefaultRunner"]));
+        }
+
         _shell.ShowDialog(dialog => new ConfirmDialogViewModel(
             dialog,
             Format.Text("Runtime.DeleteRunner.Title", ("name", runner.DisplayName)),
@@ -427,9 +619,9 @@ public sealed partial class RuntimePageViewModel : PageViewModel
             {
                 try
                 {
-                    await _runners.DeleteAsync(runner);
+                    await _removal.DeleteAsync(runner);
                 }
-                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException or RunnerException)
                 {
                     _shell.Error(ex);
                 }

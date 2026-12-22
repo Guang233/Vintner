@@ -124,14 +124,45 @@
                 <!-- The catalog goes below the installed runners in a narrow window. -->
                 <controls:SplitPanel SideWidth="300">
                     <StackPanel Spacing="16">
+                        <!-- Newer builds of what is installed -->
+                        <controls:Island Classes="List" IsVisible="{Binding HasUpdates}">
+                            <StackPanel>
+                                <StackPanel Margin="14,0,8,8" Spacing="2">
+                                    <TextBlock Classes="SectionTitle" Text="{loc:Loc Runtime.Updates}" MinHeight="24" />
+                                    <TextBlock Classes="Hint" Text="{loc:Loc Runtime.Updates.Hint}" />
+                                </StackPanel>
+                                <ItemsControl ItemsSource="{Binding Updates}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="rt:UpdateItemViewModel">
+                                            <Border Classes="Row">
+                                                <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+                                                    <mi:MaterialIcon Classes="RowIcon" Kind="ArrowUpCircleOutline" Foreground="{DynamicResource VtTextAccent}" />
+                                                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
+                                                        <TextBlock Classes="RowTitle" Text="{Binding Name}" />
+                                                        <TextBlock Classes="RowDetail" Text="{Binding Detail}" ToolTip.Tip="{Binding Detail}" />
+                                                    </StackPanel>
+                                                    <TextBlock Grid.Column="2" Classes="Caption Secondary" Text="{Binding Size}" VerticalAlignment="Center" Margin="16,0" FontFeatures="tnum" />
+                                                    <Button Grid.Column="3" Classes="Small" VerticalAlignment="Center" Command="{Binding InstallCommand}" Content="{loc:Loc Runtime.Install}" />
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </controls:Island>
+
                         <controls:Island Classes="List">
                             <StackPanel>
-                                <Grid Classes="IslandHeader" ColumnDefinitions="*,Auto,Auto">
+                                <Grid Classes="IslandHeader" ColumnDefinitions="*,Auto,Auto,Auto,Auto">
                                     <TextBlock Classes="SectionTitle" Text="{loc:Loc Runtime.Installed}" />
-                                    <Button Grid.Column="1" Classes="Icon Small" Command="{Binding RefreshCommand}" ToolTip.Tip="{loc:Loc Common.Refresh}">
+                                    <Button Grid.Column="1" Classes="Ghost Small" Command="{Binding CheckForUpdatesCommand}" Content="{loc:Loc Runtime.Updates.Check}" />
+                                    <Button Grid.Column="2" Classes="Icon Small" Command="{Binding CleanUpCommand}" ToolTip.Tip="{loc:Loc Runtime.CleanUp}">
+                                        <mi:MaterialIcon Kind="Broom" />
+                                    </Button>
+                                    <Button Grid.Column="3" Classes="Icon Small" Command="{Binding RefreshCommand}" ToolTip.Tip="{loc:Loc Common.Refresh}">
                                         <mi:MaterialIcon Kind="Refresh" />
                                     </Button>
-                                    <Button Grid.Column="2" Classes="Icon Small" Command="{Binding AddCustomCommand}" ToolTip.Tip="{loc:Loc Runtime.AddCustom}">
+                                    <Button Grid.Column="4" Classes="Icon Small" Command="{Binding AddCustomCommand}" ToolTip.Tip="{loc:Loc Runtime.AddCustom}">
                                         <mi:MaterialIcon Kind="FolderPlusOutline" />
                                     </Button>
                                 </Grid>
@@ -499,6 +530,16 @@
                                 <TextBlock Classes="Hint" Text="{loc:Loc Runtime.UseUmu.Hint}" />
                             </StackPanel>
                             <ToggleSwitch Grid.Column="1" IsChecked="{Binding UseUmu}" Margin="16,0,0,0" />
+                        </Grid>
+                    </controls:Island>
+
+                    <controls:Island Padding="20,14">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <StackPanel VerticalAlignment="Center" Spacing="2">
+                                <TextBlock Classes="BodyStrong" Text="{loc:Loc Runtime.Updates.Automatic}" />
+                                <TextBlock Classes="Hint" Text="{loc:Loc Runtime.Updates.Automatic.Hint}" />
+                            </StackPanel>
+                            <ToggleSwitch Grid.Column="1" IsChecked="{Binding CheckUpdates}" Margin="16,0,0,0" />
                         </Grid>
                     </controls:Island>
 

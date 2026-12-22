@@ -569,10 +569,137 @@ public sealed class RunnerAndPrefixServiceTests : IAsyncLifetime
         Assert.Equal("Prefix.Error.ComponentsWineOnly", Assert.IsType<RunnerException>(task.Error).UserMessage!.Key);
     }
 
+    private void AddRunner(string name, string? source = null, string? tag = null, string variant = "x86_64", string? version = null)
+    {
+        var dir = Path.Combine(_temp.Path, "data", "runners", "proton", name);
+        Directory.CreateDirectory(dir);
+        File.WriteAllText(Path.Combine(dir, "proton"), "x");
+        File.WriteAllText(
+            Path.Combine(dir, RunnerDiscovery.InstalledMarker),
+            source is null ? string.Empty : $$"""{"Source":"{{source}}","Tag":"{{tag}}","Variant":"{{variant}}","Asset":"a","InstalledAt":"2026-12-01T00:00:00+00:00"}""");
+        if (version is not null)
+        {
+            File.WriteAllText(Path.Combine(dir, "version"), $"1 {version}\n");
+        }
+    }
+
+    private static ReleaseInfo Release(string tag, params string[] assets) => new()
+    {
+        Tag = tag,
+        Assets = [.. assets.Select(a => new ReleaseAsset(a, new Uri("https://example.invalid/" + a), 1))],
+    };
+
+    private RunnerUpdateService Updates() =>
+        new(Runners, _services.GetRequiredService<ISettingsService>(), TimeProvider.System, NullLogger<RunnerUpdateService>.Instance);
+
+    private RunnerRemovalService Removal() =>
+        new(Runners, Prefixes, Library, _services.GetRequiredService<ISettingsService>(), NullLogger<RunnerRemovalService>.Instance);
+
+    [Fact]
+    public async Task Newer_builds_of_installed_runners_are_found_and_announced_once()
+    {
+        Assert.SkipUnless(OperatingSystem.IsLinux(), "Runners are Linux-only (POSIX paths).");
+        AddRunner("GE-Proton10-34");
+        AddRunner("Proton-GE Latest", version: "GE-Proton11-6");
+        AddRunner("proton-cachyos-11.0-20261204-slr-x86_64", "proton-cachyos", "cachyos-11.0-20261204-slr");
+        // A fork whose version file names the build it is based on.
+        AddRunner("we-proton-ge11-14-36", "we-proton", "we-proton-ge11-14-36", version: "GE-Proton11-14");
+        _releases.ByRepository["GloriousEggroll/proton-ge-custom"] =
+        [
+            Release("GE-Proton11-9", "GE-Proton11-9-x86_64.tar.gz"),
+            Release("GE-Proton11-19", "GE-Proton11-19-aarch64.tar.gz", "GE-Proton11-19-x86_64.tar.gz"),
+            Release("GE-Proton11-20", "GE-Proton11-20-aarch64.tar.gz"), // not uploaded for this CPU yet
+        ];
+        _releases.ByRepository["CachyOS/proton-cachyos"] = [Release("cachyos-11.0-20261204-slr", "proton-cachyos-11.0-20261204-slr-x86_64.tar.xz")];
+        _releases.ByRepository["SHORiN-KiWATA/we-proton"] = [Release("we-proton-ge11-14-36", "we-proton-ge11-14-36.tar.xz")];
+        using var updates = Updates();
+
+        Assert.Null(await updates.CheckAsync(Ct));
+
+        var update = Assert.Single(updates.Updates);
+        Assert.Equal("GE-Proton11-19", update.Release.Tag);
+        Assert.Equal("GE-Proton11-6", update.Installed);
+        Assert.DoesNotContain("Kron4ek/Wine-Builds", _releases.Asked); // nothing of it is installed
+        Assert.Single(await updates.TakeUnannouncedAsync());
+        Assert.Empty(await updates.TakeUnannouncedAsync());
+
+        // Installing it ends the notice without another check.
+        AddRunner("GE-Proton11-19-x86_64", "ge-proton", "GE-Proton11-19");
+        Runners.Refresh();
+        Assert.Empty(updates.Updates);
+    }
+
+    [Fact]
+    public async Task One_project_that_cannot_be_asked_does_not_hide_the_others()
+    {
+        Assert.SkipUnless(OperatingSystem.IsLinux(), "Runners are Linux-only (POSIX paths).");
+        AddRunner("GE-Proton11-6");
+        AddRunner("dwproton-11.0-11");
+        _releases.Failing.Add("GloriousEggroll/proton-ge-custom");
+        _releases.ByRepository["dawn-winery/dwproton-mirror"] = [Release("dwproton-11.0-20", "dwproton-11.0-20-x86_64.tar.xz")];
+        using var updates = Updates();
+
+        Assert.IsType<HttpRequestException>(await updates.CheckAsync(Ct));
+        Assert.Equal("dwproton-11.0-20", Assert.Single(updates.Updates).Release.Tag);
+    }
+
+    [Fact]
+    public async Task Removing_a_runner_moves_its_users_to_another_build()
+    {
+        Assert.SkipUnless(OperatingSystem.IsLinux(), "Runners are Linux-only (POSIX paths).");
+        AddRunner("GE-Proton11-6");
+        AddRunner("GE-Proton11-19");
+        Runners.Refresh();
+        var old = Runners.Find("proton:managed:GE-Proton11-6")!;
+        var prefix = await Prefixes.CreateSharedAsync("Pinned", RunnerRef.Exact(old.Id), Ct);
+        await Runners.SetDefaultAsync(RunnerRef.Exact(old.Id));
+
+        var usage = await Removal().UsageAsync(old, Ct);
+        Assert.True(usage.IsDefault);
+        Assert.Equal("Pinned", Assert.Single(usage.Prefixes).Name);
+        await Removal().DeleteAsync(old, Ct);
+
+        Assert.False(Directory.Exists(old.Path));
+        prefix = (await Prefixes.GetAsync(prefix.Id, Ct))!;
+        Assert.Equal("latest:GE-Proton", prefix.RunnerRef);
+        Assert.Equal("proton:managed:GE-Proton11-19", Prefixes.BuildContext(prefix).Runner.Id);
+        Assert.Equal("proton:managed:GE-Proton11-19", Runners.DefaultRunner()!.Id);
+    }
+
+    [Fact]
+    public async Task Only_superseded_downloads_nobody_chose_are_offered_for_clean_up()
+    {
+        Assert.SkipUnless(OperatingSystem.IsLinux(), "Runners are Linux-only (POSIX paths).");
+        AddRunner("GE-Proton11-6", "ge-proton", "GE-Proton11-6");
+        AddRunner("GE-Proton11-9", "ge-proton", "GE-Proton11-9");
+        AddRunner("GE-Proton11-19", "ge-proton", "GE-Proton11-19");
+        AddRunner("dwproton-11.0-11", "dw-proton", "dwproton-11.0-11");
+        Runners.Refresh();
+        await Prefixes.CreateSharedAsync("Pinned", RunnerRef.Exact("proton:managed:GE-Proton11-9"), Ct);
+
+        var old = Assert.Single(await Removal().FindOldAsync(Ct));
+
+        Assert.Equal("GE-Proton11-6", old.Name);
+        Assert.True(RunnerRemovalService.SizeOf(old.Path) > 0);
+        await Removal().DeleteAsync(old, Ct);
+        Assert.Empty(await Removal().FindOldAsync(Ct));
+    }
+
     private sealed class FakeReleases : IReleaseClient
     {
-        public Task<IReadOnlyList<ReleaseInfo>> GetReleasesAsync(string repository, CancellationToken cancellationToken = default) =>
-            Task.FromResult<IReadOnlyList<ReleaseInfo>>([]);
+        public Dictionary<string, IReadOnlyList<ReleaseInfo>> ByRepository { get; } = [];
+
+        public HashSet<string> Failing { get; } = [];
+
+        public List<string> Asked { get; } = [];
+
+        public Task<IReadOnlyList<ReleaseInfo>> GetReleasesAsync(string repository, CancellationToken cancellationToken = default)
+        {
+            Asked.Add(repository);
+            return Failing.Contains(repository)
+                ? Task.FromException<IReadOnlyList<ReleaseInfo>>(new HttpRequestException("offline"))
+                : Task.FromResult(ByRepository.GetValueOrDefault(repository) ?? []);
+        }
     }
 
     private sealed class FakeDownloader : IFileDownloader

@@ -117,10 +117,26 @@ Proton 分支列表参考 ProtonPlus（2026-12）。未收录的：Proton-Tkg �
 
 ## 5. 删除与更新
 
-- 删除前查询引用：`exact:` 引用该运行器的游戏/Prefix 列出给用户，提供“改为其他版本”后再删除；`latest:`/`default` 引用自动重新解析；
-- Steam/System 来源的运行器不可在 Vintner 中删除（仅可隐藏）；
-- “检查更新”：对每个已安装系列，比较远端最新版本，提示可安装新版本；可选“自动安装新版并保留最近 N 个”；
+- 删除前查询引用（`RunnerRemovalService`）：`exact:` 引用该运行器的 Prefix 和默认运行器设置会列在确认框里。删除后，它们改为 `latest:<同系列>`；没有同系列的其他版本时改为 `default`。`latest:`/`default` 引用自动重新解析；
+- 有游戏正在用该运行器运行时拒绝删除；
+- Steam/System 来源的运行器不可在 Vintner 中删除；
 - 可选（FR-RNR-10）：将托管的 Proton 以符号链接方式暴露到 `<SteamRoot>/compatibilitytools.d/`，让 Steam 也能使用。
+
+### 5.1 检查更新
+
+- `RunnerUpdateService` 在启动 10 秒后检查一次，之后每 24 小时一次；“运行环境 → 工具”中可以关闭，“运行器”页可以手动检查。
+- 只查询已安装的系列，图形组件同样检查。来源按安装标记识别，没有标记的（Steam 目录、自定义目录）按系列识别。
+- 只由发行版软件包提供的系列不提示，由包管理器更新。
+- 版本只比较数字部分，忽略目录名中的 CPU 后缀。最新版本必须有当前变体的文件，刚发布还没上传完的版本不会提示。
+- 只提示，不自动安装。每个新版本只弹出一次提示（`AnnouncedUpdates`），“运行器”页的“可更新”列表一直显示到安装为止。
+- 新版本装在旧版本旁边。Steam 目录中的旧版本不会被改动，新版本下载到 Vintner 自己的目录。
+- 某个项目查询失败时记录日志，其他项目照常比较；手动检查时会提示失败。
+
+### 5.2 清理旧版本
+
+- 只列出 Vintner 下载的、同一来源同一变体中已有更新版本的运行器，以及同类组件的旧版本；
+- 被 Prefix 或默认运行器用 `exact:` 指定的版本不列出；
+- 显示占用空间，用户勾选并确认后才删除，不会自动清理。
 
 ## 6. 版本排序与引用解析
 
@@ -243,7 +259,9 @@ DXVK / VKD3D-Proton / DXVK-NVAPI 的安装方式：
 
 已实现：发现（Steam/Flatpak Steam/系统目录/托管/自定义/系统 Wine）、版本排序与引用解析、GE-Proton / Proton-CachyOS / Kron4ek Wine / Wine-Proton 下载（断点续传、校验、tar.gz 进程内解压、xz/zst 调用系统 tar）、删除托管运行器、umu zipapp 与 winetricks 下载、umu / 直接 Proton / Wine 三种运行方式、ETag 缓存与用户自填 GitHub Token。
 
-未实现（后续里程碑）：检查更新与自动保留最近 N 个、链接到 Steam `compatibilitytools.d`（FR-RNR-10）、umu-database 查询 GAMEID（目前固定 `umu-default`，可在环境变量中覆盖 `GAMEID`）、运行器层配置的界面、§7.4 的可视化开关（目前通过环境变量设置）、`latest:` 引用在未安装时自动下载。
+检查更新、清理旧版本与删除前的引用检查已在 M6 实现（§5）。
+
+未实现（后续里程碑）：链接到 Steam `compatibilitytools.d`（FR-RNR-10）、umu-database 查询 GAMEID（目前固定 `umu-default`，可在环境变量中覆盖 `GAMEID`）、运行器层配置的界面、§7.4 的可视化开关（目前通过环境变量设置）、`latest:` 引用在未安装时自动下载。
 
 ## 11. 测试要点
 

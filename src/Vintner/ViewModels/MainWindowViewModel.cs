@@ -32,6 +32,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         if (runtime is not null)
         {
             Pages.Add(runtime);
+            runtime.ShowRequested += (_, _) => ActivePage = runtime;
         }
 
         Pages.Add(settingsPage);

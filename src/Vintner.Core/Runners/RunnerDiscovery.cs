@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Vintner.Core.Steam;
 
 namespace Vintner.Core.Runners;
@@ -188,6 +189,23 @@ public static class RunnerDiscovery
         }
     }
 
+    /// <summary>What Vintner downloaded into a directory; null for anything else (or a marker without details).</summary>
+    internal static RunnerMarker? ReadMarker(string dir)
+    {
+        try
+        {
+            var path = Path.Combine(dir, InstalledMarker);
+            return File.Exists(path)
+                   && JsonSerializer.Deserialize<RunnerMarker>(File.ReadAllText(path)) is { Source.Length: > 0, Tag.Length: > 0 } marker
+                ? marker
+                : null;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
+        {
+            return null;
+        }
+    }
+
     private static string? ReadDisplayName(string dir)
     {
         var vdf = KeyValues.TryParseFile(Path.Combine(dir, "compatibilitytool.vdf"));
@@ -207,3 +225,6 @@ public static class RunnerDiscovery
         }
     }
 }
+
+/// <summary>The contents of <see cref="RunnerDiscovery.InstalledMarker"/>.</summary>
+internal sealed record RunnerMarker(string Source, string Tag, string Variant, string Asset, DateTimeOffset InstalledAt);

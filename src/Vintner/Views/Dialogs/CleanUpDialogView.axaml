@@ -1,0 +1,31 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Vintner.Localization"
+             xmlns:d="using:Vintner.ViewModels.Dialogs"
+             x:Class="Vintner.Views.Dialogs.CleanUpDialogView"
+             x:DataType="d:CleanUpDialogViewModel"
+             Width="480">
+    <StackPanel Spacing="10">
+        <TextBlock Text="{loc:Loc Runtime.CleanUp}" FontSize="20" FontWeight="SemiBold" />
+        <TextBlock Text="{loc:Loc Runtime.CleanUp.Description}" TextWrapping="Wrap" Opacity="0.8" />
+        <ScrollViewer MaxHeight="320">
+            <ItemsControl ItemsSource="{Binding Builds}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="d:OldBuildViewModel">
+                        <Grid ColumnDefinitions="*,Auto" Margin="0,2,12,2">
+                            <CheckBox IsChecked="{Binding IsSelected}">
+                                <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                            </CheckBox>
+                            <TextBlock Grid.Column="1" Classes="Caption Secondary" Text="{Binding Size}" VerticalAlignment="Center" FontFeatures="tnum" />
+                        </Grid>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+        <TextBlock Text="{Binding Total}" FontWeight="SemiBold" />
+        <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Margin="0,8,0,0">
+            <Button IsCancel="True" IsDefault="True" Content="{loc:Loc Common.Cancel}" Command="{Binding CancelCommand}" />
+            <Button Classes="Primary Danger" Content="{loc:Loc Common.Delete}" Command="{Binding DeleteCommand}" />
+        </StackPanel>
+    </StackPanel>
+</UserControl>

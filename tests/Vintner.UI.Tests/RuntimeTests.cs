@@ -22,13 +22,16 @@ public sealed class RuntimeTests
     private sealed class FakeReleases : IReleaseClient
     {
         public Task<IReadOnlyList<ReleaseInfo>> GetReleasesAsync(string repository, CancellationToken cancellationToken = default) =>
-            Task.FromResult<IReadOnlyList<ReleaseInfo>>(repository != "MrLGamer/proton-anime"
-                ? []
-                :
+            Task.FromResult<IReadOnlyList<ReleaseInfo>>(repository switch
+            {
+                "GloriousEggroll/proton-ge-custom" => [Release("GE-Proton11-19", DateTimeOffset.UtcNow.AddDays(-2))],
+                "MrLGamer/proton-anime" =>
                 [
                     Release("Anime-Proton11-8", DateTimeOffset.UtcNow.AddDays(-8)),
                     Release("Anime-Proton11-7", DateTimeOffset.UtcNow.AddDays(-29)),
-                ]);
+                ],
+                _ => [],
+            });
 
         private static ReleaseInfo Release(string tag, DateTimeOffset published) => new()
         {
@@ -102,6 +105,45 @@ public sealed class RuntimeTests
         AppFixture.Pump();
         AppFixture.SaveScreenshot(window, "runtime-tools-dark-zh");
         Assert.Contains("umu-run", AppFixture.VisibleTexts(window));
+    });
+
+    [Fact]
+    public Task Updates_are_announced_listed_and_old_versions_cleaned_up() => Ui.Run(async () =>
+    {
+        Assert.SkipUnless(OperatingSystem.IsLinux(), "Runners are Linux-only.");
+        var (app, window, main) = await StartAsync();
+        using var _ = app;
+        var runtime = app.Services.GetRequiredService<RuntimePageViewModel>();
+        var toasts = app.Services.GetRequiredService<ToastManager>();
+        var dialogs = app.Services.GetRequiredService<DialogManager>();
+
+        // The daily check runs in the background and shows a toast that leads to the page.
+        await app.Services.GetRequiredService<RunnerUpdateService>().CheckAsync();
+        await AppFixture.WaitUntil(() => toasts.Toasts.Count == 1);
+        var toast = toasts.Toasts[0];
+        Assert.Equal("运行器有新版本", toast.Title);
+        Assert.Equal("GE-Proton11-19", toast.Detail);
+        toast.PrimaryAction!.Run();
+        Assert.Same(runtime, main.ActivePage);
+        AppFixture.Pump();
+        Assert.Equal("GE-Proton，已安装 GE-Proton11-16", Assert.Single(runtime.Updates).Detail);
+        AppFixture.SaveScreenshot(window, "runtime-updates-dark-zh");
+
+        // The new build next to the old one: the notice goes, the old one can be cleaned up.
+        var root = app.Services.GetRequiredService<RunnerService>().Paths.ManagedRoot;
+        var fresh = Path.Combine(root, "proton", "GE-Proton11-19");
+        Directory.CreateDirectory(fresh);
+        await File.WriteAllTextAsync(Path.Combine(fresh, "proton"), string.Empty);
+        await File.WriteAllTextAsync(Path.Combine(fresh, RunnerDiscovery.InstalledMarker), string.Empty);
+        app.Services.GetRequiredService<RunnerService>().Refresh();
+        await AppFixture.WaitUntil(() => !runtime.HasUpdates);
+        await runtime.CleanUpCommand.ExecuteAsync(null);
+        AppFixture.Pump();
+        var dialog = Assert.IsType<CleanUpDialogViewModel>(Assert.Single(dialogs.Open).Content);
+        Assert.Equal("GE-Proton11-16", Assert.Single(dialog.Builds).Name);
+        AppFixture.SaveScreenshot(window, "runtime-clean-up-dark-zh");
+        await dialog.DeleteCommand.ExecuteAsync(null);
+        Assert.False(Directory.Exists(Path.Combine(root, "proton", "GE-Proton11-16")));
     });
 
     [Fact]
