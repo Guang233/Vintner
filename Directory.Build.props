@@ -7,7 +7,7 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
     <AnalysisLevel>latest-recommended</AnalysisLevel>
-    <Version>0.1.0</Version>
+    <Version>0.1.1</Version>
     <Authors>Vintner contributors</Authors>
     <Product>Vintner</Product>
     <Copyright>Copyright © Vintner contributors, GPL-3.0-or-later</Copyright>
