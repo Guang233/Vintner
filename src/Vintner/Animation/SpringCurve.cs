@@ -141,7 +141,7 @@ public sealed class SpringCurve : SettlingCurve
 }
 
 /// <summary>
-/// The three springs of the design system (docs/06-ui-design.md §6, design/tokens.json).
+/// The three springs of the design system (design/tokens.json).
 /// Use with transitions as <c>Easing="{x:Static anim:Springs.Snappy}"</c>
 /// and <c>Duration="{x:Static anim:Springs.SnappyDuration}"</c>.
 /// </summary>

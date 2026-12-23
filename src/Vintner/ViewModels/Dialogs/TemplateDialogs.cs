@@ -8,7 +8,7 @@ using Vintner.ViewModels.Runtime;
 namespace Vintner.ViewModels.Dialogs;
 
 /// <summary>
-/// Creates or edits a template of the user's (docs/modules/03-prefix.md §4.1): name, locale, font
+/// Creates or edits a template of the user's: name, locale, font
 /// replacement, winetricks verbs and environment variables, one <c>NAME=value</c> per line.
 /// </summary>
 public sealed partial class TemplateEditorDialogViewModel : ViewModelBase
@@ -168,7 +168,7 @@ public sealed partial class TemplateEditorDialogViewModel : ViewModelBase
     private void Cancel() => _dialog.Dismiss();
 }
 
-/// <summary>Names the template saved from a game's prefix (docs/modules/03-prefix.md §4.1).</summary>
+/// <summary>Names the template saved from a game's prefix.</summary>
 public sealed partial class SaveTemplateDialogViewModel(IDialog dialog, PrefixTemplate template, Func<PrefixTemplate, Task> save) : ViewModelBase
 {
     public string Summary { get; } = TemplateText.Summary(template);

@@ -4,7 +4,7 @@ using Vintner.Localization;
 
 namespace Vintner.ViewModels.Runtime;
 
-/// <summary>How templates are named and described in the UI (docs/modules/03-prefix.md §4).</summary>
+/// <summary>How templates are named and described in the UI.</summary>
 public static class TemplateText
 {
     /// <summary>Locales offered when choosing one; any other can be typed.</summary>

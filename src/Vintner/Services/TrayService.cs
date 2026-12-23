@@ -28,7 +28,7 @@ internal enum TrayEntryKind
 internal sealed record TrayEntry(TrayEntryKind Kind, string Text = "", Guid GameId = default);
 
 /// <summary>
-/// The tray icon (docs/06-ui-design.md §4.11): its menu lists the running games (show or stop
+/// The tray icon: its menu lists the running games (show or stop
 /// each), the five most recently played ones (click to start), opening Vintner and quitting.
 /// Clicking the icon opens the window. The menu follows the library, the running games and the
 /// interface language.

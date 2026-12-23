@@ -8,7 +8,7 @@ public sealed record ScannedGame(DetectionResult Detection)
 }
 
 /// <summary>
-/// Batch add (FR-LIB-05, docs/modules/01-library.md §2.1): finds games in the subfolders of a
+/// Batch add: finds games in the subfolders of a
 /// folder such as <c>~/Games</c>. A subfolder that only groups several games (e.g. by
 /// publisher) is searched one level deeper.
 /// </summary>

@@ -4,7 +4,7 @@ using Vintner.Core.Platform;
 namespace Vintner.Core.Launching;
 
 /// <summary>
-/// Last steps before a Wine/Proton game starts (docs/modules/05-launch-and-tracking.md §2.5), each
+/// Last steps before a Wine/Proton game starts, each
 /// found on real games:
 /// <list type="bullet">
 /// <item>the prefix directory is created: Proton without umu cannot create its lock file otherwise;</item>

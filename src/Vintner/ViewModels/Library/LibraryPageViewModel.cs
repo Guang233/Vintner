@@ -385,7 +385,7 @@ public sealed partial class LibraryPageViewModel : PageViewModel
         }
     }
 
-    /// <summary>Batch add (FR-LIB-05).</summary>
+    /// <summary>Batch add.</summary>
     [RelayCommand]
     private async Task ScanFolder()
     {

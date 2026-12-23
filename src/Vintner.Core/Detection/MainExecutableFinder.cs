@@ -16,7 +16,7 @@ public enum CandidateRole
 public sealed record ExecutableCandidate(string Path, ExecutableInfo Info, double Score, CandidateRole Role, string? Reason = null);
 
 /// <summary>
-/// Ranks executables inside a game directory (docs/modules/01-library.md §2.3).
+/// Ranks executables inside a game directory.
 /// </summary>
 public static partial class MainExecutableFinder
 {

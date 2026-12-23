@@ -3,7 +3,7 @@ using Vintner.Core.Games;
 namespace Vintner.Core.Metadata;
 
 /// <summary>
-/// What the detail page shows as its background (docs/modules/06-metadata.md §6.1): the game's
+/// What the detail page shows as its background: the game's
 /// own background artwork, or, when no source has one (VNDB and Bangumi never do), one of its
 /// screenshots, or else its cover. Only an early, wide screenshot rated safe by its source stands
 /// in: later ones may give the story away, and the background is the largest image on the page.

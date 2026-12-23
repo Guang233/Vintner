@@ -14,8 +14,8 @@ public readonly record struct FlightPose(Rect Frame, double Radius, double Hero)
 public sealed record FlightLook(IBrush CoverBrush, Bitmap? Cover, bool BlurCover, string Initials, IBrush HeroBrush, Bitmap? Hero, bool BlurHero);
 
 /// <summary>
-/// The layer on which a game's cover travels between the library and the hero of its page
-/// (docs/06-ui-design.md §6.1). The frame changes its shape while the pictures in it fill it
+/// The layer on which a game's cover travels between the library and the hero of its page.
+/// The frame changes its shape while the pictures in it fill it
 /// without being squeezed, and the cover dissolves into the hero on the way.
 /// </summary>
 public sealed class CoverFlight : Canvas

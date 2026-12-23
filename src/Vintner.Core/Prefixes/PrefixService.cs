@@ -12,7 +12,7 @@ using Vintner.Core.Tasks;
 
 namespace Vintner.Core.Prefixes;
 
-/// <summary>A program that can be opened inside a prefix (docs/modules/03-prefix.md §9).</summary>
+/// <summary>A program that can be opened inside a prefix.</summary>
 public enum PrefixTool
 {
     WineConfig,
@@ -23,8 +23,8 @@ public enum PrefixTool
 }
 
 /// <summary>
-/// Prefix lifecycle, runner resolution for launches, prefix tools and winetricks
-/// (docs/modules/03-prefix.md). Linux only.
+/// Prefix lifecycle, runner resolution for launches, prefix tools and winetricks.
+/// Linux only.
 /// </summary>
 public sealed partial class PrefixService : ILaunchContextProvider, Saves.IPrefixRegistry
 {
@@ -299,7 +299,7 @@ public sealed partial class PrefixService : ILaunchContextProvider, Saves.IPrefi
 
     /// <summary>
     /// Shows a folder as a CD drive: a drive link, the volume label Wine reads from
-    /// <c>.windows-label</c>, and the drive type (docs/modules/04-installation.md §5).
+    /// <c>.windows-label</c>, and the drive type.
     /// </summary>
     /// <returns>The drive, such as <c>d:</c>.</returns>
     public async Task<string?> InsertDiscAsync(Prefix prefix, string folder, string label, ITaskContext ctx)
@@ -415,7 +415,7 @@ public sealed partial class PrefixService : ILaunchContextProvider, Saves.IPrefi
         .FirstOrDefault(p => p.OwnerGameId == gameId && !p.IsShared && p.RunnerType == type && PrefixLayout.IsInitialized(p.Path));
 
     /// <summary>
-    /// Moves a game to a prefix of the runner's type (docs/modules/03-prefix.md §3.2): its own from
+    /// Moves a game to a prefix of the runner's type: its own from
     /// earlier, or a new one with the same settings and <paramref name="template"/>. Files in the
     /// Windows user folders come along, except from a shared prefix. The previous prefix is kept, and
     /// the game only changes over once everything worked.
@@ -715,7 +715,7 @@ public sealed partial class PrefixService : ILaunchContextProvider, Saves.IPrefi
     }
 
     /// <summary>
-    /// Applies a template (docs/modules/03-prefix.md §4): creates the prefix if needed, sets the
+    /// Applies a template: creates the prefix if needed, sets the
     /// locale, installs fonts and replacements, then winetricks verbs.
     /// </summary>
     public BackgroundTask ApplyTemplate(Prefix prefix, PrefixTemplate template)
@@ -858,7 +858,7 @@ public sealed partial class PrefixService : ILaunchContextProvider, Saves.IPrefi
 
     /// <summary>
     /// Installs, switches or (with a null <paramref name="component"/>) removes a graphics component
-    /// in a Wine prefix (docs/modules/02-runners.md §8).
+    /// in a Wine prefix.
     /// </summary>
     public BackgroundTask SetComponent(Prefix prefix, ComponentKind kind, InstalledComponent? component)
     {

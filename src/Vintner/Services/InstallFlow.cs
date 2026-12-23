@@ -11,7 +11,7 @@ using Vintner.ViewModels.Dialogs;
 
 namespace Vintner.Services;
 
-/// <summary>Opens the installer and archive dialogs and connects them to the library (docs/modules/04-installation.md).</summary>
+/// <summary>Opens the installer and archive dialogs and connects them to the library.</summary>
 public sealed class InstallFlow(
     UiShell shell,
     InstallerService installer,

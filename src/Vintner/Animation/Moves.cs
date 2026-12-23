@@ -4,7 +4,7 @@ using Avalonia;
 namespace Vintner.Animation;
 
 /// <summary>
-/// Every entrance in the app, each designed for its place (docs/06-ui-design.md §6.1). The
+/// Every entrance in the app, each designed for its place. The
 /// numbers are chosen per case: how far a thing travels says where it comes from, the spring
 /// says how heavy it is, the fade is always shorter than the movement so nothing looks ghostly.
 /// </summary>

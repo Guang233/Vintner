@@ -3,7 +3,7 @@ using Vintner.Core.Localization;
 
 namespace Vintner.Localization;
 
-/// <summary>Localized formatting of durations and dates (docs/modules/09-i18n.md §3).</summary>
+/// <summary>Localized formatting of durations and dates.</summary>
 public static class Format
 {
     public static string Duration(TimeSpan duration)

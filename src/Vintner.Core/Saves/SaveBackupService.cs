@@ -19,7 +19,7 @@ namespace Vintner.Core.Saves;
 public sealed record SaveNotice(Guid GameId, string Title, Exception? Error = null);
 
 /// <summary>
-/// Finds, backs up and restores save data (docs/modules/10-saves.md). Everything is in
+/// Finds, backs up and restores save data. Everything is in
 /// <c>&lt;data&gt;/saves/&lt;game id&gt;</c>: <c>saves.json</c> with the confirmed locations, and one
 /// archive per backup that also works without Vintner. Events are raised on background threads.
 /// </summary>

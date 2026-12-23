@@ -1,5 +1,5 @@
 <!--
-    Runtime (Figma "Runtime v2", docs/06-ui-design.md §4.9). The tabs are a segmented island;
+    Runtime (Figma "Runtime v2"). The tabs are a segmented island;
     on the runners tab the default runner sits at the right of that row. Each tab is islands:
     a list island per kind of thing. Row actions that are rare live in a "more" menu.
 -->

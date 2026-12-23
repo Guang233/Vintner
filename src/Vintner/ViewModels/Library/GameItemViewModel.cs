@@ -48,7 +48,7 @@ public sealed partial class GameItemViewModel : ViewModelBase
 
     public bool ShowPlaceholder => CoverImage is null;
 
-    /// <summary>NSFW covers are blurred by default (docs/modules/06-metadata.md §7).</summary>
+    /// <summary>NSFW covers are blurred by default.</summary>
     public bool IsCoverBlurred => Game.Cover?.IsNsfw == true && _actions.NsfwMode == NsfwMode.Blur;
 
     /// <summary>The match needs the user's confirmation.</summary>
@@ -95,7 +95,7 @@ public sealed partial class GameItemViewModel : ViewModelBase
 
     public bool IsNotInstalled => !Game.IsInstalled;
 
-    /// <summary>Play time under the effective source (docs/modules/08-playtime.md §3).</summary>
+    /// <summary>Play time under the effective source.</summary>
     public PlaytimeSummary Playtime => SteamPlaytimeRules.Summarize(Game, _actions.PlaytimeMode);
 
     /// <summary>Seconds used for sorting.</summary>

@@ -23,7 +23,7 @@ public sealed partial class MembershipRow(GameCollection collection, bool isMemb
     partial void OnIsMemberChanged(bool value) => _ = changed(this, value);
 }
 
-/// <summary>Adds a game to manual collections, or to a new one (FR-LIB-07).</summary>
+/// <summary>Adds a game to manual collections, or to a new one.</summary>
 public sealed partial class CollectionMembershipDialogViewModel : ViewModelBase
 {
     private readonly IDialog _dialog;

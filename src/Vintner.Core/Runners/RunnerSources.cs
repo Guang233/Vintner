@@ -7,7 +7,7 @@ using Vintner.Core.Net;
 
 namespace Vintner.Core.Runners;
 
-/// <summary>A download source of runners, defined in <c>runner-sources.json</c> (docs/modules/02-runners.md §3).</summary>
+/// <summary>A download source of runners, defined in <c>runner-sources.json</c>.</summary>
 public sealed record RunnerSource
 {
     public required string Id { get; init; }
@@ -24,7 +24,7 @@ public sealed record RunnerSource
 
     public bool Deprecated { get; init; }
 
-    /// <summary>Set for DXVK and similar: installed into prefixes rather than run (docs/modules/02-runners.md §8).</summary>
+    /// <summary>Set for DXVK and similar: installed into prefixes rather than run.</summary>
     public ComponentKind? Component { get; init; }
 
     public IReadOnlyList<RunnerSourceVariant> Variants { get; init; } = [];

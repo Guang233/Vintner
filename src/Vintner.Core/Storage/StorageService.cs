@@ -19,7 +19,7 @@ public enum StorageKind
 }
 
 /// <summary>
-/// Where prefixes and downloaded runners are kept (FR-GEN-03, docs/modules/03-prefix.md §2.1).
+/// Where prefixes and downloaded runners are kept.
 /// Choosing a folder only affects what is created from then on; what exists keeps working where it
 /// is until the user has it moved. Linux only.
 /// </summary>

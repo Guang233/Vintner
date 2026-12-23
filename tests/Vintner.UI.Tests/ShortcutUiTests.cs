@@ -7,7 +7,7 @@ using Vintner.Views;
 
 namespace Vintner.UI.Tests;
 
-/// <summary>Desktop shortcuts (FR-LIB-09).</summary>
+/// <summary>Desktop shortcuts.</summary>
 public sealed class ShortcutUiTests
 {
     [Fact]

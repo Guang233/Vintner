@@ -5,7 +5,7 @@ namespace Vintner.Core.Launching;
 /// <summary>
 /// Splits a string into words using POSIX shell quoting rules, without performing
 /// any expansion (no variables, globbing or command substitution).
-/// The result is executed as an argument array, never through a shell (NFR-SEC-03).
+/// The result is executed as an argument array, never through a shell.
 /// </summary>
 public static class ShellWords
 {

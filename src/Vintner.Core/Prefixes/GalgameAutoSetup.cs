@@ -8,7 +8,7 @@ namespace Vintner.Core.Prefixes;
 
 /// <summary>
 /// Applies the visual novel template (Galgame, or the one chosen in the settings) to the prefix of newly added Windows games that look like
-/// visual novels (docs/modules/03-prefix.md §4, "auto inference"). Prefixes that already have
+/// visual novels ("auto inference"). Prefixes that already have
 /// a template, shared and external prefixes are left alone.
 /// </summary>
 public sealed partial class GalgameAutoSetup(

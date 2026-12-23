@@ -8,7 +8,7 @@ using Vintner.Views;
 
 namespace Vintner.UI.Tests;
 
-/// <summary>Batch add (FR-LIB-05).</summary>
+/// <summary>Batch add.</summary>
 public sealed class BatchAddUiTests
 {
     [Fact]

@@ -6,7 +6,7 @@ using Vintner.Core.Platform;
 namespace Vintner.Logging;
 
 /// <summary>
-/// Crash reports (like Android's tombstones, docs/02-architecture.md §6.2): when Vintner dies from
+/// Crash reports (like Android's tombstones): when Vintner dies from
 /// an unhandled exception, <c>&lt;logs&gt;/crashes/crash-yyyyMMdd-HHmmss.txt</c> gets the exception
 /// with its full stack trace, system facts and the recent log, including entries below the log level.
 /// </summary>

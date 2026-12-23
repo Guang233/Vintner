@@ -8,8 +8,8 @@ namespace Vintner.Core.Launching;
 public sealed record LaunchLogInfo(string Path, DateTimeOffset CreatedAt, long Size);
 
 /// <summary>
-/// Per-launch log files: <c>&lt;state&gt;/logs/games/&lt;gameId&gt;/&lt;timestamp&gt;.log</c>
-/// (docs/modules/05-launch-and-tracking.md §7). The game's stdout/stderr is appended
+/// Per-launch log files: <c>&lt;state&gt;/logs/games/&lt;gameId&gt;/&lt;timestamp&gt;.log</c>.
+/// The game's stdout/stderr is appended
 /// to the same file by the platform launcher.
 /// </summary>
 public sealed partial class LaunchLogStore(IAppPaths paths, TimeProvider timeProvider)

@@ -4,8 +4,8 @@ using Vintner.Core.Localization;
 namespace Vintner.Core.Launching;
 
 /// <summary>
-/// Builds a <see cref="LaunchPlan"/> from a game, a profile and the global settings
-/// (docs/modules/05-launch-and-tracking.md §2). Pure: no processes are started here.
+/// Builds a <see cref="LaunchPlan"/> from a game, a profile and the global settings.
+/// Pure: no processes are started here.
 /// </summary>
 public static class LaunchPlanBuilder
 {
@@ -104,8 +104,7 @@ public static class LaunchPlanBuilder
         {
             command = [.. BaseCommand(executable, isWindows), .. profileArguments, .. extraArguments];
 
-            // Windows has no per-process locale: Locale Emulator starts the game with one
-            // (docs/modules/03-prefix.md §7.2).
+            // Windows has no per-process locale: Locale Emulator starts the game with one.
             if (isWindows && effective.Locale is not null)
             {
                 if (localeEmulator is not null && fileExists(localeEmulator))
@@ -203,7 +202,7 @@ public static class LaunchPlanBuilder
 
     /// <summary>
     /// Steam games are started by Steam with its own runner, prefix and launch options; Vintner
-    /// only sends the <c>steam://rungameid</c> request (docs/modules/07-steam.md §4).
+    /// only sends the <c>steam://rungameid</c> request.
     /// </summary>
     private static LaunchPlan BuildSteam(Game game, LaunchProfile profile, IReadOnlyList<string>? steamCommand, Func<string, bool> directoryExists)
     {

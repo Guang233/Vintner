@@ -1,5 +1,5 @@
 <!--
-    Play time dashboard (Figma "Stats v2", docs/modules/08-playtime.md §4). The title row carries
+    Play time dashboard (Figma "Stats v2"). The title row carries
     the range as a segmented island, like the library's toolbar. Below it four figure tiles, then
     two columns of islands (trend, hours and status on the left; ranking and tags on the right)
     and the last year across the width. Every island is one level: nothing is filled inside it.

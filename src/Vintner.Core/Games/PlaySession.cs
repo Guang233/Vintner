@@ -1,6 +1,6 @@
 namespace Vintner.Core.Games;
 
-/// <summary>One play session, the smallest unit of play time (docs/modules/08-playtime.md).</summary>
+/// <summary>One play session, the smallest unit of play time.</summary>
 public sealed class PlaySession
 {
     public Guid Id { get; set; } = Guid.NewGuid();

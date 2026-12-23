@@ -62,7 +62,7 @@ internal static class AppHost
                 : null);
 
     /// <summary>
-    /// Daily application log, kept for 14 days, with credentials masked (docs/02-architecture.md §6.2).
+    /// Daily application log, kept for 14 days, with credentials masked.
     /// </summary>
     public static void ConfigureLogging(IAppPaths paths)
     {
@@ -150,7 +150,7 @@ internal static class AppHost
 
     /// <summary>
     /// Keeps Steam play time current after Steam games launched from Vintner, and re-scans
-    /// Steam in the background when enabled (docs/modules/07-steam.md §3.3).
+    /// Steam in the background when enabled.
     /// </summary>
     public static void StartSteam(IServiceProvider services)
     {

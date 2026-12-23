@@ -513,7 +513,7 @@
                 <!-- Launch settings -->
                 <TabItem Header="{loc:Loc Detail.Tab.Settings}" IsVisible="{Binding HasLaunchSettings}">
                     <StackPanel>
-                    <!-- Windows: Japanese locale through Locale Emulator (docs/modules/03-prefix.md §7.2) -->
+                    <!-- Windows: Japanese locale through Locale Emulator -->
                     <controls:Island Margin="0,12,0,0" IsVisible="{Binding ShowLocaleEmulator}">
                         <Grid ColumnDefinitions="*,Auto">
                             <StackPanel VerticalAlignment="Center">
@@ -608,7 +608,7 @@
                     <ContentControl Content="{Binding Saves}" />
                 </TabItem>
 
-                <!-- Logs: one file per launch, with the diagnosis (docs/modules/05-launch-and-tracking.md §7) -->
+                <!-- Logs: one file per launch, with the diagnosis -->
                 <TabItem Header="{loc:Loc Detail.Tab.Logs}">
                     <Grid ColumnDefinitions="220,24,*" Margin="0,12,0,0">
                         <StackPanel Spacing="8">

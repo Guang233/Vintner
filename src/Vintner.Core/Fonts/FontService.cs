@@ -7,7 +7,7 @@ namespace Vintner.Core.Fonts;
 /// <summary>A font chosen for a Wine font replacement: the file and the face's family name.</summary>
 public sealed record FontChoice(string Path, string Family);
 
-/// <summary>The fonts used by the Galgame templates (docs/modules/03-prefix.md §6).</summary>
+/// <summary>The fonts used by the Galgame templates.</summary>
 public sealed record FontChoices(FontChoice? JapaneseSans, FontChoice? JapaneseSerif, FontChoice? Chinese);
 
 /// <summary>Where system fonts live on this platform.</summary>

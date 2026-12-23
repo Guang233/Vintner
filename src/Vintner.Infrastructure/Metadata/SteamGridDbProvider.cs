@@ -4,7 +4,7 @@ using Vintner.Core.Metadata;
 
 namespace Vintner.Infrastructure.Metadata;
 
-/// <summary>SteamGridDB artwork (docs/modules/06-metadata.md §2.5). Needs the user's own API key.</summary>
+/// <summary>SteamGridDB artwork. Needs the user's own API key.</summary>
 internal sealed class SteamGridDbProvider(MetadataHttp http, ICredentialStore credentials) : IArtworkProvider
 {
     private const string Api = "https://www.steamgriddb.com/api/v2/";

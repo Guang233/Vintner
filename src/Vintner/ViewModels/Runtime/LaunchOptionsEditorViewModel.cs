@@ -7,7 +7,7 @@ using Vintner.Localization;
 
 namespace Vintner.ViewModels.Runtime;
 
-/// <summary>Where the edited options are used: which options apply (docs/modules/05-launch-and-tracking.md §2.3.1).</summary>
+/// <summary>Where the edited options are used: which options apply.</summary>
 public sealed record LaunchOptionTarget(bool WindowsGame, bool Proton)
 {
     /// <summary>The Proton build's name, for the options it ignores.</summary>

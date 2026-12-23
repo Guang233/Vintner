@@ -13,8 +13,8 @@ namespace Vintner.Animation;
 
 /// <summary>
 /// One designed entrance: where an element comes from (offset, scale, opacity), which curve
-/// carries the movement and how long the fade takes. Each place in the app has its own
-/// (docs/06-ui-design.md §6.1); this only describes them, <see cref="Choreo"/> plays them.
+/// carries the movement and how long the fade takes. Each place in the app has its own;
+/// this only describes them, <see cref="Choreo"/> plays them.
 /// </summary>
 /// <param name="Curve">Carries offset and scale; the fade has its own, shorter clock.</param>
 /// <param name="Fade">How long the opacity takes to reach 1.</param>

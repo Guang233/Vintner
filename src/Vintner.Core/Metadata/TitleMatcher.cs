@@ -5,7 +5,7 @@ using System.Text.RegularExpressions;
 namespace Vintner.Core.Metadata;
 
 /// <summary>
-/// Name normalization, similarity and candidate scoring (docs/modules/06-metadata.md §4–5).
+/// Name normalization, similarity and candidate scoring.
 /// CJK titles are compared as-is (no romanization) against every title and alias of a candidate.
 /// </summary>
 public static partial class TitleMatcher
@@ -141,8 +141,8 @@ public static partial class TitleMatcher
     }
 
     /// <summary>
-    /// The candidate to adopt automatically, or null when the user should decide
-    /// (docs/modules/06-metadata.md §5). Providers are tried in <paramref name="providerOrder"/>;
+    /// The candidate to adopt automatically, or null when the user should decide.
+    /// Providers are tried in <paramref name="providerOrder"/>;
     /// within one provider the best candidate must be exact (and the only exact one) or lead the
     /// second by <see cref="AutoAdoptLead"/>. Matches from different providers support each other.
     /// </summary>

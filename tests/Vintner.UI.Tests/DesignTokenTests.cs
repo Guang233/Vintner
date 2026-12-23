@@ -105,7 +105,7 @@ public sealed class DesignTokenTests
     [Fact]
     public void Spring_parameters_match_the_figma_prototype()
     {
-        // Figma shows stiffness and damping for mass 1 (docs/06-ui-design.md §6).
+        // Figma shows stiffness and damping for mass 1.
         Assert.Equal(438.6, Springs.Snappy.Stiffness, 0.1);
         Assert.Equal(36.0, Springs.Snappy.Damping, 0.1);
         Assert.Equal(195.0, Springs.Smooth.Stiffness, 0.1);

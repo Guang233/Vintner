@@ -3,7 +3,7 @@ using Vintner.Core.Metadata;
 
 namespace Vintner.Core.Games;
 
-/// <summary>A library entry (docs/03-data-model.md §2.1).</summary>
+/// <summary>A library entry.</summary>
 public sealed class Game
 {
     public Guid Id { get; set; } = Guid.NewGuid();
@@ -28,7 +28,7 @@ public sealed class Game
 
     public List<string> Tags { get; set; } = [];
 
-    /// <summary>Fields the user edited; metadata refreshes never overwrite them (docs/03-data-model.md §4).</summary>
+    /// <summary>Fields the user edited; metadata refreshes never overwrite them.</summary>
     public List<string> LockedFields { get; set; } = [];
 
     public MetadataStatus MetadataStatus { get; set; }
@@ -73,7 +73,7 @@ public sealed class Game
 
     public DateTimeOffset? SteamLastPlayedAt { get; set; }
 
-    /// <summary>Play time source for Steam games (docs/modules/08-playtime.md §3).</summary>
+    /// <summary>Play time source for Steam games.</summary>
     public PlaytimeMode PlaytimeMode { get; set; }
 
     /// <summary>Wine/Proton prefix of a translated game; created on first use.</summary>

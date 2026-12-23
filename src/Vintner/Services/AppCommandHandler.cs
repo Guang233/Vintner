@@ -6,7 +6,7 @@ using Vintner.ViewModels.Library;
 
 namespace Vintner.Services;
 
-/// <summary>Runs command-line requests (docs/modules/01-library.md §5.1) on the UI thread.</summary>
+/// <summary>Runs command-line requests on the UI thread.</summary>
 public sealed class AppCommandHandler(LibraryService library, GameActions actions, UiShell shell, BackgroundMode background)
 {
     public Task HandleAsync(AppCommand command) =>

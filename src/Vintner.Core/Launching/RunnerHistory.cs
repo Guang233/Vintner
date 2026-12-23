@@ -30,8 +30,7 @@ public sealed record RunnerSession(string RunnerId, string RunnerName, string Bu
 }
 
 /// <summary>
-/// Which runner a game last ran well with, read from its launch logs
-/// (docs/modules/05-launch-and-tracking.md §7).
+/// Which runner a game last ran well with, read from its launch logs.
 /// </summary>
 public static partial class RunnerHistory
 {

@@ -15,8 +15,8 @@ public sealed record RunnerUpdate(RunnerSource Source, ReleaseInfo Release, stri
 }
 
 /// <summary>
-/// Compares the installed runners and components with the newest releases of their projects
-/// (docs/modules/02-runners.md §5.1). It only reports: installing is the user's choice.
+/// Compares the installed runners and components with the newest releases of their projects.
+/// It only reports: installing is the user's choice.
 /// </summary>
 public sealed partial class RunnerUpdateService : IDisposable
 {

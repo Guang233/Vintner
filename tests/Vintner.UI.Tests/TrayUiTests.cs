@@ -13,7 +13,7 @@ using Vintner.Views;
 
 namespace Vintner.UI.Tests;
 
-/// <summary>The tray and running in the background (docs/06-ui-design.md §4.11).</summary>
+/// <summary>The tray and running in the background.</summary>
 public sealed class TrayUiTests
 {
     private static async Task<(AppFixture App, MainWindow Window, BackgroundMode Background)> StartAsync(bool tray = true, bool asked = true)

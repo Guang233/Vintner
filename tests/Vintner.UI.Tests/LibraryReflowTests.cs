@@ -10,7 +10,7 @@ using Vintner.Views.Library;
 
 namespace Vintner.UI.Tests;
 
-/// <summary>The covers glide to their new places when another number of them fits in a row (docs/06-ui-design.md §6.1).</summary>
+/// <summary>The covers glide to their new places when another number of them fits in a row.</summary>
 public sealed class LibraryReflowTests
 {
     [Theory]

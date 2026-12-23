@@ -3,7 +3,7 @@ using Microsoft.Win32;
 
 namespace Vintner.Platform.Windows;
 
-/// <summary>Finds the Steam installation on Windows (docs/modules/07-steam.md §1.2).</summary>
+/// <summary>Finds the Steam installation on Windows.</summary>
 [SupportedOSPlatform("windows")]
 internal static class SteamRegistry
 {

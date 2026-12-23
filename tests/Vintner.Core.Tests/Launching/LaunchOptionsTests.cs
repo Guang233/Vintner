@@ -3,7 +3,7 @@ using Vintner.Core.Launching;
 
 namespace Vintner.Core.Tests.Launching;
 
-/// <summary>The launch options line behind the graphical editor (docs/modules/05-launch-and-tracking.md §2.4).</summary>
+/// <summary>The launch options line behind the graphical editor.</summary>
 public sealed class LaunchOptionsTests
 {
     private static string Toggle(string text, string id, string? value)

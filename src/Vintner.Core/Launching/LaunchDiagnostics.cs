@@ -1,7 +1,7 @@
 namespace Vintner.Core.Launching;
 
 /// <summary>
-/// Logging variables for games run through Wine/Proton (docs/modules/05-launch-and-tracking.md §7).
+/// Logging variables for games run through Wine/Proton.
 /// Proton switches all logging off unless these are set (<c>WINEDEBUG=-all</c>); Vintner keeps
 /// Wine's errors and DXVK's device summary in every launch log, and a debug launch adds what
 /// <c>PROTON_LOG=1</c> would, written to the launch log instead of <c>~/steam-*.log</c>.

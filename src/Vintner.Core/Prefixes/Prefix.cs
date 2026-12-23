@@ -3,7 +3,7 @@ using Vintner.Core.Runners;
 
 namespace Vintner.Core.Prefixes;
 
-/// <summary>A Wine/Proton prefix (docs/03-data-model.md §2.5, docs/modules/03-prefix.md).</summary>
+/// <summary>A Wine/Proton prefix.</summary>
 public sealed class Prefix
 {
     public Guid Id { get; set; } = Guid.NewGuid();
@@ -33,7 +33,7 @@ public sealed class Prefix
 
     public DateTimeOffset CreatedAt { get; set; }
 
-    /// <summary>Id of the last template applied (docs/modules/03-prefix.md §4), or null.</summary>
+    /// <summary>Id of the last template applied, or null.</summary>
     public string? TemplateId { get; set; }
 
     /// <summary>Font files Vintner copied into <c>windows/Fonts</c>.</summary>
@@ -42,7 +42,7 @@ public sealed class Prefix
     /// <summary>Windows font name → replacement family written to the prefix registry.</summary>
     public Dictionary<string, string> FontReplacements { get; set; } = [];
 
-    /// <summary>DXVK and similar copied into a Wine prefix (docs/modules/02-runners.md §8).</summary>
+    /// <summary>DXVK and similar copied into a Wine prefix.</summary>
     public List<PrefixComponent> Components { get; set; } = [];
 
     /// <summary>Prefix-level launch settings (between runner and game).</summary>
@@ -51,7 +51,7 @@ public sealed class Prefix
     public RunnerRef ParsedRunnerRef => Runners.RunnerRef.Parse(RunnerRef);
 }
 
-/// <summary>Locates the actual Wine prefix inside a prefix directory (docs/modules/03-prefix.md §2).</summary>
+/// <summary>Locates the actual Wine prefix inside a prefix directory.</summary>
 public static class PrefixLayout
 {
     /// <summary>The directory containing <c>drive_c</c>, or null when the prefix was never created.</summary>

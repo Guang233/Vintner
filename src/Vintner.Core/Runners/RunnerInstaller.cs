@@ -8,8 +8,7 @@ using Vintner.Core.Tasks;
 namespace Vintner.Core.Runners;
 
 /// <summary>
-/// Downloads, verifies and installs runners and tools as background tasks
-/// (docs/modules/02-runners.md §4, §9; docs/modules/03-prefix.md §5.1).
+/// Downloads, verifies and installs runners and tools as background tasks.
 /// </summary>
 public sealed partial class RunnerInstaller
 {

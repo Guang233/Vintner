@@ -166,8 +166,8 @@ internal sealed class ImagePathGameProcess(Guid sessionId, string installDirecto
 }
 
 /// <summary>
-/// Tracks a game started by Steam through <c>HKCU\Software\Valve\Steam\Apps\&lt;id&gt;\Running</c>
-/// (docs/modules/05-launch-and-tracking.md §5.2); its processes are found by install directory.
+/// Tracks a game started by Steam through <c>HKCU\Software\Valve\Steam\Apps\&lt;id&gt;\Running</c>;
+/// its processes are found by install directory.
 /// </summary>
 [SupportedOSPlatform("windows")]
 internal sealed class SteamGameProcess(Guid sessionId, int appId, string installDirectory) : WindowsGameProcess(sessionId)

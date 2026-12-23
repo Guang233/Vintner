@@ -67,8 +67,8 @@ public sealed record ToolStatus(string Name, ToolOrigin Origin, string? Path)
 }
 
 /// <summary>
-/// Runner discovery, default selection, downloads and tool management
-/// (docs/modules/02-runners.md). Linux only.
+/// Runner discovery, default selection, downloads and tool management.
+/// Linux only.
 /// </summary>
 public sealed partial class RunnerService
 {
@@ -103,7 +103,7 @@ public sealed partial class RunnerService
 
     public IReadOnlyList<Runner> Runners => _runners;
 
-    /// <summary>Downloaded DXVK / VKD3D-Proton / DXVK-NVAPI releases (docs/modules/02-runners.md §8).</summary>
+    /// <summary>Downloaded DXVK / VKD3D-Proton / DXVK-NVAPI releases.</summary>
     public IReadOnlyList<InstalledComponent> Components { get; private set; } = [];
 
     public IReadOnlyList<string> SteamRoots { get; private set; } = [];
@@ -281,7 +281,7 @@ public sealed partial class RunnerService
             Runners = s.Runners with { DefaultRunner = reference.Kind == RunnerRefKind.Default ? null : reference.ToString() },
         });
 
-    /// <summary>Removes leftovers of interrupted installs (docs/modules/02-runners.md §4).</summary>
+    /// <summary>Removes leftovers of interrupted installs.</summary>
     public void CleanupStaleFiles(DateTimeOffset now)
     {
         foreach (var dir in ManagedRoots.SelectMany(root => new[] { Path.Combine(root, "proton"), Path.Combine(root, "wine") }))

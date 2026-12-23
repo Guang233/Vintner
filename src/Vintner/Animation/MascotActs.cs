@@ -63,7 +63,7 @@ public sealed record MascotAct(double Seconds, Func<double, MascotPose, MascotPo
     }
 }
 
-/// <summary>What the mascot does (docs/06-ui-design.md §6.2).</summary>
+/// <summary>What the mascot does.</summary>
 public static class MascotActs
 {
     /// <summary>Jumps up to greet, then waves with its tip, smiling.</summary>

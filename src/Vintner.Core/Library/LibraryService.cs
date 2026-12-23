@@ -31,7 +31,7 @@ public sealed record AddGameRequest
     public IReadOnlyList<string> AdditionalExecutables { get; init; } = [];
 }
 
-/// <summary>Library use cases: add, edit and remove games (docs/modules/01-library.md).</summary>
+/// <summary>Library use cases: add, edit and remove games.</summary>
 public sealed partial class LibraryService(IGameRepository games, TimeProvider timeProvider, ILogger<LibraryService> logger)
 {
     private readonly ILogger<LibraryService> _logger = logger;
@@ -112,7 +112,7 @@ public sealed partial class LibraryService(IGameRepository games, TimeProvider t
         Changed?.Invoke(this, new LibraryChange(LibraryChangeKind.Updated, game.Id, game));
     }
 
-    /// <summary>The game's folder was moved or renamed: everything recorded about the game stays (docs/modules/01-library.md §8).</summary>
+    /// <summary>The game's folder was moved or renamed: everything recorded about the game stays.</summary>
     public async Task RelocateAsync(Guid gameId, string directory, CancellationToken cancellationToken = default)
     {
         if (await games.GetAsync(gameId, cancellationToken).ConfigureAwait(false) is not { } game)
@@ -166,7 +166,7 @@ public sealed partial class LibraryService(IGameRepository games, TimeProvider t
     }
 
     /// <summary>
-    /// Guards against deleting system or home directories (docs/02-architecture.md §9):
+    /// Guards against deleting system or home directories:
     /// the path must be absolute, at least two levels deep, and not a well-known folder.
     /// </summary>
     public static bool IsSafeToDelete(string path)

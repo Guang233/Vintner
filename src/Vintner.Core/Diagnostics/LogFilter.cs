@@ -15,7 +15,7 @@ public enum LogPriority
 }
 
 /// <summary>
-/// Which priorities are written per tag, in logcat's filter syntax (docs/02-architecture.md §6.2):
+/// Which priorities are written per tag, in logcat's filter syntax:
 /// <c>Launching:V Steam:D *:I</c>. Later entries win; <c>*</c> sets the default.
 /// </summary>
 public sealed class LogFilter

@@ -44,7 +44,7 @@ public sealed partial class CandidateRow : ViewModelBase
     private async Task LoadAsync(ImageLoader images) => Thumbnail = await images.LoadAsync(Candidate.ThumbnailUrl, 120);
 }
 
-/// <summary>Manual metadata matching (docs/modules/06-metadata.md §5, "pending" and "not found").</summary>
+/// <summary>Manual metadata matching ("pending" and "not found").</summary>
 public sealed partial class MatchDialogViewModel : ViewModelBase
 {
     private readonly IDialog _dialog;
@@ -152,7 +152,7 @@ public sealed partial class ArtworkRow : ViewModelBase
     private async Task LoadAsync(ImageLoader images, int width) => Thumbnail = await images.LoadAsync(Media.ThumbnailUrl ?? Media.Display, width);
 }
 
-/// <summary>Cover / background / logo picker (FR-META-06).</summary>
+/// <summary>Cover / background / logo picker.</summary>
 public sealed partial class ArtworkDialogViewModel : ViewModelBase
 {
     private readonly IDialog _dialog;

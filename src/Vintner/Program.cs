@@ -35,7 +35,7 @@ internal static class Program
         paths.EnsureCreated();
         AppHost.ConfigureLogging(paths);
 
-        // Single instance (docs/modules/01-library.md §5.1): hand the command line to a running Vintner.
+        // Single instance: hand the command line to a running Vintner.
         var command = AppCommand.Parse(args);
         var channel = AppCommand.ChannelName(paths);
         if (SingleInstance.TryForward(channel, command, TimeSpan.FromMilliseconds(400)))
@@ -80,7 +80,7 @@ internal static class Program
             host.Services.GetRequiredService<DatabaseInitializer>().InitializeAsync().GetAwaiter().GetResult();
             host.StartAsync().GetAwaiter().GetResult();
 
-            // Close or re-attach sessions left running by a previous instance (FR-PT-02).
+            // Close or re-attach sessions left running by a previous instance.
             host.Services.GetRequiredService<GameSessionService>().RecoverAsync().GetAwaiter().GetResult();
 
             var language = UiLanguage.ResolveSetting(settings.Current.Language, () => SystemLanguages.Preferences);
@@ -132,7 +132,7 @@ internal static class Program
         }
     }
 
-    /// <summary>Writes a crash report with the recent log (docs/02-architecture.md §6.2).</summary>
+    /// <summary>Writes a crash report with the recent log.</summary>
     internal static void Crash(IAppPaths paths, Exception exception, string origin)
     {
         var report = CrashReports.Write(paths, exception, origin, AppHost.Logs?.Recent() ?? []);

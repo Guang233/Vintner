@@ -7,7 +7,7 @@ using Vintner.Core.Metadata;
 namespace Vintner.Infrastructure.Metadata;
 
 /// <summary>
-/// Steam store (undocumented storesearch/appdetails endpoints; docs/modules/06-metadata.md §2.3).
+/// Steam store (undocumented storesearch/appdetails endpoints).
 /// Library artwork comes from the Steam CDN by AppID.
 /// </summary>
 internal sealed partial class SteamStoreProvider(MetadataHttp http, MetadataOptions options) : IMetadataProvider

@@ -1,8 +1,8 @@
 namespace Vintner.Core.Saves;
 
 /// <summary>
-/// Finds where a game saves by looking at what changed while it ran
-/// (docs/modules/10-saves.md §2). Works for games no database knows.
+/// Finds where a game saves by looking at what changed while it ran.
+/// Works for games no database knows.
 /// </summary>
 public static class SaveScanner
 {

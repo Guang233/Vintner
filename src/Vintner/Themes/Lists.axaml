@@ -1,5 +1,5 @@
 <!--
-    Lists (Figma "List Row", "Segmented Control", "Chip"; docs/06-ui-design.md §2.1, §5).
+    Lists (Figma "List Row", "Segmented Control", "Chip").
     No separators. Rows get a neutral fill on hover; the selected row sits on the selection drop
     (Controls/SelectionDrop), which flows between rows instead of each row fading on its own.
 

@@ -16,7 +16,7 @@ public sealed record RunnerLaunchContext
     /// <summary>Steam root for <c>STEAM_COMPAT_CLIENT_INSTALL_PATH</c> (direct Proton only).</summary>
     public string? SteamRoot { get; init; }
 
-    /// <summary>umu-database id used to apply protonfixes (docs/modules/02-runners.md §7.1).</summary>
+    /// <summary>umu-database id used to apply protonfixes.</summary>
     public string UmuGameId { get; init; } = "umu-default";
 
     /// <summary>Runner-level launch settings.</summary>
@@ -28,7 +28,7 @@ public sealed record RunnerLaunchContext
     public bool UsesUmu => Runner.Type == RunnerType.Proton && UmuPath is not null;
 }
 
-/// <summary>Builds runner command lines and environments (docs/modules/02-runners.md §7).</summary>
+/// <summary>Builds runner command lines and environments.</summary>
 public static class RunnerCommand
 {
     /// <summary>Command and environment to run <paramref name="program"/> inside the prefix.</summary>
@@ -47,7 +47,7 @@ public static class RunnerCommand
         return (command, env);
     }
 
-    /// <summary>Command and environment to install winetricks verbs (docs/modules/03-prefix.md §5.2).</summary>
+    /// <summary>Command and environment to install winetricks verbs.</summary>
     public static (List<string> Command, Dictionary<string, string> Environment) Winetricks(
         RunnerLaunchContext context, string? winetricks, IEnumerable<string> verbs)
     {
@@ -132,7 +132,7 @@ public static class RunnerCommand
                     env["WINESERVER"] = server;
                 }
 
-                // DXVK only loads nvapi64.dll when asked to (docs/modules/02-runners.md §8).
+                // DXVK only loads nvapi64.dll when asked to.
                 if (context.Prefix.Components.Any(c => c.Kind == ComponentKind.DxvkNvapi))
                 {
                     env["DXVK_ENABLE_NVAPI"] = "1";

@@ -53,7 +53,7 @@ public sealed record LaunchPlan
 
     /// <summary>
     /// Set for Steam games: <see cref="Command"/> only asks Steam to start the app and the
-    /// game is tracked through Steam (docs/modules/05-launch-and-tracking.md §5).
+    /// game is tracked through Steam.
     /// </summary>
     public int? SteamAppId { get; init; }
 }

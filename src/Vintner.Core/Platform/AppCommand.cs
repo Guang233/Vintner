@@ -16,7 +16,7 @@ public enum AppCommandKind
 }
 
 /// <summary>
-/// A command-line request (docs/modules/01-library.md §5.1): <c>vintner</c>,
+/// A command-line request: <c>vintner</c>,
 /// <c>vintner launch &lt;game&gt;</c>, <c>vintner open &lt;game&gt;</c>, <c>--minimized</c>.
 /// A game is its id or its title.
 /// </summary>

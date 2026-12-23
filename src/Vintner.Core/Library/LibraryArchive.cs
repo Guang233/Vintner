@@ -13,7 +13,7 @@ public enum ImportConflict
 /// <summary>Replaces the start of paths, e.g. <c>/home/old/Games</c> → <c>/mnt/games</c>.</summary>
 public sealed record PathMapping(string From, string To);
 
-/// <summary><c>manifest.json</c> of an export (docs/03-data-model.md §6).</summary>
+/// <summary><c>manifest.json</c> of an export.</summary>
 public sealed record ArchiveManifest
 {
     public const string FormatName = "vintner-export";
@@ -65,7 +65,7 @@ public sealed record ImportOptions
 
 public sealed record ImportResult(int Added, int Replaced, int Skipped, int Sessions, int Collections);
 
-/// <summary>Backup and migration of the library (FR-LIB-11, docs/modules/01-library.md §7).</summary>
+/// <summary>Backup and migration of the library.</summary>
 public interface ILibraryArchive
 {
     /// <summary>Writes <c>vintner-export.zip</c>: games, sessions, collections, metadata links, Steam snapshots, settings and media.</summary>

@@ -3,7 +3,7 @@ using Vintner.Core.Launching;
 
 namespace Vintner.Core.Library;
 
-/// <summary>Follows a game whose folder was moved or renamed outside Vintner (docs/modules/01-library.md §8).</summary>
+/// <summary>Follows a game whose folder was moved or renamed outside Vintner.</summary>
 public static class GameFolder
 {
     private const int MaxFolders = 5000;

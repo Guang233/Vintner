@@ -33,7 +33,7 @@ public sealed class InstallCandidateRow(InstallCandidate candidate)
     public string SourceText => Localizer.Instance["Install.Source." + Candidate.Source];
 }
 
-/// <summary>Runs an installer and adds the installed game (docs/modules/04-installation.md §3).</summary>
+/// <summary>Runs an installer and adds the installed game.</summary>
 public sealed partial class InstallDialogViewModel : ViewModelBase
 {
     private static readonly Guid NewPrefix = Guid.Empty;
@@ -295,7 +295,7 @@ public sealed class EncodingOption(EncodingCandidate candidate)
     public override string ToString() => Label;
 }
 
-/// <summary>Extracts a game archive with the right file name encoding (docs/modules/04-installation.md §4).</summary>
+/// <summary>Extracts a game archive with the right file name encoding.</summary>
 public sealed partial class ArchiveDialogViewModel : ViewModelBase
 {
     private readonly IDialog _dialog;

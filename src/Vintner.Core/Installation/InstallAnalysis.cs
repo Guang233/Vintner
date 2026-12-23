@@ -2,7 +2,7 @@ using Vintner.Core.Detection;
 
 namespace Vintner.Core.Installation;
 
-/// <summary>Where installed programs leave traces (docs/modules/04-installation.md §3.1).</summary>
+/// <summary>Where installed programs leave traces.</summary>
 /// <param name="Shortcuts">Host paths of <c>.lnk</c> files on desktops and in start menus.</param>
 /// <param name="Uninstall">Uninstall registry entries by key.</param>
 /// <param name="Directories">Host paths of top-level install directories (<c>Program Files</c> children etc.).</param>

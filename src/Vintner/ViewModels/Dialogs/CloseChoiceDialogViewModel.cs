@@ -5,7 +5,7 @@ namespace Vintner.ViewModels.Dialogs;
 
 /// <summary>
 /// The first time the window is closed while it would stay in the tray: says so, and lets the
-/// user decide what closing does from now on (docs/06-ui-design.md §4.11).
+/// user decide what closing does from now on.
 /// </summary>
 public sealed partial class CloseChoiceDialogViewModel(IDialog dialog, Func<bool, Task> choose) : ViewModelBase
 {

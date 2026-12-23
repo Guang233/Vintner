@@ -5,7 +5,7 @@ using Vintner.Core.Installation;
 namespace Vintner.Core.Launching;
 
 /// <summary>
-/// Log and crash files a game writes itself (docs/modules/05-launch-and-tracking.md §7): many
+/// Log and crash files a game writes itself: many
 /// engines keep their call stacks there rather than printing them, e.g. Ren'Py's
 /// <c>traceback.txt</c>/<c>errors.txt</c>, Unity's <c>Player.log</c> (in <c>AppData/LocalLow</c>)
 /// and crash dumps. After a session, files changed during it are listed in the launch log with

@@ -10,7 +10,7 @@ using Vintner.Infrastructure.Settings;
 
 namespace Vintner.Infrastructure.Tests.Net;
 
-/// <summary>Vintner's requests and tools go through the user's proxy (FR-GEN-04).</summary>
+/// <summary>Vintner's requests and tools go through the user's proxy.</summary>
 public sealed class ProxyTests : IDisposable
 {
     private readonly TempDirectory _temp = new();

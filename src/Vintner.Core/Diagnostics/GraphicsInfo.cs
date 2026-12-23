@@ -4,7 +4,7 @@ using System.Text.RegularExpressions;
 namespace Vintner.Core.Diagnostics;
 
 /// <summary>
-/// Graphics facts for launch logs (docs/modules/05-launch-and-tracking.md §7): GPUs with their
+/// Graphics facts for launch logs: GPUs with their
 /// kernel drivers, the NVIDIA driver version, installed Vulkan drivers and the kernel. Read from
 /// <c>/sys</c> and <c>/proc</c>, no external tools.
 /// </summary>

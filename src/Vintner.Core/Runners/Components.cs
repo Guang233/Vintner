@@ -3,7 +3,7 @@ using System.Text.Json.Serialization;
 
 namespace Vintner.Core.Runners;
 
-/// <summary>Graphics components installed into Wine prefixes (docs/modules/02-runners.md §8).</summary>
+/// <summary>Graphics components installed into Wine prefixes.</summary>
 [JsonConverter(typeof(JsonStringEnumConverter<ComponentKind>))]
 public enum ComponentKind
 {

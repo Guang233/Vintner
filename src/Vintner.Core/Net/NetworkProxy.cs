@@ -12,7 +12,7 @@ public enum ProxyMode
     Custom,
 }
 
-/// <summary>The user's proxy (FR-GEN-04), for Vintner's own requests and for the tools that download things.</summary>
+/// <summary>The user's proxy, for Vintner's own requests and for the tools that download things.</summary>
 public static class NetworkProxy
 {
     private static readonly string[] Schemes = ["http", "https", "socks4", "socks4a", "socks5"];

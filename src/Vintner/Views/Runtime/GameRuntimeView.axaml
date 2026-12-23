@@ -170,7 +170,7 @@
             </controls:Island>
         </StackPanel>
 
-        <!-- Locale and launch options (all games on Linux, docs/modules/05-launch-and-tracking.md §2.3.1) -->
+        <!-- Locale and launch options (all games on Linux) -->
         <controls:Island controls:SplitPanel.IsSide="True" VerticalAlignment="Top">
             <StackPanel>
                 <Grid ColumnDefinitions="*,Auto">

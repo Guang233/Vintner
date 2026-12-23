@@ -8,7 +8,7 @@ using Vintner.Services.Shell;
 
 namespace Vintner.ViewModels.Dialogs;
 
-/// <summary>Adds a play session by hand or corrects a recorded one (FR-PT-03).</summary>
+/// <summary>Adds a play session by hand or corrects a recorded one.</summary>
 public sealed partial class SessionDialogViewModel : ViewModelBase
 {
     private const int MaxHours = 9999;

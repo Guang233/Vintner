@@ -16,7 +16,7 @@ using Vintner.ViewModels;
 namespace Vintner.UI.Tests;
 
 /// <summary>
-/// The designed entrances (docs/06-ui-design.md §6.1) start where they should, come to rest and
+/// The designed entrances start where they should, come to rest and
 /// hand the element back to its styles. Entrances stay instant for every other test (so their
 /// screenshots show finished layouts); these switch them on for their own window only.
 /// </summary>

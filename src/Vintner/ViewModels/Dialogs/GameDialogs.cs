@@ -9,7 +9,7 @@ using Vintner.Services.Shell;
 
 namespace Vintner.ViewModels.Dialogs;
 
-/// <summary>Confirmation shown when adding a game needs user input (docs/06-ui-design.md §4.6).</summary>
+/// <summary>Confirmation shown when adding a game needs user input.</summary>
 public sealed partial class AddGameDialogViewModel : ViewModelBase
 {
     private readonly IDialog _dialog;
@@ -134,7 +134,7 @@ public sealed partial class RemoveGameDialogViewModel(IDialog dialog, Game game,
     private void Cancel() => dialog.Dismiss();
 }
 
-/// <summary>Shows the final command and environment without launching (FR-CFG-06).</summary>
+/// <summary>Shows the final command and environment without launching.</summary>
 public sealed partial class LaunchPreviewDialogViewModel(IDialog dialog, LaunchPlan plan) : ViewModelBase
 {
     public string Command { get; } = ShellWords.Join(plan.Command);

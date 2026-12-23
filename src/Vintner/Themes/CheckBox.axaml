@@ -1,6 +1,6 @@
 <!--
     Check box and radio button. Not in the Figma library; drawn in the same language as the
-    toggle (docs/06-ui-design.md §2.1): one fill and no stroke. Off is the control-off fill,
+    toggle: one fill and no stroke. Off is the control-off fill,
     on is solid accent with a white mark that pops in on the bouncy spring.
 -->
 <ResourceDictionary xmlns="https://github.com/avaloniaui"

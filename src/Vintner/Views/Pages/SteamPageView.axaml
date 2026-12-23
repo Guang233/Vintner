@@ -1,5 +1,5 @@
 <!--
-    Steam (Figma "Steam v2", docs/06-ui-design.md §4.8). The title row carries the count of
+    Steam (Figma "Steam v2"). The title row carries the count of
     installed games and a toolbar island (search, library, more, sync). Below it the section and
     the import filter as segmented islands, then one island listing the apps: tap a row to tick
     it. A floating bar at the bottom imports what is ticked, or everything not imported yet.

@@ -14,7 +14,7 @@ using Vintner.Views;
 
 namespace Vintner.UI.Tests;
 
-/// <summary>The mascot's performances (docs/06-ui-design.md §6.2).</summary>
+/// <summary>The mascot's performances.</summary>
 public sealed class MascotTests
 {
     private static readonly (string Name, MascotMood Mood, MascotAct Act)[] Acts =

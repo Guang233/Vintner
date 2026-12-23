@@ -10,7 +10,7 @@ public sealed record EncodingCandidate(string Name, double Score, IReadOnlyList<
 
 /// <summary>
 /// Guesses the code page of zip file names stored without the UTF-8 flag — usually Shift-JIS
-/// for Japanese releases or GBK for Chinese ones (docs/modules/04-installation.md §4.1).
+/// for Japanese releases or GBK for Chinese ones.
 /// Scores are based on how many double-byte characters fall into the most common ranges of
 /// each code page.
 /// </summary>

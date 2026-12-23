@@ -2,7 +2,7 @@ using Vintner.Core.Games;
 
 namespace Vintner.Core.Steam;
 
-/// <summary>Steam's play time for one app and account at one point in time (docs/03-data-model.md §2.9).</summary>
+/// <summary>Steam's play time for one app and account at one point in time.</summary>
 public sealed class SteamPlaytimeSnapshot
 {
     public Guid Id { get; set; } = Guid.NewGuid();
@@ -39,7 +39,7 @@ public sealed record PlaytimeSummary(PlaytimeMode Mode, long VintnerSeconds, lon
     public bool ShowsBoth => Mode == PlaytimeMode.Both && SteamSeconds is not null;
 }
 
-/// <summary>Play time rules (docs/modules/08-playtime.md §3, docs/modules/07-steam.md §5.2).</summary>
+/// <summary>Play time rules.</summary>
 public static class SteamPlaytimeRules
 {
     /// <summary>Steam stores minutes, so smaller differences are rounding.</summary>

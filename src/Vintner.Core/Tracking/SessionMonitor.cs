@@ -26,7 +26,7 @@ public sealed class TrackingOptions
     /// </summary>
     public TimeSpan SteamLaunchTimeout { get; set; } = TimeSpan.FromHours(1);
 
-    /// <summary>How often a running session is persisted (NFR-REL-02).</summary>
+    /// <summary>How often a running session is persisted.</summary>
     public TimeSpan HeartbeatInterval { get; set; } = TimeSpan.FromSeconds(60);
 
     /// <summary>A gap between two samples longer than this is treated as system suspend.</summary>
@@ -60,7 +60,7 @@ public enum MonitorEndReason
 
 /// <summary>
 /// Pure state machine deciding when a session starts and ends from periodic process
-/// samples (docs/modules/05-launch-and-tracking.md §3.3, docs/modules/08-playtime.md §1.3).
+/// samples.
 /// </summary>
 public sealed class SessionMonitor
 {

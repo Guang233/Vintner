@@ -14,7 +14,7 @@ using Vintner.ViewModels.Dialogs;
 namespace Vintner.Services;
 
 /// <summary>
-/// Running in the background (docs/06-ui-design.md §4.11): closing the main window hides it and
+/// Running in the background: closing the main window hides it and
 /// keeps Vintner in the tray, tracking play time and finishing downloads, as long as the desktop
 /// has a tray and the user wants it. Otherwise closing quits; quitting while games run or tasks
 /// work asks first, from the window as much as from the tray.

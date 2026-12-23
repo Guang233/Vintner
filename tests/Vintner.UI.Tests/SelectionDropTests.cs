@@ -11,7 +11,7 @@ namespace Vintner.UI.Tests;
 
 /// <summary>
 /// How the selection drop moves in the sidebar, where settings sits in a group of its own at the
-/// bottom (docs/06-ui-design.md §6.1): it flows within a group and is handed over between groups.
+/// bottom: it flows within a group and is handed over between groups.
 /// </summary>
 public sealed class SelectionDropTests
 {

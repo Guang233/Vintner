@@ -1,5 +1,5 @@
 <!--
-    First-run wizard (Figma "Onboarding", docs/06-ui-design.md §4.12). The brand at the top left,
+    First-run wizard (Figma "Onboarding"). The brand at the top left,
     one card in the middle: step dots (the current step is a pill), a title, a sentence, the
     step's content, then "skip" on the left and "back" and "continue" on the right. The card is
     a dialog-weight island; nothing inside it has a fill of its own.

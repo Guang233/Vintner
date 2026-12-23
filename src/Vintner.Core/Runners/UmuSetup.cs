@@ -8,8 +8,8 @@ using Vintner.Core.Tasks;
 namespace Vintner.Core.Runners;
 
 /// <summary>
-/// Gets umu and its Steam Linux Runtime ready before the first Proton launch
-/// (docs/modules/02-runners.md §7.1). Without it Proton runs on the host: no container libraries,
+/// Gets umu and its Steam Linux Runtime ready before the first Proton launch.
+/// Without it Proton runs on the host: no container libraries,
 /// and a locale the system has not generated (often <c>ja_JP.UTF-8</c>) makes Japanese text
 /// mojibake; inside the runtime pressure-vessel generates it. The runtime is about 800 MB, so
 /// it is fetched as a visible background task rather than during the game's start.

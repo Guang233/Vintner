@@ -70,7 +70,7 @@ public sealed class WineWave : Control
 }
 
 /// <summary>
-/// The top of the about page: the mascot floats on wine (docs/06-ui-design.md §4.10). Rolls
+/// The top of the about page: the mascot floats on wine. Rolls
 /// while it is shown in the active window; a click on the mascot makes waves. Still with
 /// reduced motion.
 /// </summary>

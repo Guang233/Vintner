@@ -10,7 +10,7 @@ namespace Vintner.Infrastructure.Metadata;
 
 /// <summary>
 /// HTTP for metadata providers: per-provider throttling, retry on 429/5xx and an on-disk
-/// response cache (docs/modules/06-metadata.md §8).
+/// response cache.
 /// </summary>
 internal sealed class MetadataHttp
 {

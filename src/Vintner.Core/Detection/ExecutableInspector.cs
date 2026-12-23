@@ -44,7 +44,7 @@ public sealed record ExecutableInfo(ExecutableKind Kind, bool? Is64Bit = null, P
 }
 
 /// <summary>
-/// Identifies executables by content rather than extension (docs/modules/01-library.md §2.2).
+/// Identifies executables by content rather than extension.
 /// </summary>
 public static class ExecutableInspector
 {

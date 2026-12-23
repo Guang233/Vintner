@@ -37,7 +37,7 @@ public interface IGameProcessHost
     Task<IGameProcess> StartAsync(GameProcessStartInfo startInfo, CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// Finds a launch that is still running after Vintner restarted (FR-PT-02), or null.
+    /// Finds a launch that is still running after Vintner restarted, or null.
     /// </summary>
     /// <param name="sessionId">The session whose processes to find.</param>
     /// <param name="trackingMethod">The method recorded when the session started.</param>

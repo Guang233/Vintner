@@ -71,7 +71,7 @@ public sealed record LauncherCommand(string Executable, IReadOnlyList<string> Ar
 }
 
 /// <summary>
-/// Desktop shortcuts that launch a game through Vintner (docs/modules/01-library.md §5.2), so
+/// Desktop shortcuts that launch a game through Vintner, so
 /// launch settings apply and play time is recorded.
 /// </summary>
 public sealed partial class DesktopShortcuts

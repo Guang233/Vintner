@@ -87,7 +87,7 @@ public sealed partial class UiShell(ToastManager toasts, DialogManager dialogs, 
         }
     }
 
-    /// <summary>The application log (docs/02-architecture.md §6.6: errors come with a "view log" entry).</summary>
+    /// <summary>The application log (errors come with a "view log" entry).</summary>
     /// <param name="file">A log file or crash report to open instead of today's log.</param>
     public void ShowLog(string? file = null) =>
         ShowDialog(dialog => new LogViewerDialogViewModel(dialog, paths, this, Bootstrap.AppHost.Logs, file));

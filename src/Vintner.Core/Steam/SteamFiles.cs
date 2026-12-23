@@ -39,7 +39,7 @@ public sealed record SteamPlaytime(int AppId, int Minutes, DateTimeOffset? LastP
 /// <summary>Library images cached by the Steam client (<c>appcache/librarycache</c>).</summary>
 public sealed record SteamLocalArtwork(string? Cover, string? Hero, string? Logo);
 
-/// <summary>Readers for Steam's text files. All read-only; Steam files are never modified (docs/modules/07-steam.md §7).</summary>
+/// <summary>Readers for Steam's text files. All read-only; Steam files are never modified.</summary>
 public static class SteamFiles
 {
     public static IReadOnlyList<SteamAccount> ReadAccounts(string steamRoot)
@@ -120,8 +120,8 @@ public static class SteamFiles
     }
 
     /// <summary>
-    /// Play time per app from <c>UserLocalConfigStore/Software/Valve/Steam/apps</c>
-    /// (docs/modules/07-steam.md §5.1). Returns null when the file is missing or unreadable.
+    /// Play time per app from <c>UserLocalConfigStore/Software/Valve/Steam/apps</c>.
+    /// Returns null when the file is missing or unreadable.
     /// </summary>
     public static IReadOnlyDictionary<int, SteamPlaytime>? ReadPlaytime(string steamRoot, long accountId)
     {

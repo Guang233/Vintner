@@ -1,6 +1,6 @@
 namespace Vintner.Core.Installation;
 
-/// <summary>What was found when opening an archive (docs/modules/04-installation.md §4).</summary>
+/// <summary>What was found when opening an archive.</summary>
 public sealed record ArchiveInspection
 {
     public required string Path { get; init; }

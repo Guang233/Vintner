@@ -7,7 +7,7 @@ using Vintner.Animation;
 namespace Vintner.Controls;
 
 /// <summary>
-/// The selection "drop" of lists, tabs and segmented controls (docs/06-ui-design.md §2.1, §6):
+/// The selection "drop" of lists, tabs and segmented controls:
 /// one tinted shape behind the selected item that flows to the next selection instead of each
 /// item fading on its own. Place it in the template of a <see cref="SelectingItemsControl"/>,
 /// behind the items presenter and in the same panel; it follows the selected container and

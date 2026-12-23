@@ -1,5 +1,5 @@
 <!--
-    Type ramp from the Figma text styles (docs/06-ui-design.md §2.4), as TextBlock classes:
+    Type ramp from the Figma text styles, as TextBlock classes:
     Display, Title1, Title2, Title3, Body (default), BodyStrong, Callout, Caption,
     CaptionStrong, Footnote, Mono; colors Secondary, Tertiary, Accent.
 -->

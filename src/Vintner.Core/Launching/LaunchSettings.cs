@@ -2,7 +2,7 @@ namespace Vintner.Core.Launching;
 
 /// <summary>
 /// Launch configuration for one layer of the inheritance chain
-/// (global → runner → prefix → game → profile, docs/03-data-model.md §3).
+/// (global → runner → prefix → game → profile).
 /// Every member is optional; null means "inherit from the outer layer".
 /// </summary>
 public sealed record LaunchSettings

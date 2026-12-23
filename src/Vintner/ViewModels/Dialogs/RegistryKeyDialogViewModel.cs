@@ -5,7 +5,7 @@ using Vintner.Services.Shell;
 
 namespace Vintner.ViewModels.Dialogs;
 
-/// <summary>Adds a registry key as a save location: one of the prefix's, or typed (docs/modules/10-saves.md §3).</summary>
+/// <summary>Adds a registry key as a save location: one of the prefix's, or typed.</summary>
 public sealed partial class RegistryKeyDialogViewModel(IDialog dialog, IReadOnlyList<string> keys, Func<string, Task> add) : ViewModelBase
 {
     public IReadOnlyList<string> Keys { get; } = keys;

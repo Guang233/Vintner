@@ -3,7 +3,7 @@ using System.Text.RegularExpressions;
 namespace Vintner.Core.Launching;
 
 /// <summary>
-/// Steam-compatible launch options (FR-CFG-04, docs/modules/05-launch-and-tracking.md §2.3):
+/// Steam-compatible launch options:
 /// <c>KEY=VALUE … wrapper … %command% args …</c>. Without <c>%command%</c> the whole
 /// string is treated as extra arguments, matching Steam's behaviour.
 /// </summary>

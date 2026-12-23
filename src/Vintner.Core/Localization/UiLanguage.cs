@@ -3,7 +3,7 @@ using System.Globalization;
 namespace Vintner.Core.Localization;
 
 /// <summary>
-/// UI language selection and resolution (see docs/modules/09-i18n.md §1).
+/// UI language selection and resolution.
 /// </summary>
 public static class UiLanguage
 {
@@ -131,7 +131,7 @@ public static class UiLanguage
         var language = culture.TwoLetterISOLanguageName;
         if (language == "zh")
         {
-            // Fallback chain zh-Hant-TW → zh-Hant → zh (Simplified) → en (docs/modules/09-i18n.md §1).
+            // Fallback chain zh-Hant-TW → zh-Hant → zh (Simplified) → en.
             return IsTraditionalChinese(culture) && Supported.Contains("zh-Hant") ? "zh-Hant" : "zh-Hans";
         }
 

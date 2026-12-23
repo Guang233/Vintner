@@ -1,6 +1,6 @@
 namespace Vintner.Core.Metadata;
 
-/// <summary>Metadata sources (docs/modules/06-metadata.md §2).</summary>
+/// <summary>Metadata sources.</summary>
 public enum MetadataProviderId
 {
     Vndb,
@@ -9,7 +9,7 @@ public enum MetadataProviderId
     SteamGridDb,
 }
 
-/// <summary>Where a game stands in the matching flow (docs/modules/06-metadata.md §5).</summary>
+/// <summary>Where a game stands in the matching flow.</summary>
 public enum MetadataStatus
 {
     /// <summary>Never looked up.</summary>
@@ -63,7 +63,7 @@ public enum MediaKind
     Logo,
 }
 
-/// <summary>A search hit (docs/modules/06-metadata.md §5).</summary>
+/// <summary>A search hit.</summary>
 public sealed record MetadataCandidate
 {
     public required MetadataProviderId Provider { get; init; }
@@ -149,7 +149,7 @@ public sealed record MetadataClues
     public bool IsLikelyVisualNovel { get; init; }
 }
 
-/// <summary>Link between a game and an entry of a provider (docs/03-data-model.md §2.7).</summary>
+/// <summary>Link between a game and an entry of a provider.</summary>
 public sealed class MetadataLink
 {
     public Guid Id { get; set; } = Guid.NewGuid();
@@ -179,7 +179,7 @@ public interface IMetadataLinkRepository
     Task DeleteForGameAsync(Guid gameId, CancellationToken cancellationToken = default);
 }
 
-/// <summary>A source of game information (docs/modules/06-metadata.md §2).</summary>
+/// <summary>A source of game information.</summary>
 public interface IMetadataProvider
 {
     MetadataProviderId Id { get; }
@@ -204,7 +204,7 @@ public interface IArtworkProvider
     Task<IReadOnlyList<MediaRef>> GetArtworkAsync(MediaKind kind, int? steamAppId, string title, CancellationToken cancellationToken = default);
 }
 
-/// <summary>Secrets entered by the user (API keys, tokens). Vintner ships none (constraint C-2).</summary>
+/// <summary>Secrets entered by the user (API keys, tokens). Vintner ships none.</summary>
 public interface ICredentialStore
 {
     /// <summary>Cached value, or null. Call <see cref="LoadAsync"/> once at startup.</summary>

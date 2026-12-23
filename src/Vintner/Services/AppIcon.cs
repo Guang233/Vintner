@@ -6,7 +6,7 @@ namespace Vintner.Services;
 
 /// <summary>
 /// Vintner's icon: a drop of wine with two eyes, drawn rather than shipped as an image. The files
-/// in <c>packaging</c> show the same shapes (docs/06-ui-design.md §2). It is deliberately no glass,
+/// in <c>packaging</c> show the same shapes. It is deliberately no glass,
 /// which would be taken for Wine.
 /// </summary>
 internal static class AppIcon

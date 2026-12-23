@@ -1,5 +1,5 @@
 <!--
-    Buttons (Figma "Button" and "Icon Button", docs/06-ui-design.md §2 and §5).
+    Buttons (Figma "Button" and "Icon Button").
     One fill per control, full pill, no stroke; press shrinks to 0.96 on the snappy spring.
 
     Classes:

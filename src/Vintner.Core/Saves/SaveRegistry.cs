@@ -21,7 +21,7 @@ public interface IPrefixRegistry
 internal sealed record RegistryKey(string Path, DateTime ModifiedUtc, IReadOnlyList<string> Values);
 
 /// <summary>
-/// Saves in the Windows registry (docs/modules/10-saves.md §2): keys below
+/// Saves in the Windows registry: keys below
 /// <c>HKEY_CURRENT_USER\Software</c>, read from the prefix's <c>user.reg</c> and kept as <c>.reg</c> files.
 /// </summary>
 public static partial class SaveRegistry

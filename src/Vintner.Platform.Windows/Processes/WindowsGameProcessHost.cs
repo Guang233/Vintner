@@ -10,7 +10,7 @@ namespace Vintner.Platform.Windows.Processes;
 
 /// <summary>
 /// Starts games inside a named Job Object so every descendant is tracked, including
-/// processes started by launchers or Locale Emulator (docs/modules/05-launch-and-tracking.md §4).
+/// processes started by launchers or Locale Emulator.
 /// Games that require elevation are started via the shell and tracked by image path.
 /// </summary>
 [SupportedOSPlatform("windows")]

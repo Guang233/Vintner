@@ -45,11 +45,11 @@ public sealed record AppSettings
 
     public TraySettings Tray { get; init; } = new();
 
-    /// <summary>The first-run wizard was finished or skipped (docs/06-ui-design.md §4.12).</summary>
+    /// <summary>The first-run wizard was finished or skipped.</summary>
     public bool OnboardingCompleted { get; init; }
 }
 
-/// <summary>The tray icon and running in the background (docs/06-ui-design.md §4.11).</summary>
+/// <summary>The tray icon and running in the background.</summary>
 public sealed record TraySettings
 {
     /// <summary>
@@ -65,7 +65,7 @@ public sealed record TraySettings
     public bool CloseAsked { get; init; }
 }
 
-/// <summary>Fonts for Galgame templates; null picks automatically (docs/modules/03-prefix.md §6).</summary>
+/// <summary>Fonts for Galgame templates; null picks automatically.</summary>
 public sealed record FontSettings
 {
     public Fonts.FontChoice? JapaneseSans { get; init; }
@@ -84,7 +84,7 @@ public sealed record FontSettings
     public string? GalgameTemplateId { get; init; }
 }
 
-/// <summary>Installation and archive import (docs/modules/04-installation.md).</summary>
+/// <summary>Installation and archive import.</summary>
 public sealed record InstallSettings
 {
     /// <summary>Where archives are extracted and games installed by default; null uses <c>~/Games</c>.</summary>
@@ -93,20 +93,20 @@ public sealed record InstallSettings
     public bool DeleteArchiveAfterExtract { get; init; }
 }
 
-/// <summary>Locale Emulator on Windows (docs/modules/03-prefix.md §7.2).</summary>
+/// <summary>Locale Emulator on Windows.</summary>
 public sealed record LocaleEmulatorSettings
 {
     /// <summary>Path to <c>LEProc.exe</c>.</summary>
     public string? Path { get; init; }
 }
 
-/// <summary>Steam integration (docs/modules/07-steam.md).</summary>
+/// <summary>Steam integration.</summary>
 public sealed record SteamSettings
 {
     /// <summary>Re-scan Steam when Vintner starts (installed state, new games, play time).</summary>
     public bool SyncOnStartup { get; init; } = true;
 
-    /// <summary>Add newly installed Steam games automatically (FR-STM-06).</summary>
+    /// <summary>Add newly installed Steam games automatically.</summary>
     public bool AutoImportNew { get; init; }
 
     /// <summary>Default play time source for Steam games (never <see cref="Games.PlaytimeMode.Inherit"/>).</summary>
@@ -121,7 +121,7 @@ public sealed record MetadataSettings
     /// <summary>Look up metadata when a game is added.</summary>
     public bool AutoFetch { get; init; } = true;
 
-    /// <summary>Adopt confident matches without asking (docs/modules/06-metadata.md §5).</summary>
+    /// <summary>Adopt confident matches without asking.</summary>
     public bool AutoAdopt { get; init; } = true;
 
     public TitleLanguage TitleLanguage { get; init; } = TitleLanguage.Interface;
@@ -138,7 +138,7 @@ public enum TitleLanguage
     Original,
 }
 
-/// <summary>How adult images are shown (docs/modules/06-metadata.md §7).</summary>
+/// <summary>How adult images are shown.</summary>
 public enum NsfwMode
 {
     Show,
@@ -157,7 +157,7 @@ public sealed record RunnerSettings
     /// <summary>Runner directories added by the user.</summary>
     public IReadOnlyList<string> CustomPaths { get; init; } = [];
 
-    /// <summary>Where downloads go; null for the data directory (docs/modules/02-runners.md §3).</summary>
+    /// <summary>Where downloads go; null for the data directory.</summary>
     public string? Directory { get; init; }
 
     /// <summary>Folders used before, which may still hold runners.</summary>
@@ -180,7 +180,7 @@ public sealed record RunnerSettings
 
 public sealed record PrefixSettings
 {
-    /// <summary>Where new prefixes are created; null for the data directory (docs/modules/03-prefix.md §2.1).</summary>
+    /// <summary>Where new prefixes are created; null for the data directory.</summary>
     public string? Directory { get; init; }
 
     /// <summary>Folders used before, which may still hold prefixes.</summary>
@@ -192,7 +192,7 @@ public sealed record PrefixSettings
     public override int GetHashCode() => HashCode.Combine(Directory, PastDirectories.Count);
 }
 
-/// <summary>Save data backups (docs/modules/10-saves.md).</summary>
+/// <summary>Save data backups.</summary>
 public sealed record SaveSettings
 {
     /// <summary>Back up the confirmed locations after playing, when something changed.</summary>
@@ -274,7 +274,7 @@ public enum AccentMode
     Custom,
 }
 
-/// <summary>Logging (docs/02-architecture.md §6.2).</summary>
+/// <summary>Logging.</summary>
 public sealed record DiagnosticsSettings
 {
     /// <summary>Debug-level application log, for troubleshooting.</summary>

@@ -1,6 +1,6 @@
 <!--
-    Select (ComboBox). Not in the Figma library; built like the text field (docs/06-ui-design.md
-    §2.1, §5): a pill with the field fill, a chevron that turns and the field's focus ring while
+    Select (ComboBox). Not in the Figma library; built like the text field:
+    a pill with the field fill, a chevron that turns and the field's focus ring while
     the list is open, and the list as a floating island. The field is as wide as its widest item,
     so choosing another one does not change its width.
 -->

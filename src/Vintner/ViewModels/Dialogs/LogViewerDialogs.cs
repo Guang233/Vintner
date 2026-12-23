@@ -14,7 +14,7 @@ using Vintner.Services.Shell;
 namespace Vintner.ViewModels.Dialogs;
 
 /// <summary>
-/// The application log and crash reports (docs/02-architecture.md §6.2, §6.6), filtered like logcat:
+/// The application log and crash reports, filtered like logcat:
 /// minimum priority, tag and text. Today's log follows new entries live.
 /// </summary>
 public sealed partial class LogViewerDialogViewModel : ViewModelBase

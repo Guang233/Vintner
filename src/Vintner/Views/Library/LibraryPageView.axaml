@@ -121,7 +121,7 @@
                 </Border>
             </controls:PageHeader>
 
-            <!-- Filters and collections (FR-LIB-07) -->
+            <!-- Filters and collections -->
             <!-- Negative margin and padding leave room for the segmented island's shadow. -->
             <!-- The room is a margin on the content: the scroll viewer clips its own padding. -->
             <!-- In a narrow window the row scrolls sideways and fades out at the edge that has more. -->

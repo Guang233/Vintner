@@ -1,8 +1,8 @@
 namespace Vintner.Core.Launching;
 
 /// <summary>
-/// An ASCII-only path to a game whose folder has other characters in its name
-/// (docs/modules/05-launch-and-tracking.md §2.5). Loaders of translation patches put the full path of
+/// An ASCII-only path to a game whose folder has other characters in its name.
+/// Loaders of translation patches put the full path of
 /// their DLL, in the Windows code page, into the import table of the game; Windows understands that,
 /// Wine only finds ASCII names there. The alias is a symbolic link in Vintner's data directory:
 /// nothing in the game's folder changes.

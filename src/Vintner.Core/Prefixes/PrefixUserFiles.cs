@@ -8,8 +8,8 @@ namespace Vintner.Core.Prefixes;
 public sealed record UserFilesResult(int Copied, int Replaced, int Kept, string? ReplacedDirectory);
 
 /// <summary>
-/// Copies what programs keep in the Windows user folders (saves, settings) from one prefix to another
-/// (docs/modules/03-prefix.md §3.2). The source is only read.
+/// Copies what programs keep in the Windows user folders (saves, settings) from one prefix to another.
+/// The source is only read.
 /// </summary>
 public static class PrefixUserFiles
 {

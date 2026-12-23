@@ -1,5 +1,5 @@
 <!--
-    Menus, context menus and tooltips: floating islands (docs/06-ui-design.md §2.1). Items have
+    Menus, context menus and tooltips: floating islands. Items have
     no fill until hovered; groups are separated by space, not lines. Popups are windows of their
     own, so the island keeps a margin for its shadow.
 -->

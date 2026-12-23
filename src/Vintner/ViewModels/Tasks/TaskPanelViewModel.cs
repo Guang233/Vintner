@@ -8,7 +8,7 @@ using Vintner.Services.Shell;
 
 namespace Vintner.ViewModels.Tasks;
 
-/// <summary>Global task panel opened from the title bar (docs/06-ui-design.md §4.11).</summary>
+/// <summary>Global task panel opened from the title bar.</summary>
 public sealed partial class TaskPanelViewModel : ViewModelBase
 {
     private readonly ITaskQueue _queue;

@@ -47,8 +47,7 @@ public static class SteamLanguage
 
 /// <summary>
 /// Reads the binary <c>appinfo.vdf</c> cache (formats 27–29). The format changes with Steam
-/// updates, so every failure returns an empty result and callers fall back to name rules
-/// (docs/modules/07-steam.md §2.1).
+/// updates, so every failure returns an empty result and callers fall back to name rules.
 /// </summary>
 public static class SteamAppInfoReader
 {

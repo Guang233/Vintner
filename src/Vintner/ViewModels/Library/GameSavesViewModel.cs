@@ -81,7 +81,7 @@ public sealed partial class SaveBackupViewModel(SaveBackup backup, GameSavesView
     private void Delete() => page.ConfirmDelete(this);
 }
 
-/// <summary>The "saves" tab of a game (docs/modules/10-saves.md).</summary>
+/// <summary>The "saves" tab of a game.</summary>
 public sealed partial class GameSavesViewModel : ViewModelBase
 {
     private readonly GameItemViewModel _item;

@@ -8,7 +8,7 @@ namespace Vintner.Infrastructure.Persistence;
 
 /// <summary>
 /// Prepares the database at startup: backs it up when migrations are pending,
-/// applies migrations and enables WAL (docs/03-data-model.md §6).
+/// applies migrations and enables WAL.
 /// </summary>
 public sealed partial class DatabaseInitializer(
     IDbContextFactory<VintnerDbContext> contextFactory,

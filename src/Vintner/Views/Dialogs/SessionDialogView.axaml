@@ -1,4 +1,4 @@
-<!-- Adds a play session or corrects one (docs/modules/08-playtime.md §1.4). -->
+<!-- Adds a play session or corrects one. -->
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:loc="using:Vintner.Localization"

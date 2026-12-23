@@ -3,7 +3,7 @@ using Vintner.Core.Fonts;
 
 namespace Vintner.Core.Prefixes;
 
-/// <summary>Which Windows font names are replaced (docs/modules/03-prefix.md §6.3).</summary>
+/// <summary>Which Windows font names are replaced.</summary>
 public enum FontReplacementSet
 {
     None,
@@ -12,7 +12,7 @@ public enum FontReplacementSet
 }
 
 /// <summary>
-/// A reusable prefix configuration (docs/modules/03-prefix.md §4): the built-in ones, and the
+/// A reusable prefix configuration: the built-in ones, and the
 /// user's own (<see cref="PrefixTemplateService"/>). Applying one changes the prefix and its
 /// launch settings only, never the game's files.
 /// </summary>
@@ -142,7 +142,7 @@ public static class FontReplacements
     }
 }
 
-/// <summary>Writes <c>.reg</c> files for <c>regedit /S</c> (UTF-16LE, docs/modules/03-prefix.md §8).</summary>
+/// <summary>Writes <c>.reg</c> files for <c>regedit /S</c> (UTF-16LE).</summary>
 public static class RegFile
 {
     public const string FontsKey = @"HKEY_LOCAL_MACHINE\Software\Microsoft\Windows NT\CurrentVersion\Fonts";

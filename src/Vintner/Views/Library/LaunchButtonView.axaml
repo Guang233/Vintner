@@ -1,5 +1,5 @@
 <!--
-    Launch button (Figma "Launch Button", docs/06-ui-design.md §4.2): one 48 px pill in the same
+    Launch button (Figma "Launch Button"): one 48 px pill in the same
     place for every state, so the user never has to look for it.
       Ready          accent fill, "Play", a chevron for other launch items
       Preparing      tinted, filling as the runtime installs, the percentage, "Cancel"

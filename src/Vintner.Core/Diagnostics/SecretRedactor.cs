@@ -4,7 +4,7 @@ using System.Text.RegularExpressions;
 namespace Vintner.Core.Diagnostics;
 
 /// <summary>
-/// Masks credentials in log text (docs/02-architecture.md §6.2): the user's stored secrets
+/// Masks credentials in log text: the user's stored secrets
 /// wherever they appear, and values of token/key/password-like fields, Bearer tokens and
 /// credential query parameters.
 /// </summary>

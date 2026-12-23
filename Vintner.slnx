@@ -13,7 +13,10 @@
     <Project Path="tests/Vintner.UI.Tests/Vintner.UI.Tests.csproj" />
   </Folder>
   <Folder Name="/docs/">
-    <File Path="docs/README.md" />
+    <File Path="README.md" />
+    <File Path="README.zh-CN.md" />
+    <File Path="CONTRIBUTING.md" />
+    <File Path="packaging/README.md" />
   </Folder>
   <Folder Name="/build/">
     <File Path="Directory.Build.props" />

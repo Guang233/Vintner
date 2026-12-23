@@ -1,6 +1,6 @@
 namespace Vintner.Core.Steam;
 
-/// <summary>How Steam was installed; decides the launch command (docs/modules/05-launch-and-tracking.md §5.1).</summary>
+/// <summary>How Steam was installed; decides the launch command.</summary>
 public enum SteamInstallKind
 {
     Native,
@@ -12,7 +12,7 @@ public enum SteamInstallKind
 /// <summary>A Steam installation root.</summary>
 public sealed record SteamInstall(string Root, SteamInstallKind Kind);
 
-/// <summary>Finds Steam installations and their library folders (docs/modules/07-steam.md §1).</summary>
+/// <summary>Finds Steam installations and their library folders.</summary>
 public static class SteamLocator
 {
     public const string FlatpakId = "com.valvesoftware.Steam";

@@ -1,7 +1,7 @@
 namespace Vintner.Core.Platform;
 
 /// <summary>
-/// Whether the desktop can show Vintner's tray icon (docs/06-ui-design.md §4.11). Closing the
+/// Whether the desktop can show Vintner's tray icon. Closing the
 /// window only keeps Vintner running in the background while it can: otherwise there would be no
 /// way back to it but starting it again.
 /// </summary>

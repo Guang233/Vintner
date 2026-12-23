@@ -158,8 +158,8 @@ internal sealed class EnvironGameProcess(Guid sessionId, Process? root) : LinuxG
 
 /// <summary>
 /// Tracks a game started by Steam through Steam's <c>reaper</c> process, which wraps every game
-/// it launches: <c>reaper SteamLaunch AppId=&lt;id&gt; -- …</c>
-/// (docs/modules/05-launch-and-tracking.md §5.2). Until the reaper appears, a placeholder
+/// it launches: <c>reaper SteamLaunch AppId=&lt;id&gt; -- …</c>.
+/// Until the reaper appears, a placeholder
 /// "steam" entry (infrastructure) keeps the launch waiting.
 /// </summary>
 [SupportedOSPlatform("linux")]

@@ -11,7 +11,7 @@ using Avalonia.VisualTree;
 namespace Vintner.Animation;
 
 /// <summary>
-/// Gives every popup the entrance designed for it (docs/06-ui-design.md §6.1): a select's list
+/// Gives every popup the entrance designed for it: a select's list
 /// unfolds from its field, a menu grows from the corner it is anchored to, a flyout drops from
 /// its button, a tooltip only rises a little. A popup closes at once, so nothing waits for it; a
 /// picture of it fades out in its place.

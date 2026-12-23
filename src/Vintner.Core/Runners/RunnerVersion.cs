@@ -2,7 +2,7 @@ using System.Text.RegularExpressions;
 
 namespace Vintner.Core.Runners;
 
-/// <summary>Version ordering and family detection for runner names (docs/modules/02-runners.md §6).</summary>
+/// <summary>Version ordering and family detection for runner names.</summary>
 public static partial class RunnerVersion
 {
     /// <summary>Compares names by their numeric segments (<c>GE-Proton9-20</c> &lt; <c>GE-Proton10-3</c>).</summary>

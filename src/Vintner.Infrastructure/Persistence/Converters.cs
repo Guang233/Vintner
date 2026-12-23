@@ -7,7 +7,7 @@ namespace Vintner.Infrastructure.Persistence;
 
 /// <summary>
 /// Stores <see cref="DateTimeOffset"/> as Unix milliseconds (UTC) so SQLite can sort
-/// and compare it (docs/03-data-model.md §5).
+/// and compare it.
 /// </summary>
 internal sealed class UnixMillisecondsConverter() : ValueConverter<DateTimeOffset, long>(
     v => v.ToUnixTimeMilliseconds(),

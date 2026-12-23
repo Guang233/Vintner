@@ -170,7 +170,7 @@ public sealed partial class ToolItemViewModel(ToolStatus status, string descript
     private void Install() => install?.Invoke();
 }
 
-/// <summary>Runners, prefixes and tools (docs/06-ui-design.md §4.5). Linux only.</summary>
+/// <summary>Runners, prefixes and tools. Linux only.</summary>
 [System.Diagnostics.CodeAnalysis.SuppressMessage(
     "Reliability",
     "CA1001:Types that own disposable fields should be disposable",
@@ -273,7 +273,7 @@ public sealed partial class RuntimePageViewModel : PageViewModel
         }
     }
 
-    // ---- Updates (docs/modules/02-runners.md §5.1) ----
+    // ---- Updates ----
     private readonly HashSet<string> _queuedUpdates = [];
     private bool _announcing;
 
@@ -775,7 +775,7 @@ public sealed partial class RuntimePageViewModel : PageViewModel
         RebuildTemplates();
     }
 
-    // ---- Templates (docs/modules/03-prefix.md §4.1) ----
+    // ---- Templates ----
     private IReadOnlyList<Prefix> _prefixList = [];
 
     public ObservableCollection<TemplateItemViewModel> BuiltInTemplates { get; } = [];

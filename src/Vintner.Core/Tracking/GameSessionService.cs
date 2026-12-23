@@ -35,8 +35,7 @@ public sealed record SessionEndedEventArgs(Guid GameId, PlaySession? Session, Mo
 }
 
 /// <summary>
-/// Launches games, tracks their processes and records play sessions
-/// (docs/modules/05-launch-and-tracking.md, docs/modules/08-playtime.md §1).
+/// Launches games, tracks their processes and records play sessions.
 /// Events are raised on background threads.
 /// </summary>
 public sealed partial class GameSessionService : IAsyncDisposable
@@ -112,7 +111,7 @@ public sealed partial class GameSessionService : IAsyncDisposable
         }
     }
 
-    /// <summary>Builds the launch plan without starting anything (launch preview, FR-CFG-06).</summary>
+    /// <summary>Builds the launch plan without starting anything (launch preview).</summary>
     /// <exception cref="LaunchException">The game cannot be launched.</exception>
     /// <param name="debug">Debug launch: Wine/DXVK/VKD3D log in detail (<see cref="LaunchDiagnostics"/>).</param>
     public async Task<LaunchPlan> BuildPlanAsync(Game game, LaunchProfile profile, bool debug = false, CancellationToken cancellationToken = default)
@@ -218,7 +217,7 @@ public sealed partial class GameSessionService : IAsyncDisposable
         return tracked.Snapshot();
     }
 
-    /// <summary>Asks the game to exit, killing it after the grace period (FR-RUN-03).</summary>
+    /// <summary>Asks the game to exit, killing it after the grace period.</summary>
     public async Task StopAsync(Guid gameId)
     {
         Tracked? tracked;
@@ -237,7 +236,7 @@ public sealed partial class GameSessionService : IAsyncDisposable
     /// <summary>
     /// Handles sessions left in the running state by a previous Vintner instance:
     /// re-attaches when the game is still running, otherwise closes them at the
-    /// last heartbeat (FR-PT-02).
+    /// last heartbeat.
     /// </summary>
     public async Task RecoverAsync(CancellationToken cancellationToken = default)
     {
@@ -480,8 +479,8 @@ public sealed partial class GameSessionService : IAsyncDisposable
     };
 
     /// <summary>
-    /// Appends the game's own log files and the diagnosis to the launch log
-    /// (docs/modules/05-launch-and-tracking.md §7). Never throws: logging must not break a session.
+    /// Appends the game's own log files and the diagnosis to the launch log.
+    /// Never throws: logging must not break a session.
     /// </summary>
     private IReadOnlyList<LaunchFinding> Diagnose(Tracked tracked, int? exitCode, TimeSpan ranFor)
     {

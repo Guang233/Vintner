@@ -7,7 +7,7 @@ using Vintner.Core.Steam;
 
 namespace Vintner.Infrastructure.Persistence;
 
-/// <summary>Main SQLite database (docs/03-data-model.md).</summary>
+/// <summary>Main SQLite database.</summary>
 public sealed class VintnerDbContext(DbContextOptions<VintnerDbContext> options) : DbContext(options)
 {
     public DbSet<Game> Games => Set<Game>();

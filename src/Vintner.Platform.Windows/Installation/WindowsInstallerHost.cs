@@ -7,7 +7,7 @@ using Vintner.Core.Tasks;
 
 namespace Vintner.Platform.Windows.Installation;
 
-/// <summary>Runs installers directly on Windows (docs/modules/04-installation.md §3).</summary>
+/// <summary>Runs installers directly on Windows.</summary>
 [SupportedOSPlatform("windows")]
 internal sealed class WindowsInstallerHost : IInstallerHost
 {

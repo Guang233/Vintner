@@ -30,7 +30,7 @@ public sealed partial class MappingRow(string from, Action<MappingRow> remove) :
     }
 }
 
-/// <summary>Import of a library export (FR-LIB-11, docs/modules/01-library.md §7).</summary>
+/// <summary>Import of a library export.</summary>
 public sealed partial class ImportDialogViewModel : ViewModelBase
 {
     private readonly IDialog _dialog;

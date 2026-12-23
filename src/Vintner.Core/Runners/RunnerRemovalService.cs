@@ -17,8 +17,7 @@ public sealed record RunnerUsage(IReadOnlyList<Prefix> Prefixes, bool IsDefault)
 public sealed record OldBuild(string Name, string Path, Runner? Runner, InstalledComponent? Component);
 
 /// <summary>
-/// Removes runners without leaving games pointing at them, and finds superseded downloads
-/// (docs/modules/02-runners.md §5).
+/// Removes runners without leaving games pointing at them, and finds superseded downloads.
 /// </summary>
 public sealed partial class RunnerRemovalService(
     RunnerService runners,

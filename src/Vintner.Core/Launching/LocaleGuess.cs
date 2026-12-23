@@ -3,8 +3,8 @@ using System.Text.RegularExpressions;
 namespace Vintner.Core.Launching;
 
 /// <summary>
-/// A locale for a Windows game that has none configured, from clear markers in its title or folder
-/// (docs/modules/03-prefix.md §7). Without one the game inherits the desktop's locale, and a GBK
+/// A locale for a Windows game that has none configured, from clear markers in its title or folder.
+/// Without one the game inherits the desktop's locale, and a GBK
 /// translation patch under a zh_TW or en_US desktop shows mojibake. Unmarked names give no guess.
 /// </summary>
 public static partial class LocaleGuess

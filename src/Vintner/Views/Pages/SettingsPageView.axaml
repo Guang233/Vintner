@@ -1,5 +1,5 @@
 <!--
-    Settings (Figma "Settings v2", docs/06-ui-design.md §4.10). Categories in a left island; the
+    Settings (Figma "Settings v2"). Categories in a left island; the
     chosen category on the right as groups: a small label above each island, rows inside it with
     the title and a line of help on the left and the control on the right. Controls in an island
     have no fill of their own (pickers read as accent text, the theme is a segmented control).
@@ -448,7 +448,7 @@
                         </controls:Island>
                     </StackPanel>
 
-                    <!-- ================= Network (FR-GEN-04) ================= -->
+                    <!-- ================= Network ================= -->
                     <StackPanel Classes="Group" IsVisible="{Binding SelectedCategory, Converter={x:Static views:SettingsPageView.IsCategory}, ConverterParameter=network}">
                         <controls:Island Classes="Group">
                             <StackPanel>
@@ -518,7 +518,7 @@
                         </controls:Island>
                     </StackPanel>
 
-                    <!-- ================= Backup and migration (FR-LIB-11) ================= -->
+                    <!-- ================= Backup and migration ================= -->
                     <StackPanel Classes="Group" IsVisible="{Binding SelectedCategory, Converter={x:Static views:SettingsPageView.IsCategory}, ConverterParameter=backup}">
                         <controls:Island Classes="Group">
                             <StackPanel>
@@ -548,7 +548,7 @@
                         </controls:Island>
                     </StackPanel>
 
-                    <!-- ================= Diagnostics (docs/02-architecture.md §6.2) ================= -->
+                    <!-- ================= Diagnostics ================= -->
                     <StackPanel Classes="Group" IsVisible="{Binding SelectedCategory, Converter={x:Static views:SettingsPageView.IsCategory}, ConverterParameter=diagnostics}">
                         <controls:Island Classes="Group">
                             <StackPanel>

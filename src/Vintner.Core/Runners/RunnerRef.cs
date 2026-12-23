@@ -13,7 +13,7 @@ public enum RunnerRefKind
 }
 
 /// <summary>
-/// How a prefix refers to its runner (docs/03-data-model.md §2.3): <c>default</c>,
+/// How a prefix refers to its runner: <c>default</c>,
 /// <c>exact:&lt;RunnerId&gt;</c> or <c>latest:&lt;Family&gt;</c>.
 /// </summary>
 public readonly record struct RunnerRef(RunnerRefKind Kind, string Value)

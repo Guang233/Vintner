@@ -1,5 +1,5 @@
 <!--
-    Tabs (Figma "Tab", "Segmented Control"; docs/06-ui-design.md §2.1, §5).
+    Tabs (Figma "Tab", "Segmented Control").
     A tab is a 34 px pill with secondary text; the selected tab is accent text on the selection
     drop, which flows to the next tab. TabStrip.Segmented is the segmented control: smaller
     segments in a floating island (plain inside an island).

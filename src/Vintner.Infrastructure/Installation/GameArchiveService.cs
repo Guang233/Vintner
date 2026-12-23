@@ -6,7 +6,7 @@ using Vintner.Core.Installation;
 
 namespace Vintner.Infrastructure.Installation;
 
-/// <summary>zip / 7z / rar via SharpCompress (docs/modules/04-installation.md §4), and discs that hold the game itself (§5).</summary>
+/// <summary>zip / 7z / rar via SharpCompress, and discs that hold the game itself.</summary>
 internal sealed class GameArchiveService(IDiscImageService discs) : IGameArchiveService
 {
     private static readonly string[] Extensions = [".zip", ".7z", ".rar", ".001"];

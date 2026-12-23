@@ -6,7 +6,7 @@ using Vintner.Core.Metadata;
 namespace Vintner.Infrastructure.Metadata;
 
 /// <summary>
-/// Bangumi (bgm.tv) API v0 (docs/modules/06-metadata.md §2.2). The optional access token
+/// Bangumi (bgm.tv) API v0. The optional access token
 /// (entered by the user) is needed to find adult titles.
 /// </summary>
 internal sealed partial class BangumiProvider(MetadataHttp http, ICredentialStore credentials) : IMetadataProvider

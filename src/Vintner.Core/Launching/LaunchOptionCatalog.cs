@@ -53,7 +53,7 @@ public enum LaunchOptionHardware
 }
 
 /// <summary>
-/// One entry of the graphical launch options (docs/modules/05-launch-and-tracking.md §2.3.1):
+/// One entry of the graphical launch options:
 /// how to read its value from a <see cref="LaunchOptionsLine"/> and how to write it back.
 /// Values are strings: <c>"1"</c> for a switch that is on, null when the option is absent.
 /// </summary>

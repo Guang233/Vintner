@@ -20,7 +20,7 @@ public sealed record RunnerDiscoveryOptions
     public string? SystemWine { get; init; }
 }
 
-/// <summary>Scans the file system for installed runners (docs/modules/02-runners.md §2).</summary>
+/// <summary>Scans the file system for installed runners.</summary>
 public static class RunnerDiscovery
 {
     public const string InstalledMarker = ".vintner-installed";

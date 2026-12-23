@@ -28,7 +28,7 @@ public sealed record RankRow(int Rank, string Name, string Value, string? Detail
 /// <summary>A row of the trend table view (the chart's accessible alternative).</summary>
 public sealed record TrendRow(string Period, string Total, string Breakdown);
 
-/// <summary>The play time dashboard (docs/modules/08-playtime.md §4).</summary>
+/// <summary>The play time dashboard.</summary>
 public sealed partial class StatsPageViewModel : PageViewModel
 {
     private const int RankingSize = 10;

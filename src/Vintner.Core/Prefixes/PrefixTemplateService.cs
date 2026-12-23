@@ -21,7 +21,7 @@ public enum TemplateProblem
 }
 
 /// <summary>
-/// The built-in templates and the user's own (docs/modules/03-prefix.md §4.1). The user's are
+/// The built-in templates and the user's own. The user's are
 /// kept in <c>&lt;config&gt;/templates.json</c>; a template exported to a file has the same format,
 /// so it can be shared and imported elsewhere.
 /// </summary>

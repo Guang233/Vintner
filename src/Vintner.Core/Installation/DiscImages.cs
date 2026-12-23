@@ -1,6 +1,6 @@
 namespace Vintner.Core.Installation;
 
-/// <summary>What is on a disc image (docs/modules/04-installation.md §5).</summary>
+/// <summary>What is on a disc image.</summary>
 public sealed record DiscInspection
 {
     /// <summary>The volume label; installers with several discs check it.</summary>

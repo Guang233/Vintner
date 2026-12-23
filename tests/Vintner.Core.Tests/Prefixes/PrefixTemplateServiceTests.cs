@@ -5,7 +5,7 @@ using Vintner.Core.Settings;
 
 namespace Vintner.Core.Tests.Prefixes;
 
-/// <summary>The user's own templates (docs/modules/03-prefix.md §4.1).</summary>
+/// <summary>The user's own templates.</summary>
 public sealed class PrefixTemplateServiceTests : IDisposable
 {
     private readonly string _root = Directory.CreateTempSubdirectory("vintner-templates-").FullName;

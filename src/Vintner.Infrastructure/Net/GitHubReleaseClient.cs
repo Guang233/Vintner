@@ -12,7 +12,7 @@ using Vintner.Core.Settings;
 namespace Vintner.Infrastructure.Net;
 
 /// <summary>
-/// GitHub releases API with ETag caching (docs/modules/02-runners.md §3.1). A 304 response
+/// GitHub releases API with ETag caching. A 304 response
 /// does not count against the rate limit. The optional token comes from the user's settings.
 /// </summary>
 internal sealed class GitHubReleaseClient : IReleaseClient

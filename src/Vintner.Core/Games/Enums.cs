@@ -1,6 +1,6 @@
 namespace Vintner.Core.Games;
 
-/// <summary>How a game is run (docs/01-requirements.md §2.5).</summary>
+/// <summary>How a game is run.</summary>
 public enum GameKind
 {
     /// <summary>Runs natively on the current OS.</summary>
@@ -13,7 +13,7 @@ public enum GameKind
     Steam,
 }
 
-/// <summary>User-managed play status (FR-LIB-06).</summary>
+/// <summary>User-managed play status.</summary>
 public enum PlayStatus
 {
     NotStarted,
@@ -44,7 +44,7 @@ public enum SessionState
     Recovered,
 }
 
-/// <summary>Which play time counts for a Steam game (docs/modules/08-playtime.md §3).</summary>
+/// <summary>Which play time counts for a Steam game.</summary>
 public enum PlaytimeMode
 {
     /// <summary>Use the global setting.</summary>

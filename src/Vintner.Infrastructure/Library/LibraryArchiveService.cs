@@ -16,7 +16,7 @@ using Vintner.Infrastructure.Settings;
 namespace Vintner.Infrastructure.Library;
 
 /// <summary>
-/// <c>vintner-export.zip</c> (docs/03-data-model.md §6): JSON of every entity plus media files;
+/// <c>vintner-export.zip</c>: JSON of every entity plus media files;
 /// prefixes and runners are not included. Import resolves id conflicts, remaps paths and
 /// relocates media into this machine's data directory.
 /// </summary>

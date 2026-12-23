@@ -60,7 +60,7 @@ public sealed partial class OldBuildViewModel(OldBuild build, long size) : Obser
     public partial bool IsSelected { get; set; } = true;
 }
 
-/// <summary>Chooses which superseded downloads to delete (docs/modules/02-runners.md §5.2).</summary>
+/// <summary>Chooses which superseded downloads to delete.</summary>
 public sealed partial class CleanUpDialogViewModel : ViewModelBase
 {
     private readonly IDialog _dialog;
@@ -98,7 +98,7 @@ public sealed partial class CleanUpDialogViewModel : ViewModelBase
     private void Cancel() => _dialog.Dismiss();
 }
 
-/// <summary>Creates a shared prefix (docs/modules/03-prefix.md §10).</summary>
+/// <summary>Creates a shared prefix.</summary>
 public sealed partial class CreatePrefixDialogViewModel(
     IDialog dialog,
     IReadOnlyList<OptionItem> runners,

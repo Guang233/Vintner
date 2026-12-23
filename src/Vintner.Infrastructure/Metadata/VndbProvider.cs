@@ -6,7 +6,7 @@ using Vintner.Core.Metadata;
 
 namespace Vintner.Infrastructure.Metadata;
 
-/// <summary>VNDB HTTP API v2 "Kana" (docs/modules/06-metadata.md §2.1). No credentials needed.</summary>
+/// <summary>VNDB HTTP API v2 "Kana". No credentials needed.</summary>
 internal sealed partial class VndbProvider(MetadataHttp http) : IMetadataProvider
 {
     private const string Endpoint = "https://api.vndb.org/kana/vn";

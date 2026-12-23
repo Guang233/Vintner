@@ -52,7 +52,7 @@ public sealed record MetadataLinkRow(MetadataLink Link)
     };
 }
 
-/// <summary>Game detail page (docs/06-ui-design.md §4.2–4.4).</summary>
+/// <summary>Game detail page.</summary>
 public sealed partial class GameDetailViewModel : ViewModelBase
 {
     private readonly LibraryService _library;
@@ -123,7 +123,7 @@ public sealed partial class GameDetailViewModel : ViewModelBase
 
     public GameItemViewModel Item { get; }
 
-    // ---- Launch button (docs/06-ui-design.md §4.2) ----
+    // ---- Launch button ----
 
     /// <summary>Steam games that are not installed offer "Install" instead of "Play".</summary>
     public bool ShowsInstall => Item.IsIdle && Item.IsSteam && Item.IsNotInstalled;
@@ -141,7 +141,7 @@ public sealed partial class GameDetailViewModel : ViewModelBase
         IsEditingInfo = true;
     }
 
-    /// <summary>The overview shows the information as text; the pencil turns it into fields (docs/06-ui-design.md §4.4).</summary>
+    /// <summary>The overview shows the information as text; the pencil turns it into fields.</summary>
     [ObservableProperty]
     public partial bool IsEditingInfo { get; set; }
 
@@ -168,7 +168,7 @@ public sealed partial class GameDetailViewModel : ViewModelBase
     /// <summary>The release year for the facts under the hero, or null.</summary>
     public string? ReleaseYearText => Item.Game.ReleaseDate is { Length: >= 4 } date ? date[..4] : null;
 
-    // ---- Metadata (docs/modules/06-metadata.md) ----
+    // ---- Metadata ----
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasHeroImage))]
     public partial Bitmap? HeroImage { get; set; }
@@ -338,7 +338,7 @@ public sealed partial class GameDetailViewModel : ViewModelBase
         ? Localizer.Instance["Detail.LocaleEmulator.Hint"]
         : Localizer.Instance["Detail.LocaleEmulator.NotConfigured"];
 
-    // ---- Steam (docs/modules/07-steam.md §4, §5) ----
+    // ---- Steam ----
     public bool IsSteam => Item.IsSteam;
 
     /// <summary>Launch profiles and settings are managed by Steam for Steam games.</summary>
@@ -450,7 +450,7 @@ public sealed partial class GameDetailViewModel : ViewModelBase
     [RelayCommand]
     private void ShowSessions() => SelectedTabIndex = SessionsTabIndex;
 
-    /// <summary>Totals for this game (docs/modules/08-playtime.md §4.1).</summary>
+    /// <summary>Totals for this game.</summary>
     [ObservableProperty]
     public partial IReadOnlyList<StatFact> PlayFacts { get; set; } = [];
 
@@ -662,7 +662,7 @@ public sealed partial class GameDetailViewModel : ViewModelBase
     }
 
     /// <summary>
-    /// The usual remedies for a finding (docs/modules/05-launch-and-tracking.md §7). They lead to the
+    /// The usual remedies for a finding. They lead to the
     /// setting or install a component into the prefix; nothing touches the game's files.
     /// </summary>
     private IEnumerable<FindingAction> ActionsFor(LaunchFinding finding, bool isDebug)

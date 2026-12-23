@@ -14,8 +14,7 @@ namespace Vintner.Services;
 
 /// <summary>
 /// Applies language, base theme and accent color from settings, and follows the
-/// OS accent color when <see cref="AccentMode.System"/> is selected
-/// (docs/06-ui-design.md §2.2).
+/// OS accent color when <see cref="AccentMode.System"/> is selected.
 /// </summary>
 public sealed partial class AppearanceService(ISettingsService settings, ILogger<AppearanceService> logger) : IDisposable
 {
@@ -108,7 +107,7 @@ public sealed partial class AppearanceService(ISettingsService settings, ILogger
 
     /// <summary>
     /// Replaces the accent-dependent design tokens (Themes/Tokens.axaml) of both themes
-    /// with a ramp in the hue of <paramref name="source"/> (docs/06-ui-design.md §2.2).
+    /// with a ramp in the hue of <paramref name="source"/>.
     /// </summary>
     private static void ApplyAccentTokens(RgbColor source)
     {

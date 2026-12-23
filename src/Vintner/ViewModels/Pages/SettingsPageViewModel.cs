@@ -176,7 +176,7 @@ public sealed partial class SettingsPageViewModel : PageViewModel
     [ObservableProperty]
     public partial string? GlobalExtraArguments { get; set; }
 
-    // ---- Backup and migration (FR-LIB-11) ----
+    // ---- Backup and migration ----
     [ObservableProperty]
     public partial bool ExportMedia { get; set; } = true;
 
@@ -233,7 +233,7 @@ public sealed partial class SettingsPageViewModel : PageViewModel
         }
     }
 
-    // ---- Diagnostics (docs/02-architecture.md §6.2) ----
+    // ---- Diagnostics ----
     [ObservableProperty]
     public partial bool VerboseLogging { get; set; }
 
@@ -263,7 +263,7 @@ public sealed partial class SettingsPageViewModel : PageViewModel
     [RelayCommand]
     private Task<bool> ExportDiagnostics() => _shell.ExportDiagnosticsAsync();
 
-    // ---- Fonts & Galgame (Linux, docs/modules/03-prefix.md §6) ----
+    // ---- Fonts & Galgame (Linux) ----
     public bool HasFonts => _fonts is not null;
 
     [ObservableProperty]
@@ -292,7 +292,7 @@ public sealed partial class SettingsPageViewModel : PageViewModel
 
     partial void OnAutoGalgameTemplateChanged(bool value) => Save(s => s with { Fonts = s.Fonts with { AutoGalgameTemplate = value } });
 
-    // ---- Saves (docs/modules/10-saves.md) ----
+    // ---- Saves ----
     [ObservableProperty]
     public partial bool AutoBackupSaves { get; set; }
 
@@ -423,7 +423,7 @@ public sealed partial class SettingsPageViewModel : PageViewModel
         }
     }
 
-    // ---- Installation (docs/modules/04-installation.md) ----
+    // ---- Installation ----
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(GamesDirectoryText))]
     public partial string? GamesDirectory { get; set; }
@@ -447,7 +447,7 @@ public sealed partial class SettingsPageViewModel : PageViewModel
     [RelayCommand]
     private void ResetGamesDirectory() => Save(s => s with { Install = s.Install with { GamesDirectory = null } });
 
-    // ---- Folders of prefixes and runners (Linux, docs/modules/03-prefix.md §2.1) ----
+    // ---- Folders of prefixes and runners (Linux) ----
     public bool HasStorage => _storage is not null;
 
     [ObservableProperty]
@@ -554,7 +554,7 @@ public sealed partial class SettingsPageViewModel : PageViewModel
         }
     }
 
-    // ---- Locale Emulator (Windows, docs/modules/03-prefix.md §7.2) ----
+    // ---- Locale Emulator (Windows) ----
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1822", Justification = "Bound in XAML.")]
     public bool IsWindows => OperatingSystem.IsWindows();
 
@@ -631,7 +631,7 @@ public sealed partial class SettingsPageViewModel : PageViewModel
     [ObservableProperty]
     public partial OptionItem? SelectedNsfwMode { get; set; }
 
-    // ---- Network (FR-GEN-04) ----
+    // ---- Network ----
     public IReadOnlyList<OptionItem> ProxyModes { get; }
 
     [ObservableProperty]
@@ -721,7 +721,7 @@ public sealed partial class SettingsPageViewModel : PageViewModel
     [RelayCommand]
     private static void OpenUrl(string url) => UiShell.OpenUrl(url);
 
-    /// <summary>Looks up every game that has no metadata yet (FR-META-09).</summary>
+    /// <summary>Looks up every game that has no metadata yet.</summary>
     [RelayCommand]
     private async Task FetchMissingMetadata()
     {

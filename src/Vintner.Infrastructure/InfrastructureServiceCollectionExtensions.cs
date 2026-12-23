@@ -45,7 +45,7 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddSingleton<Core.Installation.IGameArchiveService, Installation.GameArchiveService>();
         services.AddSingleton<IProcessRunner, ProcessRunner>();
 
-        // Metadata (docs/modules/06-metadata.md). Platforms may replace the credential store.
+        // Metadata. Platforms may replace the credential store.
         services.AddSingleton<IMetadataLinkRepository, MetadataLinkRepository>();
         services.AddSingleton<Core.Steam.ISteamPlaytimeRepository, SteamPlaytimeRepository>();
         services.TryAddSingleton<ICredentialStore, FileCredentialStore>();

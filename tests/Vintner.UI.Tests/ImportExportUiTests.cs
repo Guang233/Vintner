@@ -10,7 +10,7 @@ using Vintner.Views.Dialogs;
 
 namespace Vintner.UI.Tests;
 
-/// <summary>Import and export (FR-LIB-11).</summary>
+/// <summary>Import and export.</summary>
 public sealed class ImportExportUiTests
 {
     [Fact]

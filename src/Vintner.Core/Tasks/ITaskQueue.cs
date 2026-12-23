@@ -2,8 +2,7 @@ namespace Vintner.Core.Tasks;
 
 /// <summary>
 /// Runs long operations (downloads, prefix creation, winetricks, installers) in the
-/// background with progress, cancellation, logs and resource locks
-/// (docs/02-architecture.md §6.1).
+/// background with progress, cancellation, logs and resource locks.
 /// </summary>
 public interface ITaskQueue
 {

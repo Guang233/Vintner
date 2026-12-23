@@ -68,7 +68,7 @@ public sealed record LaunchFinding(LaunchFindingKind Kind, LocalizableText Messa
 }
 
 /// <summary>
-/// Reads a launch log and explains what went wrong (docs/modules/05-launch-and-tracking.md §7):
+/// Reads a launch log and explains what went wrong:
 /// missing DLLs with the winetricks verb that provides them, crashes with their call stacks,
 /// Python and .NET errors, signals, missing Vulkan and video playback errors.
 /// </summary>

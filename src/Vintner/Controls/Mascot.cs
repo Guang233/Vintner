@@ -36,8 +36,8 @@ public enum MascotMood
 }
 
 /// <summary>
-/// The drop of wine from Vintner's icon as a character, with a blush and an expression
-/// (docs/06-ui-design.md §2, §6.2). For friendly moments only; never beside errors or crashes.
+/// The drop of wine from Vintner's icon as a character, with a blush and an expression.
+/// For friendly moments only; never beside errors or crashes.
 /// It performs when it appears and now and then after that, and laughs when clicked. In between
 /// it stands still and asks for no frames, so a window left open costs nothing.
 /// </summary>

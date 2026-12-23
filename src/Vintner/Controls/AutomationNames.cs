@@ -8,7 +8,7 @@ using Avalonia.VisualTree;
 namespace Vintner.Controls;
 
 /// <summary>
-/// Names for screen readers (NFR-A11Y-01). Most controls are named by a text that is on screen
+/// Names for screen readers. Most controls are named by a text that is on screen
 /// already: a button by the text or tooltip it has, a field by the label in front of it. This
 /// connects the two for every control, so views only set <see cref="AutomationProperties.NameProperty"/>
 /// where there is no such text. The connection is to the text block itself and follows it when the

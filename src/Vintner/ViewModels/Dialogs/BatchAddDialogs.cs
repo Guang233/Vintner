@@ -31,7 +31,7 @@ public sealed partial class ScannedGameRow(ScannedGame game, Action changed) : V
     partial void OnIsSelectedChanged(bool value) => changed();
 }
 
-/// <summary>Batch add (FR-LIB-05): scans a folder and adds the selected games.</summary>
+/// <summary>Batch add: scans a folder and adds the selected games.</summary>
 public sealed partial class BatchAddDialogViewModel : ViewModelBase, IDisposable
 {
     private readonly IDialog _dialog;

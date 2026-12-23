@@ -11,7 +11,7 @@ using Vintner.Views;
 
 namespace Vintner.UI.Tests;
 
-/// <summary>Application log, crash reports, viewer and error details (docs/02-architecture.md §6.2, §6.6).</summary>
+/// <summary>Application log, crash reports, viewer and error details.</summary>
 public sealed class LoggingUiTests
 {
     private const string Sample = """

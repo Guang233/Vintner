@@ -6,7 +6,7 @@ using Vintner.Core.Installation;
 
 namespace Vintner.Infrastructure.Installation;
 
-/// <summary>ISO 9660 (with Joliet) and UDF via DiscUtils (docs/modules/04-installation.md §5).</summary>
+/// <summary>ISO 9660 (with Joliet) and UDF via DiscUtils.</summary>
 internal sealed class DiscImageService : IDiscImageService
 {
     private const int MaxDepth = 32;

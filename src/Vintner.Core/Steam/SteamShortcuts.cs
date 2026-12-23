@@ -40,7 +40,7 @@ public sealed record SteamShortcut
 
 /// <summary>
 /// Reads Steam's non-Steam games and migrates them to the library, reusing their Proton
-/// prefix (docs/modules/01-library.md §6). Steam's files are never modified.
+/// prefix. Steam's files are never modified.
 /// </summary>
 public sealed partial class SteamShortcutImporter(
     SteamService steam,

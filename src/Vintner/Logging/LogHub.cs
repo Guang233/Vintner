@@ -7,7 +7,7 @@ using Vintner.Core.Diagnostics;
 namespace Vintner.Logging;
 
 /// <summary>
-/// The application log (docs/02-architecture.md §6.2). Every event at Debug or above is kept in a
+/// The application log. Every event at Debug or above is kept in a
 /// memory ring (like logcat's buffers); the daily file only gets what the <see cref="Filter"/>
 /// lets through. When an error is logged, the filtered-out entries that preceded it are written
 /// first, so the file shows how the error came about without being noisy the rest of the time.

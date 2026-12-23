@@ -10,7 +10,7 @@ using Vintner.Views;
 
 namespace Vintner.UI.Tests;
 
-/// <summary>Manual and smart collections in the library (FR-LIB-07).</summary>
+/// <summary>Manual and smart collections in the library.</summary>
 public sealed class CollectionUiTests
 {
     [Fact]

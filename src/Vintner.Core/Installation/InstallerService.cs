@@ -55,7 +55,7 @@ public sealed class InstallSession
 }
 
 /// <summary>
-/// The installation flow (docs/modules/04-installation.md §3): snapshot, run the installer,
+/// The installation flow: snapshot, run the installer,
 /// snapshot again, rank what appeared, then add the chosen program as a game.
 /// </summary>
 public sealed partial class InstallerService(
@@ -114,7 +114,7 @@ public sealed partial class InstallerService(
 
     /// <summary>
     /// Copies the disc's files to a temporary folder, shows it as a CD drive while the installer
-    /// runs, and deletes the copy (docs/modules/04-installation.md §5).
+    /// runs, and deletes the copy.
     /// </summary>
     private async Task RunDiscAsync(InstallSession session, IDiscImageService images, string directory, string? program, ITaskContext ctx)
     {

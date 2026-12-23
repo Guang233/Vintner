@@ -77,7 +77,7 @@ public static partial class MetadataText
     private static partial Regex BlankLines();
 }
 
-/// <summary>Hints that a directory holds a visual novel (docs/modules/06-metadata.md §3).</summary>
+/// <summary>Hints that a directory holds a visual novel.</summary>
 public static partial class VisualNovelHints
 {
     private static readonly string[] EngineFiles =

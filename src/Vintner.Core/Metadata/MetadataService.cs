@@ -33,7 +33,7 @@ public static class MetadataFields
 }
 
 /// <summary>
-/// Finds, scores and applies metadata (docs/modules/06-metadata.md): automatic matching
+/// Finds, scores and applies metadata: automatic matching
 /// after a game is added, manual matching, refresh, and artwork selection.
 /// </summary>
 public sealed partial class MetadataService : IDisposable
@@ -218,7 +218,7 @@ public sealed partial class MetadataService : IDisposable
             .ToList();
     }
 
-    /// <summary>Automatic flow: search, pick, apply (docs/modules/06-metadata.md §1).</summary>
+    /// <summary>Automatic flow: search, pick, apply.</summary>
     public async Task AutoMatchAsync(Guid gameId, ITaskContext? ctx = null)
     {
         var token = ctx?.CancellationToken ?? CancellationToken.None;
@@ -241,7 +241,7 @@ public sealed partial class MetadataService : IDisposable
 
             var order = Order(BuildClues(game)).Select(p => p.Id).ToList();
 
-            // Steam games are identified by their app id: no confirmation needed (docs/modules/07-steam.md §3.1).
+            // Steam games are identified by their app id: no confirmation needed.
             var byAppId = game.SteamAppId is { } appId
                 ? candidates.FirstOrDefault(c => c.Provider == MetadataProviderId.Steam && c.ExternalId == appId.ToString(CultureInfo.InvariantCulture))
                 : null;
@@ -442,7 +442,7 @@ public sealed partial class MetadataService : IDisposable
         }
     }
 
-    /// <summary>Applies details to a game, skipping locked fields (docs/modules/06-metadata.md §6).</summary>
+    /// <summary>Applies details to a game, skipping locked fields.</summary>
     public static void Merge(Game game, MetadataDetails details, IReadOnlyList<MetadataDetails> secondary, TitleLanguage titleLanguage, string language)
     {
         ArgumentNullException.ThrowIfNull(game);
@@ -676,7 +676,7 @@ public sealed partial class MetadataService : IDisposable
         await _library.UpdateAsync(game, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>Provider order by clues (docs/modules/06-metadata.md §3).</summary>
+    /// <summary>Provider order by clues.</summary>
     private IEnumerable<IMetadataProvider> Order(MetadataClues clues)
     {
         MetadataProviderId[] order = clues.IsLikelyVisualNovel

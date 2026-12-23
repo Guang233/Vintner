@@ -7,7 +7,7 @@ using Vintner.Core.Steam;
 namespace Vintner.Core.Library;
 
 /// <summary>
-/// A named group of games (docs/modules/01-library.md §3, FR-LIB-07): manual (an explicit list)
+/// A named group of games: manual (an explicit list)
 /// or smart (games matching <see cref="Rule"/>).
 /// </summary>
 public sealed class GameCollection

@@ -1,7 +1,7 @@
 namespace Vintner.Core.Runners;
 
 /// <summary>
-/// The runner suggested to new users (docs/06-ui-design.md §4.12): Proton-CachyOS on CachyOS,
+/// The runner suggested to new users: Proton-CachyOS on CachyOS,
 /// GE-Proton elsewhere.
 /// </summary>
 public static class RunnerRecommendation

@@ -61,7 +61,7 @@ public sealed partial class ComponentRowViewModel : ViewModelBase
 
 /// <summary>
 /// The "Runtime" tab of the game detail page: prefix, runner, prefix tools, winetricks,
-/// locale and wrappers (docs/06-ui-design.md §4.4). Linux only.
+/// locale and wrappers. Linux only.
 /// </summary>
 public sealed partial class GameRuntimeViewModel : ViewModelBase
 {
@@ -154,7 +154,7 @@ public sealed partial class GameRuntimeViewModel : ViewModelBase
         nameof(TemplateText), nameof(FontReplacementsText), nameof(ShowTemplateSuggestion), nameof(CanApplyTemplate))]
     public partial Prefix? Prefix { get; set; }
 
-    // ---- Templates (docs/modules/03-prefix.md §4) ----
+    // ---- Templates ----
     [ObservableProperty]
     public partial List<OptionItem> Templates { get; set; } = [];
 
@@ -237,7 +237,7 @@ public sealed partial class GameRuntimeViewModel : ViewModelBase
 
     public bool HasPrefix => Prefix is not null;
 
-    // ---- Graphics components (docs/modules/02-runners.md §8) ----
+    // ---- Graphics components ----
     public ObservableCollection<ComponentRowViewModel> Components { get; } = [];
 
     /// <summary>Components can be installed (the prefix uses Wine); Proton bundles its own.</summary>

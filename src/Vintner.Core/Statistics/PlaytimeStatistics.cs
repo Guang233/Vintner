@@ -3,7 +3,7 @@ using Vintner.Core.Steam;
 
 namespace Vintner.Core.Statistics;
 
-/// <summary>Time ranges offered by the dashboard (docs/modules/08-playtime.md §4).</summary>
+/// <summary>Time ranges offered by the dashboard.</summary>
 public enum StatsRange
 {
     Week,
@@ -65,8 +65,8 @@ public sealed class PlaytimeReport
     public long TotalSeconds { get; init; }
 
     /// <summary>
-    /// Steam play time from before Vintner's snapshots, which has no date
-    /// (docs/modules/08-playtime.md §3). Only part of the "all time" period.
+    /// Steam play time from before Vintner's snapshots, which has no date.
+    /// Only part of the "all time" period.
     /// </summary>
     public long UnknownSeconds { get; init; }
 
@@ -115,7 +115,7 @@ public sealed class PlaytimeReport
     public bool IsEmpty => TotalSeconds == 0;
 }
 
-/// <summary>Statistics for one game (docs/modules/08-playtime.md §4.1, "单游戏页").</summary>
+/// <summary>Statistics for one game.</summary>
 public sealed class GamePlaytimeReport
 {
     public long TotalSeconds { get; init; }
@@ -139,7 +139,7 @@ public sealed class GamePlaytimeReport
 }
 
 /// <summary>
-/// Aggregates play sessions in memory (docs/modules/08-playtime.md §2, §4.2). Sessions are split
+/// Aggregates play sessions in memory. Sessions are split
 /// across local hours, so a session that crosses midnight counts for both days; time the system
 /// was suspended (wall time beyond <see cref="PlaySession.DurationSeconds"/>) is spread evenly.
 /// </summary>

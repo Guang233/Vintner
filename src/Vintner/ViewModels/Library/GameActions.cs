@@ -82,11 +82,11 @@ public sealed partial class GameActions
 
     public void ShowDetails(GameItemViewModel item) => ShowDetails(item.Id);
 
-    /// <summary>Adds the game to manual collections (FR-LIB-07).</summary>
+    /// <summary>Adds the game to manual collections.</summary>
     public void ManageCollections(GameItemViewModel item) =>
         _shell.ShowDialog(dialog => new CollectionMembershipDialogViewModel(dialog, _collections, item.Game));
 
-    /// <summary>A shortcut that launches the game through Vintner (FR-LIB-09).</summary>
+    /// <summary>A shortcut that launches the game through Vintner.</summary>
     public async Task CreateShortcutAsync(GameItemViewModel item, Core.Platform.ShortcutLocation location)
     {
         try
@@ -236,7 +236,7 @@ public sealed partial class GameActions
 
     /// <summary>
     /// Before the first Proton launch: install umu and its runtime as a visible task, then start the
-    /// game (docs/modules/02-runners.md §7.1). If that fails the game still starts, without umu;
+    /// game. If that fails the game still starts, without umu;
     /// if the user cancels it (from the launch button or the task panel), the game does not start.
     /// </summary>
     /// <returns>False when the user canceled.</returns>
@@ -362,7 +362,7 @@ public sealed partial class GameActions
         }
         else if (problem is not null && (e.Reason != MonitorEndReason.NeverStarted || problem.Kind != LaunchFindingKind.EarlyExit))
         {
-            // The launch log explains it; the toast leads there (docs/modules/05-launch-and-tracking.md §7).
+            // The launch log explains it; the toast leads there.
             var gameId = e.GameId;
             _shell.Warning(
                 Format.Text(problem.IsCrash ? "Launch.Crashed" : "Launch.Problems", ("title", title)),

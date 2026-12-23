@@ -1,6 +1,6 @@
 <!--
     Controls inside an island have no fill of their own except hover and selection
-    ("no fill inside a fill", docs/06-ui-design.md §2.1). Primary and Danger buttons keep
+    ("no fill inside a fill"). Primary and Danger buttons keep
     their fill because they are the actions of the island; fields keep their translucent
     field fill so they still read as fields.
 -->

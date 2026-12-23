@@ -14,7 +14,7 @@ namespace Vintner.Core.Steam;
 /// <param name="FindProgram">Finds a program in PATH.</param>
 public sealed record SteamEnvironment(IReadOnlyList<string> RootCandidates, bool IsWindows, Func<string, string?> FindProgram);
 
-/// <summary>How a Steam library entry is treated (docs/modules/07-steam.md §2.1).</summary>
+/// <summary>How a Steam library entry is treated.</summary>
 public enum SteamAppCategory
 {
     Game,
@@ -41,7 +41,7 @@ public sealed record SteamSyncResult(int Imported, int NewAvailable, int Uninsta
 
 /// <summary>
 /// Steam integration: locating Steam, importing installed games, keeping their installed state
-/// in sync and reading Steam's play time (docs/modules/07-steam.md). Steam files are read-only.
+/// in sync and reading Steam's play time. Steam files are read-only.
 /// </summary>
 public sealed partial class SteamService : ISteamLaunchProvider, IDisposable
 {
@@ -264,7 +264,7 @@ public sealed partial class SteamService : ISteamLaunchProvider, IDisposable
 
     /// <summary>
     /// Re-scans Steam: marks missing games as not installed (and back), imports new games when
-    /// enabled and records Steam's play time (docs/modules/07-steam.md §3.3, §5).
+    /// enabled and records Steam's play time.
     /// </summary>
     public async Task<SteamSyncResult> SyncAsync(CancellationToken cancellationToken = default)
     {
@@ -325,7 +325,7 @@ public sealed partial class SteamService : ISteamLaunchProvider, IDisposable
 
     /// <summary>
     /// Reads Steam's play time for imported games, stores changed values as snapshots and adds
-    /// estimated sessions for play time Vintner did not see (docs/modules/07-steam.md §5.2).
+    /// estimated sessions for play time Vintner did not see.
     /// </summary>
     /// <returns>The number of estimated sessions added.</returns>
     public async Task<int> CapturePlaytimeAsync(CancellationToken cancellationToken = default)

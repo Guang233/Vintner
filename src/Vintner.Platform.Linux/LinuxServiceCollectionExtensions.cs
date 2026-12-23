@@ -18,7 +18,7 @@ public static class LinuxServiceCollectionExtensions
         services.AddSingleton<Core.Platform.ISystemLocales, Locales.SystemLocales>();
         services.AddSingleton<Core.Metadata.ICredentialStore, Security.SecretServiceCredentialStore>();
 
-        // Runners and prefixes (docs/modules/02-runners.md, 03-prefix.md) exist only on Linux.
+        // Runners and prefixes (03-prefix.md) exist only on Linux.
         services.AddSingleton(sp => RunnerPaths.ForLinux(sp.GetRequiredService<IAppPaths>()));
         services.AddSingleton<RunnerService>();
         services.AddSingleton<RunnerInstaller>();

@@ -6,7 +6,7 @@ using Vintner.Core.Net;
 namespace Vintner.Infrastructure.Net;
 
 /// <summary>
-/// Extracts runner archives (docs/modules/02-runners.md §4). <c>.tar</c> and <c>.tar.gz</c> are
+/// Extracts runner archives. <c>.tar</c> and <c>.tar.gz</c> are
 /// handled in-process (symbolic links and permissions kept, path traversal rejected); xz and
 /// zstd fall back to the system <c>tar</c>.
 /// </summary>

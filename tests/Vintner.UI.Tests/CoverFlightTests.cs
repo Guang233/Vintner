@@ -14,7 +14,7 @@ using Vintner.Views.Library;
 
 namespace Vintner.UI.Tests;
 
-/// <summary>A clicked cover travels into the hero of its page and back (docs/06-ui-design.md §6.1).</summary>
+/// <summary>A clicked cover travels into the hero of its page and back.</summary>
 public sealed class CoverFlightTests
 {
     [Theory]

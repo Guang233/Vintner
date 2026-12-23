@@ -5,7 +5,7 @@ using Vintner.Core.Platform;
 namespace Vintner.Services;
 
 /// <summary>
-/// One Vintner per user and data directory (FR-LIB-10): later starts forward their command line
+/// One Vintner per user and data directory: later starts forward their command line
 /// to the running instance over a local pipe (a Unix socket on Linux) and exit.
 /// </summary>
 public sealed class SingleInstance(string channel, Func<AppCommand, Task> handler) : IDisposable

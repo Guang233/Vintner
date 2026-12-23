@@ -3,7 +3,7 @@ using Vintner.Core.Runners;
 namespace Vintner.Core.Launching;
 
 /// <summary>
-/// Which launch options a Proton build knows (docs/modules/05-launch-and-tracking.md §2.3.1).
+/// Which launch options a Proton build knows.
 /// Builds differ in the variables they read, and silently ignore the others.
 /// </summary>
 public static class ProtonOptionSupport

@@ -42,7 +42,7 @@ public readonly record struct RgbColor(byte R, byte G, byte B)
 public readonly record struct AccentToken(string Name, RgbColor Color, byte Alpha = 0xFF);
 
 /// <summary>
-/// Derives the theme palette from an accent color (docs/06-ui-design.md §2.2).
+/// Derives the theme palette from an accent color.
 /// System accent colors can be very light or very dark; the ramp keeps the lightness of the
 /// brand's, so text on and around them stays readable in both light and dark themes.
 /// </summary>

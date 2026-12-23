@@ -1,7 +1,7 @@
 namespace Vintner.Core.Prefixes;
 
 /// <summary>
-/// Finds work an installer left for the next Windows start (docs/modules/04-installation.md §3.3):
+/// Finds work an installer left for the next Windows start:
 /// files to replace, and programs to run once, such as the second half of a setup. The exit code
 /// does not tell: 3010 (restart required) arrives as 194, and most installers do not use it.
 /// </summary>

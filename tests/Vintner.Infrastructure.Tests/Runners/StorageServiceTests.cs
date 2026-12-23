@@ -18,7 +18,7 @@ using Vintner.Tests.Common;
 
 namespace Vintner.Infrastructure.Tests.Runners;
 
-/// <summary>Prefixes and runners in folders the user chose (docs/modules/03-prefix.md §2.1).</summary>
+/// <summary>Prefixes and runners in folders the user chose.</summary>
 public sealed class StorageServiceTests : IAsyncLifetime
 {
     private readonly TempDirectory _temp = new();

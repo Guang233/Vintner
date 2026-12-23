@@ -3,7 +3,7 @@ using Avalonia.Media;
 namespace Vintner.Localization;
 
 /// <summary>
-/// Font fallback chains (docs/modules/09-i18n.md §4). Inter has no CJK glyphs, and
+/// Font fallback chains. Inter has no CJK glyphs, and
 /// the same Han character has different glyph shapes in Simplified Chinese,
 /// Traditional Chinese and Japanese, so the CJK fallback order follows the UI language.
 /// Fonts that are not installed are skipped by the font manager.

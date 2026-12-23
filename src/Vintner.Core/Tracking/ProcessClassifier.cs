@@ -2,7 +2,7 @@ namespace Vintner.Core.Tracking;
 
 /// <summary>
 /// Separates "the game is running" processes from infrastructure that may linger
-/// without the game (docs/modules/05-launch-and-tracking.md §3.3).
+/// without the game.
 /// </summary>
 public static partial class ProcessClassifier
 {

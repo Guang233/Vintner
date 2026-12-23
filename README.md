@@ -1,56 +1,166 @@
-<p align="center"><img src="packaging/vintner.svg" width="96" alt=""></p>
+<p align="center"><img src="packaging/vintner.svg" width="112" alt="Vintner icon"></p>
 
 <h1 align="center">Vintner</h1>
 
-<p align="center">Linux 和 Windows 上的游戏管理器，尤其照顾视觉小说</p>
+<p align="center">A modern game manager for Linux and Windows, with visual novels in mind.</p>
 
-<p align="center"><a href="README.en.md">English</a></p>
+<p align="center">
+  <a href="https://github.com/Guang233/Vintner/actions/workflows/ci.yml"><img src="https://github.com/Guang233/Vintner/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0--or--later-8E2C48" alt="License: GPL-3.0-or-later"></a>
+  <img src="https://img.shields.io/badge/platform-Linux%20and%20Windows-8E2C48" alt="Platforms: Linux and Windows">
+</p>
 
-Vintner 把你的游戏放进同一个游戏库，用合适的设置启动它们，并记录游玩时长。在 Linux 上，Windows 游戏通过 Proton 或 Wine 运行，版本下载、Prefix、字体和区域设置都由 Vintner 管理。
+<p align="center"><b>English</b> &nbsp; <a href="README.zh-CN.md">简体中文</a></p>
 
-> 目前是 0.x 测试版。Linux 是主要平台；Windows 版通过了自动测试，但实际使用还不多，欢迎反馈问题。
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: light)" srcset=".github/screenshots/library-light.webp">
+    <img src=".github/screenshots/library-dark.webp" alt="The Vintner library, showing a grid of game covers">
+  </picture>
+</p>
 
-## 功能
+Vintner keeps your games in one library, starts them with the right settings and records how long you play. On Linux it runs Windows games with Proton or Wine, and takes care of the builds, prefixes, fonts and locales they need.
 
-- **游戏库**：添加单个游戏、扫描文件夹，或从安装程序、压缩包和光盘镜像安装；支持收藏夹、标签和搜索
-- **Steam**：导入已安装的 Steam 游戏和手动添加的非 Steam 游戏
-- **游戏信息**：从 VNDB、Bangumi、Steam 和 SteamGridDB 获取封面、简介和标签，所有内容都可以自己修改
-- **运行 Windows 游戏**（Linux）：下载和更新 GE-Proton、Proton-CachyOS 与 Wine，每个游戏使用独立或共享的 Prefix
-- **Galgame**（Linux）：日文区域设置、中日文字体替换，以及常用依赖的模板
-- **游玩时长**：自动记录，提供图表和日历，可以手动更正
-- **存档备份**：查找存档，游戏结束后自动备份，可随时恢复
-- **排查问题**：保存每次启动的日志，并指出常见的崩溃原因
+When a game does not start, Vintner helps you find out why. It keeps the log of every launch, explains the common causes and offers a fix where it knows one. Every setting it chose for you can be seen and changed.
 
-Vintner 不会修改游戏目录里的文件，不附带任何游戏、字体或第三方密钥，也不收集数据。
+> [!NOTE]
+> Vintner is in early development (0.x) and has no stable release yet. Linux is the main platform. The Windows version passes the automated tests but has seen little real use.
 
-## 安装
+## Contents
 
-从[发布页面](https://github.com/Guang233/Vintner/releases)下载：
+- [Features](#features)
+- [Screenshots](#screenshots)
+- [Installation](#installation)
+- [Getting started](#getting-started)
+- [When a game does not start](#when-a-game-does-not-start)
+- [FAQ](#faq)
+- [Building from source](#building-from-source)
+- [Contributing](#contributing)
+- [Credits](#credits)
+- [License](#license)
 
-| 系统 | 文件 |
+## Features
+
+### Library
+
+- Add single games, scan whole folders, or install from setup programs, archives and disc images
+- Import installed Steam games and the non-Steam games you added to Steam
+- Organize with collections, tags, favorites and search
+- Get covers, descriptions and tags from VNDB, Bangumi, Steam and SteamGridDB, and edit all of it
+
+### Windows games on Linux
+
+- Download and update GE-Proton, Proton-CachyOS and Wine builds, or use those already installed
+- Give each game its own prefix, or share one between games
+- Install dependencies, adjust DLL overrides, and use gamescope and MangoHud without memorizing their options
+- Write launch options the way Steam does, with `%command%`
+
+### Visual novels
+
+- Run games in a Japanese locale
+- Replace missing Chinese and Japanese fonts
+- Save a working setup as a template and apply it to other games
+
+### Play time and saves
+
+- Play time is recorded automatically, shown in charts and a calendar, and can be corrected by hand
+- Save files and registry saves are found, backed up after playing and restored when you need them
+
+### Interface
+
+- Light and dark themes, with accent colors
+- English, Simplified Chinese and Japanese
+
+## Screenshots
+
+| Game page | Statistics |
 |---|---|
-| Linux | `Vintner-x86_64.AppImage`，下载后赋予执行权限即可运行 |
-| Windows 10 1809 及以上 | `…-setup.exe` 安装程序，或 `…-portable.zip` 便携版 |
+| ![A game page with artwork, description and recent sessions](.github/screenshots/game.webp) | ![Charts of play time by month, game and hour](.github/screenshots/stats.webp) |
+| **Runtime settings** | **Launch diagnosis** |
+| ![Prefix, runner, template and launch options of a game](.github/screenshots/runtime.webp) | ![A launch log with explained problems and buttons that fix them](.github/screenshots/logs.webp) |
 
-仅支持 64 位 x86 处理器。Windows 版没有代码签名，首次运行时 SmartScreen 可能会提示，选择“更多信息”后可以继续运行。
+## Installation
 
-## 从源码构建
+Packages will appear on the [releases page](https://github.com/Guang233/Vintner/releases) with the first release. Until then, [build from source](#building-from-source).
 
-需要 .NET 11 SDK。
+| System | Package |
+|---|---|
+| Linux | `Vintner-x86_64.AppImage`: make it executable and run it |
+| Windows 10 1809 or later | `vintner-<version>-win-x64-setup.exe` to install, or `vintner-<version>-win-x64-portable.zip` to run from a folder |
+
+Vintner needs a 64-bit x86 processor. The packages include .NET, so nothing else has to be installed for Vintner itself.
+
+The Windows files are not signed. SmartScreen may warn at the first start; choose "More info" to continue.
+
+### Optional programs on Linux
+
+| Program | Used for |
+|---|---|
+| Steam | Steam games and Steam's own Proton versions |
+| umu-launcher | Running Proton outside Steam; downloaded by Vintner when missing |
+| winetricks | Installing dependencies into Wine prefixes; downloaded by Vintner when missing |
+| gamescope, MangoHud, GameMode | Scaling, performance overlay and performance settings |
+
+## Getting started
+
+1. **Add a game.** Choose "Add game" in the library and pick its program or folder, or open the Steam page to import from Steam.
+2. **Get a runner** (Windows games on Linux). Download a Proton or Wine build on the Runtime page. GE-Proton is a good first choice.
+3. **Play.** Vintner creates the prefix at the first launch and starts counting your play time.
+
+## When a game does not start
+
+1. Open the game's **Logs** tab. Known problems are listed above the log, many with a button that fixes them.
+2. Try **another runner**. Many crashes happen only with one Proton or Wine build. If the game ran well before, Vintner says with which one.
+3. Use **Debug launch** to record a more detailed log.
+4. Change what you need under **Runtime** and **Launch settings**: locale, dependencies, DLL overrides, environment variables and the launch line.
+
+If you think Vintner itself is at fault, open an [issue](https://github.com/Guang233/Vintner/issues) and attach the diagnostics exported from Settings → Logs and diagnostics. Look through the file before you share it.
+
+## FAQ
+
+**Does Vintner change my game files?**
+No. It does not modify the files in a game's folder to make the game run. Settings live in Vintner's own data and in the prefix.
+
+**Does it include games, fonts or API keys?**
+No. Metadata from VNDB and Steam works without a key. You can add your own Bangumi token to find adult titles there, and your own SteamGridDB key for more artwork.
+
+**Does it collect data?**
+No. Vintner goes online for metadata, artwork, runners and other components, and your library stays on your computer.
+
+**Where is my data?**
+
+| System | Location |
+|---|---|
+| Linux | `~/.local/share/vintner` for the library, runners and prefixes, `~/.config/vintner` for settings (the XDG variables are respected) |
+| Windows | `%LOCALAPPDATA%\Vintner`, or `UserData` beside the program in the portable version |
+
+**Do I need Steam?**
+No. Vintner runs Proton through umu-launcher. Only games that belong to Steam need Steam.
+
+## Building from source
+
+You need the [.NET 11 SDK](https://dotnet.microsoft.com/download).
 
 ```bash
 git clone https://github.com/Guang233/Vintner.git
 cd Vintner
 dotnet run --project src/Vintner
-dotnet test --solution Vintner.slnx
 ```
 
-设计文档见 [docs](docs/README.md)，打包方法见 [packaging](packaging/README.md)。
+[packaging/README.md](packaging/README.md) describes how the AppImage, the AUR package and the Windows installer are made.
 
-## 反馈问题
+## Contributing
 
-请在 [Issues](https://github.com/Guang233/Vintner/issues) 中说明遇到的情况，并附上“设置 → 日志与诊断”中导出的诊断信息。如果只是某个 Proton 版本运行不了游戏，请先换一个版本试试。
+Bug reports, fixes and translations are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) explains how the code is organized and what a change needs. For larger features, please open an issue first.
 
-## 许可证
+## Credits
 
-[GPL-3.0-or-later](LICENSE)。所用第三方组件的许可证见发布文件中的 `THIRD-PARTY-NOTICES.txt`。
+Vintner is built with [.NET](https://github.com/dotnet/runtime) and [Avalonia](https://github.com/AvaloniaUI/Avalonia), and relies on the work of [Wine](https://www.winehq.org), [Proton](https://github.com/ValveSoftware/Proton), [GE-Proton](https://github.com/GloriousEggroll/proton-ge-custom), [Proton-CachyOS](https://github.com/CachyOS/proton-cachyos), [Kron4ek's Wine builds](https://github.com/Kron4ek/Wine-Builds), [umu-launcher](https://github.com/Open-Wine-Components/umu-launcher) and [winetricks](https://github.com/Winetricks/winetricks). Metadata comes from [VNDB](https://vndb.org), [Bangumi](https://bgm.tv), [Steam](https://store.steampowered.com) and [SteamGridDB](https://www.steamgriddb.com).
+
+The screenshots show a demonstration library with invented play times. The artwork belongs to the makers of the games: Battle for Wesnoth, Endless Sky, Mindustry, OpenTTD, Warzone 2100, Naev, Zero-K, Narcissu 1st & 2nd, Hedgewars and Shattered Pixel Dungeon.
+
+Vintner is not affiliated with Valve, WineHQ or any of the projects and services named here.
+
+## License
+
+Vintner is free software under the [GNU General Public License v3.0 or later](LICENSE). The packages list the licenses of third-party components in `THIRD-PARTY-NOTICES.txt`.

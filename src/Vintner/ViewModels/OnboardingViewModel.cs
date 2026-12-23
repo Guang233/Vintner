@@ -30,7 +30,7 @@ public sealed record StepDot(bool IsDone, bool IsCurrent);
 public sealed record OnboardingResult(bool OpenSettings);
 
 /// <summary>
-/// First-run wizard (docs/06-ui-design.md §4.12). Every step can be skipped; choices are
+/// First-run wizard. Every step can be skipped; choices are
 /// applied immediately through the same view models as the Settings and Steam pages.
 /// </summary>
 public sealed partial class OnboardingViewModel : ViewModelBase

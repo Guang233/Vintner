@@ -3,7 +3,7 @@ using System.Xml.Linq;
 namespace Vintner.UI.Tests;
 
 /// <summary>
-/// Writing rules for interface text (docs/06-ui-design.md §2.1): pieces of information are
+/// Writing rules for interface text: pieces of information are
 /// never joined with "·", and all three languages have the same strings.
 /// </summary>
 public sealed class TextRuleTests

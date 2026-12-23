@@ -7,8 +7,7 @@ using Vintner.Core.Tracking;
 namespace Vintner.Platform.Linux.Processes;
 
 /// <summary>
-/// Starts games on Linux and tracks every descendant process
-/// (docs/modules/05-launch-and-tracking.md §3):
+/// Starts games on Linux and tracks every descendant process:
 /// <list type="bullet">
 /// <item>preferred: a transient systemd user scope (<c>systemd-run --user --scope</c>), so all
 /// descendants — including daemonized ones such as wineserver — share one cgroup;</item>
@@ -175,7 +174,7 @@ public sealed partial class LinuxGameProcessHost(ILogger<LinuxGameProcessHost> l
         var info = ExecutableInspector.Inspect(program);
         if (info.IsLinuxNative)
         {
-            // The user explicitly chose this file as a game executable (docs/modules/01-library.md §2.2).
+            // The user explicitly chose this file as a game executable.
             File.SetUnixFileMode(program, mode | UnixFileMode.UserExecute);
         }
     }

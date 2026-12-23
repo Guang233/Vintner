@@ -22,7 +22,7 @@ public enum RunnerOrigin
 }
 
 /// <summary>
-/// An installed Proton or Wine build (docs/03-data-model.md §2.3). Runners are discovered
+/// An installed Proton or Wine build. Runners are discovered
 /// on the file system every time; only custom paths are persisted (in settings).
 /// </summary>
 public sealed record Runner

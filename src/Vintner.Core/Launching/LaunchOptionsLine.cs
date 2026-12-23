@@ -3,8 +3,7 @@ using System.Text.RegularExpressions;
 namespace Vintner.Core.Launching;
 
 /// <summary>
-/// A Steam-style launch options line taken apart for the graphical editor
-/// (docs/modules/05-launch-and-tracking.md §2.3.1):
+/// A Steam-style launch options line taken apart for the graphical editor:
 /// <c>ENV=1 … [outer wrappers] [gamescope ARGS --] [wrappers] %command% ARGS</c>.
 /// Everything the editor does not know (other variables, wrappers, gamescope flags, game arguments)
 /// is kept in place, so switching an option never loses what the user typed.

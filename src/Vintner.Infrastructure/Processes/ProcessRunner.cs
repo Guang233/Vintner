@@ -4,7 +4,7 @@ using Vintner.Core.Processes;
 
 namespace Vintner.Infrastructure.Processes;
 
-/// <summary>Runs helper processes, streaming their output (docs/modules/03-prefix.md §9).</summary>
+/// <summary>Runs helper processes, streaming their output.</summary>
 internal sealed class ProcessRunner : IProcessRunner
 {
     private const int MaxCapturedChars = 256 * 1024;

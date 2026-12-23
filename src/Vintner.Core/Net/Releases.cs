@@ -18,7 +18,7 @@ public sealed record ReleaseInfo
     public IReadOnlyList<ReleaseAsset> Assets { get; init; } = [];
 }
 
-/// <summary>Lists releases of a repository (docs/modules/02-runners.md §3.1).</summary>
+/// <summary>Lists releases of a repository.</summary>
 public interface IReleaseClient
 {
     /// <param name="repository"><c>owner/name</c>.</param>

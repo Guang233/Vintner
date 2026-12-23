@@ -7,7 +7,7 @@ using Vintner.Views;
 
 namespace Vintner.UI.Tests;
 
-/// <summary>Command line and single instance (FR-LIB-10).</summary>
+/// <summary>Command line and single instance.</summary>
 public sealed class CommandLineUiTests
 {
     [Fact]

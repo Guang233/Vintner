@@ -49,8 +49,7 @@ public sealed record DetectionResult
 }
 
 /// <summary>
-/// Turns a user-selected file or directory into what is needed to add a game
-/// (docs/modules/01-library.md §2).
+/// Turns a user-selected file or directory into what is needed to add a game.
 /// </summary>
 public static class GameDetector
 {

@@ -62,7 +62,7 @@ public sealed partial class SteamAppRow : ViewModelBase
     }
 }
 
-/// <summary>A non-Steam game found in Steam's shortcuts (docs/modules/01-library.md §6).</summary>
+/// <summary>A non-Steam game found in Steam's shortcuts.</summary>
 public sealed partial class ShortcutRow(SteamShortcut shortcut, bool imported) : ViewModelBase
 {
     public SteamShortcut Shortcut { get; } = shortcut;
@@ -89,7 +89,7 @@ public sealed partial class ShortcutRow(SteamShortcut shortcut, bool imported) :
     public bool CanSelect => !IsImported && !IsMissing;
 }
 
-/// <summary>Steam library import and sync (docs/modules/07-steam.md §3).</summary>
+/// <summary>Steam library import and sync.</summary>
 public sealed partial class SteamPageViewModel : PageViewModel
 {
     private readonly SteamService _steam;
