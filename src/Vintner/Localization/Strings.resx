@@ -3405,4 +3405,16 @@
   <data name="DllOverride.Disabled" xml:space="preserve">
     <value>Do not load</value>
   </data>
+  <data name="Launch.Finding.LastRunner" xml:space="preserve">
+    <value>The game last ran well on {date} (for {duration}) with {runner}. This launch used {failed}.</value>
+  </data>
+  <data name="Launch.Finding.LastRunner.Gone" xml:space="preserve">
+    <value>{runner} is no longer installed. It can be downloaded again.</value>
+  </data>
+  <data name="Launch.Fix.LastRunner" xml:space="preserve">
+    <value>Go back to {runner}</value>
+  </data>
+  <data name="Launch.Fix.LastRunner.Done" xml:space="preserve">
+    <value>The game now uses {runner}</value>
+  </data>
 </root>

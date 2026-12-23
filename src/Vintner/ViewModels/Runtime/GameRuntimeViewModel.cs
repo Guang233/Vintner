@@ -268,6 +268,12 @@ public sealed partial class GameRuntimeViewModel : ViewModelBase
     [ObservableProperty]
     public partial List<OptionItem> RunnerOptions { get; set; } = [];
 
+    /// <summary>What the game would start with now; null before loading and when nothing suits.</summary>
+    [ObservableProperty]
+    public partial Runner? CurrentRunner { get; set; }
+
+    public IReadOnlyList<Runner> InstalledRunners => _runners.Runners;
+
     [ObservableProperty]
     public partial OptionItem? SelectedRunner { get; set; }
 
@@ -563,6 +569,23 @@ public sealed partial class GameRuntimeViewModel : ViewModelBase
         }
     }
 
+    /// <summary>Back to a runner the game ran well with (from the launch log); the user confirms a change between Proton and Wine.</summary>
+    public async Task SwitchRunnerAsync(Runner runner, Action launch)
+    {
+        ArgumentNullException.ThrowIfNull(runner);
+        if (Prefix is not { } prefix)
+        {
+            return;
+        }
+
+        var reference = RunnerRef.Exact(runner.Id);
+        await SetRunnerAsync(prefix, reference.ToString());
+        if (prefix.ParsedRunnerRef == reference)
+        {
+            _shell.Info(Format.Text("Launch.Fix.LastRunner.Done", ("runner", runner.DisplayName)), null, Localizer.Instance["Launch.Play"], launch);
+        }
+    }
+
     private async Task SetRunnerAsync(Prefix prefix, string reference)
     {
         try
@@ -691,6 +714,7 @@ public sealed partial class GameRuntimeViewModel : ViewModelBase
             _syncing = false;
         }
 
+        CurrentRunner = runner;
         LaunchOptions.AutomaticDlls = await Task.Run(DescribeAutomaticDlls);
         var fonts = await Task.Run(FindGameFonts);
         GameFontNames = fonts.Count > 0 ? Format.List(fonts.Select(f => Path.GetFileName(f))) : null;

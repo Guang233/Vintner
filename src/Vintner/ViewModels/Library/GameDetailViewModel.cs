@@ -96,6 +96,13 @@ public sealed partial class GameDetailViewModel : ViewModelBase
         if (Runtime is not null)
         {
             Runtime.LaunchSettingsRequested += (_, _) => ShowLaunchSettings();
+            Runtime.PropertyChanged += (_, e) =>
+            {
+                if (e.PropertyName == nameof(GameRuntimeViewModel.CurrentRunner))
+                {
+                    ShowLastGoodRunner();
+                }
+            };
         }
 
         Saves = Microsoft.Extensions.DependencyInjection.ActivatorUtilities.CreateInstance<GameSavesViewModel>(services, item);
@@ -580,6 +587,7 @@ public sealed partial class GameDetailViewModel : ViewModelBase
 
     private void ShowFindings(IReadOnlyList<LaunchFinding> findings, bool isDebug)
     {
+        _lastGoodRow = null;
         Findings.Clear();
         foreach (var finding in findings)
         {
@@ -587,6 +595,62 @@ public sealed partial class GameDetailViewModel : ViewModelBase
         }
 
         OnPropertyChanged(nameof(HasFindings));
+    }
+
+    private FindingRow? _lastGoodRow;
+
+    /// <summary>The runners of the selected log, when it is of a failure, and of the last session that ran well.</summary>
+    private (RunnerSession Failed, RunnerSession Good)? _comparison;
+
+    private (RunnerSession Failed, RunnerSession Good)? CompareRunners(LaunchLogInfo log, IReadOnlyList<LaunchFinding> findings) =>
+        Runtime is { IsTranslated: true }
+        // The folder's name is the reason with every runner.
+        && findings.All(f => f.Kind != LaunchFindingKind.PathCharacters)
+        && findings.Any(f => f.IsCrash || f.ExplainsExit || f.Kind == LaunchFindingKind.QuickExit)
+        && RunnerHistory.Read(log) is { RanWell: false } failed
+        && RunnerHistory.LastGood(_logs.List(Item.Id)) is { } good && !good.IsSameRunner(failed)
+            ? (failed, good)
+            : null;
+
+    /// <summary>A failed launch used another runner than the last good one: the way back, above the other findings.</summary>
+    private void ShowLastGoodRunner()
+    {
+        if (_lastGoodRow is not null)
+        {
+            Findings.Remove(_lastGoodRow);
+            _lastGoodRow = null;
+        }
+
+        if (_comparison is var (failed, good) && Runtime is { CurrentRunner: { } current } runtime
+            && good.FindInstalled(runtime.InstalledRunners) is var installed && installed?.Id != current.Id)
+        {
+            var message = Format.Text(
+                "Launch.Finding.LastRunner",
+                ("date", Format.DateTime(good.StartedAt)),
+                ("duration", Format.Duration(good.Played)),
+                ("runner", Name(good)),
+                ("failed", Name(failed)));
+            FindingAction action;
+            if (installed is not { } runner)
+            {
+                message += Environment.NewLine + Format.Text("Launch.Finding.LastRunner.Gone", ("runner", good.Build));
+                action = new FindingAction(Localizer.Instance["Launch.Fix.Download"], new RelayCommand(_actions.ShowRunnerDownloads));
+            }
+            else
+            {
+                action = new FindingAction(
+                    Format.Text("Launch.Fix.LastRunner", ("runner", runner.DisplayName)),
+                    new RelayCommand(() => runtime.SwitchRunnerAsync(runner, () => _actions.LaunchAsync(Item, null).Forget()).Forget()));
+            }
+
+            _lastGoodRow = new FindingRow(message, null, false, [action]);
+            Findings.Insert(0, _lastGoodRow);
+        }
+
+        OnPropertyChanged(nameof(HasFindings));
+
+        static string Name(RunnerSession session) =>
+            Format.Parenthetical(session.RunnerName, session.Build == session.RunnerName ? null : session.Build);
     }
 
     /// <summary>
@@ -732,6 +796,8 @@ public sealed partial class GameDetailViewModel : ViewModelBase
         }
 
         ShowFindings(findings, isDebug);
+        _comparison = value is null ? null : CompareRunners(value.Info, findings);
+        ShowLastGoodRunner();
     }
 
     [RelayCommand]

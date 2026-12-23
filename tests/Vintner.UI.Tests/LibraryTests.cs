@@ -251,6 +251,52 @@ public sealed class LibraryTests
     });
 
     [Fact]
+    public Task A_failure_after_a_change_of_runner_offers_the_last_good_one() => Ui.Run(async () =>
+    {
+        Assert.SkipUnless(OperatingSystem.IsLinux(), "Runners are Linux-only.");
+        var (app, window, library) = await StartAsync();
+        using var _ = app;
+        app.AddFakeRunners();
+        app.Services.GetRequiredService<Vintner.Core.Runners.RunnerService>().Refresh();
+        var game = await app.AddScriptGameAsync("千恋万花", translated: true);
+        await AppFixture.WaitUntil(() => library.Visible.Count == 1);
+        var logs = app.Services.GetRequiredService<Vintner.Core.Launching.LaunchLogStore>().DirectoryFor(game.Id);
+        Directory.CreateDirectory(logs);
+        Task Log(string name, string runner, string ended) => File.WriteAllTextAsync(
+            Path.Combine(logs, name + ".log"),
+            $"Runner:    {runner}\n=== Output ===\n=== Ended: reason=Exited, exit code=0, {ended} ===\n",
+            TestContext.Current.CancellationToken);
+        await Log("20261220-200000", "Old Proton [GE-Proton10-1] (proton:steam:Old Proton) at /x", "ran for 00:20:02, played=00:20:00");
+        await Log("20261220-210000", "GE-Proton11-16 (proton:managed:GE-Proton11-16) at /x", "ran for 00:00:06, played=00:00:04");
+
+        app.Services.GetRequiredService<GameActions>().ShowLogs(game.Id);
+        await AppFixture.WaitUntil(() => library.Detail is { Runtime.CurrentRunner: not null, Findings.Count: 2 });
+        var detail = library.Detail!;
+        Assert.Contains("GE-Proton10-1 已经不在本机上", detail.Findings[0].Message, StringComparison.Ordinal);
+        Assert.Equal(["下载运行器"], detail.Findings[0].Actions.Select(a => a.Label));
+
+        await Log("20261221-200000", "Proton 9.0 (Beta) (proton:steam:Proton 9.0 (Beta)) at /x", "ran for 00:20:02, played=00:20:00");
+        await Log("20261221-210000", "GE-Proton11-16 (proton:managed:GE-Proton11-16) at /x", "ran for 00:00:06, played=00:00:04");
+        var runtime = detail.Runtime!;
+        await runtime.SwitchRunnerAsync(runtime.InstalledRunners.Single(r => r.Id == "proton:managed:GE-Proton11-16"), () => { });
+        await AppFixture.WaitUntil(() => runtime.CurrentRunner?.Id == "proton:managed:GE-Proton11-16");
+        detail.RefreshLogsCommand.Execute(null);
+        detail.SelectedLog = detail.Logs[0];
+
+        Assert.Equal(2, detail.Findings.Count);
+        Assert.Contains("用的是 Proton 9.0 (Beta)。这次启动用的是 GE-Proton11-16。", detail.Findings[0].Message, StringComparison.Ordinal);
+        AppFixture.Pump();
+        AppFixture.SaveScreenshot(window, "detail-logs-last-runner-dark-zh");
+
+        Assert.Equal("换回 Proton 9.0 (Beta)", Assert.Single(detail.Findings[0].Actions).Label);
+        detail.Findings[0].Actions[0].Command.Execute(null);
+        await AppFixture.WaitUntil(() => detail.Findings.Count == 1);
+        Assert.Equal("proton:steam:Proton 9.0 (Beta)", runtime.CurrentRunner!.Id);
+        Assert.Contains("已换回 Proton 9.0 (Beta)", AppFixture.VisibleTexts(window));
+        AppFixture.SaveScreenshot(window, "detail-logs-last-runner-done-dark-zh");
+    });
+
+    [Fact]
     public Task Launch_errors_lead_to_where_they_are_fixed() => Ui.Run(async () =>
     {
         Assert.SkipUnless(OperatingSystem.IsLinux(), "Runners are Linux-only.");

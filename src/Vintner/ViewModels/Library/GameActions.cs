@@ -128,6 +128,8 @@ public sealed partial class GameActions
     /// <summary>Opens the runner downloads: nothing that could run the game is installed.</summary>
     public event EventHandler? RunnerDownloadsRequested;
 
+    public void ShowRunnerDownloads() => RunnerDownloadsRequested?.Invoke(this, EventArgs.Empty);
+
     /// <param name="debug">Debug launch: detailed Wine/DXVK/VKD3D logging in the launch log.</param>
     public async Task LaunchAsync(Guid gameId, Guid? profileId, bool debug = false)
     {
@@ -175,7 +177,7 @@ public sealed partial class GameActions
         var detail = ex.UserMessage ?? LocalizableText.Of("Launch.Error.StartFailed", ("detail", ex.Message));
         (string Label, Action Open)? fix = ex.Error switch
         {
-            LaunchError.NoRunnerInstalled => ("Launch.Fix.Download", () => RunnerDownloadsRequested?.Invoke(this, EventArgs.Empty)),
+            LaunchError.NoRunnerInstalled => ("Launch.Fix.Download", ShowRunnerDownloads),
             LaunchError.RunnerNotFound or LaunchError.RunnerTypeMismatch => ("Launch.Fix.Runner", () => RuntimeRequested?.Invoke(this, gameId)),
             LaunchError.WrapperNotFound when OperatingSystem.IsLinux() => ("Launch.Fix.Runtime", () => RuntimeRequested?.Invoke(this, gameId)),
             LaunchError.ExecutableNotFound or LaunchError.WorkingDirectoryNotFound or LaunchError.InvalidArguments

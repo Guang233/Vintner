@@ -138,7 +138,15 @@ public sealed partial class LaunchLogStore(IAppPaths paths, TimeProvider timePro
 
     public void Prune(Guid gameId, int keep = KeepPerGame)
     {
-        foreach (var old in List(gameId).Skip(keep))
+        var logs = List(gameId);
+        if (logs.Count <= keep)
+        {
+            return;
+        }
+
+        // After many failures in a row the last good one still tells which runner worked.
+        var good = logs.FirstOrDefault(l => RunnerHistory.Read(l) is { RanWell: true });
+        foreach (var old in logs.Skip(keep).Where(l => l != good))
         {
             try
             {

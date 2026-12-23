@@ -3405,4 +3405,16 @@
   <data name="DllOverride.Disabled" xml:space="preserve">
     <value>読み込まない</value>
   </data>
+  <data name="Launch.Finding.LastRunner" xml:space="preserve">
+    <value>このゲームが最後に正常に動いたのは {date}（{duration}）で、ランナーは {runner} でした。今回の起動では {failed} を使っています。</value>
+  </data>
+  <data name="Launch.Finding.LastRunner.Gone" xml:space="preserve">
+    <value>{runner} はもうインストールされていません。もう一度ダウンロードできます。</value>
+  </data>
+  <data name="Launch.Fix.LastRunner" xml:space="preserve">
+    <value>{runner} に戻す</value>
+  </data>
+  <data name="Launch.Fix.LastRunner.Done" xml:space="preserve">
+    <value>{runner} に戻しました</value>
+  </data>
 </root>

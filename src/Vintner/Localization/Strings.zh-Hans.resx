@@ -3405,4 +3405,16 @@
   <data name="DllOverride.Disabled" xml:space="preserve">
     <value>禁止加载</value>
   </data>
+  <data name="Launch.Finding.LastRunner" xml:space="preserve">
+    <value>这个游戏上次正常运行是在 {date}，玩了 {duration}，用的是 {runner}。这次启动用的是 {failed}。</value>
+  </data>
+  <data name="Launch.Finding.LastRunner.Gone" xml:space="preserve">
+    <value>{runner} 已经不在本机上，可以重新下载。</value>
+  </data>
+  <data name="Launch.Fix.LastRunner" xml:space="preserve">
+    <value>换回 {runner}</value>
+  </data>
+  <data name="Launch.Fix.LastRunner.Done" xml:space="preserve">
+    <value>已换回 {runner}</value>
+  </data>
 </root>
