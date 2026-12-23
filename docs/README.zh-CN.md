@@ -2,7 +2,7 @@
 
 <h1 align="center">Vintner</h1>
 
-<p align="center">Linux 和 Windows 上的现代游戏管理器，尤其照顾视觉小说。</p>
+<p align="center">Linux 和 Windows 上的现代游戏管理器，为视觉小说提供专门支持。</p>
 
 <p align="center">
   <a href="https://github.com/Guang233/Vintner/actions/workflows/ci.yml"><img src="https://github.com/Guang233/Vintner/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI 状态"></a>
@@ -22,7 +22,7 @@
 Vintner 把你的游戏放进同一个游戏库，用合适的设置启动它们，并记录游玩时长。在 Linux 上，它用 Proton 或 Wine 运行 Windows 游戏，并管理所需的版本、Prefix、字体和区域设置。
 
 > [!NOTE]
-> Vintner 处于早期开发阶段（0.x），还没有稳定版本。Linux 是主要平台；Windows 版通过了自动测试，但实际使用还不多。
+> Vintner 处于早期开发阶段（0.x），目前发布的都是测试版。Linux 是主要平台；Windows 版通过了自动测试，但实际使用还不多。
 
 ## 目录
 
@@ -45,7 +45,7 @@ Vintner 把你的游戏放进同一个游戏库，用合适的设置启动它们
 
 **它不会背着你做事。** Vintner 会选择合适的区域设置、字体和启动命令，并告诉你选了什么。每一项都可以修改，也可以为某个游戏关闭自动处理。游戏目录里的文件不会被改动。
 
-**认真对待视觉小说。** 日文区域设置、缺少的字体、老旧的视频编码，以及只有 VNDB 或 Bangumi 收录的作品，在这里都是日常情况。
+**为视觉小说提供专门支持。** 日文区域设置、缺少的字体、老旧的视频编码，以及只有 VNDB 或 Bangumi 收录的作品，在这里都是日常情况。
 
 **所有游戏放在一处。** Steam 游戏、从光盘镜像安装的游戏和 Linux 原生游戏共用一个游戏库，都能记录时长和备份存档。
 
@@ -100,7 +100,7 @@ Vintner 把你的游戏放进同一个游戏库，用合适的设置启动它们
 
 ## 安装
 
-首个版本发布后，可以从[发布页面](https://github.com/Guang233/Vintner/releases)下载。在此之前请[从源码构建](#从源码构建)。
+从[发布页面](https://github.com/Guang233/Vintner/releases)下载，或者[从源码构建](#从源码构建)。
 
 | 系统 | 文件 |
 |---|---|

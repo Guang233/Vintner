@@ -643,7 +643,7 @@
     <value>winetricks is not installed. Install it on the Runtime page (Tools).</value>
   </data>
   <data name="Prefix.Games" xml:space="preserve">
-    <value>{count} games</value>
+    <value>{count} {count:game|games}</value>
   </data>
   <data name="Prefix.State.Ready" xml:space="preserve">
     <value>Created</value>
@@ -1093,7 +1093,7 @@
     <value>Look up all games without information</value>
   </data>
   <data name="Settings.Metadata.FetchQueued" xml:space="preserve">
-    <value>Looking up {count} games…</value>
+    <value>Looking up {count} {count:game|games}…</value>
   </data>
   <data name="Settings.Nsfw" xml:space="preserve">
     <value>Adult images</value>
@@ -1180,7 +1180,7 @@
     <value>Libraries: {libraries}, accounts: {accounts}</value>
   </data>
   <data name="Steam.Status" xml:space="preserve">
-    <value>{installs}, {accounts} account(s), {games} installed games</value>
+    <value>{installs}, {accounts} {accounts:account|accounts}, {games} installed {games:game|games}</value>
   </data>
   <data name="Steam.Kind.Native" xml:space="preserve">
     <value>Steam</value>
@@ -1195,7 +1195,7 @@
     <value>Steam</value>
   </data>
   <data name="Steam.Synced" xml:space="preserve">
-    <value>Steam synced: {imported} imported, {uninstalled} uninstalled, {restored} reinstalled, {sessions} sessions estimated from Steam play time.</value>
+    <value>Steam synced: {imported} imported, {uninstalled} uninstalled, {restored} reinstalled, {sessions} {sessions:session|sessions} estimated from Steam play time.</value>
   </data>
   <data name="Steam.RemoveAll" xml:space="preserve">
     <value>Remove all</value>
@@ -1204,10 +1204,10 @@
     <value>Remove all Steam games from the library?</value>
   </data>
   <data name="Steam.RemoveAll.Message" xml:space="preserve">
-    <value>{count} Steam games and their play sessions recorded by Vintner will be removed from the library. The games stay installed in Steam.</value>
+    <value>{count} Steam {count:game and its|games and their} play sessions recorded by Vintner will be removed from the library. {count:The game stays|The games stay} installed in Steam.</value>
   </data>
   <data name="Steam.RemoveAll.Done" xml:space="preserve">
-    <value>Removed {count} Steam games.</value>
+    <value>Removed {count} Steam {count:game|games}.</value>
   </data>
   <data name="Common.Remove" xml:space="preserve">
     <value>Remove</value>
@@ -1219,7 +1219,7 @@
     <value>Choose the Steam folder</value>
   </data>
   <data name="Steam.Imported" xml:space="preserve">
-    <value>Imported {count} Steam games.</value>
+    <value>Imported {count} Steam {count:game|games}.</value>
   </data>
   <data name="Steam.Row.Imported" xml:space="preserve">
     <value>In library</value>
@@ -1333,7 +1333,7 @@
     <value>Import from archive</value>
   </data>
   <data name="Archive.Summary" xml:space="preserve">
-    <value>{files} files, {size} in total</value>
+    <value>{files} {files:file|files}, {size} in total</value>
   </data>
   <data name="Archive.Encoding" xml:space="preserve">
     <value>File name encoding</value>
@@ -1513,7 +1513,7 @@
     <value>Japanese and Chinese games need CJK fonts in their prefix. Vintner uses the fonts installed on your system or imported here; it ships no fonts.</value>
   </data>
   <data name="Settings.Fonts.Summary" xml:space="preserve">
-    <value>{count} CJK fonts available ({library} imported)</value>
+    <value>{count} CJK {count:font|fonts} available ({library} imported)</value>
   </data>
   <data name="Settings.Fonts.AutoTemplate" xml:space="preserve">
     <value>Set up visual novels automatically</value>
@@ -1540,7 +1540,7 @@
     <value>Import fonts…</value>
   </data>
   <data name="Settings.Fonts.Imported" xml:space="preserve">
-    <value>Imported {count} fonts.</value>
+    <value>Imported {count} {count:font|fonts}.</value>
   </data>
   <data name="Settings.Fonts.OpenFolder" xml:space="preserve">
     <value>Open fonts folder</value>
@@ -1579,7 +1579,7 @@
     <value>Reuse Steam's Proton prefixes</value>
   </data>
   <data name="Steam.Shortcuts.Imported" xml:space="preserve">
-    <value>Imported {count} games.</value>
+    <value>Imported {count} {count:game|games}.</value>
   </data>
   <data name="Steam.Shortcuts.HasPrefix" xml:space="preserve">
     <value>has prefix</value>
@@ -1699,7 +1699,7 @@
     <value>The last year</value>
   </data>
   <data name="Stats.Calendar.Summary" xml:space="preserve">
-    <value>{time} in total over {days} days of play</value>
+    <value>{time} in total over {days} {days:day|days} of play</value>
   </data>
   <data name="Stats.Other" xml:space="preserve">
     <value>Other</value>
@@ -1759,7 +1759,7 @@
     <value>Vintner can add your installed Steam games to the library and read their play time. Nothing in Steam is changed.</value>
   </data>
   <data name="Onboarding.Steam.Found" xml:space="preserve">
-    <value>Found {count} installed games not yet in the library.</value>
+    <value>Found {count} installed {count:game|games} not yet in the library.</value>
   </data>
   <data name="Onboarding.Steam.NotFound" xml:space="preserve">
     <value>Steam was not found. You can choose its folder later on the Steam page.</value>
@@ -1864,7 +1864,7 @@
     <value>Add condition</value>
   </data>
   <data name="Collection.Matches" xml:space="preserve">
-    <value>{count} games match</value>
+    <value>{count} {count:game matches|games match}</value>
   </data>
   <data name="Collection.Delete.Title" xml:space="preserve">
     <value>Delete “{name}”?</value>
@@ -2071,7 +2071,7 @@
     <value>Save the library export</value>
   </data>
   <data name="Backup.Export.Done" xml:space="preserve">
-    <value>Exported {games} games to {path}</value>
+    <value>Exported {games} {games:game|games} to {path}</value>
   </data>
   <data name="Backup.Import.Picker" xml:space="preserve">
     <value>Choose a Vintner export</value>
@@ -2086,7 +2086,7 @@
     <value>Vintner {version} on {platform}, exported {date}</value>
   </data>
   <data name="Backup.Import.Contents" xml:space="preserve">
-    <value>{games} games, {sessions} play sessions and {collections} collections</value>
+    <value>{games} {games:game|games}, {sessions} play {sessions:session|sessions} and {collections} {collections:collection|collections}</value>
   </data>
   <data name="Backup.Import.Conflicts" xml:space="preserve">
     <value>Games already in this library: {count}</value>
@@ -2104,7 +2104,7 @@
     <value>Game folders</value>
   </data>
   <data name="Backup.Import.Missing" xml:space="preserve">
-    <value>Folders of {count} games do not exist on this computer.</value>
+    <value>{count:The folder|Folders} of {count} {count:game does|games do} not exist on this computer.</value>
   </data>
   <data name="Backup.Import.Paths.Hint" xml:space="preserve">
     <value>Replace the start of paths, e.g. the old games folder with where the games are now. Rows without a new folder are ignored.</value>
@@ -2698,7 +2698,7 @@
     <value>Save the template</value>
   </data>
   <data name="Template.Imported" xml:space="preserve">
-    <value>Imported {count} templates</value>
+    <value>Imported {count} {count:template|templates}</value>
   </data>
   <data name="Template.ImportedNone" xml:space="preserve">
     <value>The file has no template that can be used</value>
@@ -2722,7 +2722,7 @@
     <value>a deleted template</value>
   </data>
   <data name="Template.UsedBy" xml:space="preserve">
-    <value>Used by {count} prefixes</value>
+    <value>Used by {count} {count:prefix|prefixes}</value>
   </data>
   <data name="Template.Summary.Locale" xml:space="preserve">
     <value>locale {locale}</value>
@@ -2905,7 +2905,7 @@
     <value>Start the game, save once and quit. Vintner then lists the places that changed, and you choose which ones to back up.</value>
   </data>
   <data name="Saves.Location.Contents" xml:space="preserve">
-    <value>{count} files, {size}</value>
+    <value>{count} {count:file|files}, {size}</value>
   </data>
   <data name="Saves.Location.Empty" xml:space="preserve">
     <value>No files there now</value>
@@ -2980,10 +2980,10 @@
     <value>The current saves are backed up first, then files of the same name are replaced. Saves made later under other names are kept.</value>
   </data>
   <data name="Saves.Restore.Done" xml:space="preserve">
-    <value>{count} save files restored.</value>
+    <value>{count} save {count:file|files} restored.</value>
   </data>
   <data name="Saves.Restore.Skipped" xml:space="preserve">
-    <value>{count} files were left out because they are outside the save locations. Add their folder to restore them too.</value>
+    <value>{count} {count:file was left out because it is|files were left out because they are} outside the save locations. Add their folder to restore {count:it|them} too.</value>
   </data>
   <data name="Saves.Delete.Title" xml:space="preserve">
     <value>Delete the backup of {date}?</value>
@@ -3292,7 +3292,7 @@
     <value>The game showed a message: “{text}”</value>
   </data>
   <data name="Launch.Finding.QuickExit" xml:space="preserve">
-    <value>The game closed after {seconds} seconds without reporting an error. If you did not close it yourself, try another Proton or Wine version, or check that the right program is started.</value>
+    <value>The game closed after {seconds} {seconds:second|seconds} without reporting an error. If you did not close it yourself, try another Proton or Wine version, or check that the right program is started.</value>
   </data>
   <data name="Launch.EndedQuickly" xml:space="preserve">
     <value>“{title}” closed soon after the start</value>
@@ -3460,7 +3460,7 @@
     <value>Only keys of programs below HKEY_CURRENT_USER\Software can be added.</value>
   </data>
   <data name="Saves.Registry.Contents" xml:space="preserve">
-    <value>{count} values</value>
+    <value>{count} {count:value|values}</value>
   </data>
   <data name="Saves.Registry.Empty" xml:space="preserve">
     <value>Not there right now</value>

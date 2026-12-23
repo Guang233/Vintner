@@ -57,7 +57,7 @@ CI runs the same build, tests and formatting check on every pull request. Warnin
 
 ## Texts and translations
 
-All texts are in `src/Vintner/Localization`: `Strings.resx` (English), `Strings.zh-Hans.resx` and `Strings.ja.resx`. A new text needs an entry in all three. If you do not speak one of the languages, say so in the pull request.
+All texts are in `src/Vintner/Localization`: `Strings.resx` (English), `Strings.zh-Hans.resx` and `Strings.ja.resx`. A new text needs an entry in all three, with the same placeholders. Where a word depends on a number, write both forms: `{count} {count:game|games}`. If you do not speak one of the languages, say so in the pull request.
 
 The README is written in English first. Translations are in `docs` as `README.<language>.md`; link a new one at the top of every version. A change to the README should reach the translations too.
 

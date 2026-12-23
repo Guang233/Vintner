@@ -11,9 +11,9 @@
     <name>Vintner contributors</name>
   </developer>
   <description>
-    <p>Vintner keeps your games in one library, starts them with the right settings and records how long you play. Windows games run with Proton or Wine; Vintner downloads the builds and looks after prefixes, fonts and locales, with visual novels in mind.</p>
-    <p xml:lang="zh_CN">Vintner 把你的游戏放进同一个游戏库，用合适的设置启动，并记录游玩时长。Windows 游戏通过 Proton 或 Wine 运行，版本下载、Prefix、字体和区域设置都由 Vintner 管理，尤其照顾视觉小说。</p>
-    <p xml:lang="ja">Vintner はゲームをひとつのライブラリにまとめ、適切な設定で起動し、プレイ時間を記録します。Windows ゲームは Proton や Wine で動かし、ビルドのダウンロード、Prefix、フォント、ロケールも管理します。特にビジュアルノベルを意識しています。</p>
+    <p>Vintner keeps your games in one library, starts them with the right settings and records how long you play. Windows games run with Proton or Wine; Vintner downloads the builds and looks after prefixes, fonts and locales. Visual novels have built-in support.</p>
+    <p xml:lang="zh_CN">Vintner 把你的游戏放进同一个游戏库，用合适的设置启动，并记录游玩时长。Windows 游戏通过 Proton 或 Wine 运行，版本下载、Prefix、字体和区域设置都由 Vintner 管理，并为视觉小说提供专门支持。</p>
+    <p xml:lang="ja">Vintner はゲームをひとつのライブラリにまとめ、適切な設定で起動し、プレイ時間を記録します。Windows ゲームは Proton や Wine で動かし、ビルドのダウンロード、Prefix、フォント、ロケールも管理します。ビジュアルノベル向けの機能も備えています。</p>
   </description>
   <launchable type="desktop-id">io.github.guang233.vintner.desktop</launchable>
   <url type="homepage">https://github.com/Guang233/Vintner</url>

@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using System.Xml.Linq;
 
 namespace Vintner.UI.Tests;
@@ -6,7 +7,7 @@ namespace Vintner.UI.Tests;
 /// Writing rules for interface text: pieces of information are
 /// never joined with "·", and all three languages have the same strings.
 /// </summary>
-public sealed class TextRuleTests
+public sealed partial class TextRuleTests
 {
     private static readonly string[] Languages = ["Strings.resx", "Strings.zh-Hans.resx", "Strings.ja.resx"];
 
@@ -43,4 +44,21 @@ public sealed class TextRuleTests
             Assert.Empty(keys.Except(english));
         }
     }
+
+    [Fact]
+    public void Every_language_uses_the_same_placeholders()
+    {
+        static string Placeholders(string text) => string.Join(' ', Placeholder().Matches(text)
+            .Select(m => m.Groups[1].Value).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal));
+
+        var english = Load(Languages[0]);
+        var different = Languages.Skip(1)
+            .SelectMany(file => Load(file).Where(e => Placeholders(e.Value) != Placeholders(english[e.Key])).Select(e => $"{file}: {e.Key} = {e.Value}"))
+            .ToList();
+        Assert.Empty(different);
+    }
+
+    // The name in "{count}" and in "{count:game|games}".
+    [GeneratedRegex(@"\{(\w+)(?::[^}|]*\|[^}]*)?\}")]
+    private static partial Regex Placeholder();
 }

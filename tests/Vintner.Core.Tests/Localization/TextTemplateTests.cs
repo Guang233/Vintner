@@ -18,6 +18,20 @@ public class TextTemplateTests
         Assert.Equal("Step 3 of 10", result);
     }
 
+    [Theory]
+    [InlineData(0, "0 games match")]
+    [InlineData(1, "1 game matches")]
+    [InlineData(2, "2 games match")]
+    [InlineData("1", "1 game matches")]
+    [InlineData("1,234", "1,234 games match")]
+    public void Picks_the_singular_or_plural_form(object count, string expected)
+    {
+        var result = TextTemplate.Format(
+            "{count} {count:game matches|games match}", new Dictionary<string, object?> { ["count"] = count }, Invariant);
+
+        Assert.Equal(expected, result);
+    }
+
     [Fact]
     public void Keeps_unknown_placeholders_and_unbalanced_braces()
     {

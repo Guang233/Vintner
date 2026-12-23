@@ -1,8 +1,12 @@
+using System.Globalization;
 using System.Text;
 
 namespace Vintner.Core.Localization;
 
-/// <summary>Replaces named <c>{placeholders}</c> in translated templates.</summary>
+/// <summary>
+/// Replaces named <c>{placeholders}</c> in translated templates. <c>{count:game|games}</c> writes the
+/// first form when <c>count</c> is one and the second otherwise; languages without a plural leave it out.
+/// </summary>
 public static class TextTemplate
 {
     /// <summary>
@@ -31,7 +35,13 @@ public static class TextTemplate
 
             builder.Append(template, i, open - i);
             var name = template.Substring(open + 1, close - open - 1);
-            if (arguments.TryGetValue(name, out var value))
+            var colon = name.IndexOf(':', StringComparison.Ordinal);
+            var bar = colon < 0 ? -1 : name.IndexOf('|', colon);
+            if (bar > 0 && arguments.TryGetValue(name[..colon], out var number))
+            {
+                builder.Append(IsOne(number) ? name[(colon + 1)..bar] : name[(bar + 1)..]);
+            }
+            else if (arguments.TryGetValue(name, out var value))
             {
                 builder.Append(value is IFormattable formattable
                     ? formattable.ToString(null, formatProvider)
@@ -47,4 +57,7 @@ public static class TextTemplate
 
         return builder.ToString();
     }
+
+    // Numbers may come already formatted ("1,234").
+    private static bool IsOne(object? value) => Convert.ToString(value, CultureInfo.InvariantCulture) == "1";
 }

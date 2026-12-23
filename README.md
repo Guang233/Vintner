@@ -2,7 +2,7 @@
 
 <h1 align="center">Vintner</h1>
 
-<p align="center">A modern game manager for Linux and Windows, with visual novels in mind.</p>
+<p align="center">A modern game manager for Linux and Windows, with built-in support for visual novels.</p>
 
 <p align="center">
   <a href="https://github.com/Guang233/Vintner/actions/workflows/ci.yml"><img src="https://github.com/Guang233/Vintner/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status"></a>
@@ -22,7 +22,7 @@
 Vintner keeps your games in one library, starts them with the right settings and records how long you play. On Linux it runs Windows games with Proton or Wine, and takes care of the builds, prefixes, fonts and locales they need.
 
 > [!NOTE]
-> Vintner is in early development (0.x) and has no stable release yet. Linux is the main platform. The Windows version passes the automated tests but has seen little real use.
+> Vintner is in early development (0.x), and the packages are test releases. Linux is the main platform. The Windows version passes the automated tests but has seen little real use.
 
 ## Contents
 
@@ -45,7 +45,7 @@ Vintner keeps your games in one library, starts them with the right settings and
 
 **Nothing happens behind your back.** Vintner picks a locale, fonts and a launch command that should work, and shows you what it picked. You can change every one of these, or switch the automatic handling off for a game. Files in the game's folder are not touched.
 
-**Visual novels are first-class.** Japanese locales, missing fonts, old video codecs and titles that only VNDB or Bangumi know are everyday cases here.
+**Visual novels are well supported.** Japanese locales, missing fonts, old video codecs and titles that only VNDB or Bangumi know are everyday cases here.
 
 **One place for everything.** Steam games, games from a disc image and native Linux games share one library, with play time and save backups for all of them.
 
@@ -100,7 +100,7 @@ Vintner keeps your games in one library, starts them with the right settings and
 
 ## Installation
 
-Packages will appear on the [releases page](https://github.com/Guang233/Vintner/releases) with the first release. Until then, [build from source](#building-from-source).
+Download a package from the [releases page](https://github.com/Guang233/Vintner/releases), or [build from source](#building-from-source).
 
 | System | Package |
 |---|---|
