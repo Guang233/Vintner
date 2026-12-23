@@ -59,6 +59,8 @@ CI runs the same build, tests and formatting check on every pull request. Warnin
 
 All texts are in `src/Vintner/Localization`: `Strings.resx` (English), `Strings.zh-Hans.resx` and `Strings.ja.resx`. A new text needs an entry in all three. If you do not speak one of the languages, say so in the pull request.
 
+The README is written in English first. Translations are in `docs` as `README.<language>.md`; link a new one at the top of every version. A change to the README should reach the translations too.
+
 Do not separate pieces of text with a middle dot. Use spacing, a label with a value, or a sentence.
 
 ## User interface
@@ -72,7 +74,7 @@ The pictures in `.github/screenshots` are taken by `ReadmeScreenshots`, which is
 - `games.json`, a list of objects with `id`, `title`, `description`, `developers`, `release` and `tags`
 - `<id>-cover.jpg`, `<id>-hero.jpg` and `<id>-logo.png` for each game
 
-Use only games whose artwork may be shown, and update the credits in both READMEs.
+Use only games whose artwork may be shown, and update the credits in the README and its translations.
 
 ```bash
 VINTNER_README_ART=/path/to/art dotnet test --project tests/Vintner.UI.Tests \
