@@ -92,7 +92,7 @@ public static class WineRegistry
     private static string? NullIfEmpty(string? value) => string.IsNullOrWhiteSpace(value) ? null : value;
 
     /// <summary>Reads a quoted string starting at <paramref name="start"/>; returns the value and the index after the closing quote.</summary>
-    private static (string Value, int Next) ReadQuoted(string line, int start)
+    internal static (string Value, int Next) ReadQuoted(string line, int start)
     {
         var sb = new StringBuilder();
         var i = start + 1;
@@ -110,7 +110,7 @@ public static class WineRegistry
         return (sb.ToString(), Math.Min(i + 1, line.Length));
     }
 
-    private static string Unescape(string text)
+    internal static string Unescape(string text)
     {
         var sb = new StringBuilder();
         var i = 0;
@@ -158,9 +158,19 @@ public static class WineRegistry
             case 't':
                 sb.Append('\t');
                 return i + 1;
-            case '0':
-                sb.Append('\0');
+            case 'a' or 'b' or 'v' or 'f' or 'e':
+                sb.Append(c switch { 'a' => '\a', 'b' => '\b', 'v' => '\v', 'f' => '\f', _ => '\e' });
                 return i + 1;
+            case >= '0' and <= '7':
+                var value = 0;
+                var length = 0;
+                for (; length < 3 && i + length < text.Length && text[i + length] is >= '0' and <= '7'; length++)
+                {
+                    value = (value * 8) + text[i + length] - '0';
+                }
+
+                sb.Append((char)value);
+                return i + length;
             default:
                 sb.Append(c);
                 return i + 1;

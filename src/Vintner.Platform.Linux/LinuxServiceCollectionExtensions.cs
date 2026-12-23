@@ -29,6 +29,7 @@ public static class LinuxServiceCollectionExtensions
         services.AddSingleton<RunnerRemovalService>();
         services.AddSingleton<PrefixTemplateService>();
         services.AddSingleton<ILaunchContextProvider>(sp => sp.GetRequiredService<PrefixService>());
+        services.AddSingleton<Core.Saves.IPrefixRegistry>(sp => sp.GetRequiredService<PrefixService>());
 
         var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
         var dataHome = XdgAppPaths.BaseDirectory(Environment.GetEnvironmentVariable("XDG_DATA_HOME"), home, ".local", "share");

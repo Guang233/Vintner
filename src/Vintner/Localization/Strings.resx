@@ -3417,4 +3417,58 @@
   <data name="Launch.Fix.LastRunner.Done" xml:space="preserve">
     <value>The game now uses {runner}</value>
   </data>
+  <data name="Relocate.Action" xml:space="preserve">
+    <value>Locate the folder</value>
+  </data>
+  <data name="Relocate.Hint" xml:space="preserve">
+    <value>The game is in another folder now</value>
+  </data>
+  <data name="Relocate.Picker" xml:space="preserve">
+    <value>Where is the game now?</value>
+  </data>
+  <data name="Relocate.Missing" xml:space="preserve">
+    <value>This folder does not exist. Was it moved or renamed, or is the drive not mounted?</value>
+  </data>
+  <data name="Relocate.Done" xml:space="preserve">
+    <value>{title} is now in {path}</value>
+  </data>
+  <data name="Relocate.NotFound.Title" xml:space="preserve">
+    <value>The program is not in this folder</value>
+  </data>
+  <data name="Relocate.NotFound.Message" xml:space="preserve">
+    <value>{program} was not found in {path}. You can use the folder anyway and choose the program in the launch settings.</value>
+  </data>
+  <data name="Relocate.NotFound.Confirm" xml:space="preserve">
+    <value>Use it anyway</value>
+  </data>
+  <data name="Saves.Root.Registry" xml:space="preserve">
+    <value>Registry</value>
+  </data>
+  <data name="Saves.Registry.Add" xml:space="preserve">
+    <value>Add registry key</value>
+  </data>
+  <data name="Saves.Registry.Description" xml:space="preserve">
+    <value>Some older games keep their saves in the Windows registry. The key is backed up with everything below it.</value>
+  </data>
+  <data name="Saves.Registry.Found" xml:space="preserve">
+    <value>Programs in this prefix</value>
+  </data>
+  <data name="Saves.Registry.Key" xml:space="preserve">
+    <value>Registry key</value>
+  </data>
+  <data name="Saves.Registry.Refused" xml:space="preserve">
+    <value>Only keys of programs below HKEY_CURRENT_USER\Software can be added.</value>
+  </data>
+  <data name="Saves.Registry.Contents" xml:space="preserve">
+    <value>{count} values</value>
+  </data>
+  <data name="Saves.Registry.Empty" xml:space="preserve">
+    <value>Not there right now</value>
+  </data>
+  <data name="Saves.Error.RegistryKey" xml:space="preserve">
+    <value>{key} cannot be added. Only keys of programs below HKEY_CURRENT_USER\Software are possible.</value>
+  </data>
+  <data name="Saves.Error.RegistryKeyMissing" xml:space="preserve">
+    <value>There is nothing in {key}. Play the game and save once first.</value>
+  </data>
 </root>

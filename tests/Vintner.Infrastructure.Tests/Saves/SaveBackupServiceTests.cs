@@ -23,6 +23,7 @@ public sealed class SaveBackupServiceTests : IAsyncLifetime
     private readonly TempDirectory _temp = new();
     private ServiceProvider _services = null!;
     private Game _game = null!;
+    private readonly FakeRegistry _registry = new();
 
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
@@ -41,6 +42,7 @@ public sealed class SaveBackupServiceTests : IAsyncLifetime
         services.AddVintnerCore();
         services.AddVintnerInfrastructure();
         services.AddSingleton<IGameProcessHost, NoProcesses>();
+        services.AddSingleton<IPrefixRegistry>(_registry);
         services.AddSingleton(new Vintner.Core.Steam.SteamEnvironment([Path.Combine(_temp.Path, "Steam")], false, _ => null));
         _services = services.BuildServiceProvider();
         await _services.GetRequiredService<DatabaseInitializer>().InitializeAsync(Ct);
@@ -253,6 +255,104 @@ public sealed class SaveBackupServiceTests : IAsyncLifetime
 
         await PutAsync(Path.Combine(_temp.Path, "text.zip"), "no archive");
         await Assert.ThrowsAsync<SaveException>(() => Saves.ImportAsync(_game.Id, Path.Combine(_temp.Path, "text.zip"), Ct));
+    }
+
+    private static string UserReg(string progress, long time) =>
+        $"""
+        WINE REGISTRY Version 2
+
+        [Software\\Brand\\Title] {time}
+        "progress"="{progress}"
+
+        """;
+
+    [Fact]
+    public async Task Saves_in_the_registry_are_found_backed_up_and_written_back_through_wine()
+    {
+        Assert.SkipUnless(OperatingSystem.IsLinux(), "Prefixes are Linux-only.");
+        var file = Path.Combine(await AddPrefixAsync(_game, "p"), "user.reg");
+        var key = new SaveLocation(SaveRoot.Registry, @"Software\Brand\Title");
+        var start = DateTimeOffset.UtcNow.AddMinutes(-1);
+        await PutAsync(file, UserReg("old", start.ToUnixTimeSeconds() - 60));
+        await Saves.AfterSessionAsync(_game.Id, start, Ct);
+        Assert.DoesNotContain((await Saves.GetAsync(_game.Id, Ct)).Candidates, c => c.Location == key);
+
+        // Wine writes the file when it is asked to finish.
+        _registry.OnFlush = () => File.WriteAllText(file, UserReg("one", DateTimeOffset.UtcNow.ToUnixTimeSeconds()));
+        await Saves.AfterSessionAsync(_game.Id, start, Ct);
+        _registry.OnFlush = null;
+        var found = (await Saves.GetAsync(_game.Id, Ct)).Candidates.Single(c => c.Location == key);
+        Assert.Equal((1, true), (found.Files, found.Recommended));
+
+        await Saves.ConfirmAsync(_game.Id, key, Ct);
+        var backup = (await BackupAsync())!;
+        await PutAsync(file, UserReg("one", DateTimeOffset.UtcNow.ToUnixTimeSeconds() + 100));
+        Assert.Null(await BackupAsync()); // only written again
+        await PutAsync(file, UserReg("two", DateTimeOffset.UtcNow.ToUnixTimeSeconds()));
+
+        Assert.Equal(new SaveRestoreResult(1, 0), await Saves.RestoreAsync(_game.Id, backup, Ct));
+
+        Assert.Contains("[HKEY_CURRENT_USER\\Software\\Brand\\Title]\r\n\"progress\"=\"one\"\r\n", Assert.Single(_registry.Imported), StringComparison.Ordinal);
+        Assert.Equal(2, (await Saves.GetAsync(_game.Id, Ct)).Backups.Count); // the state before is kept
+        Assert.DoesNotContain(Directory.GetFileSystemEntries(Saves.DirectoryOf(_game.Id)), e => Path.GetFileName(e).StartsWith('.'));
+    }
+
+    [Fact]
+    public async Task Registry_keys_are_added_by_hand_only_when_they_are_a_games()
+    {
+        Assert.SkipUnless(OperatingSystem.IsLinux(), "Prefixes are Linux-only.");
+        Assert.Equal("Saves.Error.NoPrefix", (await Assert.ThrowsAsync<SaveException>(() => Saves.AddRegistryKeyAsync(_game.Id, @"Software\Brand", Ct))).UserMessage!.Key);
+        await PutAsync(Path.Combine(await AddPrefixAsync(_game, "p"), "user.reg"), UserReg("one", 1));
+
+        Assert.Equal([@"Software\Brand\Title"], await Saves.RegistryKeysAsync(_game.Id, Ct));
+        Assert.Equal("Saves.Error.RegistryKey", (await Assert.ThrowsAsync<SaveException>(() => Saves.AddRegistryKeyAsync(_game.Id, @"HKCU\Software\Microsoft\Windows", Ct))).UserMessage!.Key);
+        Assert.Equal("Saves.Error.RegistryKeyMissing", (await Assert.ThrowsAsync<SaveException>(() => Saves.AddRegistryKeyAsync(_game.Id, @"HKCU\Software\Other", Ct))).UserMessage!.Key);
+        await Saves.AddRegistryKeyAsync(_game.Id, @"HKEY_CURRENT_USER\Software\Brand\Title\", Ct);
+        Assert.Equal(new SaveLocation(SaveRoot.Registry, @"Software\Brand\Title"), Assert.Single((await Saves.GetAsync(_game.Id, Ct)).Locations).Location);
+    }
+
+    [Theory]
+    [InlineData(@"Software\Brand", @"Software\Brand\Title", 1)]
+    [InlineData(@"Software\Brand", @"Software\Microsoft\Windows\CurrentVersion\Run", 0)]
+    [InlineData(@"Software\Microsoft\Windows", @"Software\Microsoft\Windows\CurrentVersion\Run", 0)]
+    public async Task An_imported_backup_only_writes_the_registry_keys_it_names(string location, string written, int imported)
+    {
+        Assert.SkipUnless(OperatingSystem.IsLinux(), "Prefixes are Linux-only.");
+        await PutAsync(Path.Combine(await AddPrefixAsync(_game, "p"), "user.reg"), UserReg("one", 1));
+        var archive = Path.Combine(_temp.Path, "registry.zip");
+        using (var zip = ZipFile.Open(archive, ZipArchiveMode.Create))
+        {
+            await using (var info = new StreamWriter(zip.CreateEntry("backup.json").Open()))
+            {
+                await info.WriteAsync(System.Text.Json.JsonSerializer.Serialize(
+                    new { title = "x", createdAt = DateTimeOffset.UtcNow, trigger = "manual", files = 1, fingerprint = "f", locations = new[] { new { root = "registry", path = location } } }));
+            }
+
+            await using var file = new StreamWriter(zip.CreateEntry("files/0/registry.reg").Open());
+            await file.WriteAsync($"Windows Registry Editor Version 5.00\r\n\r\n[HKEY_CURRENT_USER\\{written}]\r\n\"a\"=\"b\"\r\n");
+        }
+
+        await Saves.ImportAsync(_game.Id, archive, Ct);
+        var result = await Saves.RestoreAsync(_game.Id, Assert.Single((await Saves.GetAsync(_game.Id, Ct)).Backups), Ct);
+
+        Assert.Equal(new SaveRestoreResult(imported, 1 - imported), result);
+        Assert.Equal(imported, _registry.Imported.Count);
+    }
+
+    private sealed class FakeRegistry : IPrefixRegistry
+    {
+        public List<string> Imported { get; } = [];
+
+        public Action? OnFlush { get; set; }
+
+        public Task FlushAsync(Prefix prefix, CancellationToken cancellationToken = default)
+        {
+            OnFlush?.Invoke();
+            return Task.CompletedTask;
+        }
+
+        public async Task ImportAsync(Prefix prefix, string file, CancellationToken cancellationToken = default) =>
+            Imported.Add(await File.ReadAllTextAsync(file, cancellationToken));
     }
 
     private async Task<string> AddPrefixAsync(Game game, string name)

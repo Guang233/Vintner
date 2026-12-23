@@ -27,6 +27,7 @@ public sealed partial class SaveBackupService : IDisposable
 {
     private const string StateFile = "saves.json";
     private const string InfoEntry = "backup.json";
+    private const string RegistryEntry = "registry.reg";
 
     private static readonly JsonSerializerOptions Json = new()
     {
@@ -45,6 +46,7 @@ public sealed partial class SaveBackupService : IDisposable
     private readonly ISettingsService _settings;
     private readonly TimeProvider _time;
     private readonly ILogger<SaveBackupService> _logger;
+    private readonly IPrefixRegistry? _registry;
     private readonly SemaphoreSlim _lock = new(1, 1);
 
     public SaveBackupService(
@@ -55,7 +57,8 @@ public sealed partial class SaveBackupService : IDisposable
         GameSessionService sessions,
         ISettingsService settings,
         TimeProvider time,
-        ILogger<SaveBackupService> logger)
+        ILogger<SaveBackupService> logger,
+        IPrefixRegistry? registry = null)
     {
         ArgumentNullException.ThrowIfNull(paths);
         _root = Path.Combine(paths.DataDirectory, "saves");
@@ -66,6 +69,7 @@ public sealed partial class SaveBackupService : IDisposable
         _settings = settings;
         _time = time;
         _logger = logger;
+        _registry = registry;
     }
 
     /// <summary>A game's locations or backups changed.</summary>
@@ -94,6 +98,11 @@ public sealed partial class SaveBackupService : IDisposable
         {
             SaveLocationState State(SaveLocation location, bool recommended)
             {
+                if (location.Root == SaveRoot.Registry)
+                {
+                    return new SaveLocationState(location, null, roots.RegistryFile is { } file ? SaveRegistry.Count(file, location.Path) : 0, 0, recommended);
+                }
+
                 var files = roots.Files(location);
                 return new SaveLocationState(location, roots.Resolve(location), files.Count, files.Sum(f => new FileInfo(f.HostPath).Length), recommended);
             }
@@ -113,6 +122,7 @@ public sealed partial class SaveBackupService : IDisposable
             return false;
         }
 
+        await FlushRegistryAsync(gameId, cancellationToken).ConfigureAwait(false);
         await DetectAsync(gameId, last.Value, cancellationToken).ConfigureAwait(false);
         return true;
     }
@@ -120,6 +130,7 @@ public sealed partial class SaveBackupService : IDisposable
     /// <summary>After a session: looks for saves, and backs up the confirmed ones when they changed.</summary>
     public async Task AfterSessionAsync(Guid gameId, DateTimeOffset startedAt, CancellationToken cancellationToken = default)
     {
+        await FlushRegistryAsync(gameId, cancellationToken).ConfigureAwait(false);
         var stored = await DetectAsync(gameId, startedAt, cancellationToken).ConfigureAwait(false);
         if (stored.Locations.Count > 0)
         {
@@ -153,6 +164,29 @@ public sealed partial class SaveBackupService : IDisposable
             return Confirm(game, stored, roots.Locate(directory));
         }, cancellationToken, changes: true);
 
+    /// <summary>Adds a registry key the user typed or chose.</summary>
+    /// <exception cref="SaveException">Not a key of a game, or there is no such key.</exception>
+    public async Task AddRegistryKeyAsync(Guid gameId, string key, CancellationToken cancellationToken = default)
+    {
+        await FlushRegistryAsync(gameId, cancellationToken).ConfigureAwait(false);
+        await LockedAsync(gameId, (game, roots, stored) =>
+        {
+            var path = SaveRegistry.Normalize(key) ?? throw new SaveException(LocalizableText.Of("Saves.Error.RegistryKey", ("key", key)));
+            if (roots.RegistryFile is not { } file)
+            {
+                throw new SaveException(LocalizableText.Of("Saves.Error.NoPrefix"));
+            }
+
+            return SaveRegistry.Count(file, path) > 0
+                ? Confirm(game, stored, new SaveLocation(SaveRoot.Registry, path))
+                : throw new SaveException(LocalizableText.Of("Saves.Error.RegistryKeyMissing", ("key", path)));
+        }, cancellationToken, changes: true).ConfigureAwait(false);
+    }
+
+    /// <summary>The keys of programs in the game's prefix, for the user to choose from.</summary>
+    public Task<IReadOnlyList<string>> RegistryKeysAsync(Guid gameId, CancellationToken cancellationToken = default) =>
+        LockedAsync(gameId, (_, roots, _) => roots.RegistryFile is { } file ? SaveRegistry.Programs(file) : [], cancellationToken);
+
     /// <summary>Confirms that a candidate holds saves.</summary>
     public Task ConfirmAsync(Guid gameId, SaveLocation location, CancellationToken cancellationToken = default) =>
         LockedAsync(gameId, (game, _, stored) => Confirm(game, stored, location), cancellationToken, changes: true);
@@ -170,30 +204,45 @@ public sealed partial class SaveBackupService : IDisposable
         LockedAsync(gameId, (_, _, stored) => Write(gameId, stored with { Locations = [.. stored.Locations.Where(l => l != location)] }), cancellationToken, changes: true);
 
     /// <returns>The new backup; null when there is nothing to back up or nothing changed since the newest one.</returns>
-    public Task<SaveBackup?> BackupAsync(Guid gameId, SaveBackupTrigger trigger, CancellationToken cancellationToken = default) =>
-        LockedAsync(gameId, (game, roots, stored) =>
+    public async Task<SaveBackup?> BackupAsync(Guid gameId, SaveBackupTrigger trigger, CancellationToken cancellationToken = default)
+    {
+        // After a session this has been done; right after leaving the game by hand it may be needed.
+        if (Read(gameId).Locations.Any(l => l.Root == SaveRoot.Registry))
+        {
+            await FlushRegistryAsync(gameId, cancellationToken).ConfigureAwait(false);
+        }
+
+        return await LockedAsync(gameId, (game, roots, stored) =>
         {
             var backup = Create(game, roots, stored.Locations, trigger, Backups(gameId).Take(1), cancellationToken);
             Prune(game);
             return backup;
-        }, cancellationToken, changes: true);
+        }, cancellationToken, changes: true).ConfigureAwait(false);
+    }
 
     /// <summary>
     /// Writes a backup's files back after backing up the current ones. Saves made since are kept
     /// unless the backup has a file of the same name. Only confirmed locations are written to.
     /// </summary>
     /// <exception cref="SaveException">The game is running, or its prefix does not exist.</exception>
-    public Task<SaveRestoreResult> RestoreAsync(Guid gameId, SaveBackup backup, CancellationToken cancellationToken = default)
+    public async Task<SaveRestoreResult> RestoreAsync(Guid gameId, SaveBackup backup, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(backup);
-        return LockedAsync(gameId, (game, roots, stored) =>
+        var usesRegistry = backup.Info.Locations.Any(l => l.Root == SaveRoot.Registry);
+        var prefix = usesRegistry ? await PrefixOfAsync(gameId, cancellationToken).ConfigureAwait(false) : null;
+        if (usesRegistry && _sessions.GetActive(gameId) is null)
+        {
+            await FlushRegistryAsync(gameId, cancellationToken).ConfigureAwait(false);
+        }
+
+        return await LockedAsync(gameId, (game, roots, stored) =>
         {
             if (_sessions.GetActive(gameId) is not null)
             {
                 throw new SaveException(LocalizableText.Of("Saves.Error.Running", ("title", game.Title)));
             }
 
-            if (roots.User is null && backup.Info.Locations.Any(l => l.Root == SaveRoot.User))
+            if ((roots.User is null && backup.Info.Locations.Any(l => l.Root == SaveRoot.User)) || (usesRegistry && (roots.RegistryFile is null || prefix is null || _registry is null)))
             {
                 throw new SaveException(LocalizableText.Of("Saves.Error.NoPrefix"));
             }
@@ -203,8 +252,15 @@ public sealed partial class SaveBackupService : IDisposable
             try
             {
                 // Everything is unpacked (and checked) first, so a damaged archive changes nothing.
-                var files = Unpack(backup, roots, stored.Locations, staging, cancellationToken, out var skipped);
+                var (files, registry, skipped) = Unpack(backup, roots, stored.Locations, staging, cancellationToken);
                 Create(game, roots, stored.Locations, SaveBackupTrigger.BeforeRestore, Backups(gameId), cancellationToken);
+
+                // First what can fail: Wine has to run for it. This is a background thread of its own.
+                foreach (var file in registry)
+                {
+                    _registry!.ImportAsync(prefix!, file, cancellationToken).GetAwaiter().GetResult();
+                }
+
                 foreach (var (source, target) in files)
                 {
                     Directory.CreateDirectory(Path.GetDirectoryName(target)!);
@@ -213,14 +269,15 @@ public sealed partial class SaveBackupService : IDisposable
                     File.Move(temporary, target, overwrite: true);
                 }
 
-                LogRestored(game.Title, backup.Path, files.Count, skipped);
-                return new SaveRestoreResult(files.Count, skipped);
+                var restored = files.Count + registry.Count;
+                LogRestored(game.Title, backup.Path, restored, skipped);
+                return new SaveRestoreResult(restored, skipped);
             }
             finally
             {
                 Directory.Delete(staging, recursive: true);
             }
-        }, cancellationToken, changes: true);
+        }, cancellationToken, changes: true).ConfigureAwait(false);
     }
 
     public Task DeleteAsync(Guid gameId, SaveBackup backup, CancellationToken cancellationToken = default)
@@ -264,7 +321,8 @@ public sealed partial class SaveBackupService : IDisposable
                 WriteInfo(zip, info with { Trigger = SaveBackupTrigger.Imported });
             }
 
-            var usable = info.Locations.Where(l => l.Root == SaveRoot.Game || (l.Root == SaveRoot.User && (roots.InPrefix || game.Kind == GameKind.Translated)))
+            var usable = info.Locations.Where(l => l.Root == SaveRoot.Game || (l.Root == SaveRoot.User && (roots.InPrefix || game.Kind == GameKind.Translated))
+                                                                              || (l.Root == SaveRoot.Registry && SaveRegistry.IsAllowed(l.Path)))
                 .Where(l => !roots.IsWholeRoot(l));
             Write(gameId, stored with { Locations = [.. stored.Locations.Union(usable)] });
             LogImported(game.Title, archive);
@@ -319,7 +377,9 @@ public sealed partial class SaveBackupService : IDisposable
         }, cancellationToken, changes: true);
 
     private static bool IsCovered(SaveRoots roots, SaveLocation candidate, SaveLocation by) =>
-        candidate == by || (by.Pattern is null && roots.Resolve(candidate) is { } path && roots.Covers(by, path));
+        candidate == by
+        || (candidate.Root == SaveRoot.Registry && by.Root == SaveRoot.Registry && SaveRegistry.IsInside(candidate.Path, by.Path))
+        || (by.Pattern is null && roots.Resolve(candidate) is { } path && roots.Covers(by, path));
 
     private Stored Confirm(Game game, Stored stored, SaveLocation location)
     {
@@ -332,11 +392,53 @@ public sealed partial class SaveBackupService : IDisposable
         });
     }
 
+    private async Task<Prefix?> PrefixOfAsync(Guid gameId, CancellationToken cancellationToken) =>
+        await _library.GetAsync(gameId, cancellationToken).ConfigureAwait(false) is { PrefixId: { } id }
+            ? await _prefixes.GetAsync(id, cancellationToken).ConfigureAwait(false)
+            : null;
+
+    /// <summary>Wine writes the registry to its files only some time after a game has closed.</summary>
+    private async Task FlushRegistryAsync(Guid gameId, CancellationToken cancellationToken)
+    {
+        if (_registry is not null && await PrefixOfAsync(gameId, cancellationToken).ConfigureAwait(false) is { } prefix && PrefixLayout.IsInitialized(prefix.Path))
+        {
+            await _registry.FlushAsync(prefix, cancellationToken).ConfigureAwait(false);
+        }
+    }
+
     /// <param name="same">No new backup is made when one of these has the same contents.</param>
     private SaveBackup? Create(
         Game game, SaveRoots roots, IReadOnlyList<SaveLocation> locations, SaveBackupTrigger trigger, IEnumerable<SaveBackup> same, CancellationToken cancellationToken)
     {
+        var exported = Path.Combine(DirectoryOf(game.Id), ".registry-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            return Create(game, roots, locations, trigger, same, exported, cancellationToken);
+        }
+        finally
+        {
+            if (Directory.Exists(exported))
+            {
+                Directory.Delete(exported, recursive: true);
+            }
+        }
+    }
+
+    private SaveBackup? Create(
+        Game game, SaveRoots roots, IReadOnlyList<SaveLocation> locations, SaveBackupTrigger trigger, IEnumerable<SaveBackup> same, string exported, CancellationToken cancellationToken)
+    {
         var files = locations.SelectMany((l, i) => roots.Files(l).Select(f => (Entry: $"files/{i}/{f.Relative}", Key: $"{l.Root}:{l.Path}/{f.Relative}", f.HostPath))).ToList();
+
+        foreach (var (location, i) in locations.Select((l, i) => (l, i)).Where(l => l.l.Root == SaveRoot.Registry))
+        {
+            if (roots.RegistryFile is { } registry && SaveRegistry.Export(registry, location.Path) is { } text)
+            {
+                Directory.CreateDirectory(exported);
+                var file = Path.Combine(exported, i.ToString(CultureInfo.InvariantCulture));
+                RegFile.Write(file, text);
+                files.Add(($"files/{i}/{RegistryEntry}", $"{location.Root}:{location.Path}", file));
+            }
+        }
 
         // Nothing there (a deleted prefix, an unmounted drive): an empty backup would only push out real ones.
         if (files.Count == 0)
@@ -407,11 +509,12 @@ public sealed partial class SaveBackupService : IDisposable
 
     private static FileStream OpenShared(string path) => new(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
 
-    private static List<(string Source, string Target)> Unpack(
-        SaveBackup backup, SaveRoots roots, IReadOnlyList<SaveLocation> confirmed, string staging, CancellationToken cancellationToken, out int skipped)
+    private static (List<(string Source, string Target)> Files, List<string> Registry, int Skipped) Unpack(
+        SaveBackup backup, SaveRoots roots, IReadOnlyList<SaveLocation> confirmed, string staging, CancellationToken cancellationToken)
     {
         var files = new List<(string, string)>();
-        skipped = 0;
+        var registry = new List<string>();
+        var skipped = 0;
         try
         {
             using var zip = ZipFile.OpenRead(backup.Path);
@@ -423,8 +526,33 @@ public sealed partial class SaveBackupService : IDisposable
                     continue;
                 }
 
-                if (!int.TryParse(number, NumberStyles.None, CultureInfo.InvariantCulture, out var index) || index >= backup.Info.Locations.Count
-                    || roots.Resolve(backup.Info.Locations[index]) is not { } directory
+                if (!int.TryParse(number, NumberStyles.None, CultureInfo.InvariantCulture, out var index) || index >= backup.Info.Locations.Count)
+                {
+                    skipped++;
+                    continue;
+                }
+
+                if (backup.Info.Locations[index] is { Root: SaveRoot.Registry } key)
+                {
+                    var file = Path.Combine(staging, $"registry-{registry.Count}.reg");
+                    entry.ExtractToFile(file);
+                    var text = File.ReadAllText(file);
+                    if (relative == RegistryEntry && confirmed.Any(l => l.Root == SaveRoot.Registry && SaveRegistry.IsInside(key.Path, l.Path))
+                                                  && SaveRegistry.OnlyTouches(text, key.Path))
+                    {
+                        RegFile.Write(file, text); // exactly what was checked, whatever its encoding was
+                        registry.Add(file);
+                    }
+                    else
+                    {
+                        File.Delete(file);
+                        skipped++;
+                    }
+
+                    continue;
+                }
+
+                if (roots.Resolve(backup.Info.Locations[index]) is not { } directory
                     || SaveRoots.Inside(directory, relative) is not { } target
                     || !confirmed.Any(l => roots.Covers(l, target)))
                 {
@@ -442,7 +570,7 @@ public sealed partial class SaveBackupService : IDisposable
             throw new SaveException(LocalizableText.Of("Saves.Error.NotABackup", ("file", Path.GetFileName(backup.Path))), ex);
         }
 
-        return files;
+        return (files, registry, skipped);
     }
 
     /// <summary>Keeps the newest automatic backups; the user's own are never removed.</summary>
@@ -512,7 +640,10 @@ public sealed partial class SaveBackupService : IDisposable
     {
         if (game.PrefixId is { } id && await _prefixes.GetAsync(id, cancellationToken).ConfigureAwait(false) is { } prefix)
         {
-            return new SaveRoots(game.InstallDirectory, PrefixLayout.UserDirectory(PrefixLayout.DriveC(prefix.Path)), InPrefix: true);
+            return new SaveRoots(game.InstallDirectory, PrefixLayout.UserDirectory(PrefixLayout.DriveC(prefix.Path)), InPrefix: true)
+            {
+                RegistryFile = PrefixLayout.WinePrefix(prefix.Path) is { } wine ? Path.Combine(wine, "user.reg") : null,
+            };
         }
 
         var home = game.Kind == GameKind.Native || OperatingSystem.IsWindows() ? Environment.GetFolderPath(Environment.SpecialFolder.UserProfile) : null;

@@ -386,7 +386,15 @@ public sealed partial class GameRuntimeViewModel : ViewModelBase
             AsciiPath = game.Settings.AsciiPath == true;
         }
 
+        var moved = _game.InstallDirectory != game.InstallDirectory;
         _game = game;
+        if (moved)
+        {
+            // Fonts, DLLs and the characters of the path are read from the folder.
+            OnPropertyChanged(nameof(OffersAsciiPath));
+            LoadAsync().Forget();
+        }
+
         OnPropertyChanged(nameof(OverriddenText));
         OnPropertyChanged(nameof(GlobalOptionsText));
         OnPropertyChanged(nameof(IsDirty));

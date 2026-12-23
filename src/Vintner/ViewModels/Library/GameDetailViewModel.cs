@@ -423,6 +423,14 @@ public sealed partial class GameDetailViewModel : ViewModelBase
 
     public string InstallDirectory => Item.Game.InstallDirectory;
 
+    /// <summary>Steam looks after the folders of its games.</summary>
+    public bool CanRelocate => !Item.IsSteam;
+
+    public bool IsFolderMissing => CanRelocate && !Directory.Exists(InstallDirectory);
+
+    [RelayCommand]
+    private Task Relocate() => _actions.RelocateAsync(Item.Id);
+
     public string AddedText => Format.DateTime(Item.Game.AddedAt);
 
     public string LastPlayedText => Item.Game.EffectiveLastPlayedAt is { } last ? Format.DateTime(last) : "—";
@@ -718,6 +726,13 @@ public sealed partial class GameDetailViewModel : ViewModelBase
         }
 
         Runtime?.Update(game);
+        if (game.InstallDirectory != _profilesDirectory)
+        {
+            LoadProfiles(game);
+            OnPropertyChanged(nameof(InstallDirectory));
+        }
+
+        OnPropertyChanged(nameof(IsFolderMissing));
         foreach (var profile in Profiles)
         {
             profile.Inherited = InheritedOptions(game);
@@ -951,6 +966,15 @@ public sealed partial class GameDetailViewModel : ViewModelBase
     private void LoadEditors(Game game)
     {
         LoadInfo(game);
+        LoadProfiles(game);
+    }
+
+    /// <summary>The folder the paths in the launch items are relative to.</summary>
+    private string? _profilesDirectory;
+
+    private void LoadProfiles(Game game)
+    {
+        _profilesDirectory = game.InstallDirectory;
         Profiles.Clear();
         foreach (var profile in game.LaunchProfiles.OrderBy(p => p.SortOrder))
         {

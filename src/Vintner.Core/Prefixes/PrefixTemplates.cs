@@ -169,5 +169,5 @@ public static class RegFile
     public static void Write(string path, string content) =>
         File.WriteAllText(path, content, new UnicodeEncoding(bigEndian: false, byteOrderMark: true));
 
-    private static string Escape(string value) => value.Replace("\\", "\\\\", StringComparison.Ordinal).Replace("\"", "\\\"", StringComparison.Ordinal);
+    internal static string Escape(string value) => value.Replace("\\", "\\\\", StringComparison.Ordinal).Replace("\"", "\\\"", StringComparison.Ordinal);
 }

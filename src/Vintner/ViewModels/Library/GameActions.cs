@@ -153,7 +153,7 @@ public sealed partial class GameActions
         }
         catch (LaunchException ex)
         {
-            ReportLaunchError(gameId, ex);
+            await ReportLaunchErrorAsync(gameId, ex);
         }
     }
 
@@ -170,13 +170,53 @@ public sealed partial class GameActions
         await LaunchAsync(gameId, null);
     }
 
-    /// <summary>Says why the game did not start, with a button to the place where that can be fixed.</summary>
-    private void ReportLaunchError(Guid gameId, LaunchException ex)
+    /// <summary>Asks where the game's folder is now.</summary>
+    public async Task RelocateAsync(Guid gameId)
     {
+        if (await UiShell.PickFolderAsync("Relocate.Picker") is { } folder)
+        {
+            await RelocateAsync(gameId, folder);
+        }
+    }
+
+    /// <summary>Points the game to its moved folder. Without its program there, the user decides.</summary>
+    public async Task RelocateAsync(Guid gameId, string folder)
+    {
+        if (await _library.GetAsync(gameId) is not { } game)
+        {
+            return;
+        }
+
+        if (await Task.Run(() => GameFolder.Find(game, folder)) is { } found)
+        {
+            await _library.RelocateAsync(gameId, found);
+            _shell.Success(Format.Text("Relocate.Done", ("title", game.Title), ("path", found)));
+            return;
+        }
+
+        _shell.ShowDialog(dialog => new ConfirmDialogViewModel(
+            dialog,
+            Localizer.Instance["Relocate.NotFound.Title"],
+            Format.Text("Relocate.NotFound.Message", ("program", GameFolder.MainProgram(game) ?? game.DefaultProfile?.Executable), ("path", folder)),
+            Localizer.Instance["Relocate.NotFound.Confirm"],
+            async _ =>
+            {
+                await _library.RelocateAsync(gameId, folder);
+                LaunchSettingsRequested?.Invoke(this, gameId);
+            },
+            isDanger: false));
+    }
+
+    /// <summary>Says why the game did not start, with a button to the place where that can be fixed.</summary>
+    private async Task ReportLaunchErrorAsync(Guid gameId, LaunchException ex)
+    {
+        var isMoved = ex.Error is LaunchError.ExecutableNotFound or LaunchError.WorkingDirectoryNotFound
+                      && await _library.GetAsync(gameId) is { InstallDirectory: { Length: > 0 } directory } && !Directory.Exists(directory);
         var title = LocalizableText.Of("Launch.Error.Title");
         var detail = ex.UserMessage ?? LocalizableText.Of("Launch.Error.StartFailed", ("detail", ex.Message));
         (string Label, Action Open)? fix = ex.Error switch
         {
+            _ when isMoved => ("Relocate.Action", () => RelocateAsync(gameId).Forget()),
             LaunchError.NoRunnerInstalled => ("Launch.Fix.Download", ShowRunnerDownloads),
             LaunchError.RunnerNotFound or LaunchError.RunnerTypeMismatch => ("Launch.Fix.Runner", () => RuntimeRequested?.Invoke(this, gameId)),
             LaunchError.WrapperNotFound when OperatingSystem.IsLinux() => ("Launch.Fix.Runtime", () => RuntimeRequested?.Invoke(this, gameId)),

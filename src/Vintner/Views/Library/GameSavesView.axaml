@@ -33,10 +33,12 @@
         <!-- Locations -->
         <controls:Island>
             <StackPanel Spacing="8">
-                <Grid ColumnDefinitions="*,Auto,Auto">
+                <Grid ColumnDefinitions="*,Auto,Auto,Auto">
                     <TextBlock Classes="Section" Text="{loc:Loc Saves.Locations}" />
                     <Button Grid.Column="1" Classes="Ghost Small" Command="{Binding DetectCommand}" Content="{loc:Loc Saves.Detect}" ToolTip.Tip="{loc:Loc Saves.Detect.Hint}" />
                     <Button Grid.Column="2" Classes="Ghost Small" Command="{Binding AddFolderCommand}" Content="{loc:Loc Saves.AddFolder}" />
+                    <Button Grid.Column="3" Classes="Ghost Small" Command="{Binding AddRegistryKeyCommand}" IsVisible="{Binding CanAddRegistryKey}"
+                            Content="{loc:Loc Saves.Registry.Add}" />
                 </Grid>
                 <controls:EmptyState IsVisible="{Binding IsEmpty}" Mascot="Searching" MinHeight="260"
                                      Title="{loc:Loc Saves.Empty.Title}"
@@ -52,7 +54,7 @@
                                 <Border Grid.Column="1" Classes="Badge" Margin="8,0" VerticalAlignment="Center">
                                     <TextBlock Text="{Binding RootText}" />
                                 </Border>
-                                <Button Grid.Column="2" Classes="Icon Small" Command="{Binding OpenFolderCommand}" ToolTip.Tip="{loc:Loc Common.OpenFolder}">
+                                <Button Grid.Column="2" Classes="Icon Small" Command="{Binding OpenFolderCommand}" IsVisible="{Binding IsFolder}" ToolTip.Tip="{loc:Loc Common.OpenFolder}">
                                     <mi:MaterialIcon Kind="FolderOpenOutline" />
                                 </Button>
                                 <Button Grid.Column="3" Classes="Icon Small" Command="{Binding RemoveCommand}" ToolTip.Tip="{loc:Loc Saves.Location.Remove}">
@@ -78,7 +80,7 @@
                                     <Border Grid.Column="1" Classes="Badge" Margin="8,0" VerticalAlignment="Center">
                                         <TextBlock Text="{Binding RootText}" />
                                     </Border>
-                                    <Button Grid.Column="2" Classes="Icon Small" Command="{Binding OpenFolderCommand}" ToolTip.Tip="{loc:Loc Common.OpenFolder}">
+                                    <Button Grid.Column="2" Classes="Icon Small" Command="{Binding OpenFolderCommand}" IsVisible="{Binding IsFolder}" ToolTip.Tip="{loc:Loc Common.OpenFolder}">
                                         <mi:MaterialIcon Kind="FolderOpenOutline" />
                                     </Button>
                                     <Button Grid.Column="3" Classes="Ghost Small" Command="{Binding IgnoreCommand}" Content="{loc:Loc Saves.Candidates.Ignore}" VerticalAlignment="Center" />

@@ -14,11 +14,20 @@ public sealed partial class SaveLocationViewModel(SaveLocationState state, GameS
 {
     public SaveLocation Location => state.Location;
 
+    public bool IsRegistry => Location.Root == SaveRoot.Registry;
+
+    public bool IsFolder => !IsRegistry;
+
     /// <summary>The path below its root; a pattern such as <c>save*.dat</c> stands for the files it matches.</summary>
     public string Name
     {
         get
         {
+            if (IsRegistry)
+            {
+                return Location.Path;
+            }
+
             var path = Location.Pattern is null ? Location.Path : Location.Path.Length == 0 ? Location.Pattern : $"{Location.Path}/{Location.Pattern}";
             return path.Length == 0 ? "/" : path;
         }
@@ -27,10 +36,11 @@ public sealed partial class SaveLocationViewModel(SaveLocationState state, GameS
     public string RootText => Localizer.Instance[$"Saves.Root.{Location.Root}"];
 
     public string Detail => state.Files == 0
-        ? Localizer.Instance["Saves.Location.Empty"]
+        ? Localizer.Instance[IsRegistry ? "Saves.Registry.Empty" : "Saves.Location.Empty"]
+        : IsRegistry ? Format.Text("Saves.Registry.Contents", ("count", state.Files))
         : Format.Text("Saves.Location.Contents", ("count", state.Files), ("size", Format.Size(state.Bytes)));
 
-    public string? HostPath => state.HostPath;
+    public string? HostPath => IsRegistry ? SaveRegistry.Hive + Location.Path : state.HostPath;
 
     /// <summary>Only configuration files, or too large for saves.</summary>
     public bool IsDoubtful => !state.Recommended;
@@ -162,6 +172,16 @@ public sealed partial class GameSavesViewModel : ViewModelBase
         }
     }
 
+    /// <summary>There is a registry to look into.</summary>
+    public bool CanAddRegistryKey => OperatingSystem.IsLinux() && _item.Game.Kind == Core.Games.GameKind.Translated;
+
+    [RelayCommand]
+    private async Task AddRegistryKey()
+    {
+        var keys = await _saves.RegistryKeysAsync(_item.Id);
+        _shell.ShowDialog(dialog => new RegistryKeyDialogViewModel(dialog, keys, key => RunAsync(() => _saves.AddRegistryKeyAsync(_item.Id, key))));
+    }
+
     [RelayCommand]
     private Task BackUp() => RunAsync(async () =>
     {
@@ -232,7 +252,7 @@ public sealed partial class GameSavesViewModel : ViewModelBase
         {
             await action();
         }
-        catch (Exception ex) when (ex is SaveException or IOException or UnauthorizedAccessException or InvalidOperationException)
+        catch (Exception ex) when (ex is SaveException or Core.Runners.RunnerException or System.ComponentModel.Win32Exception or IOException or UnauthorizedAccessException or InvalidOperationException)
         {
             _shell.Error(ex);
         }

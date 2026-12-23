@@ -62,10 +62,11 @@ public static class SaveScanner
         }
 
         var locations = Merge(changed.Select(c => c.Location).Distinct().ToList());
+        IReadOnlyList<SaveCandidate> registry = roots.RegistryFile is { } file ? SaveRegistry.Scan(file, since) : [];
         return [.. locations.Select(l => new SaveCandidate(
             l,
             roots.Files(l).Sum(f => new FileInfo(f.HostPath).Length) <= LargeBytes
-            && changed.Any(c => roots.Covers(l, c.File) && !ConfigurationExtensions.Contains(Path.GetExtension(c.File), StringComparer.OrdinalIgnoreCase))))];
+            && changed.Any(c => roots.Covers(l, c.File) && !ConfigurationExtensions.Contains(Path.GetExtension(c.File), StringComparer.OrdinalIgnoreCase)))), .. registry];
     }
 
     /// <summary>Drops folders inside other ones, and joins three or more siblings (a folder per slot) to their parent.</summary>

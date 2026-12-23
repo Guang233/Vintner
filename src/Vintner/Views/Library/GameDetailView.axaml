@@ -361,8 +361,16 @@
                                                 ToolTip.Tip="{loc:Loc Game.Menu.OpenFolder}">
                                             <mi:MaterialIcon Kind="FolderOpenOutline" />
                                         </Button>
+                                        <Button DockPanel.Dock="Right" Classes="Icon Small" Command="{Binding RelocateCommand}" IsVisible="{Binding CanRelocate}"
+                                                ToolTip.Tip="{loc:Loc Relocate.Hint}">
+                                            <mi:MaterialIcon Kind="FolderMoveOutline" />
+                                        </Button>
                                         <SelectableTextBlock Text="{Binding InstallDirectory}" TextWrapping="Wrap" FontSize="12" VerticalAlignment="Center" />
                                     </DockPanel>
+                                    <StackPanel IsVisible="{Binding IsFolderMissing}" Spacing="6" Margin="0,4,0,4">
+                                        <TextBlock Text="{loc:Loc Relocate.Missing}" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource VtStatusWarningFg}" />
+                                        <Button Classes="Small" Content="{loc:Loc Relocate.Action}" Command="{Binding RelocateCommand}" />
+                                    </StackPanel>
                                 </StackPanel>
                                 <StackPanel Classes="Info">
                                     <TextBlock Text="{loc:Loc Detail.Added}" />

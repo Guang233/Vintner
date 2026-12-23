@@ -26,7 +26,7 @@ public enum PrefixTool
 /// Prefix lifecycle, runner resolution for launches, prefix tools and winetricks
 /// (docs/modules/03-prefix.md). Linux only.
 /// </summary>
-public sealed partial class PrefixService : ILaunchContextProvider
+public sealed partial class PrefixService : ILaunchContextProvider, Saves.IPrefixRegistry
 {
     private const int MaxRestarts = 3;
 
@@ -1043,6 +1043,53 @@ public sealed partial class PrefixService : ILaunchContextProvider
                 null,
                 cancellationToken).ConfigureAwait(false);
         }
+    }
+
+    /// <summary>Longer only when something else runs in the prefix.</summary>
+    private static readonly TimeSpan FlushTimeout = TimeSpan.FromSeconds(15);
+
+    public async Task FlushAsync(Prefix prefix, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(prefix);
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        timeout.CancelAfter(FlushTimeout);
+        try
+        {
+            await WaitForWineServerAsync(BuildToolContext(prefix), timeout.Token).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+        {
+            // Another program keeps the prefix busy; Wine also writes from time to time.
+        }
+        catch (Exception ex) when (ex is RunnerException or System.ComponentModel.Win32Exception)
+        {
+            // Without its runner nothing runs in the prefix either.
+        }
+    }
+
+    public async Task ImportAsync(Prefix prefix, string file, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(prefix);
+        var context = BuildToolContext(prefix);
+        var directory = Path.Combine(PrefixLayout.DriveC(prefix.Path) ?? throw new RunnerException(LocalizableText.Of("Saves.Error.NoPrefix")), "vintner");
+        Directory.CreateDirectory(directory);
+        var target = Path.Combine(directory, "saves.reg");
+        File.Copy(file, target, overwrite: true);
+        try
+        {
+            var (command, env) = RunnerCommand.Run(context, "regedit", ["/S", @"C:\vintner\saves.reg"]);
+            var result = await _processes.RunAsync(new ProcessSpec { Command = command, EnvironmentSet = env }, null, cancellationToken).ConfigureAwait(false);
+            if (result.ExitCode != 0)
+            {
+                throw new RunnerException(LocalizableText.Of("Prefix.Error.CommandFailed", ("code", result.ExitCode)));
+            }
+        }
+        finally
+        {
+            File.Delete(target);
+        }
+
+        await FlushAsync(prefix, cancellationToken).ConfigureAwait(false);
     }
 
     private async Task RunCheckedAsync(IReadOnlyList<string> command, IReadOnlyDictionary<string, string> env, ITaskContext ctx, string? workingDirectory = null, bool downloads = false)

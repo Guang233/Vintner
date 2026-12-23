@@ -183,10 +183,6 @@ public sealed partial class StorageService(
     /// <summary>Games installed inside the prefix point to its new place.</summary>
     private async Task FollowGamesAsync(string source, string target, ITaskContext ctx)
     {
-        PathMapping[] mapping = [new(source, target)];
-        string Follow(string path) => PathRemap.Apply(path, mapping);
-        Launching.LaunchSettings FollowSettings(Launching.LaunchSettings launch) =>
-            launch.WorkingDirectory is { } directory ? launch with { WorkingDirectory = Follow(directory) } : launch;
         foreach (var game in await library.GetAllAsync(CancellationToken.None).ConfigureAwait(false))
         {
             if (!IsInside(game.InstallDirectory, source) && !game.LaunchProfiles.Any(p => Path.IsPathRooted(p.Executable) && IsInside(p.Executable, source)))
@@ -194,14 +190,7 @@ public sealed partial class StorageService(
                 continue;
             }
 
-            game.InstallDirectory = Follow(game.InstallDirectory);
-            game.Settings = FollowSettings(game.Settings);
-            foreach (var profile in game.LaunchProfiles)
-            {
-                profile.Executable = Path.IsPathRooted(profile.Executable) ? Follow(profile.Executable) : profile.Executable;
-                profile.Settings = FollowSettings(profile.Settings);
-            }
-
+            GameFolder.Follow(game, source, target);
             await library.UpdateAsync(game, CancellationToken.None).ConfigureAwait(false);
             ctx.Log($"{game.Title}: {game.InstallDirectory}");
         }

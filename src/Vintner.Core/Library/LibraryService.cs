@@ -112,6 +112,20 @@ public sealed partial class LibraryService(IGameRepository games, TimeProvider t
         Changed?.Invoke(this, new LibraryChange(LibraryChangeKind.Updated, game.Id, game));
     }
 
+    /// <summary>The game's folder was moved or renamed: everything recorded about the game stays (docs/modules/01-library.md §8).</summary>
+    public async Task RelocateAsync(Guid gameId, string directory, CancellationToken cancellationToken = default)
+    {
+        if (await games.GetAsync(gameId, cancellationToken).ConfigureAwait(false) is not { } game)
+        {
+            return;
+        }
+
+        var from = game.InstallDirectory;
+        GameFolder.Follow(game, from, Path.TrimEndingDirectorySeparator(Path.GetFullPath(directory)));
+        await UpdateAsync(game, cancellationToken).ConfigureAwait(false);
+        LogRelocated(game.Title, from, game.InstallDirectory);
+    }
+
     /// <summary>Notifies listeners that a game changed outside this service (e.g. play time).</summary>
     public async Task RefreshAsync(Guid gameId, CancellationToken cancellationToken = default)
     {
@@ -195,6 +209,9 @@ public sealed partial class LibraryService(IGameRepository games, TimeProvider t
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Added game {GameId} '{Title}' ({Kind})")]
     private partial void LogAdded(Guid gameId, string title, GameKind kind);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "「{Title}」 folder changed from {From} to {To}")]
+    private partial void LogRelocated(string title, string from, string to);
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Removed game {GameId} '{Title}'")]
     private partial void LogRemoved(Guid gameId, string title);

@@ -3417,4 +3417,58 @@
   <data name="Launch.Fix.LastRunner.Done" xml:space="preserve">
     <value>{runner} に戻しました</value>
   </data>
+  <data name="Relocate.Action" xml:space="preserve">
+    <value>フォルダーを指定</value>
+  </data>
+  <data name="Relocate.Hint" xml:space="preserve">
+    <value>ゲームの場所が変わった</value>
+  </data>
+  <data name="Relocate.Picker" xml:space="preserve">
+    <value>ゲームの現在のフォルダーを選択</value>
+  </data>
+  <data name="Relocate.Missing" xml:space="preserve">
+    <value>このフォルダーは存在しません。移動や名前の変更があったか、ドライブがマウントされていない可能性があります。</value>
+  </data>
+  <data name="Relocate.Done" xml:space="preserve">
+    <value>「{title}」の場所を {path} に変更しました</value>
+  </data>
+  <data name="Relocate.NotFound.Title" xml:space="preserve">
+    <value>このフォルダーにゲームのプログラムがありません</value>
+  </data>
+  <data name="Relocate.NotFound.Message" xml:space="preserve">
+    <value>{path} に {program} が見つかりません。このフォルダーをそのまま使い、起動設定でプログラムを選ぶこともできます。</value>
+  </data>
+  <data name="Relocate.NotFound.Confirm" xml:space="preserve">
+    <value>そのまま使う</value>
+  </data>
+  <data name="Saves.Root.Registry" xml:space="preserve">
+    <value>レジストリ</value>
+  </data>
+  <data name="Saves.Registry.Add" xml:space="preserve">
+    <value>レジストリキーを追加</value>
+  </data>
+  <data name="Saves.Registry.Description" xml:space="preserve">
+    <value>古いゲームには、セーブを Windows のレジストリに保存するものがあります。キーはその下の内容もすべてバックアップされます。</value>
+  </data>
+  <data name="Saves.Registry.Found" xml:space="preserve">
+    <value>このプレフィックスのプログラム</value>
+  </data>
+  <data name="Saves.Registry.Key" xml:space="preserve">
+    <value>レジストリキー</value>
+  </data>
+  <data name="Saves.Registry.Refused" xml:space="preserve">
+    <value>追加できるのは HKEY_CURRENT_USER\Software 以下にあるプログラムのキーだけです。</value>
+  </data>
+  <data name="Saves.Registry.Contents" xml:space="preserve">
+    <value>値 {count} 個</value>
+  </data>
+  <data name="Saves.Registry.Empty" xml:space="preserve">
+    <value>現在は内容がありません</value>
+  </data>
+  <data name="Saves.Error.RegistryKey" xml:space="preserve">
+    <value>{key} は追加できません。追加できるのは HKEY_CURRENT_USER\Software 以下にあるプログラムのキーだけです。</value>
+  </data>
+  <data name="Saves.Error.RegistryKeyMissing" xml:space="preserve">
+    <value>{key} には何もありません。先にゲームを起動して一度セーブしてください。</value>
+  </data>
 </root>

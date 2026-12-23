@@ -297,6 +297,88 @@ public sealed class LibraryTests
     });
 
     [Fact]
+    public Task A_moved_game_is_found_again_with_everything_recorded_about_it() => Ui.Run(async () =>
+    {
+        Assert.SkipUnless(OperatingSystem.IsLinux(), "Uses a shell script as game.");
+        var (app, window, library) = await StartAsync();
+        using var _ = app;
+        var actions = app.Services.GetRequiredService<GameActions>();
+        var game = await app.AddScriptGameAsync("Moved Game");
+        await AppFixture.WaitUntil(() => library.Visible.Count == 1);
+        var to = Path.Combine(app.Root, "elsewhere", "New Name");
+        Directory.CreateDirectory(Path.GetDirectoryName(to)!);
+        Directory.Move(game.InstallDirectory, to);
+
+        actions.ShowDetails(game.Id);
+        await AppFixture.WaitUntil(() => library.Detail is not null);
+        var detail = library.Detail!;
+        Assert.True(detail.IsFolderMissing);
+        AppFixture.Pump();
+        window.GetVisualDescendants().OfType<Button>().First(b => b.Content as string == "重新定位").BringIntoView();
+        AppFixture.Pump();
+        AppFixture.SaveScreenshot(window, "detail-folder-missing-dark-zh");
+
+        // The folder above is as good.
+        await actions.RelocateAsync(game.Id, Path.GetDirectoryName(to)!);
+        await AppFixture.WaitUntil(() => detail.InstallDirectory == to);
+        Assert.False(detail.IsFolderMissing);
+
+        // A folder without the game: the user decides.
+        var other = Directory.CreateDirectory(Path.Combine(app.Root, "empty")).FullName;
+        await actions.RelocateAsync(game.Id, other);
+        AppFixture.Pump();
+        AppFixture.SaveDialogScreenshot(window, "relocate-not-found-dark-zh");
+        Assert.Equal(to, detail.InstallDirectory);
+        var dialogs = app.Services.GetRequiredService<Vintner.Services.Shell.DialogManager>();
+        await Assert.IsType<ConfirmDialogViewModel>(Assert.Single(dialogs.Open).Content).ConfirmCommand.ExecuteAsync(null);
+        await AppFixture.WaitUntil(() => library.Detail is { SelectedTabIndex: GameDetailViewModel.LaunchSettingsTabIndex } shown && shown.InstallDirectory == other);
+    });
+
+    [Fact]
+    public Task Registry_saves_are_listed_and_keys_can_be_added() => Ui.Run(async () =>
+    {
+        Assert.SkipUnless(OperatingSystem.IsLinux(), "Prefixes are Linux-only.");
+        var (app, window, library) = await StartAsync();
+        using var _ = app;
+        app.AddFakeRunners();
+        app.Services.GetRequiredService<Vintner.Core.Runners.RunnerService>().Refresh();
+        var game = await app.AddScriptGameAsync("planetarian", translated: true);
+        await AppFixture.WaitUntil(() => library.Visible.Count == 1);
+        var prefix = await app.Services.GetRequiredService<Vintner.Core.Prefixes.PrefixService>().EnsureForGameAsync(game);
+        Directory.CreateDirectory(Path.Combine(prefix.Path, "drive_c", "users", "steamuser"));
+        await File.WriteAllTextAsync(Path.Combine(prefix.Path, "user.reg"), """
+            [Software\\VisualArts\\SiglusEngine\\planetarian \[HD Edition\]] 1797909556
+            "a"=dword:00000001
+            "b"="x"
+
+            [Software\\Other Company\\Other Game] 1797909556
+            "window"=dword:00000001
+            """, TestContext.Current.CancellationToken);
+
+        actions().ShowDetails(game.Id);
+        await AppFixture.WaitUntil(() => library.Detail is not null);
+        var detail = library.Detail!;
+        detail.ShowSaves();
+        await detail.Saves.AddRegistryKeyCommand.ExecuteAsync(null);
+        var dialogs = app.Services.GetRequiredService<Vintner.Services.Shell.DialogManager>();
+        var add = Assert.IsType<RegistryKeyDialogViewModel>(Assert.Single(dialogs.Open).Content);
+        Assert.Equal([@"Software\Other Company\Other Game", @"Software\VisualArts\SiglusEngine"], add.Keys);
+        add.Key = @"HKEY_LOCAL_MACHINE\Software\X";
+        Assert.True(add.IsRefused);
+        AppFixture.Pump();
+        AppFixture.SaveDialogScreenshot(window, "saves-registry-dialog-dark-zh");
+        add.SelectedKey = add.Keys[1];
+        Assert.False(add.IsRefused);
+        await add.AddCommand.ExecuteAsync(null);
+        await AppFixture.WaitUntil(() => detail.Saves.Locations.Count == 1);
+        Assert.Equal("2 个值", detail.Saves.Locations[0].Detail);
+        AppFixture.Pump();
+        AppFixture.SaveScreenshot(window, "detail-saves-registry-dark-zh");
+
+        GameActions actions() => app.Services.GetRequiredService<GameActions>();
+    });
+
+    [Fact]
     public Task Launch_errors_lead_to_where_they_are_fixed() => Ui.Run(async () =>
     {
         Assert.SkipUnless(OperatingSystem.IsLinux(), "Runners are Linux-only.");
@@ -318,6 +400,9 @@ public sealed class LibraryTests
         var native = await app.AddScriptGameAsync("Moved Game");
         await AppFixture.WaitUntil(() => library.Visible.Count == 2);
         Directory.Delete(native.InstallDirectory, recursive: true);
+        await app.Services.GetRequiredService<GameActions>().LaunchAsync(native.Id, null);
+        await AppFixture.WaitUntil(() => toasts.Toasts.Any(t => t.PrimaryAction?.Label == "重新定位"));
+        Directory.CreateDirectory(native.InstallDirectory);
         await app.Services.GetRequiredService<GameActions>().LaunchAsync(native.Id, null);
         toasts.Toasts.Last(t => t.PrimaryAction?.Label == "检查启动设置").PrimaryAction!.Run();
         await AppFixture.WaitUntil(() => library.Detail?.Item.Id == native.Id);

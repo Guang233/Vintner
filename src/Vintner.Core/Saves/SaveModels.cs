@@ -13,6 +13,9 @@ public enum SaveRoot
 
     /// <summary>An absolute path.</summary>
     Absolute,
+
+    /// <summary>A key below <c>HKEY_CURRENT_USER</c> of the prefix, with <c>\</c> separators (<see cref="SaveRegistry"/>).</summary>
+    Registry,
 }
 
 /// <summary>A directory with save data, or with a <paramref name="Pattern"/> only matching files directly in it.</summary>
@@ -55,7 +58,7 @@ public sealed record SaveBackupInfo
 
 public sealed record SaveBackup(string Path, long Bytes, SaveBackupInfo Info);
 
-/// <summary>A location with where it is now and what is in it.</summary>
+/// <summary>A location with where it is now and what is in it (for the registry the number of values).</summary>
 public sealed record SaveLocationState(SaveLocation Location, string? HostPath, int Files, long Bytes, bool Recommended = true);
 
 /// <summary>Everything about a game's saves.</summary>

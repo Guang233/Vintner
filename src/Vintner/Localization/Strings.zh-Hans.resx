@@ -3417,4 +3417,58 @@
   <data name="Launch.Fix.LastRunner.Done" xml:space="preserve">
     <value>已换回 {runner}</value>
   </data>
+  <data name="Relocate.Action" xml:space="preserve">
+    <value>重新定位</value>
+  </data>
+  <data name="Relocate.Hint" xml:space="preserve">
+    <value>游戏换了位置</value>
+  </data>
+  <data name="Relocate.Picker" xml:space="preserve">
+    <value>选择游戏现在所在的文件夹</value>
+  </data>
+  <data name="Relocate.Missing" xml:space="preserve">
+    <value>这个文件夹不存在。可能被移动或改名了，或者磁盘没有挂载。</value>
+  </data>
+  <data name="Relocate.Done" xml:space="preserve">
+    <value>《{title}》现在位于 {path}</value>
+  </data>
+  <data name="Relocate.NotFound.Title" xml:space="preserve">
+    <value>这个文件夹里没有游戏的程序</value>
+  </data>
+  <data name="Relocate.NotFound.Message" xml:space="preserve">
+    <value>在 {path} 里没有找到 {program}。也可以仍然使用这个文件夹，再到启动设置里选择程序。</value>
+  </data>
+  <data name="Relocate.NotFound.Confirm" xml:space="preserve">
+    <value>仍然使用</value>
+  </data>
+  <data name="Saves.Root.Registry" xml:space="preserve">
+    <value>注册表</value>
+  </data>
+  <data name="Saves.Registry.Add" xml:space="preserve">
+    <value>添加注册表项</value>
+  </data>
+  <data name="Saves.Registry.Description" xml:space="preserve">
+    <value>有些老游戏把存档写在 Windows 注册表里。备份时会包括这个项下面的全部内容。</value>
+  </data>
+  <data name="Saves.Registry.Found" xml:space="preserve">
+    <value>这个 Prefix 里的程序</value>
+  </data>
+  <data name="Saves.Registry.Key" xml:space="preserve">
+    <value>注册表项</value>
+  </data>
+  <data name="Saves.Registry.Refused" xml:space="preserve">
+    <value>只能添加 HKEY_CURRENT_USER\Software 下面属于程序的项。</value>
+  </data>
+  <data name="Saves.Registry.Contents" xml:space="preserve">
+    <value>{count} 个值</value>
+  </data>
+  <data name="Saves.Registry.Empty" xml:space="preserve">
+    <value>现在没有内容</value>
+  </data>
+  <data name="Saves.Error.RegistryKey" xml:space="preserve">
+    <value>不能添加 {key}。只能添加 HKEY_CURRENT_USER\Software 下面属于程序的项。</value>
+  </data>
+  <data name="Saves.Error.RegistryKeyMissing" xml:space="preserve">
+    <value>{key} 里没有内容。请先启动游戏并存一次档。</value>
+  </data>
 </root>

@@ -11,6 +11,9 @@ public sealed record SaveFile(string HostPath, string Relative);
 /// <param name="InPrefix">Whether <paramref name="User"/> is in a Wine prefix rather than the real home directory.</param>
 public sealed partial record SaveRoots(string Game, string? User, bool InPrefix)
 {
+    /// <summary>The prefix's <c>user.reg</c>; null without a prefix.</summary>
+    public string? RegistryFile { get; init; }
+
     internal static readonly StringComparison PathComparison =
         OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
 
@@ -18,6 +21,11 @@ public sealed partial record SaveRoots(string Game, string? User, bool InPrefix)
     public string? Resolve(SaveLocation location)
     {
         ArgumentNullException.ThrowIfNull(location);
+        if (location.Root == SaveRoot.Registry)
+        {
+            return null; // not a directory
+        }
+
         if (location.Root == SaveRoot.Absolute)
         {
             return Path.IsPathFullyQualified(location.Path) ? Path.GetFullPath(location.Path) : null;
