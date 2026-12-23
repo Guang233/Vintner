@@ -104,10 +104,15 @@ Download a package from the [releases page](https://github.com/Guang233/Vintner/
 
 | System | Package |
 |---|---|
-| Linux | `Vintner-x86_64.AppImage`: make it executable and run it |
+| Any Linux distribution | `Vintner-x86_64.AppImage`: make it executable and run it |
+| Debian 12, Ubuntu 22.04 or later | `vintner_<version>_amd64.deb`, from version 0.1.1: `sudo apt install ./vintner_<version>_amd64.deb` |
+| Fedora | `vintner-<version>-1.x86_64.rpm`, from version 0.1.1: `sudo dnf install ./vintner-<version>-1.x86_64.rpm` |
+| openSUSE Tumbleweed | The same `.rpm`: `sudo zypper install --allow-unsigned-rpm ./vintner-<version>-1.x86_64.rpm` |
 | Windows 10 1809 or later | `vintner-<version>-win-x64-setup.exe` to install, or `vintner-<version>-win-x64-portable.zip` to run from a folder |
 
 Vintner needs a 64-bit x86 processor. The packages include .NET, so nothing else has to be installed for Vintner itself.
+
+The packages do not update themselves. Install a newer one over the old one; your data is kept.
 
 The Windows files are not signed. SmartScreen may warn at the first start; choose "More info" to continue.
 

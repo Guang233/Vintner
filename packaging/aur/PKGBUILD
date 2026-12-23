@@ -6,7 +6,7 @@ pkgdesc='Game manager with Proton and Wine for Windows games'
 arch=('x86_64')
 url='https://github.com/Guang233/Vintner'
 license=('GPL-3.0-or-later')
-depends=('fontconfig' 'glibc' 'gcc-libs' 'hicolor-icon-theme' 'icu' 'libice' 'libsm' 'libx11' 'openssl' 'tar' 'xz' 'zstd')
+depends=('fontconfig' 'glibc' 'gcc-libs' 'hicolor-icon-theme' 'icu' 'libice' 'libsm' 'libx11' 'libxcursor' 'libxext' 'libxfixes' 'libxi' 'libxrandr' 'openssl' 'tar' 'xz' 'zstd')
 optdepends=(
     'steam: Steam games and its Proton versions'
     'umu-launcher: run Proton outside Steam (downloaded by Vintner when missing)'

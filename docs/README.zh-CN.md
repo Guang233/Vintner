@@ -104,10 +104,15 @@ Vintner 把你的游戏放进同一个游戏库，用合适的设置启动它们
 
 | 系统 | 文件 |
 |---|---|
-| Linux | `Vintner-x86_64.AppImage`，赋予执行权限后运行 |
+| 任意 Linux 发行版 | `Vintner-x86_64.AppImage`，赋予执行权限后运行 |
+| Debian 12、Ubuntu 22.04 及以上 | `vintner_<版本>_amd64.deb`，从 0.1.1 起提供：`sudo apt install ./vintner_<版本>_amd64.deb` |
+| Fedora | `vintner-<版本>-1.x86_64.rpm`，从 0.1.1 起提供：`sudo dnf install ./vintner-<版本>-1.x86_64.rpm` |
+| openSUSE Tumbleweed | 同一个 `.rpm`：`sudo zypper install --allow-unsigned-rpm ./vintner-<版本>-1.x86_64.rpm` |
 | Windows 10 1809 及以上 | `vintner-<版本>-win-x64-setup.exe` 安装程序，或 `vintner-<版本>-win-x64-portable.zip` 便携版 |
 
 仅支持 64 位 x86 处理器。安装包自带 .NET，Vintner 本身不需要另外安装其他组件。
+
+安装包不会自动更新。直接安装新版本即可，数据会保留。
 
 Windows 版没有代码签名，首次运行时 SmartScreen 可能会提示，选择“更多信息”后可以继续。
 

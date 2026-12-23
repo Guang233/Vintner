@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Builds the Linux downloads into artifacts/: vintner-<version>-linux-x64.tar.gz and
-# Vintner-x86_64.AppImage. Needs the .NET SDK, python3, rsvg-convert, curl and tar.
+# Builds the Linux downloads into artifacts/: vintner-<version>-linux-x64.tar.gz,
+# Vintner-x86_64.AppImage, vintner_<version>_amd64.deb and vintner-<version>-1.x86_64.rpm. Needs the .NET SDK, python3, rsvg-convert, curl and tar.
 set -euo pipefail
 
 cd "$(dirname "$0")/../.."
@@ -23,6 +23,9 @@ fetch https://github.com/AppImage/appimagetool/releases/download/1.9.1/appimaget
 fetch https://github.com/AppImage/type2-runtime/releases/download/20251108/runtime-x86_64 \
     2fca8b443c92510f1483a883f60061ad09b46b978b2631c807cd873a47ec260d artifacts/tools/runtime-x86_64
 chmod +x artifacts/tools/appimagetool
+fetch https://github.com/goreleaser/nfpm/releases/download/v2.49.2/nfpm_2.49.2_Linux_x86_64.tar.gz \
+    494554fc9105c0bcea5c5e8e6cb9b4ac155ff5b22f27501c9e9e8d8803ca1c15 artifacts/tools/nfpm.tar.gz
+tar --extract --gzip --file artifacts/tools/nfpm.tar.gz --directory artifacts/tools nfpm
 
 # The tree of an installed Vintner; every package is made from it.
 root=$work/$name
@@ -42,6 +45,10 @@ done
 cp LICENSE "$root/share/licenses/vintner/"
 python3 packaging/notices.py "$root/lib/vintner" "$root/share/licenses/vintner/THIRD-PARTY-NOTICES.txt"
 tar --create --gzip --owner=0 --group=0 --directory "$work" --file "artifacts/$name.tar.gz" "$name"
+
+for format in deb rpm; do
+    VERSION=$version ROOT=$root artifacts/tools/nfpm package --config packaging/linux/nfpm.yaml --packager $format --target artifacts/
+done
 
 appdir=$work/AppDir
 mkdir -p "$appdir"

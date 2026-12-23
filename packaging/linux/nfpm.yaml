@@ -1,0 +1,94 @@
+# The .deb and the .rpm, made by nfpm from the tree that build.sh puts together.
+name: vintner
+arch: amd64
+version: ${VERSION}
+version_schema: semver
+section: games
+priority: optional
+maintainer: Vintner contributors <Guang233@users.noreply.github.com>
+description: |-
+  Game manager with Proton and Wine for Windows games
+  Vintner keeps your games in one library, starts them with the right settings
+  and records how long you play. Windows games run with Proton or Wine.
+homepage: https://github.com/Guang233/Vintner
+license: GPL-3.0-or-later
+
+contents:
+  - src: ${ROOT}/lib/vintner
+    dst: /usr/lib/vintner
+    type: tree
+    expand: true
+  - src: ${ROOT}/share
+    dst: /usr/share
+    type: tree
+    expand: true
+  - src: ../lib/vintner/Vintner
+    dst: /usr/bin/vintner
+    type: symlink
+  - src: packaging/linux/copyright
+    dst: /usr/share/doc/vintner/copyright
+    packager: deb
+
+overrides:
+  deb:
+    depends:
+      - ca-certificates
+      - libc6
+      - libfontconfig1
+      - libgcc-s1
+      - libice6
+      # Named after its version: Ubuntu 22.04 has 70, Debian 12 has 72. New ones are added at the front.
+      - libicu80 | libicu79 | libicu78 | libicu77 | libicu76 | libicu75 | libicu74 | libicu73 | libicu72 | libicu71 | libicu70
+      - libsm6
+      - libssl3t64 | libssl3
+      - libstdc++6
+      - libx11-6
+      - libxcursor1
+      - libxext6
+      - libxfixes3
+      - libxi6
+      - libxrandr2
+      - tar
+      - xz-utils
+      - zstd
+    recommends:
+      - fonts-noto-cjk
+      - libegl1
+      - libgl1
+      - libsecret-tools
+      - xdg-utils
+    suggests:
+      - gamemode
+      - gamescope
+      - mangohud
+      - steam-installer
+      - winetricks
+  rpm:
+    # Library names instead of package names, which differ between Fedora and openSUSE.
+    depends:
+      - ca-certificates
+      - (libicu or libicu80 or libicu79 or libicu78 or libicu77 or libicu76 or libicu75 or libicu74 or libicu73)
+      - libICE.so.6()(64bit)
+      - libSM.so.6()(64bit)
+      - libX11.so.6()(64bit)
+      - libXcursor.so.1()(64bit)
+      - libXext.so.6()(64bit)
+      - libXfixes.so.3()(64bit)
+      - libXi.so.6()(64bit)
+      - libXrandr.so.2()(64bit)
+      - libfontconfig.so.1()(64bit)
+      - libssl.so.3()(64bit)
+      - libstdc++.so.6()(64bit)
+      - tar
+      - xz
+      - zstd
+    recommends:
+      - libEGL.so.1()(64bit)
+      - libGL.so.1()(64bit)
+      - xdg-utils
+    suggests:
+      - gamemode
+      - gamescope
+      - mangohud
+      - steam
+      - winetricks

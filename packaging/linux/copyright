@@ -1,0 +1,10 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: Vintner
+Source: https://github.com/Guang233/Vintner
+
+Files: *
+Copyright: Vintner contributors
+License: GPL-3.0-or-later
+ On Debian systems, the text of the GNU General Public License version 3 is in
+ /usr/share/common-licenses/GPL-3. The licenses of the components that come with
+ Vintner are in /usr/share/licenses/vintner/THIRD-PARTY-NOTICES.txt.

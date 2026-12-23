@@ -42,7 +42,32 @@ jobs:
           path: |
             artifacts/*.tar.gz
             artifacts/*.AppImage
+            artifacts/*.deb
+            artifacts/*.rpm
           if-no-files-found: error
+
+  packages:
+    name: packages (${{ matrix.image }})
+    needs: linux
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { image: "ubuntu:22.04", type: deb }
+          - { image: "ubuntu:24.04", type: deb }
+          - { image: "debian:12", type: deb }
+          - { image: "debian:13", type: deb }
+          - { image: "fedora:latest", type: rpm }
+          - { image: "opensuse/tumbleweed", type: rpm }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
+        with:
+          name: linux
+          path: artifacts
+      - name: Install, start and uninstall
+        run: packaging/linux/package-test.sh "${{ matrix.image }}" artifacts/*.${{ matrix.type }}
 
   windows:
     runs-on: windows-latest
@@ -103,7 +128,7 @@ jobs:
 
   draft:
     if: github.ref_type == 'tag'
-    needs: [linux, windows, aur]
+    needs: [linux, packages, windows, aur]
     runs-on: ubuntu-latest
     permissions:
       contents: write
