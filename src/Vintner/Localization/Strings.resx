@@ -2335,7 +2335,7 @@
     <value>Launch options</value>
   </data>
   <data name="Runtime.LaunchOptions.Hint" xml:space="preserve">
-    <value>Options you turn on are written into the launch options below. You can also edit them directly; %command% stands for the game. A command template set in a launch profile replaces these.</value>
+    <value>Options you switch on are written into this line; you can also edit it directly. %command% stands for the game.</value>
   </data>
   <data name="Runtime.LaunchOptions.Invalid" xml:space="preserve">
     <value>The launch options cannot be read: {detail}</value>
@@ -3350,5 +3350,59 @@
   </data>
   <data name="Runtime.GameFonts.Hint" xml:space="preserve">
     <value>Copied into the game's prefix before it starts. Many translation patches need them; switch it off if text looks wrong because of them.</value>
+  </data>
+  <data name="Runtime.LaunchOptions.Overridden" xml:space="preserve">
+    <value>These options do nothing for the launch item {names}: it has launch options of its own.</value>
+  </data>
+  <data name="Runtime.LaunchOptions.Global" xml:space="preserve">
+    <value>Empty, so the options for all games apply: {line}</value>
+  </data>
+  <data name="Runtime.LaunchOptions.GlobalReplaced" xml:space="preserve">
+    <value>The options for all games are not used for this game: {line}</value>
+  </data>
+  <data name="Profile.CommandTemplate.FromGame" xml:space="preserve">
+    <value>Leave empty to use the options of the Runtime tab: {line}</value>
+  </data>
+  <data name="Profile.CommandTemplate.FromGlobal" xml:space="preserve">
+    <value>Leave empty to use the options for all games: {line}</value>
+  </data>
+  <data name="Profile.CommandTemplate.ReplacesGame" xml:space="preserve">
+    <value>Replaces the options of the Runtime tab: {line}</value>
+  </data>
+  <data name="Profile.CommandTemplate.ReplacesGlobal" xml:space="preserve">
+    <value>Replaces the options for all games: {line}</value>
+  </data>
+  <data name="DllOverride.Title" xml:space="preserve">
+    <value>DLL overrides</value>
+  </data>
+  <data name="DllOverride.Hint" xml:space="preserve">
+    <value>Which version of a DLL is loaded. Mods and translation patches that come as a DLL often need the game's own.</value>
+  </data>
+  <data name="DllOverride.Automatic" xml:space="preserve">
+    <value>The game's own {dlls} is already preferred. Add an entry of the same name to change that.</value>
+  </data>
+  <data name="DllOverride.Add" xml:space="preserve">
+    <value>Add a DLL</value>
+  </data>
+  <data name="DllOverride.Remove" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="DllOverride.Invalid" xml:space="preserve">
+    <value>Enter only the name of the DLL, for example version.</value>
+  </data>
+  <data name="DllOverride.NativeFirst" xml:space="preserve">
+    <value>Prefer the game's</value>
+  </data>
+  <data name="DllOverride.BuiltinFirst" xml:space="preserve">
+    <value>Prefer Wine's</value>
+  </data>
+  <data name="DllOverride.NativeOnly" xml:space="preserve">
+    <value>Only the game's</value>
+  </data>
+  <data name="DllOverride.BuiltinOnly" xml:space="preserve">
+    <value>Only Wine's</value>
+  </data>
+  <data name="DllOverride.Disabled" xml:space="preserve">
+    <value>Do not load</value>
   </data>
 </root>

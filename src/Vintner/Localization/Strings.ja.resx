@@ -2335,7 +2335,7 @@
     <value>起動オプション</value>
   </data>
   <data name="Runtime.LaunchOptions.Hint" xml:space="preserve">
-    <value>オンにしたオプションは下の起動オプションに自動で書き込まれます。直接編集することもでき、%command% はゲーム本体を表します。起動プロファイルで個別に設定したコマンドテンプレートはこれより優先されます。</value>
+    <value>オンにしたオプションはこの行に書き込まれます。直接編集もできます。%command% はゲーム本体を表します。</value>
   </data>
   <data name="Runtime.LaunchOptions.Invalid" xml:space="preserve">
     <value>起動オプションを解析できません: {detail}</value>
@@ -3350,5 +3350,59 @@
   </data>
   <data name="Runtime.GameFonts.Hint" xml:space="preserve">
     <value>起動前にゲームの Prefix へコピーします。多くの翻訳パッチに必要ですが、文字の表示がおかしくなる場合はオフにしてください。</value>
+  </data>
+  <data name="Runtime.LaunchOptions.Overridden" xml:space="preserve">
+    <value>起動項目「{names}」には独自の起動オプションがあるため、ここの設定は使われません。</value>
+  </data>
+  <data name="Runtime.LaunchOptions.Global" xml:space="preserve">
+    <value>空欄のため、全ゲーム共通の起動オプションを使います：{line}</value>
+  </data>
+  <data name="Runtime.LaunchOptions.GlobalReplaced" xml:space="preserve">
+    <value>このゲームでは全ゲーム共通の起動オプションは使われません：{line}</value>
+  </data>
+  <data name="Profile.CommandTemplate.FromGame" xml:space="preserve">
+    <value>空欄の場合は「実行環境」タブの起動オプションを使います：{line}</value>
+  </data>
+  <data name="Profile.CommandTemplate.FromGlobal" xml:space="preserve">
+    <value>空欄の場合は全ゲーム共通の起動オプションを使います：{line}</value>
+  </data>
+  <data name="Profile.CommandTemplate.ReplacesGame" xml:space="preserve">
+    <value>「実行環境」タブの起動オプションの代わりに使われます：{line}</value>
+  </data>
+  <data name="Profile.CommandTemplate.ReplacesGlobal" xml:space="preserve">
+    <value>全ゲーム共通の起動オプションの代わりに使われます：{line}</value>
+  </data>
+  <data name="DllOverride.Title" xml:space="preserve">
+    <value>DLL の上書き</value>
+  </data>
+  <data name="DllOverride.Hint" xml:space="preserve">
+    <value>どのバージョンの DLL を読み込むかを決めます。DLL 形式の MOD や翻訳パッチでは、ゲーム付属のものを優先する必要がよくあります。</value>
+  </data>
+  <data name="DllOverride.Automatic" xml:space="preserve">
+    <value>ゲーム付属の {dlls} は自動で優先されます。同じ名前の項目を追加すると変更できます。</value>
+  </data>
+  <data name="DllOverride.Add" xml:space="preserve">
+    <value>DLL を追加</value>
+  </data>
+  <data name="DllOverride.Remove" xml:space="preserve">
+    <value>削除</value>
+  </data>
+  <data name="DllOverride.Invalid" xml:space="preserve">
+    <value>DLL の名前だけを入力してください（例：version）。</value>
+  </data>
+  <data name="DllOverride.NativeFirst" xml:space="preserve">
+    <value>ゲーム付属を優先</value>
+  </data>
+  <data name="DllOverride.BuiltinFirst" xml:space="preserve">
+    <value>Wine のものを優先</value>
+  </data>
+  <data name="DllOverride.NativeOnly" xml:space="preserve">
+    <value>ゲーム付属のみ</value>
+  </data>
+  <data name="DllOverride.BuiltinOnly" xml:space="preserve">
+    <value>Wine のもののみ</value>
+  </data>
+  <data name="DllOverride.Disabled" xml:space="preserve">
+    <value>読み込まない</value>
   </data>
 </root>

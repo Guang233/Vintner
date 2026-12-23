@@ -199,6 +199,12 @@
                 </StackPanel>
 
                 <TextBlock Classes="Label" Margin="0,18,0,4" Text="{loc:Loc Runtime.LaunchOptions}" />
+                <StackPanel Margin="0,4,0,10" Spacing="6" IsVisible="{Binding OverriddenText, Converter={x:Static ObjectConverters.IsNotNull}}">
+                    <TextBlock Classes="Warning" Text="{Binding OverriddenText}" />
+                    <Button Classes="Small" HorizontalAlignment="Left" Content="{loc:Loc Launch.Fix.Settings}" Command="{Binding ShowLaunchSettingsCommand}" />
+                </StackPanel>
+                <TextBlock Classes="Hint" Margin="0,4,0,10" Text="{Binding GlobalOptionsText}"
+                           IsVisible="{Binding GlobalOptionsText, Converter={x:Static ObjectConverters.IsNotNull}}" />
                 <ContentControl Content="{Binding LaunchOptions}" />
             </StackPanel>
         </controls:Island>

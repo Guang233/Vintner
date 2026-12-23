@@ -172,7 +172,8 @@ public static class LaunchPlanBuilder
 
         foreach (var (name, value) in template.Environment)
         {
-            environment[name] = value;
+            // DLL overrides add up: naming one DLL here does not undo those of the prefix.
+            environment[name] = name == GameDlls.Variable ? DllOverrides.Merge(value, environment.GetValueOrDefault(name)) : value;
             remove.Remove(name);
             sources[LaunchSettingsResolver.EnvironmentKey(name)] = effective.Sources.GetValueOrDefault(
                 LaunchSettingsResolver.CommandTemplateKey, LaunchLayer.Profile);

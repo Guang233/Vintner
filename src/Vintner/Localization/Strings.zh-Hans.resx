@@ -2335,7 +2335,7 @@
     <value>启动选项</value>
   </data>
   <data name="Runtime.LaunchOptions.Hint" xml:space="preserve">
-    <value>打开的选项会自动写进下面的启动参数，也可以直接编辑，%command% 代表游戏本身。启动配置里单独填写的命令模板会覆盖这里。</value>
+    <value>打开的选项会自动写进这一行，也可以直接编辑。%command% 代表游戏本身。</value>
   </data>
   <data name="Runtime.LaunchOptions.Invalid" xml:space="preserve">
     <value>无法解析启动参数：{detail}</value>
@@ -3350,5 +3350,59 @@
   </data>
   <data name="Runtime.GameFonts.Hint" xml:space="preserve">
     <value>启动前复制到游戏的 Prefix。很多汉化补丁需要这些字体；如果它们反而让文字显示不正常，可以关闭。</value>
+  </data>
+  <data name="Runtime.LaunchOptions.Overridden" xml:space="preserve">
+    <value>这里的选项对启动项“{names}”不起作用，因为它单独填写了启动选项。</value>
+  </data>
+  <data name="Runtime.LaunchOptions.Global" xml:space="preserve">
+    <value>留空时使用全局启动选项：{line}</value>
+  </data>
+  <data name="Runtime.LaunchOptions.GlobalReplaced" xml:space="preserve">
+    <value>这个游戏不使用全局启动选项：{line}</value>
+  </data>
+  <data name="Profile.CommandTemplate.FromGame" xml:space="preserve">
+    <value>留空时使用“运行环境”页的启动选项：{line}</value>
+  </data>
+  <data name="Profile.CommandTemplate.FromGlobal" xml:space="preserve">
+    <value>留空时使用全局启动选项：{line}</value>
+  </data>
+  <data name="Profile.CommandTemplate.ReplacesGame" xml:space="preserve">
+    <value>会取代“运行环境”页的启动选项：{line}</value>
+  </data>
+  <data name="Profile.CommandTemplate.ReplacesGlobal" xml:space="preserve">
+    <value>会取代全局启动选项：{line}</value>
+  </data>
+  <data name="DllOverride.Title" xml:space="preserve">
+    <value>DLL 覆盖</value>
+  </data>
+  <data name="DllOverride.Hint" xml:space="preserve">
+    <value>决定加载哪个版本的 DLL。以 DLL 形式提供的 MOD 和汉化补丁，通常要优先用游戏自带的。</value>
+  </data>
+  <data name="DllOverride.Automatic" xml:space="preserve">
+    <value>已自动优先使用游戏自带的 {dlls}。添加同名条目可以改变。</value>
+  </data>
+  <data name="DllOverride.Add" xml:space="preserve">
+    <value>添加 DLL</value>
+  </data>
+  <data name="DllOverride.Remove" xml:space="preserve">
+    <value>移除</value>
+  </data>
+  <data name="DllOverride.Invalid" xml:space="preserve">
+    <value>只填 DLL 的名称，例如 version。</value>
+  </data>
+  <data name="DllOverride.NativeFirst" xml:space="preserve">
+    <value>优先用游戏自带的</value>
+  </data>
+  <data name="DllOverride.BuiltinFirst" xml:space="preserve">
+    <value>优先用 Wine 的</value>
+  </data>
+  <data name="DllOverride.NativeOnly" xml:space="preserve">
+    <value>只用游戏自带的</value>
+  </data>
+  <data name="DllOverride.BuiltinOnly" xml:space="preserve">
+    <value>只用 Wine 的</value>
+  </data>
+  <data name="DllOverride.Disabled" xml:space="preserve">
+    <value>禁止加载</value>
   </data>
 </root>

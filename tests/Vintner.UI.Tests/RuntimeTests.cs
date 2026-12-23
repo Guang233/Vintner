@@ -60,6 +60,78 @@ public sealed class RuntimeTests
     }
 
     [Fact]
+    public Task Launch_options_say_what_overrides_them_and_have_dll_overrides() => Ui.Run(async () =>
+    {
+        Assert.SkipUnless(OperatingSystem.IsLinux(), "Launch options are Linux-only.");
+        var (app, window, _) = await StartAsync();
+        using var _ = app;
+        await app.ApplySettingsAsync(s => s with { Launch = s.Launch with { CommandTemplate = "gamemoderun %command%" } });
+        var library = app.Services.GetRequiredService<LibraryPageViewModel>();
+        var games = app.Services.GetRequiredService<LibraryService>();
+        var game = await app.AddScriptGameAsync("素晴らしき日々", translated: true);
+        await File.WriteAllTextAsync(Path.Combine(game.InstallDirectory, "VERSION.dll"), "MZ", TestContext.Current.CancellationToken);
+        await AppFixture.WaitUntil(() => library.Visible.Count == 1);
+        library.Visible[0].ShowDetailsCommand.Execute(null);
+        await AppFixture.WaitUntil(() => library.Detail?.Runtime?.LaunchOptions.AutomaticDlls is not null);
+        var detail = library.Detail!;
+        var runtime = detail.Runtime!;
+        var options = runtime.LaunchOptions;
+
+        // The options for all games apply until the game has its own.
+        Assert.Equal("留空时使用全局启动选项：gamemoderun %command%", runtime.GlobalOptionsText);
+        Assert.Equal("留空时使用全局启动选项：gamemoderun %command%", detail.SelectedProfile!.InheritedText);
+        Assert.Contains("version.dll", options.AutomaticDlls, StringComparison.Ordinal);
+
+        // Rows write the line; an unfinished one stays as typed.
+        options.AddDllCommand.Execute(null);
+        Assert.Equal(string.Empty, options.Text);
+        options.Dlls[0].Name = "winmm.dll";
+        options.AddDllCommand.Execute(null);
+        options.Dlls[1].Name = "d3d9";
+        options.Dlls[1].SelectedMode = options.Dlls[1].Modes.Single(m => (DllOverrideMode)m.Value == DllOverrideMode.BuiltinOnly);
+        options.AddDllCommand.Execute(null);
+        options.Dlls[2].Name = "a b";
+        Assert.True(options.Dlls[2].IsInvalid);
+        Assert.Equal(["winmm.dll", "d3d9", "a b"], options.Dlls.Select(d => d.Name));
+        Assert.Equal([new("winmm", DllOverrideMode.NativeFirst), new("d3d9", DllOverrideMode.BuiltinOnly)], Overrides());
+        Assert.StartsWith("这个游戏不使用全局启动选项", runtime.GlobalOptionsText, StringComparison.Ordinal);
+
+        // The line writes the rows.
+        options.Text = "WINEDLLOVERRIDES=dsound=n,b DXVK_HUD=fps %command%";
+        Assert.Equal("dsound", Assert.Single(options.Dlls).Name);
+        options.Dlls[0].RemoveCommand.Execute(null);
+        Assert.Equal("DXVK_HUD=fps %command%", options.Text);
+        options.AddDllCommand.Execute(null);
+        options.Dlls[0].Name = "winmm";
+        await runtime.SaveWrappersCommand.ExecuteAsync(null);
+        await AppFixture.WaitUntil(() => detail.SelectedProfile!.InheritedText!.StartsWith("留空时使用“运行环境”页的启动选项", StringComparison.Ordinal));
+
+        // A launch item with options of its own: both places say so.
+        Assert.Null(runtime.OverriddenText);
+        detail.SelectedProfile!.CommandTemplate = "mangohud %command%";
+        Assert.True(detail.SelectedProfile.ReplacesInherited);
+        await detail.SaveProfilesCommand.ExecuteAsync(null);
+        await AppFixture.WaitUntil(() => runtime.OverriddenText is not null);
+        detail.SelectedTabIndex = GameDetailViewModel.LaunchSettingsTabIndex;
+        AppFixture.Pump();
+        AppFixture.SaveScreenshot(window, "detail-launch-settings-replaces-dark-zh");
+
+        detail.SelectedTabIndex = GameDetailViewModel.RuntimeTabIndex;
+        AppFixture.Pump();
+        window.GetVisualDescendantsOfType<TextBlock>().Single(t => t.Text == runtime.OverriddenText).BringIntoView();
+        AppFixture.Pump();
+        AppFixture.SaveScreenshot(window, "detail-launch-options-overridden-dark-zh");
+        window.GetVisualDescendantsOfType<TextBlock>().Single(t => t.Text == options.AutomaticDlls).BringIntoView();
+        window.GetVisualDescendantsOfType<Button>().Single(b => ReferenceEquals(b.Command, options.AddDllCommand)).BringIntoView();
+        AppFixture.Pump();
+        AppFixture.SaveScreenshot(window, "detail-dll-overrides-dark-zh");
+        runtime.ShowLaunchSettingsCommand.Execute(null);
+        Assert.Equal(GameDetailViewModel.LaunchSettingsTabIndex, detail.SelectedTabIndex);
+
+        IReadOnlyList<DllOverride> Overrides() => DllOverrides.Parse(LaunchOptionsLine.Parse(options.Text).GetEnvironment(GameDlls.Variable));
+    });
+
+    [Fact]
     public Task Runtime_page_lists_runners_prefixes_and_tools() => Ui.Run(async () =>
     {
         Assert.SkipUnless(OperatingSystem.IsLinux(), "Runners are Linux-only.");

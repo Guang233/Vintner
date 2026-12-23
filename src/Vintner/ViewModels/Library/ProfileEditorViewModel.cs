@@ -48,7 +48,27 @@ public sealed partial class ProfileEditorViewModel : ViewModelBase
     public partial string? WorkingDirectory { get; set; }
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(InheritedText), nameof(ReplacesInherited))]
     public partial string? CommandTemplate { get; set; }
+
+    /// <summary>The launch options used while this item has none: the game's, or those for all games.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(InheritedText), nameof(ReplacesInherited))]
+    public partial (string Line, bool IsGlobal)? Inherited { get; set; }
+
+    /// <summary>Says which other launch options apply, or that this item's replace them.</summary>
+    public string? InheritedText => Inherited is not { } inherited ? null
+        : Format.Text(
+            (string.IsNullOrWhiteSpace(CommandTemplate), inherited.IsGlobal) switch
+            {
+                (true, false) => "Profile.CommandTemplate.FromGame",
+                (true, true) => "Profile.CommandTemplate.FromGlobal",
+                (false, false) => "Profile.CommandTemplate.ReplacesGame",
+                _ => "Profile.CommandTemplate.ReplacesGlobal",
+            },
+            ("line", inherited.Line));
+
+    public bool ReplacesInherited => Inherited is not null && !string.IsNullOrWhiteSpace(CommandTemplate);
 
     [ObservableProperty]
     public partial string EnvironmentText { get; set; }

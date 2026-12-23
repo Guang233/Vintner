@@ -61,6 +61,7 @@ public sealed partial class GameDetailViewModel : ViewModelBase
     private readonly LaunchLogStore _logs;
     private readonly GameActions _actions;
     private readonly UiShell _shell;
+    private readonly ISettingsService? _settings;
     private readonly MetadataService _metadata;
     private readonly Core.Statistics.StatisticsService? _statistics;
 
@@ -85,12 +86,18 @@ public sealed partial class GameDetailViewModel : ViewModelBase
         _actions = actions;
         _shell = shell;
         Statuses = Enum.GetValues<PlayStatus>().Select(s => OptionItem.Localized(s, $"Game.Status.{s}")).ToList();
+        _settings = (ISettingsService?)services.GetService(typeof(ISettingsService));
         LoadEditors(item.Game);
         PlaytimeModes = Enum.GetValues<PlaytimeMode>().Select(m => OptionItem.Localized(m, $"Playtime.Mode.{m}")).ToList();
         SelectedPlaytimeMode = PlaytimeModes.First(m => (PlaytimeMode)m.Value == item.Game.PlaytimeMode);
         Runtime = OperatingSystem.IsLinux() && item.Game.Kind != GameKind.Steam
             ? Microsoft.Extensions.DependencyInjection.ActivatorUtilities.CreateInstance<GameRuntimeViewModel>(services, item.Game)
             : null;
+        if (Runtime is not null)
+        {
+            Runtime.LaunchSettingsRequested += (_, _) => ShowLaunchSettings();
+        }
+
         Saves = Microsoft.Extensions.DependencyInjection.ActivatorUtilities.CreateInstance<GameSavesViewModel>(services, item);
         LoadSessionsAsync().Forget();
         LoadLogs();
@@ -647,6 +654,11 @@ public sealed partial class GameDetailViewModel : ViewModelBase
         }
 
         Runtime?.Update(game);
+        foreach (var profile in Profiles)
+        {
+            profile.Inherited = InheritedOptions(game);
+        }
+
         if (!IsInfoDirty)
         {
             LoadInfo(game);
@@ -773,7 +785,7 @@ public sealed partial class GameDetailViewModel : ViewModelBase
     private void AddProfile()
     {
         var profile = new LaunchProfile { GameId = Item.Id, Name = Localizer.Instance["Profile.Add"], SortOrder = Profiles.Count };
-        var editor = new ProfileEditorViewModel(profile, Item.Game.InstallDirectory, _shell);
+        var editor = new ProfileEditorViewModel(profile, Item.Game.InstallDirectory, _shell) { Inherited = InheritedOptions(Item.Game) };
         Profiles.Add(editor);
         SelectedProfile = editor;
     }
@@ -876,11 +888,17 @@ public sealed partial class GameDetailViewModel : ViewModelBase
         Profiles.Clear();
         foreach (var profile in game.LaunchProfiles.OrderBy(p => p.SortOrder))
         {
-            Profiles.Add(new ProfileEditorViewModel(profile, game.InstallDirectory, _shell));
+            Profiles.Add(new ProfileEditorViewModel(profile, game.InstallDirectory, _shell) { Inherited = InheritedOptions(game) });
         }
 
         SelectedProfile = Profiles.FirstOrDefault(p => p.IsDefault) ?? Profiles.FirstOrDefault();
     }
+
+    /// <summary>The launch options a launch item without its own uses.</summary>
+    private (string Line, bool IsGlobal)? InheritedOptions(Game game) =>
+        !string.IsNullOrWhiteSpace(game.Settings.CommandTemplate) ? (game.Settings.CommandTemplate, false)
+        : _settings?.Current.Launch.CommandTemplate is { } global && !string.IsNullOrWhiteSpace(global) ? (global, true)
+        : null;
 
     private void LoadInfo(Game game)
     {

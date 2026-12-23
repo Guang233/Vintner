@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using Vintner.Core.Diagnostics;
 using Vintner.Core.Launching;
 using Vintner.Localization;
@@ -58,6 +59,47 @@ public sealed partial class LaunchOptionsEditorViewModel : ViewModelBase
     }
 
     public ObservableCollection<LaunchOptionGroupViewModel> Groups { get; } = [];
+
+    // ---- DLL overrides (WINEDLLOVERRIDES in the line) ----
+    public ObservableCollection<DllOverrideRow> Dlls { get; } = [];
+
+    /// <summary>Only Wine and Proton know them.</summary>
+    [ObservableProperty]
+    public partial bool HasDlls { get; set; }
+
+    /// <summary>Which DLLs of the game Vintner already prefers on its own; null when none.</summary>
+    [ObservableProperty]
+    public partial string? AutomaticDlls { get; set; }
+
+    [RelayCommand]
+    private void AddDll() => Dlls.Add(NewRow(null));
+
+    private DllOverrideRow NewRow(DllOverride? entry) => new(entry, OnDllsChanged, row =>
+    {
+        Dlls.Remove(row);
+        OnDllsChanged();
+    });
+
+    private List<DllOverride> TypedDlls() => [.. DllOverrides.Parse(DllOverrides.Format(Dlls.Select(d => d.Entry).OfType<DllOverride>()))];
+
+    private void OnDllsChanged() => Write(() => _line.SetEnvironment(GameDlls.Variable, DllOverrides.Format(TypedDlls())));
+
+    /// <summary>Shows the overrides of the line; rows being typed stay while they say the same.</summary>
+    private void ShowDlls()
+    {
+        var entries = DllOverrides.Parse(_line.GetEnvironment(GameDlls.Variable));
+        HasDlls = _target.WindowsGame || entries.Count > 0;
+        if (entries.SequenceEqual(TypedDlls()))
+        {
+            return;
+        }
+
+        Dlls.Clear();
+        foreach (var entry in entries)
+        {
+            Dlls.Add(NewRow(entry));
+        }
+    }
 
     /// <summary>The launch options line (a <see cref="LaunchSettings.CommandTemplate"/>).</summary>
     [ObservableProperty]
@@ -121,14 +163,16 @@ public sealed partial class LaunchOptionsEditorViewModel : ViewModelBase
 
     partial void OnErrorChanged(string? value) => OnPropertyChanged(nameof(IsValid));
 
-    private void OnItemChanged(LaunchOptionItemViewModel item)
+    private void OnItemChanged(LaunchOptionItemViewModel item) => Write(() => item.Option.Write(_line, item.Value));
+
+    private void Write(Action change)
     {
         if (_syncing || !IsValid)
         {
             return;
         }
 
-        item.Option.Write(_line, item.Value);
+        change();
         _syncing = true;
         try
         {
@@ -168,6 +212,8 @@ public sealed partial class LaunchOptionsEditorViewModel : ViewModelBase
 
             group.IsVisible = group.Items.Any(i => i.IsVisible);
         }
+
+        ShowDlls();
     }
 }
 

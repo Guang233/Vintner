@@ -79,6 +79,7 @@ public sealed partial class GameRuntimeViewModel : ViewModelBase
     private readonly IProcessRunner _processes;
     private readonly GameSessionService _sessions;
     private readonly UiShell _shell;
+    private readonly Core.Settings.ISettingsService _settings;
     private Game _game;
     private bool _syncing;
 
@@ -90,8 +91,10 @@ public sealed partial class GameRuntimeViewModel : ViewModelBase
         RunnerService runners,
         IProcessRunner processes,
         GameSessionService sessions,
-        UiShell shell)
+        UiShell shell,
+        Core.Settings.ISettingsService settings)
     {
+        _settings = settings;
         _game = game;
         _library = library;
         _prefixes = prefixes;
@@ -110,6 +113,7 @@ public sealed partial class GameRuntimeViewModel : ViewModelBase
             {
                 OnPropertyChanged(nameof(IsDirty));
                 OnPropertyChanged(nameof(CanSave));
+                OnPropertyChanged(nameof(GlobalOptionsText));
             }
         };
         LocaleOptions =
@@ -326,6 +330,30 @@ public sealed partial class GameRuntimeViewModel : ViewModelBase
     /// <summary>Proton, DXVK, gamescope and wrapper options written into the game's launch options line.</summary>
     public LaunchOptionsEditorViewModel LaunchOptions { get; }
 
+    /// <summary>Launch items with a line of their own, for which this one does nothing; null when there are none.</summary>
+    public string? OverriddenText =>
+        _game.LaunchProfiles.Where(p => !string.IsNullOrWhiteSpace(p.Settings.CommandTemplate)).OrderBy(p => p.SortOrder)
+            .Select(p => string.IsNullOrWhiteSpace(p.Name) ? Localizer.Instance["Profile.Main"] : p.Name).ToList() is { Count: > 0 } names
+            ? Format.Text("Runtime.LaunchOptions.Overridden", ("names", Format.List(names)))
+            : null;
+
+    /// <summary>What becomes of the launch options set for all games.</summary>
+    public string? GlobalOptionsText =>
+        Normalize(_settings.Current.Launch.CommandTemplate) is not { } global ? null
+        : Format.Text(Normalize(LaunchOptions.Text) is null ? "Runtime.LaunchOptions.Global" : "Runtime.LaunchOptions.GlobalReplaced", ("line", global));
+
+    /// <summary>The user wants to see the launch items.</summary>
+    public event EventHandler? LaunchSettingsRequested;
+
+    [RelayCommand]
+    private void ShowLaunchSettings() => LaunchSettingsRequested?.Invoke(this, EventArgs.Empty);
+
+    private string? DescribeAutomaticDlls() =>
+        IsTranslated && _game.DefaultProfile?.ResolveExecutablePath(_game.InstallDirectory) is { } executable && Path.GetDirectoryName(executable) is { } directory
+        && GameDlls.Find(directory) is { Count: > 0 } dlls
+            ? Format.Text("DllOverride.Automatic", ("dlls", Format.List(dlls.Select(d => d + ".dll"))))
+            : null;
+
     /// <summary>The line as shown when the page was loaded (older separate wrapper settings folded in).</summary>
     private string? _loadedLaunchOptions;
 
@@ -353,6 +381,8 @@ public sealed partial class GameRuntimeViewModel : ViewModelBase
         }
 
         _game = game;
+        OnPropertyChanged(nameof(OverriddenText));
+        OnPropertyChanged(nameof(GlobalOptionsText));
         OnPropertyChanged(nameof(IsDirty));
         OnPropertyChanged(nameof(CanSave));
     }
@@ -661,6 +691,7 @@ public sealed partial class GameRuntimeViewModel : ViewModelBase
             _syncing = false;
         }
 
+        LaunchOptions.AutomaticDlls = await Task.Run(DescribeAutomaticDlls);
         var fonts = await Task.Run(FindGameFonts);
         GameFontNames = fonts.Count > 0 ? Format.List(fonts.Select(f => Path.GetFileName(f))) : null;
         OnPropertyChanged(nameof(AutomaticLocaleText));

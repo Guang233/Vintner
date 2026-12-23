@@ -494,6 +494,12 @@ public class RunnerCommandTests
         Assert.Equal("zh_CN.UTF-8", WithLocale(null).EnvironmentSet["LANG"]);
         Assert.DoesNotContain("LC_ALL", WithLocale(LaunchSettings.NoLocale).EnvironmentSet.Keys);
 
+        // DLL overrides of the launch options add to the prefix's.
+        context.Prefix.Settings = new LaunchSettings { Environment = new() { [GameDlls.Variable] = "winmm=n,b;version=n" } };
+        var dlls = LaunchPlanBuilder.Build(
+            game, profile, new LaunchSettings { CommandTemplate = "WINEDLLOVERRIDES=version=b %command%" }, isWindows: false, _ => true, _ => true, context, name => "/usr/bin/" + name);
+        Assert.Equal("version=b;winmm=n,b", dlls.EnvironmentSet[GameDlls.Variable]);
+
         // A debug launch logs what PROTON_LOG=1 would; the game's own WINEDEBUG still wins.
         game.Settings = game.Settings with { Environment = new() { ["WINEDEBUG"] = "+relay" } };
         var debug = LaunchPlanBuilder.Build(game, profile, null, isWindows: false, _ => true, _ => true, context, name => "/usr/bin/" + name, debug: true);

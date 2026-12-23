@@ -4,6 +4,7 @@
              xmlns:loc="using:Vintner.Localization"
              xmlns:vm="using:Vintner.ViewModels"
              xmlns:rt="using:Vintner.ViewModels.Runtime"
+             xmlns:mi="using:Material.Icons.Avalonia"
              x:Class="Vintner.Views.Runtime.LaunchOptionsEditorView"
              x:DataType="rt:LaunchOptionsEditorViewModel">
 
@@ -98,5 +99,30 @@
                 </DataTemplate>
             </ItemsControl.ItemTemplate>
         </ItemsControl>
+
+        <StackPanel IsVisible="{Binding HasDlls}" IsEnabled="{Binding IsValid}">
+            <TextBlock Classes="Group" Text="{loc:Loc DllOverride.Title}" />
+            <TextBlock Classes="Hint" Margin="0,10,0,0" Text="{loc:Loc DllOverride.Hint}" />
+            <TextBlock Classes="Hint" Margin="0,6,0,0" Text="{Binding AutomaticDlls}"
+                       IsVisible="{Binding AutomaticDlls, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            <ItemsControl ItemsSource="{Binding Dlls}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="rt:DllOverrideRow">
+                        <StackPanel Margin="0,12,0,0">
+                            <Grid ColumnDefinitions="*,12,Auto,12,Auto">
+                                <TextBox Text="{Binding Name}" FontFamily="monospace" PlaceholderText="version" />
+                                <ComboBox Grid.Column="2" MinWidth="170" ItemsSource="{Binding Modes}" SelectedItem="{Binding SelectedMode}" />
+                                <Button Grid.Column="4" Classes="Icon Small" VerticalAlignment="Center" Command="{Binding RemoveCommand}"
+                                        ToolTip.Tip="{loc:Loc DllOverride.Remove}">
+                                    <mi:MaterialIcon Kind="Close" />
+                                </Button>
+                            </Grid>
+                            <TextBlock Classes="Warning" Margin="0,6,0,0" Text="{loc:Loc DllOverride.Invalid}" IsVisible="{Binding IsInvalid}" />
+                        </StackPanel>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <Button Classes="Small" Margin="0,10,0,0" HorizontalAlignment="Left" Content="{loc:Loc DllOverride.Add}" Command="{Binding AddDllCommand}" />
+        </StackPanel>
     </StackPanel>
 </UserControl>

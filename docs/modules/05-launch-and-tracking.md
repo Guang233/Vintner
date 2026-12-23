@@ -86,7 +86,8 @@ gamemoderun  gamescope -W 2560 -H 1440 -f --  mangohud  umu-run Game.exe
 - 旧版单独保存的 GameMode/MangoHud/gamescope 设置载入时并入这一行，保存后清除旧字段；
 - 各 Proton 构建认识的变量不同，不认识的会被忽略。选中的构建在 `proton` 脚本和 `wineserver` 中都没有某个变量时，在选项下注明“不支持，开启后没有效果”（`ProtonOptionSupport`）；选项仍可设置，换构建后生效。例：Proton-CachyOS 11 没有 `PROTON_ENABLE_HDR`；
 - 启动时检查行中的 gamescope/gamemoderun/mangohud 是否已安装，缺失时报 `WrapperNotFound`，而不是进程启动失败；
-- 启动配置（profile）里单独填写的命令模板按层级覆盖游戏层的这一行。
+- 启动配置（profile）里单独填写的命令模板按层级覆盖游戏层的这一行；游戏层的又取代全局的。界面在两处都写明实际生效的是哪一行：「运行环境」页列出单独填写了启动选项的启动项（附前往按钮），并说明全局启动选项是否用于这个游戏；「启动设置」页说明留空时用哪一行、填写后取代哪一行；
+- **DLL 覆盖**（仅 Wine 与 Proton）：每行一个 DLL 名称和加载方式（优先游戏自带 `n,b`、优先 Wine `b,n`、只用游戏自带 `n`、只用 Wine `b`、禁止加载），写入这一行的 `WINEDLLOVERRIDES`；直接编辑这一行时列表随之更新。Vintner 自动优先使用的游戏自带 DLL（§2.5）会列出，添加同名条目可以改变。启动时与 Prefix 等其他层级设置的覆盖按 DLL 合并，这一行优先（`DllOverrides`）。
 
 ### 2.4 启动预览（FR-CFG-06）
 
