@@ -360,7 +360,7 @@ public sealed class RuntimeTests
 
         // Wine: no Proton options, DXVK's still apply.
         Assert.False(runtime.LaunchOptions.Item("proton-wayland").IsVisible);
-        Assert.True(runtime.LaunchOptions.Item("dxvk-hud").IsVisible);
+        Assert.True(runtime.LaunchOptions.Item("dxvk-fps").IsVisible);
         window.GetVisualDescendantsOfType<ScrollViewer>().First(s => s.Extent.Height > s.Viewport.Height).Offset = new Avalonia.Vector(0, 380);
         AppFixture.Pump();
         AppFixture.SaveScreenshot(window, "detail-runtime-wine-dark-en");
@@ -462,10 +462,31 @@ public sealed class RuntimeTests
         window.GetVisualDescendantsOfType<Vintner.Views.Runtime.LaunchOptionsEditorView>().Single().BringIntoView();
         AppFixture.Pump();
         AppFixture.SaveScreenshot(window, "detail-launch-options-dark-zh");
+
+        window.GetVisualDescendantsOfType<TextBox>().First(t => t.Text == options.Text).BringIntoView();
+        AppFixture.Pump();
+        AppFixture.SaveScreenshot(window, "detail-launch-options-top-dark-zh");
+
+        // Only the common options are listed; the others are found by searching or shown on request.
+        Assert.False(options.Item("proton-hdr").IsVisible);
+        Assert.False(options.Item("gamescope-mouse").IsVisible);
+        options.SearchText = "鼠标 速度";
+        Assert.True(options.Item("gamescope-mouse").IsVisible);
+        Assert.False(options.Item("gamescope").IsVisible);
+        options.SearchText = "OLD_GL";
+        Assert.True(options.Item("proton-old-gl").IsVisible);
+        AppFixture.Pump();
+        AppFixture.SaveScreenshot(window, "detail-launch-options-search-dark-zh");
+        options.SearchText = "没有这样的选项";
+        Assert.True(options.NothingFound);
+        options.SearchText = null;
+        options.ShowAll = true;
+        Assert.True(options.Item("proton-hdr").IsVisible);
+        AppFixture.Pump();
         Assert.Contains("在 gamescope 中运行", AppFixture.VisibleTexts(window));
         Assert.Null(options.Item("proton-wayland").Unsupported);
         Assert.Equal("GE-Proton11-16 不支持这个选项，开启后没有效果", options.Item("proton-hdr").Unsupported);
-        window.GetVisualDescendantsOfType<TextBlock>().Single(t => t.Text == options.Item("proton-hdr").Unsupported).BringIntoView();
+        window.GetVisualDescendantsOfType<TextBlock>().First(t => t.Text == options.Item("proton-hdr").Unsupported && t.DataContext == options.Item("proton-hdr")).BringIntoView();
         AppFixture.Pump();
         AppFixture.SaveScreenshot(window, "detail-launch-options-unsupported-dark-zh");
 

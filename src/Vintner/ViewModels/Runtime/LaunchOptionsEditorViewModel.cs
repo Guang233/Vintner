@@ -43,13 +43,17 @@ public sealed partial class LaunchOptionsEditorViewModel : ViewModelBase
 
     /// <param name="programExists">Whether a program is installed (wrappers show a hint otherwise).</param>
     /// <param name="gpuVendors">PCI vendor ids of the GPUs; null reads them from the system.</param>
-    public LaunchOptionsEditorViewModel(Func<string, bool> programExists, IReadOnlyList<string>? gpuVendors = null)
+    /// <param name="screen">The size of the screen in pixels; null when it is not known.</param>
+    public LaunchOptionsEditorViewModel(
+        Func<string, bool> programExists,
+        IReadOnlyList<string>? gpuVendors = null,
+        Func<(int Width, int Height)?>? screen = null)
     {
         ArgumentNullException.ThrowIfNull(programExists);
         _gpuVendors = gpuVendors ?? GraphicsInfo.Vendors;
         foreach (var group in Enum.GetValues<LaunchOptionGroup>())
         {
-            var items = LaunchOptionCatalog.All.Where(o => o.Group == group)
+            var items = LaunchOptionCatalog.All.Prepend(LaunchOptionCatalog.Upscale(screen ?? (() => null))).Where(o => o.Group == group)
                 .Select(o => new LaunchOptionItemViewModel(o, OnItemChanged, o.Program is { } program && !programExists(program)))
                 .ToList();
             Groups.Add(new LaunchOptionGroupViewModel(group, items));
@@ -59,6 +63,22 @@ public sealed partial class LaunchOptionsEditorViewModel : ViewModelBase
     }
 
     public ObservableCollection<LaunchOptionGroupViewModel> Groups { get; } = [];
+
+    /// <summary>Shows every option instead of the common ones and those in use.</summary>
+    [ObservableProperty]
+    public partial bool ShowAll { get; set; }
+
+    /// <summary>Finds options by title, description or what they write.</summary>
+    [ObservableProperty]
+    public partial string? SearchText { get; set; }
+
+    /// <summary>The search has no results.</summary>
+    [ObservableProperty]
+    public partial bool NothingFound { get; set; }
+
+    partial void OnShowAllChanged(bool value) => Refresh();
+
+    partial void OnSearchTextChanged(string? value) => Refresh();
 
     // ---- DLL overrides (WINEDLLOVERRIDES in the line) ----
     public ObservableCollection<DllOverrideRow> Dlls { get; } = [];
@@ -163,7 +183,16 @@ public sealed partial class LaunchOptionsEditorViewModel : ViewModelBase
 
     partial void OnErrorChanged(string? value) => OnPropertyChanged(nameof(IsValid));
 
-    private void OnItemChanged(LaunchOptionItemViewModel item) => Write(() => item.Option.Write(_line, item.Value));
+    private void OnItemChanged(LaunchOptionItemViewModel item) => Write(() =>
+    {
+        // Found by searching while gamescope is off.
+        if (item.Option.NeedsGamescope && item.Value is not null)
+        {
+            _line.Gamescope = true;
+        }
+
+        item.Option.Write(_line, item.Value);
+    });
 
     private void Write(Action change)
     {
@@ -191,6 +220,8 @@ public sealed partial class LaunchOptionsEditorViewModel : ViewModelBase
     {
         var hybrid = _gpuVendors.Count > 1;
         var nvidia = _gpuVendors.Contains("10de", StringComparer.OrdinalIgnoreCase);
+        var words = (SearchText ?? string.Empty).Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+        var searching = words.Length > 0;
         foreach (var group in Groups)
         {
             foreach (var item in group.Items)
@@ -200,6 +231,7 @@ public sealed partial class LaunchOptionsEditorViewModel : ViewModelBase
                 item.Show(value);
                 var hardware = option.Hardware switch
                 {
+                    LaunchOptionHardware.Nvidia => nvidia,
                     LaunchOptionHardware.HybridNvidia => hybrid && nvidia,
                     LaunchOptionHardware.HybridMesa => hybrid && !nvidia,
                     _ => true,
@@ -207,11 +239,19 @@ public sealed partial class LaunchOptionsEditorViewModel : ViewModelBase
                 item.Unsupported = _target.Proton && _target.Ignored.Contains(option.Id)
                     ? Format.Text("Runtime.LaunchOptions.Unsupported", ("runner", _target.Runner))
                     : null;
-                item.IsVisible = ((_target.Applies(option) && hardware) || value is not null) && (!option.NeedsGamescope || _line.Gamescope);
+
+                // What is in the line can always be seen and switched off.
+                var useful = value is not null || (_target.Applies(option) && hardware);
+                item.IsVisible = searching
+                    ? useful && item.Matches(words)
+                    : useful && (!option.NeedsGamescope || _line.Gamescope)
+                        && (ShowAll || value is not null || (option.Common && item.Unsupported is null));
             }
 
             group.IsVisible = group.Items.Any(i => i.IsVisible);
         }
+
+        NothingFound = searching && Groups.All(g => !g.IsVisible);
 
         ShowDlls();
     }
@@ -239,7 +279,8 @@ public sealed partial class LaunchOptionItemViewModel : ViewModelBase
         _changed = changed;
         MissingProgram = programMissing && option.Program is { } program ? Format.Text("Runtime.Wrapper.Missing", ("program", program)) : null;
         _showing = true;
-        ChoiceOptions = [OptionItem.Localized(string.Empty, "LaunchOption.Default"), .. option.Choices.Select(c => OptionItem.Fixed(c, c))];
+        ChoiceOptions = [OptionItem.Localized(string.Empty, option.NamedChoices ? $"LaunchOption.{option.Id}.Off" : "LaunchOption.Default"),
+            .. option.Choices.Select(c => option.NamedChoices ? OptionItem.Localized(c, $"LaunchOption.{option.Id}.{c}") : OptionItem.Fixed(c, c))];
         SelectedChoice = ChoiceOptions[0];
         _showing = false;
     }
@@ -252,7 +293,15 @@ public sealed partial class LaunchOptionItemViewModel : ViewModelBase
 
     public string Syntax => Option.Syntax;
 
+    public string Example => Option.Example;
+
     public string? MissingProgram { get; }
+
+    /// <summary>Whether every word is found in what the option says or writes.</summary>
+    internal bool Matches(IEnumerable<string> words) =>
+        words.All(w => Title.Contains(w, StringComparison.CurrentCultureIgnoreCase)
+            || Hint.Contains(w, StringComparison.CurrentCultureIgnoreCase)
+            || Syntax.Contains(w, StringComparison.OrdinalIgnoreCase));
 
     /// <summary>Why the option does nothing with the selected Proton build.</summary>
     [ObservableProperty]
@@ -295,7 +344,7 @@ public sealed partial class LaunchOptionItemViewModel : ViewModelBase
     {
         LaunchOptionKind.Switch => IsOn ? LaunchOption.On : null,
         LaunchOptionKind.Choice => SelectedChoice?.Value is string { Length: > 0 } choice ? choice : null,
-        LaunchOptionKind.Number => LaunchOptionCatalog.IsNumber(NumberText) ? NumberText!.Trim() : null,
+        LaunchOptionKind.Number => Option.IsNumber(NumberText) ? NumberText!.Trim() : null,
         _ => Size(),
     };
 
@@ -323,7 +372,7 @@ public sealed partial class LaunchOptionItemViewModel : ViewModelBase
                     break;
                 case LaunchOptionKind.Number:
                     // An invalid number being typed is kept in the field.
-                    if (value is not null || LaunchOptionCatalog.IsNumber(NumberText))
+                    if (value is not null || Option.IsNumber(NumberText))
                     {
                         NumberText = value;
                     }
@@ -352,7 +401,7 @@ public sealed partial class LaunchOptionItemViewModel : ViewModelBase
 
     partial void OnNumberTextChanged(string? value)
     {
-        if (string.IsNullOrWhiteSpace(value) || LaunchOptionCatalog.IsNumber(value))
+        if (string.IsNullOrWhiteSpace(value) || Option.IsNumber(value))
         {
             Notify();
         }

@@ -2341,13 +2341,7 @@
     <value>The launch options cannot be read: {detail}</value>
   </data>
   <data name="LaunchOption.Group.Display" xml:space="preserve">
-    <value>Display (gamescope)</value>
-  </data>
-  <data name="LaunchOption.Group.Proton" xml:space="preserve">
-    <value>Proton</value>
-  </data>
-  <data name="LaunchOption.Group.Graphics" xml:space="preserve">
-    <value>Graphics (DXVK)</value>
+    <value>Display</value>
   </data>
   <data name="LaunchOption.Group.Performance" xml:space="preserve">
     <value>Performance and GPU</value>
@@ -2401,7 +2395,7 @@
     <value>Upscaling filter</value>
   </data>
   <data name="LaunchOption.gamescope-filter.Hint" xml:space="preserve">
-    <value>linear is smooth, nearest keeps pixels sharp, fsr and nis are the sharpening upscalers AMD FSR 1 and NVIDIA Image Scaling.</value>
+    <value>linear is smooth, nearest keeps pixels sharp, and pixel does so at any size. fsr, nis and sgsr are sharpening upscalers; sgsr needs a recent gamescope.</value>
   </data>
   <data name="LaunchOption.gamescope-fps" xml:space="preserve">
     <value>Frame rate limit</value>
@@ -2492,6 +2486,216 @@
   </data>
   <data name="LaunchOption.dri-prime.Hint" xml:space="preserve">
     <value>On computers with two GPUs the game renders on the discrete one (DRI_PRIME).</value>
+  </data>
+  <data name="Runtime.LaunchOptions.Search" xml:space="preserve">
+    <value>Search options</value>
+  </data>
+  <data name="Runtime.LaunchOptions.ShowAll" xml:space="preserve">
+    <value>Show all options</value>
+  </data>
+  <data name="Runtime.LaunchOptions.NothingFound" xml:space="preserve">
+    <value>No option matches the search. You can still type it into the line above.</value>
+  </data>
+  <data name="LaunchOption.Group.Compatibility" xml:space="preserve">
+    <value>Compatibility</value>
+  </data>
+  <data name="LaunchOption.Group.Input" xml:space="preserve">
+    <value>Controllers and windows</value>
+  </data>
+  <data name="LaunchOption.Group.Upscaling" xml:space="preserve">
+    <value>Upscalers of newer games</value>
+  </data>
+  <data name="LaunchOption.upscale" xml:space="preserve">
+    <value>Enlarge the picture</value>
+  </data>
+  <data name="LaunchOption.upscale.Hint" xml:space="preserve">
+    <value>Fills the screen with an old, low-resolution game through gamescope. If the picture does not get sharper, the game stretches it itself: choose windowed mode in the game.</value>
+  </data>
+  <data name="LaunchOption.upscale.Off" xml:space="preserve">
+    <value>Off</value>
+  </data>
+  <data name="LaunchOption.upscale.sharp" xml:space="preserve">
+    <value>Sharp</value>
+  </data>
+  <data name="LaunchOption.upscale.smooth" xml:space="preserve">
+    <value>Smooth</value>
+  </data>
+  <data name="LaunchOption.upscale.pixel" xml:space="preserve">
+    <value>Pixel art</value>
+  </data>
+  <data name="LaunchOption.gamescope-sharpness" xml:space="preserve">
+    <value>Sharpness</value>
+  </data>
+  <data name="LaunchOption.gamescope-sharpness.Hint" xml:space="preserve">
+    <value>From 0 (sharpest) to 20 (softest). Used by the fsr, nis and sgsr filters.</value>
+  </data>
+  <data name="LaunchOption.gamescope-max-scale" xml:space="preserve">
+    <value>Largest scale</value>
+  </data>
+  <data name="LaunchOption.gamescope-max-scale.Hint" xml:space="preserve">
+    <value>The picture is not enlarged beyond this factor.</value>
+  </data>
+  <data name="LaunchOption.gamescope-force-fullscreen" xml:space="preserve">
+    <value>Force windows to full size</value>
+  </data>
+  <data name="LaunchOption.gamescope-force-fullscreen.Hint" xml:space="preserve">
+    <value>Makes the game's window as large as the game resolution, for games that leave part of the picture empty.</value>
+  </data>
+  <data name="LaunchOption.gamescope-display" xml:space="preserve">
+    <value>Display</value>
+  </data>
+  <data name="LaunchOption.gamescope-display.Hint" xml:space="preserve">
+    <value>Which display gamescope opens on, counted from 0.</value>
+  </data>
+  <data name="LaunchOption.gamescope-fps-unfocused" xml:space="preserve">
+    <value>Frame rate in the background</value>
+  </data>
+  <data name="LaunchOption.gamescope-fps-unfocused.Hint" xml:space="preserve">
+    <value>Limits the frame rate while another window is in use, to save power.</value>
+  </data>
+  <data name="LaunchOption.gamescope-vrr" xml:space="preserve">
+    <value>Variable refresh rate</value>
+  </data>
+  <data name="LaunchOption.gamescope-vrr.Hint" xml:space="preserve">
+    <value>Uses VRR (FreeSync, G-SYNC) when the display and desktop support it.</value>
+  </data>
+  <data name="LaunchOption.gamescope-mangoapp" xml:space="preserve">
+    <value>MangoHud for gamescope</value>
+  </data>
+  <data name="LaunchOption.gamescope-mangoapp.Hint" xml:space="preserve">
+    <value>Shows the MangoHud overlay through gamescope itself. Use it instead of the MangoHud option.</value>
+  </data>
+  <data name="LaunchOption.gamescope-grab-keyboard" xml:space="preserve">
+    <value>Capture the keyboard</value>
+  </data>
+  <data name="LaunchOption.gamescope-grab-keyboard.Hint" xml:space="preserve">
+    <value>Desktop shortcuts go to the game while it has the focus.</value>
+  </data>
+  <data name="LaunchOption.gamescope-mouse" xml:space="preserve">
+    <value>Mouse speed</value>
+  </data>
+  <data name="LaunchOption.gamescope-mouse.Hint" xml:space="preserve">
+    <value>Multiplies mouse movement, e.g. 1.5 for half again as fast.</value>
+  </data>
+  <data name="LaunchOption.gamescope-backend" xml:space="preserve">
+    <value>Window system</value>
+  </data>
+  <data name="LaunchOption.gamescope-backend.Hint" xml:space="preserve">
+    <value>How gamescope shows its window. Try sdl when the window stays black, flickers or does not open.</value>
+  </data>
+  <data name="LaunchOption.proton-integer-scaling" xml:space="preserve">
+    <value>Whole-number scaling (Proton)</value>
+  </data>
+  <data name="LaunchOption.proton-integer-scaling.Hint" xml:space="preserve">
+    <value>A full-screen game with a lower resolution is enlarged by whole multiples, so pixels stay sharp. For use without gamescope.</value>
+  </data>
+  <data name="LaunchOption.proton-media-gst" xml:space="preserve">
+    <value>Play videos through GStreamer</value>
+  </data>
+  <data name="LaunchOption.proton-media-gst.Hint" xml:space="preserve">
+    <value>Try it when cutscenes stay black, have no sound or make the game stop.</value>
+  </data>
+  <data name="LaunchOption.proton-d3d8" xml:space="preserve">
+    <value>DXVK for DirectX 8</value>
+  </data>
+  <data name="LaunchOption.proton-d3d8.Hint" xml:space="preserve">
+    <value>Try it when a DirectX 8 game has graphics errors or runs slowly. Recent GE-Proton builds already do this.</value>
+  </data>
+  <data name="LaunchOption.proton-d7vk" xml:space="preserve">
+    <value>D7VK for DirectX 7 and older</value>
+  </data>
+  <data name="LaunchOption.proton-d7vk.Hint" xml:space="preserve">
+    <value>Try it when a very old game has graphics errors or runs slowly.</value>
+  </data>
+  <data name="LaunchOption.proton-no-d7vk" xml:space="preserve">
+    <value>Disable D7VK</value>
+  </data>
+  <data name="LaunchOption.proton-no-d7vk.Hint" xml:space="preserve">
+    <value>For builds that use D7VK by default, such as GE-Proton. Try it when a game for DirectX 7 or older does not start.</value>
+  </data>
+  <data name="LaunchOption.proton-no-d3d11" xml:space="preserve">
+    <value>Disable DirectX 11</value>
+  </data>
+  <data name="LaunchOption.proton-no-d3d11.Hint" xml:space="preserve">
+    <value>Games that can also use DirectX 9 fall back to it.</value>
+  </data>
+  <data name="LaunchOption.proton-no-d3d10" xml:space="preserve">
+    <value>Disable DirectX 10</value>
+  </data>
+  <data name="LaunchOption.proton-no-d3d10.Hint" xml:space="preserve">
+    <value>Games that can also use DirectX 9 fall back to it.</value>
+  </data>
+  <data name="LaunchOption.proton-old-gl" xml:space="preserve">
+    <value>Shorten the OpenGL extension list</value>
+  </data>
+  <data name="LaunchOption.proton-old-gl.Hint" xml:space="preserve">
+    <value>For old OpenGL games that crash at the start because the list is longer than they expect.</value>
+  </data>
+  <data name="LaunchOption.proton-heap-delay" xml:space="preserve">
+    <value>Free memory later</value>
+  </data>
+  <data name="LaunchOption.proton-heap-delay.Hint" xml:space="preserve">
+    <value>Works around games that use memory they have already released. Try it when a game crashes at random.</value>
+  </data>
+  <data name="LaunchOption.proton-hide-nvidia" xml:space="preserve">
+    <value>Hide the NVIDIA GPU</value>
+  </data>
+  <data name="LaunchOption.proton-hide-nvidia.Hint" xml:space="preserve">
+    <value>The game sees an AMD GPU. For games that look for the Windows NVIDIA driver and fail.</value>
+  </data>
+  <data name="LaunchOption.proton-no-nvapi" xml:space="preserve">
+    <value>Disable NVAPI</value>
+  </data>
+  <data name="LaunchOption.proton-no-nvapi.Hint" xml:space="preserve">
+    <value>Turns off the NVIDIA library, and DLSS with it. Try it when a game crashes at the start.</value>
+  </data>
+  <data name="LaunchOption.proton-sdl" xml:space="preserve">
+    <value>Controllers through SDL</value>
+  </data>
+  <data name="LaunchOption.proton-sdl.Hint" xml:space="preserve">
+    <value>Try it when a controller is not recognized or its buttons are mixed up.</value>
+  </data>
+  <data name="LaunchOption.proton-no-steaminput" xml:space="preserve">
+    <value>Disable Steam Input</value>
+  </data>
+  <data name="LaunchOption.proton-no-steaminput.Hint" xml:space="preserve">
+    <value>The game reads the controller without Steam in between. Try it when one controller shows up twice.</value>
+  </data>
+  <data name="LaunchOption.proton-no-decoration" xml:space="preserve">
+    <value>Window frame drawn by Wine</value>
+  </data>
+  <data name="LaunchOption.proton-no-decoration.Hint" xml:space="preserve">
+    <value>The desktop does not add its own title bar. Try it when the window's size or position is wrong.</value>
+  </data>
+  <data name="LaunchOption.vkd3d-fps" xml:space="preserve">
+    <value>DirectX 12 frame rate limit</value>
+  </data>
+  <data name="LaunchOption.vkd3d-fps.Hint" xml:space="preserve">
+    <value>For DirectX 12 games, which the DXVK limit does not affect.</value>
+  </data>
+  <data name="LaunchOption.proton-fsr4" xml:space="preserve">
+    <value>Upgrade to FSR 4</value>
+  </data>
+  <data name="LaunchOption.proton-fsr4.Hint" xml:space="preserve">
+    <value>Games with FSR 3.1 use FSR 4 instead. Proton downloads the file it needs.</value>
+  </data>
+  <data name="LaunchOption.proton-dlss" xml:space="preserve">
+    <value>Newer DLSS</value>
+  </data>
+  <data name="LaunchOption.proton-dlss.Hint" xml:space="preserve">
+    <value>Games with DLSS use a newer version, which Proton downloads.</value>
+  </data>
+  <data name="LaunchOption.proton-xess" xml:space="preserve">
+    <value>Newer XeSS</value>
+  </data>
+  <data name="LaunchOption.proton-xess.Hint" xml:space="preserve">
+    <value>Games with XeSS use a newer version, which Proton downloads.</value>
+  </data>
+  <data name="LaunchOption.proton-optiscaler" xml:space="preserve">
+    <value>OptiScaler</value>
+  </data>
+  <data name="LaunchOption.proton-optiscaler.Hint" xml:space="preserve">
+    <value>Adds OptiScaler, which swaps one upscaler for another (e.g. FSR in a game that only has DLSS). Do not use it in online games: anti-cheat may take it for cheating.</value>
   </data>
   <data name="TextEdit.Cut" xml:space="preserve">
     <value>Cut</value>

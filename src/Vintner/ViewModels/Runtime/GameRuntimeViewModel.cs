@@ -105,7 +105,7 @@ public sealed partial class GameRuntimeViewModel : ViewModelBase
         _processes = processes;
         _sessions = sessions;
         _shell = shell;
-        LaunchOptions = new LaunchOptionsEditorViewModel(program => runners.FindProgram(program) is not null);
+        LaunchOptions = new LaunchOptionsEditorViewModel(program => runners.FindProgram(program) is not null, screen: UiShell.ScreenSize);
         LaunchOptions.SetTarget(new LaunchOptionTarget(IsTranslated, false));
         LaunchOptions.PropertyChanged += (_, e) =>
         {

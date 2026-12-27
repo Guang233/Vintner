@@ -48,6 +48,18 @@
         <TextBlock Classes="Warning" Margin="0,10,0,0" Text="{Binding Error}"
                    IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
 
+        <Grid ColumnDefinitions="*,16,Auto,10,Auto" Margin="0,14,0,0" IsEnabled="{Binding IsValid}">
+            <TextBox Text="{Binding SearchText}" PlaceholderText="{loc:Loc Runtime.LaunchOptions.Search}">
+                <TextBox.InnerLeftContent>
+                    <mi:MaterialIcon Kind="Magnify" Width="16" Height="16" />
+                </TextBox.InnerLeftContent>
+            </TextBox>
+            <TextBlock Grid.Column="2" Text="{loc:Loc Runtime.LaunchOptions.ShowAll}" VerticalAlignment="Center" />
+            <ToggleSwitch Grid.Column="4" IsChecked="{Binding ShowAll}" VerticalAlignment="Center"
+                          AutomationProperties.Name="{loc:Loc Runtime.LaunchOptions.ShowAll}" />
+        </Grid>
+        <TextBlock Classes="Hint" Margin="0,14,0,0" Text="{loc:Loc Runtime.LaunchOptions.NothingFound}" IsVisible="{Binding NothingFound}" />
+
         <!-- Groups side by side where there is room for it (a native game's options span the page). -->
         <ItemsControl Classes="Groups" ItemsSource="{Binding Groups}" IsEnabled="{Binding IsValid}">
             <ItemsControl.Styles>
@@ -84,7 +96,7 @@
                                             <ToggleSwitch IsVisible="{Binding IsSwitch}" IsChecked="{Binding IsOn}" />
                                             <ComboBox IsVisible="{Binding IsChoice}" MinWidth="150"
                                                       ItemsSource="{Binding ChoiceOptions}" SelectedItem="{Binding SelectedChoice}" />
-                                            <TextBox IsVisible="{Binding IsNumber}" Width="90" Text="{Binding NumberText}" PlaceholderText="60" />
+                                            <TextBox IsVisible="{Binding IsNumber}" Width="90" Text="{Binding NumberText}" PlaceholderText="{Binding Example}" />
                                             <StackPanel IsVisible="{Binding IsSize}" Orientation="Horizontal" Spacing="10">
                                                 <TextBox Width="84" Text="{Binding WidthText}" PlaceholderText="{loc:Loc LaunchOption.Width}" />
                                                 <TextBlock Text="×" VerticalAlignment="Center" />

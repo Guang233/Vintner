@@ -2341,13 +2341,7 @@
     <value>起動オプションを解析できません: {detail}</value>
   </data>
   <data name="LaunchOption.Group.Display" xml:space="preserve">
-    <value>表示（gamescope）</value>
-  </data>
-  <data name="LaunchOption.Group.Proton" xml:space="preserve">
-    <value>Proton</value>
-  </data>
-  <data name="LaunchOption.Group.Graphics" xml:space="preserve">
-    <value>グラフィック（DXVK）</value>
+    <value>表示</value>
   </data>
   <data name="LaunchOption.Group.Performance" xml:space="preserve">
     <value>パフォーマンスと GPU</value>
@@ -2401,7 +2395,7 @@
     <value>拡大フィルター</value>
   </data>
   <data name="LaunchOption.gamescope-filter.Hint" xml:space="preserve">
-    <value>linear は滑らか、nearest はドットをくっきり保ち、fsr と nis は AMD FSR 1 と NVIDIA Image Scaling によるシャープな拡大です。</value>
+    <value>linear は滑らか、nearest はドットをくっきり保ち、pixel は任意のサイズでもドットを保ちます。fsr、nis、sgsr はシャープな拡大で、sgsr には新しい gamescope が必要です。</value>
   </data>
   <data name="LaunchOption.gamescope-fps" xml:space="preserve">
     <value>フレームレート上限</value>
@@ -2492,6 +2486,216 @@
   </data>
   <data name="LaunchOption.dri-prime.Hint" xml:space="preserve">
     <value>GPU が 2 つある PC で、ゲームをディスクリート GPU で描画します（DRI_PRIME）。</value>
+  </data>
+  <data name="Runtime.LaunchOptions.Search" xml:space="preserve">
+    <value>オプションを検索</value>
+  </data>
+  <data name="Runtime.LaunchOptions.ShowAll" xml:space="preserve">
+    <value>すべてのオプションを表示</value>
+  </data>
+  <data name="Runtime.LaunchOptions.NothingFound" xml:space="preserve">
+    <value>一致するオプションがありません。上の行に直接入力することもできます。</value>
+  </data>
+  <data name="LaunchOption.Group.Compatibility" xml:space="preserve">
+    <value>互換性</value>
+  </data>
+  <data name="LaunchOption.Group.Input" xml:space="preserve">
+    <value>コントローラーとウィンドウ</value>
+  </data>
+  <data name="LaunchOption.Group.Upscaling" xml:space="preserve">
+    <value>新しいゲームの超解像</value>
+  </data>
+  <data name="LaunchOption.upscale" xml:space="preserve">
+    <value>画面を拡大</value>
+  </data>
+  <data name="LaunchOption.upscale.Hint" xml:space="preserve">
+    <value>解像度の低い古いゲームを gamescope で全画面に拡大します。画面が鮮明にならない場合はゲーム自身が引き伸ばしているので、ゲーム側をウィンドウモードにしてください。</value>
+  </data>
+  <data name="LaunchOption.upscale.Off" xml:space="preserve">
+    <value>オフ</value>
+  </data>
+  <data name="LaunchOption.upscale.sharp" xml:space="preserve">
+    <value>くっきり</value>
+  </data>
+  <data name="LaunchOption.upscale.smooth" xml:space="preserve">
+    <value>なめらか</value>
+  </data>
+  <data name="LaunchOption.upscale.pixel" xml:space="preserve">
+    <value>ドット絵</value>
+  </data>
+  <data name="LaunchOption.gamescope-sharpness" xml:space="preserve">
+    <value>シャープネス</value>
+  </data>
+  <data name="LaunchOption.gamescope-sharpness.Hint" xml:space="preserve">
+    <value>0 が最もシャープ、20 が最も柔らかくなります。fsr、nis、sgsr フィルターで使われます。</value>
+  </data>
+  <data name="LaunchOption.gamescope-max-scale" xml:space="preserve">
+    <value>最大拡大率</value>
+  </data>
+  <data name="LaunchOption.gamescope-max-scale.Hint" xml:space="preserve">
+    <value>画面はこの倍率を超えて拡大されません。</value>
+  </data>
+  <data name="LaunchOption.gamescope-force-fullscreen" xml:space="preserve">
+    <value>ウィンドウを画面全体に広げる</value>
+  </data>
+  <data name="LaunchOption.gamescope-force-fullscreen.Hint" xml:space="preserve">
+    <value>ゲームのウィンドウをゲーム解像度と同じ大きさにします。画面に余白が残るゲーム向けです。</value>
+  </data>
+  <data name="LaunchOption.gamescope-display" xml:space="preserve">
+    <value>ディスプレイ</value>
+  </data>
+  <data name="LaunchOption.gamescope-display.Hint" xml:space="preserve">
+    <value>gamescope を開くディスプレイの番号です。0 から数えます。</value>
+  </data>
+  <data name="LaunchOption.gamescope-fps-unfocused" xml:space="preserve">
+    <value>背面にあるときのフレームレート上限</value>
+  </data>
+  <data name="LaunchOption.gamescope-fps-unfocused.Hint" xml:space="preserve">
+    <value>ほかのウィンドウを使っている間のフレームレートを制限し、電力を節約します。</value>
+  </data>
+  <data name="LaunchOption.gamescope-vrr" xml:space="preserve">
+    <value>可変リフレッシュレート</value>
+  </data>
+  <data name="LaunchOption.gamescope-vrr.Hint" xml:space="preserve">
+    <value>ディスプレイとデスクトップが対応していれば VRR（FreeSync、G-SYNC）を使います。</value>
+  </data>
+  <data name="LaunchOption.gamescope-mangoapp" xml:space="preserve">
+    <value>gamescope 用の MangoHud</value>
+  </data>
+  <data name="LaunchOption.gamescope-mangoapp.Hint" xml:space="preserve">
+    <value>gamescope 自体が MangoHud の情報を表示します。MangoHud オプションの代わりに使ってください。</value>
+  </data>
+  <data name="LaunchOption.gamescope-grab-keyboard" xml:space="preserve">
+    <value>キーボードを占有</value>
+  </data>
+  <data name="LaunchOption.gamescope-grab-keyboard.Hint" xml:space="preserve">
+    <value>ゲームが前面にある間、デスクトップのショートカットもゲームに渡します。</value>
+  </data>
+  <data name="LaunchOption.gamescope-mouse" xml:space="preserve">
+    <value>マウス速度</value>
+  </data>
+  <data name="LaunchOption.gamescope-mouse.Hint" xml:space="preserve">
+    <value>マウスの移動量に掛ける倍率です。1.5 なら 1.5 倍の速さになります。</value>
+  </data>
+  <data name="LaunchOption.gamescope-backend" xml:space="preserve">
+    <value>ウィンドウバックエンド</value>
+  </data>
+  <data name="LaunchOption.gamescope-backend.Hint" xml:space="preserve">
+    <value>gamescope がウィンドウを表示する方法です。黒いまま、ちらつく、開かないときは sdl を試してください。</value>
+  </data>
+  <data name="LaunchOption.proton-integer-scaling" xml:space="preserve">
+    <value>整数倍の拡大（Proton）</value>
+  </data>
+  <data name="LaunchOption.proton-integer-scaling.Hint" xml:space="preserve">
+    <value>解像度の低い全画面ゲームを整数倍だけで拡大し、ドットをくっきり保ちます。gamescope を使わない場合向けです。</value>
+  </data>
+  <data name="LaunchOption.proton-media-gst" xml:space="preserve">
+    <value>動画を GStreamer で再生</value>
+  </data>
+  <data name="LaunchOption.proton-media-gst.Hint" xml:space="preserve">
+    <value>ムービーが真っ黒、無音、または途中で止まるときに試してください。</value>
+  </data>
+  <data name="LaunchOption.proton-d3d8" xml:space="preserve">
+    <value>DirectX 8 に DXVK を使う</value>
+  </data>
+  <data name="LaunchOption.proton-d3d8.Hint" xml:space="preserve">
+    <value>DirectX 8 のゲームで表示が乱れる、または遅いときに試してください。新しい GE-Proton では既定で有効です。</value>
+  </data>
+  <data name="LaunchOption.proton-d7vk" xml:space="preserve">
+    <value>DirectX 7 以前に D7VK を使う</value>
+  </data>
+  <data name="LaunchOption.proton-d7vk.Hint" xml:space="preserve">
+    <value>とても古いゲームで表示が乱れる、または遅いときに試してください。</value>
+  </data>
+  <data name="LaunchOption.proton-no-d7vk" xml:space="preserve">
+    <value>D7VK を無効化</value>
+  </data>
+  <data name="LaunchOption.proton-no-d7vk.Hint" xml:space="preserve">
+    <value>GE-Proton など D7VK を既定で使うビルド向けです。DirectX 7 以前のゲームが起動しないときに試してください。</value>
+  </data>
+  <data name="LaunchOption.proton-no-d3d11" xml:space="preserve">
+    <value>DirectX 11 を無効化</value>
+  </data>
+  <data name="LaunchOption.proton-no-d3d11.Hint" xml:space="preserve">
+    <value>DirectX 9 にも対応したゲームは DirectX 9 を使うようになります。</value>
+  </data>
+  <data name="LaunchOption.proton-no-d3d10" xml:space="preserve">
+    <value>DirectX 10 を無効化</value>
+  </data>
+  <data name="LaunchOption.proton-no-d3d10.Hint" xml:space="preserve">
+    <value>DirectX 9 にも対応したゲームは DirectX 9 を使うようになります。</value>
+  </data>
+  <data name="LaunchOption.proton-old-gl" xml:space="preserve">
+    <value>OpenGL 拡張一覧を短くする</value>
+  </data>
+  <data name="LaunchOption.proton-old-gl.Hint" xml:space="preserve">
+    <value>拡張一覧が長すぎて起動時にクラッシュする古い OpenGL ゲーム向けです。</value>
+  </data>
+  <data name="LaunchOption.proton-heap-delay" xml:space="preserve">
+    <value>メモリの解放を遅らせる</value>
+  </data>
+  <data name="LaunchOption.proton-heap-delay.Hint" xml:space="preserve">
+    <value>解放済みのメモリを使ってしまうゲームへの対策です。不規則にクラッシュするときに試してください。</value>
+  </data>
+  <data name="LaunchOption.proton-hide-nvidia" xml:space="preserve">
+    <value>NVIDIA GPU を隠す</value>
+  </data>
+  <data name="LaunchOption.proton-hide-nvidia.Hint" xml:space="preserve">
+    <value>ゲームには AMD の GPU として見せます。Windows 版 NVIDIA ドライバーを探して失敗するゲーム向けです。</value>
+  </data>
+  <data name="LaunchOption.proton-no-nvapi" xml:space="preserve">
+    <value>NVAPI を無効化</value>
+  </data>
+  <data name="LaunchOption.proton-no-nvapi.Hint" xml:space="preserve">
+    <value>NVIDIA 専用ライブラリを無効にします。DLSS も使えなくなります。起動直後にクラッシュするときに試してください。</value>
+  </data>
+  <data name="LaunchOption.proton-sdl" xml:space="preserve">
+    <value>コントローラーを SDL で扱う</value>
+  </data>
+  <data name="LaunchOption.proton-sdl.Hint" xml:space="preserve">
+    <value>コントローラーが認識されない、またはボタンの割り当てがおかしいときに試してください。</value>
+  </data>
+  <data name="LaunchOption.proton-no-steaminput" xml:space="preserve">
+    <value>Steam 入力を無効化</value>
+  </data>
+  <data name="LaunchOption.proton-no-steaminput.Hint" xml:space="preserve">
+    <value>Steam を介さずにコントローラーを読み取ります。1 台が 2 台として認識されるときに試してください。</value>
+  </data>
+  <data name="LaunchOption.proton-no-decoration" xml:space="preserve">
+    <value>ウィンドウ枠を Wine が描く</value>
+  </data>
+  <data name="LaunchOption.proton-no-decoration.Hint" xml:space="preserve">
+    <value>デスクトップ側のタイトルバーを付けません。ウィンドウのサイズや位置がおかしいときに試してください。</value>
+  </data>
+  <data name="LaunchOption.vkd3d-fps" xml:space="preserve">
+    <value>DirectX 12 フレームレート上限</value>
+  </data>
+  <data name="LaunchOption.vkd3d-fps.Hint" xml:space="preserve">
+    <value>DirectX 12 のゲーム向けです。DXVK の上限は効きません。</value>
+  </data>
+  <data name="LaunchOption.proton-fsr4" xml:space="preserve">
+    <value>FSR 4 に更新</value>
+  </data>
+  <data name="LaunchOption.proton-fsr4.Hint" xml:space="preserve">
+    <value>FSR 3.1 対応のゲームで FSR 4 を使います。必要なファイルは Proton がダウンロードします。</value>
+  </data>
+  <data name="LaunchOption.proton-dlss" xml:space="preserve">
+    <value>新しい DLSS を使う</value>
+  </data>
+  <data name="LaunchOption.proton-dlss.Hint" xml:space="preserve">
+    <value>DLSS 対応のゲームで新しいバージョンを使います。Proton がダウンロードします。</value>
+  </data>
+  <data name="LaunchOption.proton-xess" xml:space="preserve">
+    <value>新しい XeSS を使う</value>
+  </data>
+  <data name="LaunchOption.proton-xess.Hint" xml:space="preserve">
+    <value>XeSS 対応のゲームで新しいバージョンを使います。Proton がダウンロードします。</value>
+  </data>
+  <data name="LaunchOption.proton-optiscaler" xml:space="preserve">
+    <value>OptiScaler</value>
+  </data>
+  <data name="LaunchOption.proton-optiscaler.Hint" xml:space="preserve">
+    <value>OptiScaler を読み込み、超解像の方式を置き換えます（DLSS のみのゲームで FSR を使うなど）。オンラインゲームでは使わないでください。チート対策に誤検知されることがあります。</value>
   </data>
   <data name="TextEdit.Cut" xml:space="preserve">
     <value>切り取り</value>

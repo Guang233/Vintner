@@ -27,7 +27,8 @@ public static class ProtonOptionSupport
 
             var binary = File.Exists(runner.WineServer) ? File.ReadAllBytes(runner.WineServer) : [];
             return LaunchOptionCatalog.All
-                .Where(o => o is { Scope: LaunchOptionScope.Proton, Variable: { } variable } && !Mentions(script, variable) && !Mentions(binary, variable))
+                .Where(o => o is { Scope: LaunchOptionScope.Proton, Variable: { } variable } && !Mentions(script, variable) && !Mentions(binary, variable)
+                    && !InLibrary(runner, o, variable))
                 .Select(o => o.Id)
                 .ToHashSet();
         }
@@ -35,6 +36,18 @@ public static class ProtonOptionSupport
         {
             return new HashSet<string>();
         }
+    }
+
+    /// <summary>Some variables are only read by a library of the build; without the library nothing is claimed.</summary>
+    private static bool InLibrary(Runner runner, LaunchOption option, string variable)
+    {
+        if (option.Library is not { } library)
+        {
+            return false;
+        }
+
+        var file = Path.Combine(Path.GetDirectoryName(Path.GetDirectoryName(runner.WineServer)) ?? string.Empty, "lib", "wine", library);
+        return !File.Exists(file) || Mentions(File.ReadAllBytes(file), variable);
     }
 
     private static bool Mentions(byte[] content, string variable) => content.AsSpan().IndexOf(System.Text.Encoding.ASCII.GetBytes(variable)) >= 0;

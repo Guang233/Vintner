@@ -2341,13 +2341,7 @@
     <value>无法解析启动参数：{detail}</value>
   </data>
   <data name="LaunchOption.Group.Display" xml:space="preserve">
-    <value>显示（gamescope）</value>
-  </data>
-  <data name="LaunchOption.Group.Proton" xml:space="preserve">
-    <value>Proton</value>
-  </data>
-  <data name="LaunchOption.Group.Graphics" xml:space="preserve">
-    <value>图形（DXVK）</value>
+    <value>显示</value>
   </data>
   <data name="LaunchOption.Group.Performance" xml:space="preserve">
     <value>性能与显卡</value>
@@ -2401,7 +2395,7 @@
     <value>缩放滤镜</value>
   </data>
   <data name="LaunchOption.gamescope-filter.Hint" xml:space="preserve">
-    <value>linear 平滑，nearest 保持像素锐利，fsr 和 nis 分别是 AMD FSR 1 和 NVIDIA 图像缩放的锐化放大。</value>
+    <value>linear 平滑，nearest 保持像素锐利，pixel 在任意大小下保持像素锐利。fsr、nis 和 sgsr 是带锐化的放大算法，其中 sgsr 需要较新的 gamescope。</value>
   </data>
   <data name="LaunchOption.gamescope-fps" xml:space="preserve">
     <value>帧率上限</value>
@@ -2492,6 +2486,216 @@
   </data>
   <data name="LaunchOption.dri-prime.Hint" xml:space="preserve">
     <value>双显卡电脑上让游戏在独立显卡上渲染（DRI_PRIME）。</value>
+  </data>
+  <data name="Runtime.LaunchOptions.Search" xml:space="preserve">
+    <value>搜索选项</value>
+  </data>
+  <data name="Runtime.LaunchOptions.ShowAll" xml:space="preserve">
+    <value>显示全部选项</value>
+  </data>
+  <data name="Runtime.LaunchOptions.NothingFound" xml:space="preserve">
+    <value>没有找到匹配的选项。仍然可以直接写在上面的启动选项里。</value>
+  </data>
+  <data name="LaunchOption.Group.Compatibility" xml:space="preserve">
+    <value>兼容性</value>
+  </data>
+  <data name="LaunchOption.Group.Input" xml:space="preserve">
+    <value>手柄与窗口</value>
+  </data>
+  <data name="LaunchOption.Group.Upscaling" xml:space="preserve">
+    <value>新游戏的超分</value>
+  </data>
+  <data name="LaunchOption.upscale" xml:space="preserve">
+    <value>画面放大</value>
+  </data>
+  <data name="LaunchOption.upscale.Hint" xml:space="preserve">
+    <value>用 gamescope 把低分辨率的老游戏放大到全屏。如果画面没有变清晰，说明游戏自己拉伸了画面，请在游戏里改用窗口模式。</value>
+  </data>
+  <data name="LaunchOption.upscale.Off" xml:space="preserve">
+    <value>关闭</value>
+  </data>
+  <data name="LaunchOption.upscale.sharp" xml:space="preserve">
+    <value>清晰</value>
+  </data>
+  <data name="LaunchOption.upscale.smooth" xml:space="preserve">
+    <value>柔和</value>
+  </data>
+  <data name="LaunchOption.upscale.pixel" xml:space="preserve">
+    <value>像素</value>
+  </data>
+  <data name="LaunchOption.gamescope-sharpness" xml:space="preserve">
+    <value>锐度</value>
+  </data>
+  <data name="LaunchOption.gamescope-sharpness.Hint" xml:space="preserve">
+    <value>0 最锐利，20 最柔和。用于 fsr、nis 和 sgsr 滤镜。</value>
+  </data>
+  <data name="LaunchOption.gamescope-max-scale" xml:space="preserve">
+    <value>最大放大倍数</value>
+  </data>
+  <data name="LaunchOption.gamescope-max-scale.Hint" xml:space="preserve">
+    <value>画面放大不会超过这个倍数。</value>
+  </data>
+  <data name="LaunchOption.gamescope-force-fullscreen" xml:space="preserve">
+    <value>强制窗口占满画面</value>
+  </data>
+  <data name="LaunchOption.gamescope-force-fullscreen.Hint" xml:space="preserve">
+    <value>让游戏窗口与“游戏分辨率”一样大，适合画面没有占满的游戏。</value>
+  </data>
+  <data name="LaunchOption.gamescope-display" xml:space="preserve">
+    <value>显示器</value>
+  </data>
+  <data name="LaunchOption.gamescope-display.Hint" xml:space="preserve">
+    <value>gamescope 显示在哪个显示器上，从 0 开始数。</value>
+  </data>
+  <data name="LaunchOption.gamescope-fps-unfocused" xml:space="preserve">
+    <value>后台时的帧率上限</value>
+  </data>
+  <data name="LaunchOption.gamescope-fps-unfocused.Hint" xml:space="preserve">
+    <value>使用其他窗口时限制帧率，节省电力。</value>
+  </data>
+  <data name="LaunchOption.gamescope-vrr" xml:space="preserve">
+    <value>可变刷新率</value>
+  </data>
+  <data name="LaunchOption.gamescope-vrr.Hint" xml:space="preserve">
+    <value>在显示器和桌面支持时使用可变刷新率（FreeSync、G-SYNC）。</value>
+  </data>
+  <data name="LaunchOption.gamescope-mangoapp" xml:space="preserve">
+    <value>gamescope 专用的 MangoHud</value>
+  </data>
+  <data name="LaunchOption.gamescope-mangoapp.Hint" xml:space="preserve">
+    <value>由 gamescope 显示 MangoHud 信息。在 gamescope 中运行时，用它代替 MangoHud 选项。</value>
+  </data>
+  <data name="LaunchOption.gamescope-grab-keyboard" xml:space="preserve">
+    <value>独占键盘</value>
+  </data>
+  <data name="LaunchOption.gamescope-grab-keyboard.Hint" xml:space="preserve">
+    <value>游戏在前台时，桌面快捷键也交给游戏。</value>
+  </data>
+  <data name="LaunchOption.gamescope-mouse" xml:space="preserve">
+    <value>鼠标速度</value>
+  </data>
+  <data name="LaunchOption.gamescope-mouse.Hint" xml:space="preserve">
+    <value>鼠标移动的倍数，例如 1.5 表示快一半。</value>
+  </data>
+  <data name="LaunchOption.gamescope-backend" xml:space="preserve">
+    <value>窗口后端</value>
+  </data>
+  <data name="LaunchOption.gamescope-backend.Hint" xml:space="preserve">
+    <value>gamescope 显示窗口的方式。窗口黑屏、闪烁或打不开时可以试试 sdl。</value>
+  </data>
+  <data name="LaunchOption.proton-integer-scaling" xml:space="preserve">
+    <value>整数倍缩放（Proton）</value>
+  </data>
+  <data name="LaunchOption.proton-integer-scaling.Hint" xml:space="preserve">
+    <value>低分辨率的全屏游戏只按整数倍放大，像素保持锐利。适合不使用 gamescope 时。</value>
+  </data>
+  <data name="LaunchOption.proton-media-gst" xml:space="preserve">
+    <value>用 GStreamer 播放视频</value>
+  </data>
+  <data name="LaunchOption.proton-media-gst.Hint" xml:space="preserve">
+    <value>过场视频黑屏、没有声音或卡住时可以试试。</value>
+  </data>
+  <data name="LaunchOption.proton-d3d8" xml:space="preserve">
+    <value>DirectX 8 使用 DXVK</value>
+  </data>
+  <data name="LaunchOption.proton-d3d8.Hint" xml:space="preserve">
+    <value>DirectX 8 游戏画面异常或很慢时可以试试。较新的 GE-Proton 默认就是这样。</value>
+  </data>
+  <data name="LaunchOption.proton-d7vk" xml:space="preserve">
+    <value>DirectX 7 及更早使用 D7VK</value>
+  </data>
+  <data name="LaunchOption.proton-d7vk.Hint" xml:space="preserve">
+    <value>很老的游戏画面异常或很慢时可以试试。</value>
+  </data>
+  <data name="LaunchOption.proton-no-d7vk" xml:space="preserve">
+    <value>禁用 D7VK</value>
+  </data>
+  <data name="LaunchOption.proton-no-d7vk.Hint" xml:space="preserve">
+    <value>用于默认启用 D7VK 的版本，例如 GE-Proton。DirectX 7 及更早的游戏打不开时可以试试。</value>
+  </data>
+  <data name="LaunchOption.proton-no-d3d11" xml:space="preserve">
+    <value>禁用 DirectX 11</value>
+  </data>
+  <data name="LaunchOption.proton-no-d3d11.Hint" xml:space="preserve">
+    <value>同时支持 DirectX 9 的游戏会改用 DirectX 9。</value>
+  </data>
+  <data name="LaunchOption.proton-no-d3d10" xml:space="preserve">
+    <value>禁用 DirectX 10</value>
+  </data>
+  <data name="LaunchOption.proton-no-d3d10.Hint" xml:space="preserve">
+    <value>同时支持 DirectX 9 的游戏会改用 DirectX 9。</value>
+  </data>
+  <data name="LaunchOption.proton-old-gl" xml:space="preserve">
+    <value>缩短 OpenGL 扩展列表</value>
+  </data>
+  <data name="LaunchOption.proton-old-gl.Hint" xml:space="preserve">
+    <value>有些老 OpenGL 游戏会因为扩展列表太长而在启动时崩溃。</value>
+  </data>
+  <data name="LaunchOption.proton-heap-delay" xml:space="preserve">
+    <value>延迟释放内存</value>
+  </data>
+  <data name="LaunchOption.proton-heap-delay.Hint" xml:space="preserve">
+    <value>避开游戏使用已释放内存的问题。游戏随机崩溃时可以试试。</value>
+  </data>
+  <data name="LaunchOption.proton-hide-nvidia" xml:space="preserve">
+    <value>隐藏 NVIDIA 显卡</value>
+  </data>
+  <data name="LaunchOption.proton-hide-nvidia.Hint" xml:space="preserve">
+    <value>让游戏以为是 AMD 显卡，适合因为找不到 Windows 版 NVIDIA 驱动而出错的游戏。</value>
+  </data>
+  <data name="LaunchOption.proton-no-nvapi" xml:space="preserve">
+    <value>禁用 NVAPI</value>
+  </data>
+  <data name="LaunchOption.proton-no-nvapi.Hint" xml:space="preserve">
+    <value>关闭 NVIDIA 专用接口，DLSS 也会不可用。游戏启动就崩溃时可以试试。</value>
+  </data>
+  <data name="LaunchOption.proton-sdl" xml:space="preserve">
+    <value>用 SDL 处理手柄</value>
+  </data>
+  <data name="LaunchOption.proton-sdl.Hint" xml:space="preserve">
+    <value>手柄无法识别或按键错乱时可以试试。</value>
+  </data>
+  <data name="LaunchOption.proton-no-steaminput" xml:space="preserve">
+    <value>禁用 Steam 输入</value>
+  </data>
+  <data name="LaunchOption.proton-no-steaminput.Hint" xml:space="preserve">
+    <value>游戏直接读取手柄，不经过 Steam。一个手柄被识别成两个时可以试试。</value>
+  </data>
+  <data name="LaunchOption.proton-no-decoration" xml:space="preserve">
+    <value>由 Wine 绘制窗口边框</value>
+  </data>
+  <data name="LaunchOption.proton-no-decoration.Hint" xml:space="preserve">
+    <value>桌面不再添加标题栏。窗口大小或位置不对时可以试试。</value>
+  </data>
+  <data name="LaunchOption.vkd3d-fps" xml:space="preserve">
+    <value>DirectX 12 帧率上限</value>
+  </data>
+  <data name="LaunchOption.vkd3d-fps.Hint" xml:space="preserve">
+    <value>用于 DirectX 12 游戏，DXVK 的帧率上限对它们无效。</value>
+  </data>
+  <data name="LaunchOption.proton-fsr4" xml:space="preserve">
+    <value>升级到 FSR 4</value>
+  </data>
+  <data name="LaunchOption.proton-fsr4.Hint" xml:space="preserve">
+    <value>支持 FSR 3.1 的游戏改用 FSR 4。所需文件由 Proton 下载。</value>
+  </data>
+  <data name="LaunchOption.proton-dlss" xml:space="preserve">
+    <value>使用新版 DLSS</value>
+  </data>
+  <data name="LaunchOption.proton-dlss.Hint" xml:space="preserve">
+    <value>支持 DLSS 的游戏改用新版本，由 Proton 下载。</value>
+  </data>
+  <data name="LaunchOption.proton-xess" xml:space="preserve">
+    <value>使用新版 XeSS</value>
+  </data>
+  <data name="LaunchOption.proton-xess.Hint" xml:space="preserve">
+    <value>支持 XeSS 的游戏改用新版本，由 Proton 下载。</value>
+  </data>
+  <data name="LaunchOption.proton-optiscaler" xml:space="preserve">
+    <value>OptiScaler</value>
+  </data>
+  <data name="LaunchOption.proton-optiscaler.Hint" xml:space="preserve">
+    <value>加载 OptiScaler，可以替换游戏的超分技术，例如让只支持 DLSS 的游戏使用 FSR。联机游戏不要使用，可能被反作弊误判。</value>
   </data>
   <data name="TextEdit.Cut" xml:space="preserve">
     <value>剪切</value>

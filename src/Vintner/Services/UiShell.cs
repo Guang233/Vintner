@@ -5,6 +5,7 @@ using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Input.Platform;
 using Avalonia.Platform.Storage;
 using Microsoft.Extensions.Logging;
+using Vintner.Core.Diagnostics;
 using Vintner.Core.Localization;
 using Vintner.Core.Platform;
 using Vintner.Localization;
@@ -24,6 +25,13 @@ public sealed partial class UiShell(ToastManager toasts, DialogManager dialogs, 
 
     private static TopLevel? MainTopLevel =>
         Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime { MainWindow: { } window } ? window : null;
+
+    /// <summary>The size in pixels of the screen Vintner is on; null when it is not known.</summary>
+    public static (int Width, int Height)? ScreenSize()
+    {
+        var bounds = MainTopLevel is Window window ? window.Screens.ScreenFromWindow(window)?.Bounds : null;
+        return DisplaySize.Native(bounds is { } b ? (b.Width, b.Height) : null);
+    }
 
     public static async Task<string?> PickFileAsync(string titleKey)
     {

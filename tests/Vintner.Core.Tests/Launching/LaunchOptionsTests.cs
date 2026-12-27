@@ -50,11 +50,24 @@ public sealed class LaunchOptionsTests
             Assert.Empty(ProtonOptionSupport.Ignored(runner)); // unreadable: nothing is claimed
 
             File.WriteAllText(proton, "\"PROTON_ENABLE_WAYLAND\" \"PROTON_USE_WINED3D\" \"PROTON_NO_FSYNC\" \"PROTON_NO_ESYNC\"");
-            Assert.Equal(["proton-hdr", "proton-no-ntsync"], ProtonOptionSupport.Ignored(runner).Order());
+            var ignored = ProtonOptionSupport.Ignored(runner);
+            Assert.Contains("proton-hdr", ignored);
+            Assert.Contains("proton-no-ntsync", ignored);
+            Assert.DoesNotContain("proton-wayland", ignored);
+            Assert.DoesNotContain("proton-media-gst", ignored); // read by a library that is not there: nothing is claimed
 
             Directory.CreateDirectory(Path.Combine(root, "files", "bin"));
             File.WriteAllText(Path.Combine(root, "files", "bin", "wineserver"), "\0PROTON_NO_NTSYNC\0");
-            Assert.Equal(["proton-hdr"], ProtonOptionSupport.Ignored(runner));
+            ignored = ProtonOptionSupport.Ignored(runner);
+            Assert.Contains("proton-hdr", ignored);
+            Assert.DoesNotContain("proton-no-ntsync", ignored);
+
+            var library = Path.Combine(root, "files", "lib", "wine", "x86_64-windows", "mfmp4srcsnk.dll");
+            Directory.CreateDirectory(Path.GetDirectoryName(library)!);
+            File.WriteAllText(library, "MZ");
+            Assert.Contains("proton-media-gst", ProtonOptionSupport.Ignored(runner));
+            File.WriteAllText(library, "MZ\0PROTON_MEDIA_FORCE_GST\0");
+            Assert.DoesNotContain("proton-media-gst", ProtonOptionSupport.Ignored(runner));
         }
         finally
         {
@@ -128,6 +141,52 @@ public sealed class LaunchOptionsTests
         var text = Toggle("gamescope --output-width=1920 -f --output-height 1080 -- %command%", "gamescope-output", "1280x800");
         Assert.Equal("gamescope -W 1280 -f -H 800 -- %command%", text);
     }
+
+    [Theory]
+    [InlineData("sharp", "gamescope -W 2560 -H 1440 -f -F fsr -- gamemoderun %command%")]
+    [InlineData("smooth", "gamescope -W 2560 -H 1440 -f -F linear -- gamemoderun %command%")]
+    [InlineData("pixel", "gamescope -W 2560 -H 1440 -f -F nearest -S integer -- gamemoderun %command%")]
+    public void Enlarging_the_picture_fills_in_gamescope_and_takes_it_out_again(string choice, string expected)
+    {
+        var upscale = LaunchOptionCatalog.Upscale(() => (2560, 1440));
+        var line = LaunchOptionsLine.Parse("gamemoderun %command%");
+        upscale.Write(line, choice);
+        Assert.Equal(expected, line.ToString());
+        Assert.Equal(choice, upscale.Read(LaunchOptionsLine.Parse(line.ToString())));
+        upscale.Write(line, null);
+        Assert.Equal("gamemoderun %command%", line.ToString());
+    }
+
+    [Fact]
+    public void Enlarging_the_picture_keeps_what_the_user_set_in_gamescope()
+    {
+        var upscale = LaunchOptionCatalog.Upscale(() => (2560, 1440));
+        var line = LaunchOptionsLine.Parse("gamescope -W 1920 -H 1080 -r 60 -- %command%");
+        Assert.Null(upscale.Read(line));
+        upscale.Write(line, "pixel");
+        upscale.Write(line, "sharp");
+        Assert.Equal("gamescope -W 1920 -H 1080 -r 60 -f -F fsr -- %command%", line.ToString());
+        upscale.Write(line, null);
+        Assert.Equal("gamescope -r 60 -- %command%", line.ToString());
+
+        // The size of the screen is not known.
+        line = new LaunchOptionsLine();
+        LaunchOptionCatalog.Upscale(() => null).Write(line, "sharp");
+        Assert.Equal("gamescope -f -F fsr -- %command%", line.ToString());
+    }
+
+    [Theory]
+    [InlineData("gamescope-sharpness", "0", true)]
+    [InlineData("gamescope-sharpness", "20", true)]
+    [InlineData("gamescope-sharpness", "21", false)]
+    [InlineData("gamescope-mouse", "1.5", true)]
+    [InlineData("gamescope-mouse", "0", false)]
+    [InlineData("gamescope-display", "0", true)]
+    [InlineData("dxvk-fps", "0", false)]
+    [InlineData("dxvk-fps", "1.5", false)]
+    [InlineData("dxvk-fps", "-60", false)]
+    public void Numbers_are_checked_against_what_the_option_takes(string id, string value, bool valid) =>
+        Assert.Equal(valid, LaunchOptionCatalog.Find(id)!.IsNumber(value));
 
     [Fact]
     public void Nvidia_prime_sets_and_clears_its_three_variables()

@@ -66,7 +66,8 @@ Vintner keeps your games in one library, starts them with the right settings and
 - Give each game its own prefix, or share one between games
 - Manage DXVK, VKD3D-Proton and DXVK-NVAPI in Wine prefixes
 - Install dependencies with winetricks and edit DLL overrides
-- Switch on gamescope, MangoHud and Proton options without memorizing them, or write the launch line yourself, with `%command%` as in Steam
+- Enlarge old low-resolution games to a sharp full-screen picture with a single choice
+- Switch on gamescope, MangoHud and Proton options without memorizing them, find them by what they do, or write the launch line yourself, with `%command%` as in Steam
 
 ### Visual novels
 
