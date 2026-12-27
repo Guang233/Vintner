@@ -11,7 +11,7 @@ namespace Vintner.Infrastructure.Metadata;
 /// Library artwork: the store tells the addresses, which contain a hash for newer games;
 /// the addresses made from the AppID alone only work for older ones.
 /// </summary>
-internal sealed partial class SteamStoreProvider(MetadataHttp http, MetadataOptions options) : IMetadataProvider
+internal sealed partial class SteamStoreProvider(MetadataHttp http, MetadataOptions options, ICredentialStore credentials) : IMetadataProvider
 {
     private const string Cdn = "https://cdn.cloudflare.steamstatic.com/steam/apps/";
     private const string AssetCdn = "https://shared.cloudflare.steamstatic.com/store_item_assets/";
@@ -83,7 +83,8 @@ internal sealed partial class SteamStoreProvider(MetadataHttp http, MetadataOpti
         var cover = assets?.Cover
             ?? await FirstExistingAsync(["library_600x900_2x.jpg", "library_600x900.jpg"], appId, cancellationToken).ConfigureAwait(false);
         var hero = assets?.Hero ?? await FirstExistingAsync(["library_hero.jpg"], appId, cancellationToken).ConfigureAwait(false);
-        var logo = await FindLogoAsync(appId, cancellationToken).ConfigureAwait(false)
+        var logo = await LogoFromSteamCmdAsync(appId, cancellationToken).ConfigureAwait(false)
+            ?? await LogoFromSteamGridDbAsync(appId, cancellationToken).ConfigureAwait(false)
             ?? await FirstExistingAsync(["logo.png"], appId, cancellationToken).ConfigureAwait(false);
         var nsfw = IsAdult(data);
         return details with
@@ -153,19 +154,41 @@ internal sealed partial class SteamStoreProvider(MetadataHttp http, MetadataOpti
 
     // The store does not tell the logo's address. Steam's app information does; it is not on the web,
     // but steamcmd.net (a community service, no key) passes it on.
-    private async Task<string?> FindLogoAsync(int appId, CancellationToken cancellationToken)
+    private Task<string?> LogoFromSteamCmdAsync(int appId, CancellationToken cancellationToken) =>
+        AskForLogoAsync(appId, new MetadataHttp.Request
+        {
+            Provider = "steamcmd",
+            Url = new Uri($"https://api.steamcmd.net/v1/info/{appId}"),
+            CacheFor = TimeSpan.FromDays(7),
+        }, cancellationToken);
+
+    // SteamGridDB keeps a copy of the same information, apart from the pictures its users make. It needs
+    // the user's key and may be out of date, so it comes second and the picture has to be there.
+    internal async Task<string?> LogoFromSteamGridDbAsync(int appId, CancellationToken cancellationToken)
+    {
+        if (credentials.GetValue(CredentialNames.SteamGridDbKey) is not { Length: > 0 } key)
+        {
+            return null;
+        }
+
+        var logo = await AskForLogoAsync(appId, new MetadataHttp.Request
+        {
+            Provider = "steamgriddb",
+            Url = new Uri($"https://www.steamgriddb.com/api/v2/games/steam/{appId}?platformdata=steam"),
+            BearerToken = key,
+            CacheFor = TimeSpan.FromDays(7),
+        }, cancellationToken).ConfigureAwait(false);
+        return logo is not null && await http.ExistsAsync(new Uri(logo), cancellationToken).ConfigureAwait(false) ? logo : null;
+    }
+
+    private async Task<string?> AskForLogoAsync(int appId, MetadataHttp.Request request, CancellationToken cancellationToken)
     {
         // The logo is an extra: a slow service must not hold up everything else.
         using var limit = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         limit.CancelAfter(TimeSpan.FromSeconds(10));
         try
         {
-            var json = await http.SendAsync(new MetadataHttp.Request
-            {
-                Provider = "steamcmd",
-                Url = new Uri($"https://api.steamcmd.net/v1/info/{appId}"),
-                CacheFor = TimeSpan.FromDays(7),
-            }, limit.Token).ConfigureAwait(false);
+            var json = await http.SendAsync(request, limit.Token).ConfigureAwait(false);
             return json is null ? null : ParseLogo(appId, json, SteamLanguage);
         }
         catch (Exception ex) when (ex is HttpRequestException or JsonException or InvalidOperationException
@@ -179,7 +202,11 @@ internal sealed partial class SteamStoreProvider(MetadataHttp http, MetadataOpti
     internal static string? ParseLogo(int appId, string json, string language)
     {
         var id = appId.ToString(CultureInfo.InvariantCulture);
-        if (JsonNode.Parse(json)?["data"]?[id]?["common"]?["library_assets_full"]?["library_logo"] is not JsonObject logo)
+        var data = JsonNode.Parse(json)?["data"];
+        var fromSteamCmd = data?[id]?["common"]?["library_assets_full"]?["library_logo"];
+        var fromSteamGridDb = (data?["external_platform_data"]?["steam"] as JsonArray)?
+            .FirstOrDefault(g => g?["id"]?.ToString() == id)?["metadata"]?["library_logo_full"];
+        if ((fromSteamCmd ?? fromSteamGridDb) is not JsonObject logo)
         {
             return null;
         }

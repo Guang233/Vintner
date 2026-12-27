@@ -140,7 +140,7 @@ public class ProviderParsingTests
         Assert.Equal(367520, d.SteamAppId);
         Assert.Equal("2017-02-24", SteamStoreProvider.ParseDate("Feb 24, 2017"));
         Assert.Equal("2017", SteamStoreProvider.ParseDate("2017 年 2 月 24 日"));
-        Assert.Equal("1234", new SteamStoreProvider(null!, new MetadataOptions()).ParseId("https://store.steampowered.com/app/1234/Some_Game/"));
+        Assert.Equal("1234", new SteamStoreProvider(null!, new MetadataOptions(), null!).ParseId("https://store.steampowered.com/app/1234/Some_Game/"));
     }
 }
 
@@ -214,6 +214,21 @@ public sealed class SteamAssetsTests
             SteamStoreProvider.ParseLogo(20, Json, language));
         Assert.Null(SteamStoreProvider.ParseLogo(21, Json, language));
         Assert.Null(SteamStoreProvider.ParseLogo(20, """{ "data": { "20": { "common": {} } } }""", language));
+    }
+
+    [Fact]
+    public void SteamGridDB_tells_Steams_own_logo_too()
+    {
+        const string Json = """
+            { "success": true, "data": { "id": 5493648, "external_platform_data": { "steam": [
+              { "id": "19", "metadata": { "library_logo_full": { "image": { "english": "wrong/logo.png" } } } },
+              { "id": "20", "metadata": { "library_logo_full": {
+                "image": { "english": "a/logo.png", "schinese": "a/logo_schinese.png" },
+                "image2x": { "english": "a/logo_2x.png", "schinese": "a/logo_schinese_2x.png" } } } } ] } } }
+            """;
+
+        Assert.EndsWith("/steam/apps/20/a/logo_schinese_2x.png", SteamStoreProvider.ParseLogo(20, Json, "schinese"), StringComparison.Ordinal);
+        Assert.Null(SteamStoreProvider.ParseLogo(20, """{ "success": true, "data": { "id": 1 } }""", "schinese"));
     }
 }
 
