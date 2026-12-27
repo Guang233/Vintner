@@ -66,6 +66,28 @@ public class ProviderParsingTests
     }
 
     [Fact]
+    public void Vndb_steam_page_is_that_of_the_complete_game()
+    {
+        static JsonObject Release(string steam, string released, string type = "complete", bool official = true, bool patch = false, bool bundle = false) =>
+            (JsonObject)JsonNode.Parse($$"""
+                { "released": "{{released}}", "official": {{(official ? "true" : "false")}}, "patch": {{(patch ? "true" : "false")}},
+                  "vns": [{ "id": "v1", "rtype": "{{type}}" }{{(bundle ? """, { "id": "v2", "rtype": "complete" }""" : "")}}],
+                  "extlinks": [{ "name": "steamdb", "id": "7" }, { "name": "steam", "id": "{{steam}}" }] }
+                """)!;
+
+        Assert.Equal(40, VndbProvider.PickSteamRelease("v1",
+        [
+            Release("10", "2014-01-01", type: "trial"),
+            Release("20", "2014-01-02", official: false),
+            Release("25", "2014-01-02", patch: true),
+            Release("30", "2014-01-03", bundle: true),
+            Release("50", "2020-01-01"),
+            Release("40", "2015-01-01"),
+        ]));
+        Assert.Null(VndbProvider.PickSteamRelease("v1", [Release("10", "2014-01-01", type: "trial")]));
+    }
+
+    [Fact]
     public void Bangumi_details_and_infobox()
     {
         var subject = (JsonObject)JsonNode.Parse("""
@@ -146,6 +168,33 @@ public sealed class CredentialStoreTests : IDisposable
         {
             Assert.Equal(UnixFileMode.UserRead | UnixFileMode.UserWrite, File.GetUnixFileMode(reloaded.FilePath));
         }
+    }
+}
+
+public sealed class SteamAssetsTests
+{
+    [Fact]
+    public void Addresses_of_newer_games_contain_a_hash_and_the_language()
+    {
+        var assets = SteamStoreProvider.ParseAssets("""
+            { "response": { "store_items": [
+              { "appid": 3771230, "assets": {
+                "asset_url_format": "steam/apps/3771230/${FILENAME}?t=1775182545",
+                "library_capsule": "c833/library_600x900_schinese.jpg",
+                "library_capsule_2x": "c833/library_600x900_schinese_2x.jpg",
+                "library_hero": "48ed/library_hero_schinese.jpg" } },
+              { "appid": 10, "assets": { "asset_url_format": "steam/apps/10/${FILENAME}?t=1", "library_capsule": "library_600x900.jpg" } },
+              { "id": 999, "success": 15, "visible": false }
+            ] } }
+            """);
+
+        const string Root = "https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/";
+        Assert.Equal([10, 3771230], assets.Keys.Order());
+        Assert.Equal(Root + "3771230/c833/library_600x900_schinese_2x.jpg?t=1775182545", assets[3771230].Cover);
+        Assert.Equal(Root + "3771230/c833/library_600x900_schinese.jpg?t=1775182545", assets[3771230].CoverThumbnail);
+        Assert.Equal(Root + "3771230/48ed/library_hero_schinese.jpg?t=1775182545", assets[3771230].Hero);
+        Assert.Equal(Root + "10/library_600x900.jpg?t=1", assets[10].Cover);
+        Assert.Null(assets[10].Hero);
     }
 }
 
@@ -264,8 +313,8 @@ public sealed class MetadataServiceTests : IAsyncLifetime
         Assert.Equal("Steam", matched.Logo!.Source);
         Assert.True(File.Exists(matched.Hero.LocalPath));
 
-        // VNDB's cover is kept; Steam only fills what was missing, and is not linked.
-        Assert.Equal("Fake", matched.Cover!.Source);
+        // Its cover is made for a library, unlike VNDB's picture of the box. Steam is not linked.
+        Assert.Equal("Steam", matched.Cover!.Source);
         Assert.Equal(MetadataProviderId.Vndb, Assert.Single(await Metadata.GetLinksAsync(game.Id, Ct)).Provider);
         Assert.Equal(["123456"], _steam.Asked.Distinct());
 
@@ -281,7 +330,9 @@ public sealed class MetadataServiceTests : IAsyncLifetime
 
         await Metadata.AutoMatchAsync(game.Id);
 
-        Assert.Null((await Library.GetAsync(game.Id, Ct))!.Hero);
+        var matched = (await Library.GetAsync(game.Id, Ct))!;
+        Assert.Null(matched.Hero);
+        Assert.Equal("Fake", matched.Cover!.Source);
         Assert.Empty(_steam.Asked);
     }
 

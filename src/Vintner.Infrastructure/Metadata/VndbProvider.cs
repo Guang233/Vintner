@@ -9,7 +9,7 @@ namespace Vintner.Infrastructure.Metadata;
 /// <summary>VNDB HTTP API v2 "Kana". No credentials needed.</summary>
 internal sealed partial class VndbProvider(MetadataHttp http) : IMetadataProvider
 {
-    private const string Endpoint = "https://api.vndb.org/kana/vn";
+    private const string Endpoint = "https://api.vndb.org/kana/";
 
     private const string SearchFields =
         "id,title,alttitle,titles.title,titles.lang,aliases,released,developers.name,image.thumbnail,image.sexual";
@@ -19,33 +19,75 @@ internal sealed partial class VndbProvider(MetadataHttp http) : IMetadataProvide
         "image.url,image.thumbnail,image.sexual,description,tags.name,tags.rating,tags.spoiler,tags.lie," +
         "screenshots.url,screenshots.thumbnail,screenshots.sexual,screenshots.violence,screenshots.dims,extlinks.name,extlinks.id";
 
+    private const string ReleaseFields = "released,official,patch,vns.id,vns.rtype,extlinks.name,extlinks.id";
+
     public MetadataProviderId Id => MetadataProviderId.Vndb;
 
     public bool IsAvailable => true;
 
     public async Task<IReadOnlyList<MetadataCandidate>> SearchAsync(string query, CancellationToken cancellationToken = default)
     {
-        var results = await QueryAsync(new JsonArray("search", "=", query), SearchFields, 10, TimeSpan.FromDays(1), cancellationToken).ConfigureAwait(false);
+        var results = await QueryAsync("vn", new JsonArray("search", "=", query), SearchFields, 10, TimeSpan.FromDays(1), cancellationToken).ConfigureAwait(false);
         return results.Select(ParseCandidate).ToList();
     }
 
     public async Task<MetadataDetails?> GetDetailsAsync(string externalId, CancellationToken cancellationToken = default)
     {
-        var results = await QueryAsync(new JsonArray("id", "=", externalId), DetailFields, 1, TimeSpan.FromDays(7), cancellationToken).ConfigureAwait(false);
-        return results.Count == 0 ? null : ParseDetails(results[0]);
+        var results = await QueryAsync("vn", new JsonArray("id", "=", externalId), DetailFields, 1, TimeSpan.FromDays(7), cancellationToken).ConfigureAwait(false);
+        if (results.Count == 0)
+        {
+            return null;
+        }
+
+        var details = ParseDetails(results[0]);
+        return details.SteamAppId is null
+            ? details with { SteamAppId = await SteamReleaseAsync(externalId, cancellationToken).ConfigureAwait(false) }
+            : details;
     }
+
+    // VNDB links the store at the release sold there (often a translation), rarely at the novel itself.
+    private async Task<int?> SteamReleaseAsync(string id, CancellationToken cancellationToken)
+    {
+        try
+        {
+            var releases = await QueryAsync(
+                "release",
+                new JsonArray("and", new JsonArray("vn", "=", new JsonArray("id", "=", id)), new JsonArray("extlink", "=", "steam")),
+                ReleaseFields, 50, TimeSpan.FromDays(7), cancellationToken).ConfigureAwait(false);
+            return PickSteamRelease(id, releases);
+        }
+        catch (Exception ex) when (ex is HttpRequestException || (ex is OperationCanceledException && !cancellationToken.IsCancellationRequested))
+        {
+            // Everything else about the novel is known already.
+            return null;
+        }
+    }
+
+    /// <summary>The store page of the complete game: no trials, patches or fan releases, and rather not a bundle.</summary>
+    internal static int? PickSteamRelease(string id, IEnumerable<JsonObject> releases) => releases
+        .Where(r => r["official"]?.GetValue<bool>() != false && r["patch"]?.GetValue<bool>() != true
+            && r["vns"]?.AsArray().OfType<JsonObject>().Any(v => Str(v, "id") == id && Str(v, "rtype") == "complete") == true)
+        .OrderBy(r => r["vns"]!.AsArray().Count)
+        .ThenBy(r => Str(r, "released"), StringComparer.Ordinal)
+        .Select(SteamLink)
+        .FirstOrDefault(i => i is not null);
+
+    private static int? SteamLink(JsonObject entry) => entry["extlinks"]?.AsArray().OfType<JsonObject>()
+        .Where(l => Str(l, "name") == "steam")
+        .Select(l => int.TryParse(l["id"]?.ToString(), CultureInfo.InvariantCulture, out var appId) ? appId : (int?)null)
+        .FirstOrDefault(i => i is not null);
 
     public string? ParseId(string text) =>
         IdPattern().Match(text.Trim()) is { Success: true } m ? m.Groups[1].Value.ToLowerInvariant() : null;
 
-    private async Task<List<JsonObject>> QueryAsync(JsonArray filters, string fields, int count, TimeSpan cacheFor, CancellationToken cancellationToken)
+    private async Task<List<JsonObject>> QueryAsync(string entry, JsonArray filters, string fields, int count, TimeSpan cacheFor, CancellationToken cancellationToken)
     {
         var body = new JsonObject { ["filters"] = filters, ["fields"] = fields, ["results"] = count }.ToJsonString();
         var json = await http.SendAsync(new MetadataHttp.Request
         {
             Provider = "vndb",
             Method = HttpMethod.Post,
-            Url = new Uri(Endpoint),
+            Url = new Uri(Endpoint + entry),
             JsonBody = body,
             CacheFor = cacheFor,
         }, cancellationToken).ConfigureAwait(false);
@@ -70,11 +112,6 @@ internal sealed partial class VndbProvider(MetadataHttp http) : IMetadataProvide
     {
         var id = Str(vn, "id")!;
         var image = vn["image"];
-        int? steam = vn["extlinks"]?.AsArray().OfType<JsonObject>()
-            .Where(l => Str(l, "name") == "steam")
-            .Select(l => int.TryParse(l["id"]?.ToString(), CultureInfo.InvariantCulture, out var appId) ? appId : (int?)null)
-            .FirstOrDefault(i => i is not null);
-
         return new MetadataDetails
         {
             Provider = MetadataProviderId.Vndb,
@@ -110,7 +147,7 @@ internal sealed partial class VndbProvider(MetadataHttp http) : IMetadataProvide
                     Source = "VNDB",
                 })
                 .ToList() ?? [],
-            SteamAppId = steam,
+            SteamAppId = SteamLink(vn),
             Url = "https://vndb.org/" + id,
             Raw = vn.ToJsonString(),
         };

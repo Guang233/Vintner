@@ -511,6 +511,7 @@ public sealed partial class MetadataService : IDisposable
         Merge(game, details, secondary, settings.TitleLanguage, InterfaceLanguage);
 
         var steamAppId = BuildClues(game).SteamAppId ?? details.SteamAppId ?? secondary.Select(s => s.SteamAppId).FirstOrDefault(i => i is not null);
+        List<MetadataDetails> all = [details, .. secondary];
         MetadataDetails? steam = null;
         var steamAsked = false;
         foreach (var kind in Enum.GetValues<MediaKind>())
@@ -520,20 +521,18 @@ public sealed partial class MetadataService : IDisposable
                 continue;
             }
 
-            var media = await ChooseArtworkAsync(kind, steamAppId, game.Title, details, secondary, log, cancellationToken).ConfigureAwait(false);
+            var media = await ArtworkProviderPickAsync(kind, steamAppId, game.Title, log, cancellationToken).ConfigureAwait(false);
 
-            // No source had it, but the game is on Steam (VNDB and Bangumi link to the store):
-            // Steam's own library artwork, which needs no key. Asked once, for all kinds.
-            if (media is null && steamAppId is { } appId)
+            // Then Steam's own library artwork, which needs no key and is made for a library, unlike
+            // the pictures of boxes at VNDB and Bangumi (which link to the store). Asked once, for all kinds.
+            if (media is null && !steamAsked)
             {
-                if (!steamAsked)
-                {
-                    steamAsked = true;
-                    steam = await SteamArtworkAsync(appId, game.Title, details, secondary, log, cancellationToken).ConfigureAwait(false);
-                }
-
-                media = steam is null ? null : Pick(steam, kind);
+                steamAsked = true;
+                steam = all.FirstOrDefault(d => d.Provider == MetadataProviderId.Steam)
+                        ?? (steamAppId is { } appId ? await SteamArtworkAsync(appId, game.Title, log, cancellationToken).ConfigureAwait(false) : null);
             }
+
+            media ??= (steam is null ? null : Pick(steam, kind)) ?? all.Select(d => Pick(d, kind)).FirstOrDefault(m => m is not null);
             if (media is null)
             {
                 continue;
@@ -552,9 +551,8 @@ public sealed partial class MetadataService : IDisposable
         await _library.UpdateAsync(game, cancellationToken).ConfigureAwait(false);
     }
 
-    private async Task<MediaRef?> ChooseArtworkAsync(
-        MediaKind kind, int? steamAppId, string title, MetadataDetails details, IReadOnlyList<MetadataDetails> secondary,
-        Action<string>? log, CancellationToken cancellationToken)
+    private async Task<MediaRef?> ArtworkProviderPickAsync(
+        MediaKind kind, int? steamAppId, string title, Action<string>? log, CancellationToken cancellationToken)
     {
         if (_artwork?.IsAvailable == true)
         {
@@ -574,17 +572,13 @@ public sealed partial class MetadataService : IDisposable
             }
         }
 
-        return Pick(details, kind) ?? secondary.Select(s => Pick(s, kind)).FirstOrDefault(m => m is not null);
+        return null;
     }
 
-    // Steam's library artwork for a game linked to the store by another source; null when Steam
-    // is already one of the sources (its artwork was considered) or does not answer.
-    private async Task<MetadataDetails?> SteamArtworkAsync(
-        int appId, string title, MetadataDetails details, IReadOnlyList<MetadataDetails> secondary, Action<string>? log,
-        CancellationToken cancellationToken)
+    // Steam's library artwork for a game linked to the store by another source; null when Steam does not answer.
+    private async Task<MetadataDetails?> SteamArtworkAsync(int appId, string title, Action<string>? log, CancellationToken cancellationToken)
     {
-        if (details.Provider == MetadataProviderId.Steam || secondary.Any(s => s.Provider == MetadataProviderId.Steam)
-            || Provider(MetadataProviderId.Steam) is not { IsAvailable: true } steam)
+        if (Provider(MetadataProviderId.Steam) is not { IsAvailable: true } steam)
         {
             return null;
         }
@@ -769,7 +763,7 @@ public sealed partial class MetadataService : IDisposable
     [LoggerMessage(Level = LogLevel.Debug, Message = "Artwork {File} is {Format}; stored with that extension")]
     private partial void LogImageRenamed(string file, string format);
 
-    [LoggerMessage(Level = LogLevel.Information, Message = "Artwork for 「{Game}」 missing from its sources; asked Steam (app {AppId}): found {Found}")]
+    [LoggerMessage(Level = LogLevel.Information, Message = "Artwork for 「{Game}」 not at SteamGridDB; asked Steam (app {AppId}): found {Found}")]
     private partial void LogSteamArtwork(string game, int appId, bool found);
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Applied metadata to {GameId} from {Provider} {ExternalId}")]
