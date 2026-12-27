@@ -196,6 +196,25 @@ public sealed class SteamAssetsTests
         Assert.Equal(Root + "10/library_600x900.jpg?t=1", assets[10].Cover);
         Assert.Null(assets[10].Hero);
     }
+
+    [Theory]
+    [InlineData("schinese", "b/logo_schinese_2x.png")]
+    [InlineData("japanese", "c/logo_japanese.png")]
+    [InlineData("koreana", "a/logo_2x.png")]
+    public void Logo_is_in_the_language_of_the_interface_or_in_English(string language, string expected)
+    {
+        const string Json = """
+            { "data": { "20": { "common": { "library_assets_full": { "library_logo": {
+              "image": { "english": "a/logo.png", "schinese": "b/logo_schinese.png", "japanese": "c/logo_japanese.png" },
+              "image2x": { "english": "a/logo_2x.png", "schinese": "b/logo_schinese_2x.png" } } } } } } }
+            """;
+
+        Assert.Equal(
+            "https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/20/" + expected,
+            SteamStoreProvider.ParseLogo(20, Json, language));
+        Assert.Null(SteamStoreProvider.ParseLogo(21, Json, language));
+        Assert.Null(SteamStoreProvider.ParseLogo(20, """{ "data": { "20": { "common": {} } } }""", language));
+    }
 }
 
 public sealed class MetadataServiceTests : IAsyncLifetime

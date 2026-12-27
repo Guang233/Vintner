@@ -201,7 +201,7 @@ AppImage、AUR 包和 Windows 安装程序的制作方法见 [packaging/README.m
 
 ## 致谢
 
-Vintner 使用 [.NET](https://github.com/dotnet/runtime) 和 [Avalonia](https://github.com/AvaloniaUI/Avalonia) 开发，并依赖以下项目：[Wine](https://www.winehq.org)、[Proton](https://github.com/ValveSoftware/Proton)、[GE-Proton](https://github.com/GloriousEggroll/proton-ge-custom)、[Proton-CachyOS](https://github.com/CachyOS/proton-cachyos)、[Kron4ek 的 Wine 构建](https://github.com/Kron4ek/Wine-Builds)、[umu-launcher](https://github.com/Open-Wine-Components/umu-launcher) 和 [winetricks](https://github.com/Winetricks/winetricks)。游戏信息来自 [VNDB](https://vndb.org)、[Bangumi](https://bgm.tv)、[Steam](https://store.steampowered.com) 和 [SteamGridDB](https://www.steamgriddb.com)。
+Vintner 使用 [.NET](https://github.com/dotnet/runtime) 和 [Avalonia](https://github.com/AvaloniaUI/Avalonia) 开发，并依赖以下项目：[Wine](https://www.winehq.org)、[Proton](https://github.com/ValveSoftware/Proton)、[GE-Proton](https://github.com/GloriousEggroll/proton-ge-custom)、[Proton-CachyOS](https://github.com/CachyOS/proton-cachyos)、[Kron4ek 的 Wine 构建](https://github.com/Kron4ek/Wine-Builds)、[umu-launcher](https://github.com/Open-Wine-Components/umu-launcher) 和 [winetricks](https://github.com/Winetricks/winetricks)。游戏信息来自 [VNDB](https://vndb.org)、[Bangumi](https://bgm.tv)、[Steam](https://store.steampowered.com) 和 [SteamGridDB](https://www.steamgriddb.com)，Steam Logo 的地址来自 [steamcmd.net](https://www.steamcmd.net)。
 
 截图使用演示用的游戏库，其中的时长是虚构的。图片版权归各游戏的作者所有：Battle for Wesnoth、Endless Sky、Mindustry、OpenTTD、Warzone 2100、Naev、Zero-K、Narcissu 1st & 2nd、Hedgewars 和 Shattered Pixel Dungeon。
 

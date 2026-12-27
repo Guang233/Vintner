@@ -83,9 +83,8 @@ internal sealed partial class SteamStoreProvider(MetadataHttp http, MetadataOpti
         var cover = assets?.Cover
             ?? await FirstExistingAsync(["library_600x900_2x.jpg", "library_600x900.jpg"], appId, cancellationToken).ConfigureAwait(false);
         var hero = assets?.Hero ?? await FirstExistingAsync(["library_hero.jpg"], appId, cancellationToken).ConfigureAwait(false);
-
-        // The store does not name the logo; that of a newer game cannot be found.
-        var logo = await FirstExistingAsync(["logo.png"], appId, cancellationToken).ConfigureAwait(false);
+        var logo = await FindLogoAsync(appId, cancellationToken).ConfigureAwait(false)
+            ?? await FirstExistingAsync(["logo.png"], appId, cancellationToken).ConfigureAwait(false);
         var nsfw = IsAdult(data);
         return details with
         {
@@ -150,6 +149,50 @@ internal sealed partial class SteamStoreProvider(MetadataHttp http, MetadataOpti
         }
 
         return TitleMatcher.ParseYear(text)?.ToString(CultureInfo.InvariantCulture);
+    }
+
+    // The store does not tell the logo's address. Steam's app information does; it is not on the web,
+    // but steamcmd.net (a community service, no key) passes it on.
+    private async Task<string?> FindLogoAsync(int appId, CancellationToken cancellationToken)
+    {
+        // The logo is an extra: a slow service must not hold up everything else.
+        using var limit = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        limit.CancelAfter(TimeSpan.FromSeconds(10));
+        try
+        {
+            var json = await http.SendAsync(new MetadataHttp.Request
+            {
+                Provider = "steamcmd",
+                Url = new Uri($"https://api.steamcmd.net/v1/info/{appId}"),
+                CacheFor = TimeSpan.FromDays(7),
+            }, limit.Token).ConfigureAwait(false);
+            return json is null ? null : ParseLogo(appId, json, SteamLanguage);
+        }
+        catch (Exception ex) when (ex is HttpRequestException or JsonException or InvalidOperationException
+                                       || (ex is OperationCanceledException && !cancellationToken.IsCancellationRequested))
+        {
+            return null;
+        }
+    }
+
+    /// <summary>The logo in the given language, else in English, else in any; the large one if there is one.</summary>
+    internal static string? ParseLogo(int appId, string json, string language)
+    {
+        var id = appId.ToString(CultureInfo.InvariantCulture);
+        if (JsonNode.Parse(json)?["data"]?[id]?["common"]?["library_assets_full"]?["library_logo"] is not JsonObject logo)
+        {
+            return null;
+        }
+
+        var large = logo["image2x"] as JsonObject;
+        var small = logo["image"] as JsonObject;
+        var languages = new[] { language, "english" }
+            .Concat((small ?? []).Select(l => l.Key))
+            .Concat((large ?? []).Select(l => l.Key));
+        var file = languages
+            .Select(l => large?[l]?.GetValue<string>() ?? small?[l]?.GetValue<string>())
+            .FirstOrDefault(f => !string.IsNullOrEmpty(f));
+        return file is null ? null : $"{AssetCdn}steam/apps/{id}/{file}";
     }
 
     private async Task<Dictionary<int, LibraryAssets>> GetAssetsAsync(List<int> appIds, CancellationToken cancellationToken)
