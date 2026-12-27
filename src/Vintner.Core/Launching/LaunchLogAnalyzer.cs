@@ -154,7 +154,11 @@ public static partial class LaunchLogAnalyzer
     public static IReadOnlyList<LaunchFinding> Analyze(string log, int? exitCode = null, TimeSpan? ranFor = null)
     {
         ArgumentNullException.ThrowIfNull(log);
-        var lines = log.Replace("\r\n", "\n", StringComparison.Ordinal).Split('\n');
+        // Vintner's own notes go to the same file while the game writes, so one can end up in the
+        // middle of an error and be taken for a part of it.
+        var lines = log.Replace("\r\n", "\n", StringComparison.Ordinal).Split('\n')
+            .Where(l => l == StopRequested || !l.StartsWith("[vintner] ", StringComparison.Ordinal))
+            .ToArray();
         var findings = new List<LaunchFinding>();
         var missing = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var video = new List<string>();

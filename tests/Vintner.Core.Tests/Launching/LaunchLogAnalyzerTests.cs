@@ -88,6 +88,20 @@ public class LaunchLogAnalyzerTests
     }
 
     [Fact]
+    public void Lines_that_Vintner_writes_in_between_are_not_part_of_an_error()
+    {
+        var finding = Assert.Single(LaunchLogAnalyzer.Analyze("""
+            Traceback (most recent call last):
+              File "game/script.py", line 3, in <module>
+            [vintner] game process detected: game.exe (1234)
+            ValueError: broken save data
+            """));
+
+        Assert.Equal("ValueError: broken save data", finding.Message.Arguments!["error"]);
+        Assert.DoesNotContain("[vintner]", finding.Evidence, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void Dotnet_exceptions_keep_their_stack()
     {
         var finding = Assert.Single(LaunchLogAnalyzer.Analyze("""
