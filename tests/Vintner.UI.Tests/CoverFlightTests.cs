@@ -62,7 +62,7 @@ public sealed class CoverFlightTests
     });
 
     [Fact]
-    public Task Closing_while_opening_turns_round_and_a_bar_gives_back_its_small_cover() => Ui.Run(async () =>
+    public Task Closing_while_opening_turns_round_and_a_bar_closes_as_a_whole_page() => Ui.Run(async () =>
     {
         using var app = new AppFixture();
         var (window, page, view) = await ShowAsync(app);
@@ -86,8 +86,12 @@ public sealed class CoverFlightTests
         page.Detail!.SelectedTabIndex = 1;
         await AppFixture.WaitUntil(() => Math.Abs(Part(detail, "Hero").Bounds.Height - GameDetailView.BarHeight) < 0.5);
         page.Detail.BackCommand.Execute(null);
-        Assert.Equal(40, flight.Pose.Frame.Width, 1.0);
+        Assert.False(flight.IsFlying);
+        flight = view.PageFlight;
+        Assert.True(flight.IsFlying);
+        Near(new Rect(view.Bounds.Size), flight.Pose.Frame, 1);
         Assert.Equal(0, flight.Pose.Hero);
+        Assert.Equal(1, detail.Opacity);
 
         // Another game opened before that one is home.
         page.Visible[2].ShowDetailsCommand.Execute(null);
@@ -97,6 +101,34 @@ public sealed class CoverFlightTests
         Assert.True(flight.IsFlying);
         await AppFixture.WaitUntil(() => !flight.IsFlying);
         Assert.True(page.HasDetail && Host(view).IsVisible && !Root(view).IsVisible);
+        window.Close();
+    });
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public Task A_scrolled_page_shrinks_into_its_cover(bool list) => Ui.Run(async () =>
+    {
+        using var app = new AppFixture();
+        var (window, page, view) = await ShowAsync(app);
+        page.IsListView = list;
+        AppFixture.Pump();
+        var item = page.Visible.Single(v => v.Title == "Game 3");
+        item.ShowDetailsCommand.Execute(null);
+        var detail = (GameDetailView)Host(view).Content!;
+        await AppFixture.WaitUntil(() => !detail.CoverFlight.IsFlying);
+        page.Detail!.SelectedTabIndex = 1;
+        await AppFixture.WaitUntil(() => Math.Abs(Part(detail, "Hero").Bounds.Height - GameDetailView.BarHeight) < 0.5);
+
+        var clock = new StepClock();
+        view.PageFlight.Clock = clock;
+        page.Detail.BackCommand.Execute(null);
+        Assert.Equal(0, Cover(view, item).Opacity);
+        await FilmAsync(window, view.PageFlight, clock, list ? "flight-list-page-back" : "flight-page-back");
+        Near(Place(Cover(view, item), view), view.PageFlight.Pose.Frame, 1);
+        Assert.Equal(1, Cover(view, item).Opacity);
+        AssertLibraryAtRest(view);
+        Assert.False(Host(view).IsVisible);
         window.Close();
     });
 

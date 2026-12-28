@@ -29,6 +29,7 @@ public partial class App : Application
     {
         AvaloniaXamlLoader.Load(this);
         Animation.PopupMotion.Register();
+        Controls.PopupScroll.Register();
         Animation.ScrollIndicator.Register();
         Controls.SidewaysWheel.Register();
         Controls.AutomationNames.Register();

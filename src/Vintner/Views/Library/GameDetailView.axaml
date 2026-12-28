@@ -118,7 +118,7 @@
         </Style>
     </UserControl.Styles>
 
-    <Grid RowDefinitions="Auto,*">
+    <Grid x:Name="PageRoot" RowDefinitions="Auto,*">
             <!-- Back to the library, on the header line the window controls share; the rest of the row moves the window. -->
             <StackPanel x:Name="BackRow" Orientation="Horizontal" Spacing="12" HorizontalAlignment="Left" Height="{StaticResource VtHeaderHeight}" Margin="32,18,20,16">
                 <Button Classes="Icon Back" Command="{Binding BackCommand}" ToolTip.Tip="{loc:Loc Common.Back}">

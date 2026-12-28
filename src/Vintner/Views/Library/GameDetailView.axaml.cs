@@ -46,7 +46,7 @@ public partial class GameDetailView : UserControl
             _viewModel.Item.PropertyChanged += OnItemChanged;
             _favorite = _viewModel.Item.IsFavorite;
             _open = IsOverview ? 1 : 0;
-            _move = null;
+            EndMove();
             Page.Offset = default;
             UpdateTint();
             PlaceHero();
@@ -153,35 +153,28 @@ public partial class GameDetailView : UserControl
     /// </summary>
     private void OnTabChanged()
     {
-        var pinned = Page.Offset.Y >= PinOffset - 1;
+        // What scrolling took from the hero becomes part of its fold: nothing moves by that, and the hero no longer
+        // depends on a scroll position that a shorter tab cannot keep.
+        var height = Math.Max(BarHeight, SpaceHeight - Page.Offset.Y);
+        var offset = Math.Max(0, Page.Offset.Y - (SpaceHeight - height));
+        _open = Math.Clamp((height - BarHeight) / (_fullHeight - BarHeight), 0, 1);
         double open = IsOverview ? 1 : 0, from = _open;
-        var offset = Page.Offset.Y;
-        if (pinned && !IsOverview)
-        {
-            _move = null;
-            _open = 0;
-            offset = PinOffset;
-            PlaceHero();
-            Page.Offset = new Vector(0, offset);
-            return;
-        }
-
+        var stays = !IsOverview && offset >= PinOffset - 1; // the tabs are under the bar already
         offset = Math.Min(offset, PinOffset);
-        if (from == open && offset == 0)
-        {
-            return;
-        }
 
         if (Choreo.IsInstant(this) || Motion.Reduced || TopLevel.GetTopLevel(this) is not { } top)
         {
-            _move = null;
+            EndMove();
             _open = open;
-            Page.Offset = default;
+            Page.Offset = new Vector(0, stays ? offset : 0);
             PlaceHero();
             return;
         }
 
         var move = _move = new object();
+        PageContent.MinHeight = Page.Viewport.Height + offset; // so the new tab, however short, does not end the scrolling at once
+        Page.Offset = new Vector(0, offset);
+        PlaceHero();
         TimeSpan? started = null; // the time of the first frame, so building the new tab does not eat into the move
         var scrolled = Page.Offset.Y;
         top.RequestAnimationFrame(Frame);
@@ -193,27 +186,41 @@ public partial class GameDetailView : UserControl
                 return;
             }
 
+            var first = started is null;
             started ??= now;
             var progress = (now - started.Value) / Moves.HeroFold.Duration;
             var eased = Moves.HeroFold.Ease(progress);
+            var rest = stays ? Math.Min(offset, LongestOffset(open)) : 0;
             _open = from + ((open - from) * eased);
             if (Math.Abs(Page.Offset.Y - scrolled) < 1) // unless the user has scrolled meanwhile
             {
-                Page.Offset = new Vector(0, offset * (1 - eased));
+                Page.Offset = new Vector(0, offset + ((rest - offset) * eased));
                 scrolled = Page.Offset.Y;
             }
 
             PlaceHero();
-            if (progress < 1)
+            if (progress < 1 && (first || from != open || Math.Abs(rest - offset) > 0.5))
             {
                 top.RequestAnimationFrame(Frame);
             }
             else
             {
-                _move = null;
+                EndMove();
             }
         }
     }
+
+    private void EndMove()
+    {
+        _move = null;
+        PageContent.ClearValue(MinHeightProperty);
+    }
+
+    /// <summary>How far the shown tab lets the page scroll with the hero <paramref name="open"/>.</summary>
+    private double LongestOffset(double open) => Math.Max(
+        0,
+        Tabs.Bounds.Y - HeroSpace.Bounds.Height + BarHeight + ((_fullHeight - BarHeight) * open)
+            + Tabs.DesiredSize.Height + PageContent.Margin.Bottom - Page.Viewport.Height);
 
     // The hero lies over the page, so the wheel on it is passed on.
     private void OnHeroWheel(object? sender, PointerWheelEventArgs e)
@@ -244,8 +251,39 @@ public partial class GameDetailView : UserControl
 
     internal CoverFlight CoverFlight => Flight;
 
-    /// <summary>What a cover flies to and from: the hero, or the small cover in it once it is a bar.</summary>
-    internal (Border Part, bool IsHero) FlightEnd => BarContent.Opacity > 0.5 ? (BarCover, false) : (Hero, true);
+    /// <summary>The hero, which a cover flies to and from.</summary>
+    internal Border FlightEnd => Hero;
+
+    /// <summary>Whether the hero has given way to its bar: then it is the whole page that goes back into the cover.</summary>
+    internal bool IsBar => BarContent.Opacity > 0.5;
+
+    /// <summary>The page closes as one picture, which only moves, shrinks and fades.</summary>
+    internal void BecomePicture()
+    {
+        EndMove();
+        IsHitTestVisible = false;
+        PageRoot[!Panel.BackgroundProperty] = new Avalonia.Markup.Xaml.MarkupExtensions.DynamicResourceExtension("VtBgApp"); // the cover beneath only shows as the page fades
+        PageRoot.CacheMode = new BitmapCache();
+    }
+
+    /// <summary>The picture of the page fills <paramref name="frame"/> (in the coordinates of the page's own place), cut to it.</summary>
+    internal void PutPicture(Rect frame, double radius, double opacity)
+    {
+        var size = Bounds.Size;
+        if (size.Width < 1 || size.Height < 1)
+        {
+            return;
+        }
+
+        var scale = Math.Max(frame.Width / size.Width, frame.Height / size.Height);
+        var cut = new Rect(0, 0, frame.Width / scale, frame.Height / scale)
+            .Translate(new Vector((size.Width - (frame.Width / scale)) / 2, 0)); // its top stays, where the bar is
+        RenderTransformOrigin = RelativePoint.TopLeft;
+        RenderTransform = new MatrixTransform(
+            Matrix.CreateScale(scale, scale) * Matrix.CreateTranslation(frame.X - (cut.X * scale), frame.Y));
+        Clip = new RectangleGeometry(cut, radius / scale, radius / scale);
+        Opacity = opacity;
+    }
 
     /// <summary>The hero comes as a flying cover: only its title and buttons are its own until that is in its place.</summary>
     internal void AwaitCover()
@@ -283,12 +321,10 @@ public partial class GameDetailView : UserControl
         IsHitTestVisible = false;
         HeroPlate.Classes.Set("Solid", false);
         HeroPicture.Opacity = 0;
-        BarCover.Opacity = 0;
         _initials = 0;
         HeroInitials.Opacity = 0;
         var tint = HeroTint.Opacity;
-        var rides = FlightEnd.IsHero;
-        Hero.ClipToBounds = !rides;
+        Hero.ClipToBounds = false;
         return elapsed =>
         {
             var gone = Math.Clamp(elapsed / Moves.FollowLeave, 0, 1);
@@ -297,13 +333,9 @@ public partial class GameDetailView : UserControl
                 Put(part, opacity * (1 - gone), y + (part == BackRow ? 0 : Moves.FollowSink * gone));
             }
 
-            if (rides)
-            {
-                Put(HeroBar, HeroBar.Opacity, Ride());
-            }
-
+            Put(HeroBar, HeroBar.Opacity, Ride());
             HeroTint.Opacity = tint * (1 - gone);
-            BarTitle.Opacity = 1 - gone;
+            BarContent.Opacity = Math.Min(BarContent.Opacity, 1 - gone);
         };
     }
 

@@ -271,6 +271,9 @@
 
         </Panel>
 
+        <!-- The cover a closing page turns into; the page itself lies over it and fades. -->
+        <controls:CoverFlight x:Name="HomeFlight" />
+
         <!-- ================= Detail ================= -->
         <!-- Filled by the code: the view is prepared before it is needed and stays for its way out. -->
         <ContentControl x:Name="DetailHost" />

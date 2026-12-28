@@ -180,7 +180,7 @@ public partial class LibraryPageView : UserControl
             library.PropertyChanged += OnLibraryChanged;
         }
 
-        DetailView?.CoverFlight.Stop();
+        StopFlights();
         ShowDetail(library?.Detail);
     }
 
@@ -207,6 +207,9 @@ public partial class LibraryPageView : UserControl
 
     /// <summary>A page made before it is asked for: building one takes long enough to be felt between the click and the first frame.</summary>
     internal GameDetailView? Spare => _spare;
+
+    /// <summary>The flight of a page that closes as a whole.</summary>
+    internal CoverFlight PageFlight => HomeFlight;
 
     private GameDetailView? _spare;
     private IDisposable? _preparing;
@@ -266,7 +269,7 @@ public partial class LibraryPageView : UserControl
 
         if (_library.Detail is { } detail)
         {
-            DetailView?.CoverFlight.Stop();
+            StopFlights();
             var cover = LibraryRoot.IsVisible && CanFly ? CoverOf(detail.Item) : null;
             var from = cover is null ? null : PoseOf(cover, 0);
             ShowDetail(detail);
@@ -284,7 +287,7 @@ public partial class LibraryPageView : UserControl
 
         if (!CanFly || DetailView is not { DataContext: GameDetailViewModel closed } view || !Return(closed, view))
         {
-            DetailView?.CoverFlight.Stop();
+            StopFlights();
             ShowDetail(null);
             if (IsLoaded)
             {
@@ -305,7 +308,7 @@ public partial class LibraryPageView : UserControl
         var parts = PageParts;
         view.CoverFlight.Fly(
             LookOf(detail), from,
-            () => PoseOf(view.FlightEnd.Part, 1),
+            () => PoseOf(view.FlightEnd, 1),
             Moves.CoverOpen, parts,
             elapsed =>
             {
@@ -326,25 +329,22 @@ public partial class LibraryPageView : UserControl
 
     private bool Return(GameDetailViewModel detail, GameDetailView view)
     {
+        if (!view.CoverFlight.IsFlying && view.IsBar)
+        {
+            return ReturnWhole(detail, view);
+        }
+
         // Closed while still opening, it turns round where it is.
-        var (part, isHero) = view.FlightEnd;
-        var pose = view.CoverFlight.IsFlying ? view.CoverFlight.Pose : PoseOf(part, isHero ? 1 : 0);
+        var pose = view.CoverFlight.IsFlying ? view.CoverFlight.Pose : PoseOf(view.FlightEnd, 1);
         var shown = LibraryRoot.IsVisible ? Stage.Opacity : 0;
         var depart = view.Depart();
         view.CoverFlight.Stop(keep: true);
 
-        Choreo.Settle(LibraryRoot);
-        LibraryRoot.IsVisible = true;
-        RestLibrary();
-        LibraryRoot.UpdateLayout(); // the window may have changed its size since the library was last shown
-        if (pose is not { } from || CoverOf(detail.Item) is not { } cover || PoseOf(cover, 0) is not { } home)
+        if (pose is not { } from || HomeOf(detail.Item) is not { } home)
         {
             return false;
         }
 
-        _away = cover;
-        cover.Opacity = 0;
-        FreezeLibrary();
         view.CoverFlight.Fly(
             LookOf(detail), from,
             () => home,
@@ -364,6 +364,66 @@ public partial class LibraryPageView : UserControl
                 }
             });
         return true;
+    }
+
+    /// <summary>
+    /// A page whose hero is only a bar has no picture that could fly home. The page itself does: it
+    /// shrinks as one card into the game's place in the library and becomes the cover on the way.
+    /// </summary>
+    private bool ReturnWhole(GameDetailViewModel detail, GameDetailView view)
+    {
+        if (PoseOf(view, 0) is not { } page || HomeOf(detail.Item) is not { } home)
+        {
+            return false;
+        }
+
+        Choreo.Settle(DetailHost);
+        view.BecomePicture();
+        HomeFlight.Fly(
+            LookOf(detail), page with { Radius = Moves.PageCorner },
+            () => home,
+            Moves.PageReturn, Moves.PageReturn.Duration,
+            elapsed =>
+            {
+                var progress = Moves.PageReturn.At(elapsed);
+                var pose = HomeFlight.Pose;
+                view.PutPicture(pose.Frame.Translate(-page.Frame.Position), pose.Radius, 1 - Math.Clamp((progress - 0.12) / 0.48, 0, 1));
+                HomeFlight.Lift = Math.Clamp(progress * 8, 0, 1) * (1 - progress);
+                PutLibrary(home, progress * 1.6, 1 - progress);
+            },
+            () =>
+            {
+                RestLibrary();
+                if (_library?.HasDetail != true)
+                {
+                    ShowDetail(null);
+                }
+            });
+        return true;
+    }
+
+    /// <summary>Brings the library back for a cover to come home to: where that is, or null if it is not in view.</summary>
+    private FlightPose? HomeOf(GameItemViewModel item)
+    {
+        Choreo.Settle(LibraryRoot);
+        LibraryRoot.IsVisible = true;
+        RestLibrary();
+        LibraryRoot.UpdateLayout(); // the window may have changed its size since the library was last shown
+        if (CoverOf(item) is not { } cover || PoseOf(cover, 0) is not { } home)
+        {
+            return null;
+        }
+
+        _away = cover;
+        cover.Opacity = 0;
+        FreezeLibrary();
+        return home;
+    }
+
+    private void StopFlights()
+    {
+        DetailView?.CoverFlight.Stop();
+        HomeFlight.Stop();
     }
 
     /// <summary>The library around a flying cover: <paramref name="closer"/> 0 is in place, 1 is as near as it comes.</summary>

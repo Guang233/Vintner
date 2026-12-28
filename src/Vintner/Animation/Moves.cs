@@ -52,6 +52,15 @@ public static class Moves
     /// <summary>The way back is a little quicker: the user is done with the page.</summary>
     public static GlideCurve CoverReturn { get; } = new(TimeSpan.FromMilliseconds(500));
 
+    /// <summary>
+    /// A scrolled page (its hero is only a bar) closing: the whole page shrinks into the game's
+    /// cover, as an app on a phone goes back into its icon. It has further to shrink than a hero.
+    /// </summary>
+    public static GlideCurve PageReturn { get; } = new(TimeSpan.FromMilliseconds(540));
+
+    /// <summary>The corners of that page as soon as it is a card.</summary>
+    public const double PageCorner = 22;
+
     /// <summary>The library seen past a cover that has been opened: this much closer, as if walking up to it.</summary>
     public const double LibraryCloser = 1.06;
 

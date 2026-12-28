@@ -43,6 +43,7 @@ public sealed class CoverFlight : Canvas
         VerticalAlignment = VerticalAlignment.Center,
     };
 
+    private readonly Border _shadow = new() { Opacity = 0 };
     private object? _flight; // the running flight; a new one replaces it
     private Action? _finish;
     private IBrush? _heroBrush;
@@ -54,6 +55,8 @@ public sealed class CoverFlight : Canvas
         UseLayoutRounding = false; // each edge snapping to whole pixels by itself makes a slow frame shiver
         _coverLayer = new Border { Child = new Panel { Children = { _initials, _cover } } };
         _frame = new Border { ClipToBounds = true, Child = new Panel { Children = { _hero, _shade, _coverLayer } } };
+        _shadow[!Border.BoxShadowProperty] = new Avalonia.Markup.Xaml.MarkupExtensions.DynamicResourceExtension("VtShadowFloat");
+        Children.Add(_shadow);
         Children.Add(_frame);
         DetachedFromVisualTree += (_, _) => Stop();
     }
@@ -64,6 +67,13 @@ public sealed class CoverFlight : Canvas
     public bool IsFlying => _flight is not null;
 
     public FlightPose Pose { get; private set; }
+
+    /// <summary>How much of a floating card's shadow it casts, 0 to 1.</summary>
+    public double Lift
+    {
+        get => _shadow.Opacity;
+        set => _shadow.Opacity = value;
+    }
 
     /// <summary>The hero's artwork may arrive while the cover is on its way.</summary>
     public void ShowHero(Bitmap? hero, bool blur)
@@ -174,6 +184,11 @@ public sealed class CoverFlight : Canvas
         _frame.Width = pose.Frame.Width;
         _frame.Height = pose.Frame.Height;
         _frame.CornerRadius = new CornerRadius(pose.Radius);
+        SetLeft(_shadow, pose.Frame.X);
+        SetTop(_shadow, pose.Frame.Y);
+        _shadow.Width = pose.Frame.Width;
+        _shadow.Height = pose.Frame.Height;
+        _shadow.CornerRadius = _frame.CornerRadius;
         _initials.FontSize = Math.Max(1, Math.Min(pose.Frame.Width, pose.Frame.Height) * 0.31);
         // The cover is gone before the frame is so wide that only a strip of it would show.
         _coverLayer.Opacity = 1 - Math.Clamp((pose.Hero - 0.1) / 0.45, 0, 1);
