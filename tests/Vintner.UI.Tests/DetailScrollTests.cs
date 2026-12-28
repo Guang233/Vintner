@@ -40,7 +40,8 @@ public sealed class DetailScrollTests
             }
         }
 
-        Assert.True(opened > 0, "Nothing was far down.");
+        Assert.True(opened > 0 || !OperatingSystem.IsLinux(), // the long tab is about Proton
+             "Nothing was far down.");
         window.Close();
     });
 

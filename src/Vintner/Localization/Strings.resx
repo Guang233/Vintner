@@ -3675,4 +3675,49 @@
   <data name="Saves.Error.RegistryKeyMissing" xml:space="preserve">
     <value>There is nothing in {key}. Play the game and save once first.</value>
   </data>
+  <data name="Updates.Title" xml:space="preserve">
+    <value>Updates</value>
+  </data>
+  <data name="Updates.Available" xml:space="preserve">
+    <value>Vintner {version} is available</value>
+  </data>
+  <data name="Updates.Available.Hint" xml:space="preserve">
+    <value>Released on {date}. Download it and install it over this version; your data is kept.</value>
+  </data>
+  <data name="Updates.Available.HintNoDate" xml:space="preserve">
+    <value>Download it and install it over this version; your data is kept.</value>
+  </data>
+  <data name="Updates.Checking" xml:space="preserve">
+    <value>Checking…</value>
+  </data>
+  <data name="Updates.UpToDate" xml:space="preserve">
+    <value>This is the newest version. Last checked: {time}</value>
+  </data>
+  <data name="Updates.Never" xml:space="preserve">
+    <value>Not checked yet</value>
+  </data>
+  <data name="Updates.Failed" xml:space="preserve">
+    <value>The check failed: {reason}</value>
+  </data>
+  <data name="Updates.Failed.Network" xml:space="preserve">
+    <value>GitHub could not be reached. Check the connection or the proxy in the network settings.</value>
+  </data>
+  <data name="Updates.Check" xml:space="preserve">
+    <value>Check now</value>
+  </data>
+  <data name="Updates.Download" xml:space="preserve">
+    <value>Go to download</value>
+  </data>
+  <data name="Updates.Notes" xml:space="preserve">
+    <value>What's new</value>
+  </data>
+  <data name="Updates.View" xml:space="preserve">
+    <value>View</value>
+  </data>
+  <data name="Updates.Automatic" xml:space="preserve">
+    <value>Check for updates automatically</value>
+  </data>
+  <data name="Updates.Automatic.Hint" xml:space="preserve">
+    <value>Asks GitHub once a day and tells you once about each new version. Nothing is installed.</value>
+  </data>
 </root>

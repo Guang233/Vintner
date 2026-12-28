@@ -71,6 +71,7 @@ public partial class App : Application
             };
 
             window.Opened += (_, _) => Serilog.Log.Information("Main window opened");
+            Services.GetRequiredService<ViewModels.Pages.UpdateViewModel>().Start(window);
             if (PreviousRunCrashed)
             {
                 var shell = Services.GetRequiredService<UiShell>();

@@ -113,7 +113,7 @@ Download a package from the [releases page](https://github.com/Guang233/Vintner/
 
 Vintner needs a 64-bit x86 processor. The packages include .NET, so nothing else has to be installed for Vintner itself.
 
-The packages do not update themselves. Install a newer one over the old one; your data is kept.
+Vintner tells you when a new version is out (this can be turned off under Settings → About). It does not install it by itself: install the new package over the old one; your data is kept.
 
 The Windows files are not signed. SmartScreen may warn at the first start; choose "More info" to continue.
 
@@ -179,7 +179,7 @@ No. Vintner runs Proton through umu-launcher. Only games that belong to Steam ne
 
 Vintner is usable day to day on Linux, but still changing. Not available yet:
 
-- Automatic updates of Vintner itself
+- Installing updates of Vintner itself automatically
 - Installing from several discs
 - 32-bit prefixes (32-bit games run in the usual 64-bit ones)
 - Processors other than 64-bit x86

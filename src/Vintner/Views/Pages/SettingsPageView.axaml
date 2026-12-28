@@ -602,6 +602,30 @@
                         <StackPanel Classes="Group">
                             <controls:Island Classes="Group">
                                 <StackPanel>
+                                    <StackPanel DataContext="{Binding Updates}">
+                                        <Grid Classes="SettingRow" ColumnDefinitions="*,Auto">
+                                            <StackPanel>
+                                                <TextBlock Classes="RowTitle" Text="{Binding Title}" />
+                                                <TextBlock Classes="Hint" Text="{Binding Status}" />
+                                                <Expander Header="{loc:Loc Updates.Notes}" IsVisible="{Binding HasNotes}" HorizontalAlignment="Stretch" Margin="0,6,0,0">
+                                                    <ScrollViewer MaxHeight="280">
+                                                        <SelectableTextBlock Text="{Binding Notes}" FontSize="13" LineHeight="21" TextWrapping="Wrap" />
+                                                    </ScrollViewer>
+                                                </Expander>
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="1" Classes="Actions" Orientation="Horizontal" Spacing="4" VerticalAlignment="Top">
+                                                <Button Classes="Small" Content="{loc:Loc Updates.Check}" Command="{Binding CheckCommand}" />
+                                                <Button Classes="Primary Small" Content="{loc:Loc Updates.Download}" Command="{Binding DownloadCommand}" IsVisible="{Binding HasUpdate}" />
+                                            </StackPanel>
+                                        </Grid>
+                                        <Grid Classes="SettingRow" ColumnDefinitions="*,Auto">
+                                            <StackPanel>
+                                                <TextBlock Classes="RowTitle" Text="{loc:Loc Updates.Automatic}" />
+                                                <TextBlock Classes="Hint" Text="{loc:Loc Updates.Automatic.Hint}" />
+                                            </StackPanel>
+                                            <ToggleSwitch Grid.Column="1" IsChecked="{Binding CheckAutomatically}" />
+                                        </Grid>
+                                    </StackPanel>
                                     <Grid Classes="SettingRow" ColumnDefinitions="*,Auto">
                                         <StackPanel>
                                             <TextBlock Classes="RowTitle" Text="{loc:Loc Settings.About.Feedback}" />

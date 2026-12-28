@@ -37,11 +37,22 @@ internal sealed class GitHubReleaseClient : IReleaseClient
     /// <summary>API base address; replaceable in tests.</summary>
     public Uri BaseAddress { get; init; } = new("https://api.github.com/");
 
-    public async Task<IReadOnlyList<ReleaseInfo>> GetReleasesAsync(string repository, CancellationToken cancellationToken = default)
+    public Task<IReadOnlyList<ReleaseInfo>> GetReleasesAsync(string repository, CancellationToken cancellationToken = default) =>
+        GetAsync(repository, fresh: false, cancellationToken);
+
+    public Task<IReadOnlyList<ReleaseInfo>> GetFreshReleasesAsync(string repository, CancellationToken cancellationToken = default) =>
+        GetAsync(repository, fresh: true, cancellationToken);
+
+    public async Task<IReadOnlyList<ReleaseInfo>> GetSavedReleasesAsync(string repository, CancellationToken cancellationToken = default) =>
+        await ReadCacheAsync(CacheFile(repository), cancellationToken).ConfigureAwait(false) is { } cached ? Parse(cached.Body) : [];
+
+    private string CacheFile(string repository) => Path.Combine(_cacheDirectory, repository.Replace('/', '_') + ".json");
+
+    private async Task<IReadOnlyList<ReleaseInfo>> GetAsync(string repository, bool fresh, CancellationToken cancellationToken)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(repository);
         Directory.CreateDirectory(_cacheDirectory);
-        var cacheFile = Path.Combine(_cacheDirectory, repository.Replace('/', '_') + ".json");
+        var cacheFile = CacheFile(repository);
         var cached = await ReadCacheAsync(cacheFile, cancellationToken).ConfigureAwait(false);
 
         using var request = new HttpRequestMessage(HttpMethod.Get, new Uri(BaseAddress, $"repos/{repository}/releases?per_page=30"));
@@ -64,7 +75,7 @@ internal sealed class GitHubReleaseClient : IReleaseClient
         {
             response = await _http.SendAsync(request, timeout.Token).ConfigureAwait(false);
         }
-        catch (Exception ex) when (cached is not null && !cancellationToken.IsCancellationRequested
+        catch (Exception ex) when (!fresh && cached is not null && !cancellationToken.IsCancellationRequested
                                    && ex is HttpRequestException or OperationCanceledException)
         {
             // Offline: show what we saw last time.
@@ -80,7 +91,7 @@ internal sealed class GitHubReleaseClient : IReleaseClient
 
             if (response.StatusCode is HttpStatusCode.Forbidden or HttpStatusCode.TooManyRequests)
             {
-                if (cached is not null)
+                if (!fresh && cached is not null)
                 {
                     return Parse(cached.Body);
                 }
@@ -107,6 +118,7 @@ internal sealed class GitHubReleaseClient : IReleaseClient
                 Tag = r.TagName!,
                 Name = r.Name,
                 IsPrerelease = r.Prerelease,
+                Notes = r.Body,
                 PublishedAt = r.PublishedAt,
                 Assets = (r.Assets ?? [])
                     .Where(a => a.Name is not null && a.BrowserDownloadUrl is not null)
@@ -148,7 +160,8 @@ internal sealed class GitHubReleaseClient : IReleaseClient
         bool Draft,
         bool Prerelease,
         [property: JsonPropertyName("published_at")] DateTimeOffset? PublishedAt,
-        List<GitHubAsset>? Assets);
+        List<GitHubAsset>? Assets,
+        string? Body = null);
 
     private sealed record GitHubAsset(
         string? Name,

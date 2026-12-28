@@ -29,6 +29,7 @@ public static class CoreServiceCollectionExtensions
         services.AddSingleton<Statistics.StatisticsService>();
         services.AddSingleton<CollectionService>();
         services.AddSingleton<Platform.DesktopShortcuts>();
+        services.AddSingleton<Updates.UpdateService>();
         return services;
     }
 }

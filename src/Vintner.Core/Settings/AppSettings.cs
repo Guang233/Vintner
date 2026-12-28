@@ -45,8 +45,21 @@ public sealed record AppSettings
 
     public TraySettings Tray { get; init; } = new();
 
+    public UpdateSettings Updates { get; init; } = new();
+
     /// <summary>The first-run wizard was finished or skipped.</summary>
     public bool OnboardingCompleted { get; init; }
+}
+
+/// <summary>Looking for newer versions of Vintner itself.</summary>
+public sealed record UpdateSettings
+{
+    public bool CheckAutomatically { get; init; } = true;
+
+    public DateTimeOffset? LastCheckedAt { get; init; }
+
+    /// <summary>The tag of the last version a notification was shown for; each is announced once.</summary>
+    public string? NotifiedVersion { get; init; }
 }
 
 /// <summary>The tray icon and running in the background.</summary>

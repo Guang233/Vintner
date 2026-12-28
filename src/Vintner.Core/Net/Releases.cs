@@ -13,6 +13,9 @@ public sealed record ReleaseInfo
 
     public bool IsPrerelease { get; init; }
 
+    /// <summary>The release notes, in Markdown.</summary>
+    public string? Notes { get; init; }
+
     public DateTimeOffset? PublishedAt { get; init; }
 
     public IReadOnlyList<ReleaseAsset> Assets { get; init; } = [];
@@ -23,6 +26,14 @@ public interface IReleaseClient
 {
     /// <param name="repository"><c>owner/name</c>.</param>
     Task<IReadOnlyList<ReleaseInfo>> GetReleasesAsync(string repository, CancellationToken cancellationToken = default);
+
+    /// <summary>As the host lists them now: throws where <see cref="GetReleasesAsync"/> falls back to an earlier answer.</summary>
+    Task<IReadOnlyList<ReleaseInfo>> GetFreshReleasesAsync(string repository, CancellationToken cancellationToken = default) =>
+        GetReleasesAsync(repository, cancellationToken);
+
+    /// <summary>The last answer, without the network; empty if there is none.</summary>
+    Task<IReadOnlyList<ReleaseInfo>> GetSavedReleasesAsync(string repository, CancellationToken cancellationToken = default) =>
+        Task.FromResult<IReadOnlyList<ReleaseInfo>>([]);
 }
 
 /// <summary>Downloads files with resume support.</summary>

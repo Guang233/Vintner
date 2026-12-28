@@ -103,7 +103,7 @@ public class GitHubParseTests
     {
         var releases = GitHubReleaseClient.Parse("""
             [
-              { "tag_name": "GE-Proton11-16", "name": "GE-Proton11-16", "draft": false, "prerelease": false,
+              { "tag_name": "GE-Proton11-16", "name": "GE-Proton11-16", "draft": false, "prerelease": false, "body": "Notes",
                 "published_at": "2026-11-30T10:00:00Z",
                 "assets": [ { "name": "GE-Proton11-16-x86_64.tar.gz", "size": 512,
                               "browser_download_url": "https://github.com/x/y/releases/download/a/GE-Proton11-16-x86_64.tar.gz" } ] },
@@ -113,6 +113,7 @@ public class GitHubParseTests
 
         var release = Assert.Single(releases);
         Assert.Equal("GE-Proton11-16", release.Tag);
+        Assert.Equal("Notes", release.Notes);
         Assert.Equal(new DateTimeOffset(2026, 11, 30, 10, 0, 0, TimeSpan.Zero), release.PublishedAt);
         Assert.Equal(512, Assert.Single(release.Assets).Size);
         Assert.Null(release.Assets[0].Sha256);

@@ -3675,4 +3675,49 @@
   <data name="Saves.Error.RegistryKeyMissing" xml:space="preserve">
     <value>{key} 里没有内容。请先启动游戏并存一次档。</value>
   </data>
+  <data name="Updates.Title" xml:space="preserve">
+    <value>更新</value>
+  </data>
+  <data name="Updates.Available" xml:space="preserve">
+    <value>Vintner {version} 可以更新了</value>
+  </data>
+  <data name="Updates.Available.Hint" xml:space="preserve">
+    <value>发布于 {date}。下载后直接覆盖安装即可，数据会保留。</value>
+  </data>
+  <data name="Updates.Available.HintNoDate" xml:space="preserve">
+    <value>下载后直接覆盖安装即可，数据会保留。</value>
+  </data>
+  <data name="Updates.Checking" xml:space="preserve">
+    <value>正在检查…</value>
+  </data>
+  <data name="Updates.UpToDate" xml:space="preserve">
+    <value>已是最新版本，上次检查：{time}</value>
+  </data>
+  <data name="Updates.Never" xml:space="preserve">
+    <value>还没有检查过</value>
+  </data>
+  <data name="Updates.Failed" xml:space="preserve">
+    <value>检查失败：{reason}</value>
+  </data>
+  <data name="Updates.Failed.Network" xml:space="preserve">
+    <value>无法连接 GitHub。请检查网络，或在“网络”设置中配置代理。</value>
+  </data>
+  <data name="Updates.Check" xml:space="preserve">
+    <value>立即检查</value>
+  </data>
+  <data name="Updates.Download" xml:space="preserve">
+    <value>前往下载</value>
+  </data>
+  <data name="Updates.Notes" xml:space="preserve">
+    <value>更新内容</value>
+  </data>
+  <data name="Updates.View" xml:space="preserve">
+    <value>查看</value>
+  </data>
+  <data name="Updates.Automatic" xml:space="preserve">
+    <value>自动检查更新</value>
+  </data>
+  <data name="Updates.Automatic.Hint" xml:space="preserve">
+    <value>每天向 GitHub 查询一次，每个新版本只提醒一次，不会自动安装。</value>
+  </data>
 </root>

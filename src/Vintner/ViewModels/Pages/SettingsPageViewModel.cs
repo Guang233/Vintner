@@ -52,6 +52,7 @@ public sealed partial class SettingsPageViewModel : PageViewModel
         IAutostart autostart,
         ITrayHost tray,
         VintnerHttp http,
+        UpdateViewModel updates,
         Core.Fonts.FontService? fonts = null,
         Core.Prefixes.PrefixTemplateService? templates = null,
         StorageService? storage = null)
@@ -63,6 +64,7 @@ public sealed partial class SettingsPageViewModel : PageViewModel
             templates.Changed += (_, _) => Dispatcher.UIThread.Post(() => SyncGalgameTemplates(settings.Current));
         }
 
+        Updates = updates;
         _storage = storage;
         _http = http;
         _archives = archives;
@@ -127,6 +129,9 @@ public sealed partial class SettingsPageViewModel : PageViewModel
     }
 
     public IAppPaths Paths { get; }
+
+    /// <summary>Newer versions of Vintner, on the about page.</summary>
+    public UpdateViewModel Updates { get; }
 
     public IReadOnlyList<OptionItem> Languages { get; }
 
