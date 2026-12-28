@@ -66,8 +66,7 @@ Vintner 把你的游戏放进同一个游戏库，用合适的设置启动它们
 - 每个游戏使用独立的 Prefix，或多个游戏共享一个
 - 管理 Wine Prefix 中的 DXVK、VKD3D-Proton 和 DXVK-NVAPI
 - 用 winetricks 安装依赖，编辑 DLL 覆盖
-- 把低分辨率的老游戏清晰地放大到全屏，只需选择一项
-- 直接开启 gamescope、MangoHud 和 Proton 选项，不必记住参数，也可以按用途搜索；也可以自己写启动命令，与 Steam 一样使用 `%command%`
+- 直接开启 gamescope（包括用它放大低分辨率老游戏）、MangoHud 和 Proton 选项，不必记住参数，也可以按用途搜索；也可以自己写启动命令，与 Steam 一样使用 `%command%`
 
 ### 视觉小说
 
