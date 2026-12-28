@@ -42,6 +42,11 @@ public static partial class ProcessClassifier
             return true;
         }
 
+        if (process.CommandLine?.Contains(Launching.RunnerCommand.WaitScript, StringComparison.Ordinal) == true)
+        {
+            return true;
+        }
+
         // umu-launcher runs as "python3 …/umu-run …", the Proton script as "python3 …/proton waitforexitandrun …":
         // neither is the game (a failed Proton start must not count as play time).
         return process.CommandLine is { } cmd

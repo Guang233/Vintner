@@ -158,6 +158,68 @@ public sealed class LaunchPlanBuilderTests : IDisposable
     private static LaunchPlan Build(Game game, LaunchProfile profile, LaunchSettings? global = null, bool windows = false) =>
         LaunchPlanBuilder.Build(game, profile, global, windows, File.Exists, Directory.Exists);
 
+    /// <summary>A launcher that opens the game and ends would otherwise take gamescope's screen, and the game, with it.</summary>
+    [Theory]
+    [InlineData("gamescope -f -- %command%", false, Vintner.Core.Runners.RunnerType.Wine, true)]
+    [InlineData("strangle 60 /usr/bin/gamescope -- gamemoderun %command% -x", false, Vintner.Core.Runners.RunnerType.Wine, true)]
+    [InlineData(null, true, Vintner.Core.Runners.RunnerType.Wine, true)]
+    [InlineData("gamemoderun %command%", false, Vintner.Core.Runners.RunnerType.Wine, false)]
+    [InlineData("gamescope -f -- %command%", false, Vintner.Core.Runners.RunnerType.Proton, false)]
+    public void Wine_in_gamescope_lasts_until_every_program_has_ended(string? template, bool gamescope, Vintner.Core.Runners.RunnerType type, bool waits)
+    {
+        var (game, profile) = NativeGame(profileSettings: new LaunchSettings { CommandTemplate = template, Gamescope = gamescope });
+        game.Kind = GameKind.Translated;
+        var runner = new RunnerLaunchContext
+        {
+            Runner = new()
+            {
+                Id = "r",
+                Type = type,
+                Family = "r",
+                DisplayName = "r",
+                Version = "1",
+                Path = "/r",
+                Origin = Vintner.Core.Runners.RunnerOrigin.Managed,
+                Executable = "/r/run",
+                WineServer = "/r/wineserver",
+            },
+            Prefix = new() { Path = Path.Combine(_dir, "pfx"), RunnerType = type },
+        };
+        var plan = LaunchPlanBuilder.Build(game, profile, null, false, File.Exists, Directory.Exists, runner, p => p);
+        var at = plan.Command.ToList().IndexOf("/r/run");
+        Assert.Equal(waits, plan.Command.Contains("/r/wineserver"));
+        if (waits)
+        {
+            Assert.Equal("/r/wineserver", plan.Command[at - 1]);
+            Assert.Equal(["sh", "-c"], plan.Command.Skip(at - 4).Take(2));
+        }
+    }
+
+    [Fact]
+    public void Waiting_keeps_the_arguments_and_the_exit_code()
+    {
+        Assert.SkipWhen(OperatingSystem.IsWindows(), "Uses sh.");
+        var runner = new Vintner.Core.Runners.Runner
+        {
+            Id = "r",
+            Type = Vintner.Core.Runners.RunnerType.Wine,
+            Family = "r",
+            DisplayName = "r",
+            Version = "1",
+            Path = "/r",
+            Origin = Vintner.Core.Runners.RunnerOrigin.Managed,
+            Executable = "sh",
+            WineServer = "echo", // prints the -w it is called with
+        };
+        var command = RunnerCommand.UntilAllEnded(runner, ["sh", "-c", "echo \"[$1]\"; exit 3", "x", "a 'b\" $c"]);
+        var start = new System.Diagnostics.ProcessStartInfo(command[0], command.Skip(1)) { RedirectStandardOutput = true };
+        using var process = System.Diagnostics.Process.Start(start)!;
+        Assert.Equal("[a 'b\" $c]\n", process.StandardOutput.ReadLine() + "\n");
+        Assert.Contains("-w", process.StandardOutput.ReadToEnd(), StringComparison.Ordinal);
+        process.WaitForExit();
+        Assert.Equal(3, process.ExitCode);
+    }
+
     [Fact]
     public void Builds_command_with_arguments_template_and_environment()
     {

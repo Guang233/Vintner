@@ -235,7 +235,7 @@ public sealed partial class LaunchOptionsLine
         return first;
     }
 
-    private static bool IsGamescope(string word) => IsProgram(word, GamescopeProgram);
+    internal static bool IsGamescope(string word) => IsProgram(word, GamescopeProgram);
 
     private static bool IsProgram(string word, string program) =>
         string.Equals(Path.GetFileName(word), program, StringComparison.Ordinal);

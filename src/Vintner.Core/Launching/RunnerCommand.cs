@@ -47,6 +47,22 @@ public static class RunnerCommand
         return (command, env);
     }
 
+    /// <summary>Its shell is not the game (see <see cref="Tracking.ProcessClassifier"/>).</summary>
+    internal const string WaitScript = "\"$@\"; code=$?; \"$0\" -w; exit $code";
+
+    /// <summary>
+    /// The command, lasting until everything started in the prefix has ended. Proton waits by itself; plain
+    /// Wine ends with the program it was given, which may only be a launcher that opens the game, and gamescope
+    /// closes its screen, with the game on it, as soon as its command ends.
+    /// </summary>
+    public static List<string> UntilAllEnded(Runner runner, List<string> command)
+    {
+        ArgumentNullException.ThrowIfNull(runner);
+        return runner.Type == RunnerType.Proton
+            ? command
+            : ["sh", "-c", WaitScript, runner.WineServer ?? "wineserver", .. command];
+    }
+
     /// <summary>Command and environment to install winetricks verbs.</summary>
     public static (List<string> Command, Dictionary<string, string> Environment) Winetricks(
         RunnerLaunchContext context, string? winetricks, IEnumerable<string> verbs)

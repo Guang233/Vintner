@@ -89,7 +89,7 @@
                 Background="{DynamicResource VtAccentDefault}" TextElement.Foreground="{DynamicResource VtTextOnAccent}"
                 ToolTip.Tip="{Binding Item.LaunchBlockedReason}" ToolTip.ShowOnDisabled="True">
             <StackPanel Orientation="Horizontal">
-                <Button Padding="20,0,14,0" IsEnabled="{Binding Item.CanLaunch}" Command="{Binding Item.LaunchCommand}">
+                <Button Padding="20,0,14,0" IsEnabled="{Binding Item.CanLaunch}" Command="{Binding LaunchCommand}">
                     <StackPanel Orientation="Horizontal" Spacing="10">
                         <mi:MaterialIcon Kind="Play" Width="20" Height="20" />
                         <TextBlock Classes="LaunchLabel" Text="{loc:Loc Launch.Play}" />

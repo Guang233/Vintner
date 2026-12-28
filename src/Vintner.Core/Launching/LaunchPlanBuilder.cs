@@ -121,6 +121,12 @@ public static class LaunchPlanBuilder
 
         if (!isWindows)
         {
+            if (game.Kind == GameKind.Translated && runner is not null
+                && (effective.Gamescope || template.Prefix.Any(LaunchOptionsLine.IsGamescope)))
+            {
+                command = RunnerCommand.UntilAllEnded(runner.Runner, command);
+            }
+
             command = ApplyWrappers(command, effective, findProgram);
             var guessed = effective.Locale is null && !keepsLocale && game.Kind == GameKind.Translated ? LocaleGuess.For(game.Title, game.InstallDirectory, executable) : null;
             if (guessed is not null)

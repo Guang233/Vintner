@@ -901,7 +901,21 @@ public sealed partial class GameDetailViewModel : ViewModelBase
     }
 
     [RelayCommand]
-    private async Task SaveProfiles()
+    private async Task SaveProfiles() => await SaveProfilesAsync(onlyChanges: false);
+
+    /// <summary>What was changed on the launch settings tab is saved before it is used. False: it cannot be, and the tab says why.</summary>
+    private async Task<bool> SaveChangedProfilesAsync()
+    {
+        if (await SaveProfilesAsync(onlyChanges: true))
+        {
+            return true;
+        }
+
+        ShowLaunchSettings();
+        return false;
+    }
+
+    private async Task<bool> SaveProfilesAsync(bool onlyChanges)
     {
         ProfileError = null;
         var profiles = new List<LaunchProfile>();
@@ -911,20 +925,43 @@ public sealed partial class GameDetailViewModel : ViewModelBase
             {
                 SelectedProfile = Profiles[i];
                 ProfileError = error;
-                return;
+                return false;
             }
 
             profiles.Add(profile);
         }
 
+        if (onlyChanges && Texts(Profiles).SequenceEqual(_savedProfiles))
+        {
+            return true;
+        }
+
         await SaveAsync(g => g.LaunchProfiles = profiles);
+        _savedProfiles = Texts(Profiles);
         _shell.Success(Localizer.Instance["Common.Saved"]);
+        return true;
+    }
+
+    /// <summary>The fields as they were loaded or last saved.</summary>
+    private IReadOnlyList<object> _savedProfiles = [];
+
+    private static IReadOnlyList<object> Texts(IEnumerable<ProfileEditorViewModel> profiles) =>
+        [.. profiles.Select(p => (p.Id, p.Name, p.IsDefault, p.Executable, p.Arguments ?? "", p.WorkingDirectory ?? "", p.CommandTemplate ?? "", p.EnvironmentText ?? ""))];
+
+    /// <summary>The button in the hero.</summary>
+    [RelayCommand]
+    private async Task Launch()
+    {
+        if (await SaveChangedProfilesAsync())
+        {
+            await _actions.LaunchAsync(Item, null);
+        }
     }
 
     [RelayCommand]
     private async Task LaunchProfile(ProfileEditorViewModel? profile)
     {
-        if (profile is not null)
+        if (profile is not null && await SaveChangedProfilesAsync())
         {
             await _actions.LaunchAsync(Item, profile.Id);
         }
@@ -958,7 +995,13 @@ public sealed partial class GameDetailViewModel : ViewModelBase
     private void RefreshLogs() => LoadLogs();
 
     [RelayCommand]
-    private Task DebugLaunch() => _actions.LaunchAsync(Item.Id, null, debug: true);
+    private async Task DebugLaunch()
+    {
+        if (await SaveChangedProfilesAsync())
+        {
+            await _actions.LaunchAsync(Item.Id, null, debug: true);
+        }
+    }
 
     [RelayCommand]
     private Task CopyLog() => UiShell.CopyAsync(SelectedLog is null ? LogContent : ReadTail(SelectedLog.Info.Path, 8 << 20));
@@ -982,6 +1025,7 @@ public sealed partial class GameDetailViewModel : ViewModelBase
         }
 
         SelectedProfile = Profiles.FirstOrDefault(p => p.IsDefault) ?? Profiles.FirstOrDefault();
+        _savedProfiles = Texts(Profiles);
     }
 
     /// <summary>The launch options a launch item without its own uses.</summary>

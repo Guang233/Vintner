@@ -21,6 +21,8 @@ public class ProcessClassifierTests
     [InlineData("python3", "python3 /home/u/.steam/root/compatibilitytools.d/GE-Proton10-34/proton waitforexitandrun /games/vn/game.exe", true)]
     [InlineData("python3", "python3 /games/proton/run.py", false)]
     [InlineData("gamescope", null, true)]
+    [InlineData("sh", "sh -c \"$@\"; code=$?; \"$0\" -w; exit $code /usr/bin/wineserver /usr/bin/wine /games/game.exe", true)]
+    [InlineData("sh", "/bin/sh /games/native/start.sh", false)]
     [InlineData("LEProc.exe", null, true)]
     public void Classifies_infrastructure(string name, string? commandLine, bool expected)
     {
